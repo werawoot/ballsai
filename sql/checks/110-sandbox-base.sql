@@ -2,9 +2,9 @@
 -- database, run the SQL105 chain (sql/checks/105-sandbox-base.sql lists it, then
 -- sql/105-payment-reject-resend-v1.sql), then:
 --   psql -d <db> -f sql/checks/110-sandbox-base.sql
---   psql -d <db> -f sql/checks/110-sandbox-test.sql      (before SQL110: 2 of 4 not true)
+--   psql -d <db> -f sql/checks/110-sandbox-test.sql      (before SQL110: 3 of 5 not true)
 --   psql -d <db> -f sql/110-payment-rejected-notification-v1.sql
---   psql -d <db> -f sql/checks/110-sandbox-test.sql      (after: 4 of 4 true)
+--   psql -d <db> -f sql/checks/110-sandbox-test.sql      (after: 5 of 5 true)
 -- The notifications table and create_notification as both projects have them (sql/17, sql/42,
 -- sql/89's type list).
 create table public.notifications (
