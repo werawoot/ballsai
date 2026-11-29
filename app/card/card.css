@@ -19,7 +19,10 @@
 .pc-tilt { aspect-ratio: 2 / 3; cursor: pointer; perspective: 1100px; position: relative; width: var(--card-w); }
 .pc-flipper { container-type: inline-size; height: 100%; position: relative; transform: rotateX(var(--rx, 3deg)) rotateY(var(--ry, -8deg)); transform-style: preserve-3d; transition: transform .6s cubic-bezier(.2,.8,.2,1); width: 100%; }
 .pc-tilt.is-flipped .pc-flipper { transform: rotateX(var(--rx, 3deg)) rotateY(calc(180deg + var(--ry, -8deg))); }
-.pc-card { backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 7.2cqw; box-shadow: 0 7cqw 14cqw rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.14); color: #fff; inset: 0; overflow: hidden; position: absolute; }
+.pc-card { backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 7.2cqw; box-shadow: 0 7cqw 14cqw rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.14); color: #fff; inset: 0; overflow: hidden; position: absolute; transition: visibility 0s .3s; }
+/* iOS Safari ignores backface-visibility when a face holds a backdrop-filter (.pc-chip): hide the
+   face that is turned away, switched at mid-turn (owner's iPhone, 29 Nov 2026). */
+.pc-tilt.is-flipped .pc-face, .pc-tilt:not(.is-flipped) .pc-back { visibility: hidden; }
 .pc-face.is-red { background: linear-gradient(160deg, #3a0003 0%, #8f0003 38%, #CC0001 62%, #2a0002 100%); }
 .pc-face.is-gold { background: linear-gradient(160deg, #2b1d05 0%, #8a6112 40%, #e7b54a 64%, #3a2807 100%); }
 .pc-face.is-ice { background: linear-gradient(160deg, #06172a 0%, #1d5a86 42%, #8fcaf2 66%, #0a2034 100%); }
@@ -177,7 +180,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pc-flipper { transition: none; }
+  .pc-flipper, .pc-card { transition: none; }
   .pc-sheet { animation: none; }
 }
 
