@@ -11,8 +11,10 @@ describe('the flipped Player Card on iOS Safari', () => {
     expect(css).toMatch(/\.pc-tilt\.is-flipped \.pc-face, \.pc-tilt:not\(\.is-flipped\) \.pc-back \{ visibility: hidden; \}/)
   })
 
-  it('switches the faces at mid-turn, half the .6s flip', () => {
-    expect(css).toMatch(/\.pc-card \{[^}]*transition: visibility 0s \.3s;/)
+  // The flip eases with cubic-bezier(.2,.8,.2,1), so it is edge-on early: about .087s of .6s
+  // forward and .07s back (code review, 29 Nov 2026), not at half the time.
+  it('switches the faces when the card is edge-on, about .08s into the eased flip', () => {
+    expect(css).toMatch(/\.pc-card \{[^}]*transition: visibility 0s \.08s;/)
   })
 
   it('switches at once when motion is reduced', () => {
