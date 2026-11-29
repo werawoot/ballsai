@@ -1,6 +1,7 @@
 import { notFound, redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import PageHeader from '@/components/PageHeader'
+import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { fetchAthleteAge } from '@/lib/athlete-private'
 import { bangkokToday } from '@/lib/public-tournaments'
@@ -8,6 +9,8 @@ import { canSelfStart, getProgram, say } from '@/lib/training/content'
 import { fetchMyTraining } from '@/lib/training/data'
 import ScheduleForm from './ScheduleForm'
 import '../../training.css'
+import '../../../glass.css'
+import '../../training-detail-glass.css'
 
 // Choosing weekdays for a programme. Only a signed-in athlete, only a programme they may
 // start alone; the database checks the same (sql/63).
@@ -23,7 +26,7 @@ export default async function StartPage(props: { params: Promise<{ programId: st
   if (mine.enrollments.some(item => item.program_id === program.id)) redirect(`/training/${program.id}/session`)
 
   return (
-    <main className="bds-page tr ui-matchday">
+    <main className="bds-page tr gl gl-scene" style={glassSceneStyle(PAGE_PHOTOS.training)}>
       <PageHeader back={{ href: `/training/${program.id}`, label: say(program.title, locale) }} />
       <div className="tr-wrap tr-session">
         {!mine.available

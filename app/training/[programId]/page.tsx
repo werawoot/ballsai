@@ -4,11 +4,14 @@ import { notFound } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { ChevronRight, Lock, ShieldCheck, Users } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
+import { glassSceneStyle, PAGE_PHOTOS, PROGRAM_PHOTOS } from '@/lib/stock-photos'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { fetchAthleteAge } from '@/lib/athlete-private'
 import { CONTENT_REVIEW, TRAINING_SOURCES, canSelfStart, coachDrills, drillImage, getProgram, partnerDrills, say, sessionDrills } from '@/lib/training/content'
 import { fetchMyTraining } from '@/lib/training/data'
 import '../training.css'
+import '../../glass.css'
+import '../training-detail-glass.css'
 
 // One programme: what it is, every exercise with our own picture, and where it comes
 // from. One primary action at the thumb: start, go to today's session, or sign in.
@@ -39,10 +42,10 @@ export default async function ProgramPage(props: { params: Promise<{ programId: 
   </li>
 
   return (
-    <main className="bds-page tr ui-matchday">
+    <main className="bds-page tr gl gl-scene" style={glassSceneStyle(PAGE_PHOTOS.training)}>
       <PageHeader back={{ href: `/training?band=${program.band}`, label: t('back') }} />
       <div className="tr-hero ui-dark">
-        <span className="tr-hero-img"><Image alt="" fill priority sizes="100vw" src={drillImage(program.cover)} unoptimized /></span>
+        <span className="tr-hero-img"><Image alt="" fill priority sizes="100vw" src={PROGRAM_PHOTOS[program.id]?.src ?? drillImage(program.cover)} unoptimized /></span>
         <div className="tr-hero-inner">
           <div className="tr-chips">
             {CONTENT_REVIEW === 'draft' && <span className="ui-chip is-warn">{t('draft')}</span>}
