@@ -36,6 +36,12 @@ describe('training-detail-glass.css', () => {
     expect(rules.length).toBeGreaterThan(20)
     for (const rule of rules) expect(rule.split('{')[0].split(',').every(selector => selector.includes('.tr.gl')), rule).toBe(true)
   })
+  it('keeps the pain question above the bottom nav: the nav steps aside while it is open (review, 29 Nov 2026)', () => {
+    expect(css).toContain('body:has(.tr.gl .tr-gate) .bds-nav { visibility: hidden; }')
+  })
+  it('keeps the "stop, it hurts" screen red, not the success green', () => {
+    expect(css).toMatch(/\.tr\.gl \.tr-big\.is-rest \{[^}]*color: #B91C1C/)
+  })
   it('makes the one thing to do green, not red', () => {
     expect(css).toMatch(/\.tr\.gl \.ui-btn-primary[^{]*\{[^}]*background: var\(--gl-green\)/)
   })

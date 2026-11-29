@@ -64,6 +64,16 @@ await step('answer the pain question, tick every drill, and finish', async () =>
   await secondTab.goto(BASE + `${programPath}/session`, { waitUntil: 'networkidle' })
   h.focus(page)
   await audit(`${programPath}/session (pain question)`)
+  // On the glass page the sheet sits in the page's stacking context; the bottom nav must not cover
+  // its last line (review, 29 Nov 2026): the nav steps aside while the question is open.
+  const covered = await page.evaluate(() => {
+    const sheet = document.querySelector('.tr-gate-sheet')
+    const last = sheet?.lastElementChild?.getBoundingClientRect()
+    const nav = document.querySelector('.bds-nav')
+    const top = last ? document.elementFromPoint(last.left + last.width / 2, last.bottom - 4) : null
+    return { navShown: nav ? getComputedStyle(nav).visibility !== 'hidden' : false, lastOnTop: Boolean(top && sheet?.contains(top)) }
+  })
+  if (covered.navShown || !covered.lastOnTop) throw new Error(`pain question covered by the nav: ${JSON.stringify(covered)}`)
   await tap(page.getByRole('button', { name: 'ไม่เจ็บ เริ่มซ้อม' }))
   await audit(`${programPath}/session (drills)`)
   const ticks = page.locator('button.tr-tick')

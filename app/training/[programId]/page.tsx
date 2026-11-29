@@ -42,7 +42,7 @@ export default async function ProgramPage(props: { params: Promise<{ programId: 
   </li>
 
   return (
-    <main className="bds-page tr gl gl-scene" style={glassSceneStyle(PROGRAM_PHOTOS[program.id] ?? PAGE_PHOTOS.training)}>
+    <main className="bds-page tr gl gl-scene" style={glassSceneStyle(PAGE_PHOTOS.training)}>
       <PageHeader back={{ href: `/training?band=${program.band}`, label: t('back') }} />
       <div className="tr-hero ui-dark">
         <span className="tr-hero-img"><Image alt="" fill priority sizes="100vw" src={PROGRAM_PHOTOS[program.id]?.src ?? drillImage(program.cover)} unoptimized /></span>
