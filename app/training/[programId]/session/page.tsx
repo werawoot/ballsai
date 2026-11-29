@@ -1,6 +1,7 @@
 import { notFound, redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import PageHeader from '@/components/PageHeader'
+import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { bangkokToday } from '@/lib/public-tournaments'
 import { drillImage, getProgram, say, sessionDrills } from '@/lib/training/content'
@@ -9,6 +10,8 @@ import { trainingProgress } from '@/lib/training/schedule'
 import { tournamentDateRange } from '@/lib/tournament-dates'
 import SessionRunner from './SessionRunner'
 import '../../training.css'
+import '../../../glass.css'
+import '../../training-detail-glass.css'
 
 // Today's session: heat advice, the pain gate, the checklist, "Done". Everything the
 // runner needs is worked out here, so the client only ticks and saves.
@@ -29,7 +32,7 @@ export default async function SessionPage(props: { params: Promise<{ programId: 
   const after = trainingProgress({ start: enrollment.start_date, weekdays: enrollment.weekdays, weeks: program.weeks, checkins: [...checkins, today], today })
 
   return (
-    <main className="bds-page tr ui-matchday">
+    <main className="bds-page tr gl gl-scene" style={glassSceneStyle(PAGE_PHOTOS.training)}>
       <PageHeader back={{ href: `/training/${program.id}`, label: say(program.title, locale) }} />
       <div className="tr-wrap tr-session">
         <SessionRunner

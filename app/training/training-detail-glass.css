@@ -1,0 +1,70 @@
+/* A training programme, its start and session pages and a drill page on the light glass design
+   (ADR-014; owner, 29 Nov 2026: "ธีมไม่ตรงครับ"). They left the dark matchday theme, so the shared
+   --ui-* tokens fall back to their light values; this file adds the glass: a photo head under the
+   top bar, frosted cards over the grass, green for the one thing to do now. Every rule is scoped
+   to an opted-in page (`.tr.gl`): the profile's "today" card shares training.css and keeps its look. */
+
+.tr.gl { --ui-line: rgba(11,18,32,.09); --ui-red-soft: #FEE2E2; background: transparent !important; color: var(--gl-text); font-family: var(--gl-font); }
+/* Over a programme's photo head the top bar floats; on the pages without one (start, session,
+   drill) it stays in the flow on navy glass, so its white text is not on pale grass. */
+.tr.gl:has(> .tr-hero) > .bds-page-header { left: 0; position: absolute; right: 0; top: 0; z-index: 3; }
+.tr.gl:not(:has(> .tr-hero)) > .bds-page-header { -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); background: rgba(11,18,32,.82); }
+
+/* A programme's head: its own photo (the same as its card on /training) under a navy wash. */
+.tr.gl .tr-hero { background: var(--gl-pitch); }
+.tr.gl .tr-hero-img img { object-position: 50% 45%; opacity: 1; }
+.tr.gl .tr-hero::after { background: linear-gradient(180deg, rgba(11,18,32,.35) 0%, rgba(11,18,32,.6) 45%, rgba(11,18,32,.9) 100%); }
+.tr.gl .tr-hero-inner { padding-top: calc(56px + env(safe-area-inset-top) + 40px); }
+.tr.gl .tr-hero h1 { font-family: var(--gl-font); font-weight: 700; text-shadow: 0 4px 24px rgba(0,0,0,.35); }
+.tr.gl .tr-hero p { color: rgba(255,255,255,.9); }
+.tr.gl .tr-hero small.tr-code { color: var(--gl-green); opacity: 1; }
+.tr.gl .tr-hero .ui-chip.is-self { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.45); color: #fff; }
+.tr.gl .tr-hero .ui-chip.is-warn { background: #FEF3C7; color: #8A5A00; }
+
+/* Headings and text: navy on the grass, the second line slate. */
+.tr.gl .ui-h1, .tr.gl .tr-section > h2 { color: var(--gl-navy); font-family: var(--gl-font); font-weight: 700; }
+.tr.gl .tr-section > h2 svg { color: var(--gl-green-ink); }
+.tr.gl .ui-eyebrow { color: var(--gl-green-ink-on-tint); }
+.tr.gl .tr-intro, .tr.gl .tr-goal, .tr.gl .tr-official, .tr.gl .tr-rule, .tr.gl .tr-self, .tr.gl .tr-center p { color: #334155; }
+
+/* Frosted white cards: facts, exercises, sources, the schedule and the session list. */
+.tr.gl .tr-fact, .tr.gl .tr-drill, .tr.gl .tr-source, .tr.gl .ui-card, .tr.gl .tr-check, .tr.gl .tr-stats div, .tr.gl .tr-locked { background: var(--gl-card-bg-solid); border: 1px solid var(--gl-card-border); border-radius: 18px; box-shadow: 0 10px 26px rgba(11,18,32,.08); color: var(--gl-text); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tr.gl .tr-fact, .tr.gl .tr-drill, .tr.gl .tr-source, .tr.gl .ui-card, .tr.gl .tr-check, .tr.gl .tr-stats div, .tr.gl .tr-locked { -webkit-backdrop-filter: blur(var(--gl-card-blur)) saturate(1.4); backdrop-filter: blur(var(--gl-card-blur)) saturate(1.4); background: var(--gl-card-bg); }
+}
+.tr.gl .tr-fact b, .tr.gl .tr-stats b { color: var(--gl-navy); }
+.tr.gl .tr-fact small, .tr.gl .tr-drill small, .tr.gl .tr-source small, .tr.gl .tr-check-text small, .tr.gl .tr-stats small, .tr.gl .tr-kv dt, .tr.gl .tr-locked { color: #475569; }
+.tr.gl .tr-drill svg { color: var(--gl-navy); }
+.tr.gl .tr-drill:hover { border-color: var(--gl-green); }
+.tr.gl .tr-source a, .tr.gl .tr-check-text a { color: var(--gl-green-ink); }
+.tr.gl .tr-locked b { color: var(--gl-navy); }
+
+/* Buttons: green for the one thing to do now, white glass for the rest. */
+.tr.gl .ui-btn { border-radius: 999px; font-family: var(--gl-font); font-weight: 700; }
+.tr.gl .ui-btn-primary { background: var(--gl-green); box-shadow: 0 8px 22px rgba(22,224,110,.35); color: var(--gl-navy); }
+.tr.gl .ui-btn-primary:hover:not(:disabled) { background: var(--gl-green-hover); }
+.tr.gl .ui-btn-ghost { background: rgba(255,255,255,.88); border-color: var(--gl-line); color: var(--gl-navy); }
+.tr.gl .ui-btn:focus-visible, .tr.gl .tr-drill:focus-visible, .tr.gl .tr-days button:focus-visible, .tr.gl .tr-tick:focus-visible, .tr.gl .tr-timer:focus-visible { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
+
+/* The dock at the thumb: frosted, so the grass shows behind it. */
+.tr.gl .tr-dock { -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3); background: rgba(243,246,249,.82); border-top: 1px solid rgba(255,255,255,.7); padding-top: 12px; }
+.tr.gl .tr-dock-hint { color: #334155; }
+
+/* The schedule and the session. */
+.tr.gl .tr-days button { background: rgba(255,255,255,.88); border-color: var(--gl-line); color: var(--gl-navy); }
+.tr.gl .tr-days button[aria-pressed="true"] { background: var(--gl-green); border-color: var(--gl-green); color: var(--gl-navy); }
+.tr.gl .tr-progress { background: rgba(11,18,32,.1); }
+.tr.gl .tr-progress i { background: var(--gl-green); }
+.tr.gl .tr-check.is-done { background: rgba(232,249,238,.92); border-color: rgba(22,224,110,.45); }
+.tr.gl .tr-check.is-done b { color: #475569; }
+.tr.gl .tr-tick { background: #fff; border-color: #CBD5E1; color: var(--gl-navy); }
+.tr.gl .tr-check.is-done .tr-tick { background: var(--gl-green); border-color: var(--gl-green); color: var(--gl-navy); }
+.tr.gl .tr-timer { color: var(--gl-green-ink); }
+.tr.gl .tr-big { background: var(--gl-green-surface); color: var(--gl-green-ink); }
+.tr.gl .tr-gate-sheet { background: var(--gl-card-bg-solid); color: var(--gl-text); }
+.tr.gl .tr-gate-sheet h2 { color: var(--gl-navy); font-family: var(--gl-font); }
+.tr.gl .tr-gate-sheet p { color: #475569; }
+
+/* Notes and errors keep their meaning, in colours readable on white. */
+.tr.gl .tr-note, .tr.gl .tr-heat { background: #FEF3C7; color: #8A5A00; }
+.tr.gl .tr-error { background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; }

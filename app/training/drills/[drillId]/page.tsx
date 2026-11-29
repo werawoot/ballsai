@@ -2,8 +2,11 @@ import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import PageHeader from '@/components/PageHeader'
+import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
 import { drillImage, findDrill, say } from '@/lib/training/content'
 import '../../training.css'
+import '../../../glass.css'
+import '../../training-detail-glass.css'
 
 // One exercise: our own picture, how to do it, and its full provenance (rule 1): the
 // study, the licence, what we changed, the picture's origin and when the licence was checked.
@@ -15,7 +18,7 @@ export default async function DrillPage(props: { params: Promise<{ drillId: stri
   const [t, locale] = await Promise.all([getTranslations('training'), getLocale()])
 
   return (
-    <main className="bds-page tr ui-matchday">
+    <main className="bds-page tr gl gl-scene" style={glassSceneStyle(PAGE_PHOTOS.training)}>
       <PageHeader back={{ href: `/training/${program.id}`, label: say(program.title, locale) }} />
       <div className="tr-wrap tr-session">
         <div className="tr-drill-img">
