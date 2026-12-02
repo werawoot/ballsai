@@ -154,3 +154,12 @@
 .tg-run-list li small { color: #475569; font-size: 12.5px; }
 .tg-run-pages { display: flex; gap: 16px; justify-content: center; margin: 12px 0 0; }
 .tg-run-pages a { color: var(--gl-navy); font-weight: 700; text-decoration: underline; }
+
+/* Buttons (owner's test run, 2 Dec 2026: the running tab's save button was still the old red).
+   Green for the one thing to do, white glass for the rest, as on the programme pages. */
+.tg.gl .ui-btn { border-radius: 999px; font-family: var(--gl-font); font-weight: 700; }
+.tg.gl .ui-btn-primary { background: var(--gl-green); box-shadow: 0 8px 22px rgba(22,224,110,.35); color: var(--gl-navy); }
+.tg.gl .ui-btn-primary:hover:not(:disabled) { background: var(--gl-green-hover); }
+.tg.gl .ui-btn-ghost { background: rgba(255,255,255,.88); border-color: var(--gl-line); color: var(--gl-navy); }
+.tg.gl .ui-btn-ghost:hover:not(:disabled) { border-color: var(--gl-navy); }
+.tg.gl .ui-btn:focus-visible { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
