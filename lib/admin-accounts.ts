@@ -13,7 +13,7 @@ export function accountSearch(raw: string | undefined): AccountSearch {
   if (!query) return { kind: 'none' }
   if (query.includes('@')) return query.length <= 254 && EMAIL.test(query) ? { kind: 'email', query } : { kind: 'invalid' }
   const length = [...query].length
-  return length >= 2 && length <= 60 ? { kind: 'name', query } : { kind: 'invalid' }
+  return length >= 3 && length <= 60 ? { kind: 'name', query } : { kind: 'invalid' }
 }
 
 export type AccountSearchProblem = 'searchInvalid' | 'adminRequired' | 'notReady' | 'failed'
@@ -24,6 +24,22 @@ export function accountSearchError(error: { code?: string | null; message?: stri
   if (message.includes('SEARCH_INVALID')) return 'searchInvalid'
   if (message.includes('ADMIN_REQUIRED')) return 'adminRequired'
   return 'failed'
+}
+
+export type AccountRow = {
+  id: string
+  full_name: string | null
+  display_name: string | null
+  email_masked: string | null
+  role: string
+  created_at: string
+  has_athlete_profile: boolean
+  is_public: boolean
+  organizer_request: string | null
+  deletion_requested_at: string | null
+  birth_date_set: boolean
+  is_minor: boolean
+  guardian_consent_recorded: boolean
 }
 
 export function displayName(row: { full_name: string | null; display_name: string | null }): string {

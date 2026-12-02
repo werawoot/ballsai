@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import th from '@/messages/th.json'
 import en from '@/messages/en.json'
-import { daysWaiting, deletionRpcError, emailSearch, maskEmail } from '@/lib/account-deletion'
+import { daysWaiting, deletionRpcError, maskEmail } from '@/lib/account-deletion'
 
 // /admin/deletions (owner, 2 Dec 2026): the PDPA deletion queue. An admin closes a request only
 // through complete_account_deletion_request (sql/111), which is audited and refuses a request
@@ -106,17 +106,11 @@ describe('finding the queue', () => {
   })
 })
 
-describe('finding one request by its full email', () => {
-  it('takes a whole address as it is typed, and escapes LIKE wildcards', () => {
-    expect(emailSearch('  Name@Gmail.com ')).toBe('Name@Gmail.com')
-    expect(emailSearch('a_b%c@x.co')).toBe('a\\_b\\%c@x.co')
-  })
-  it('is no search for anything that is not one address', () => {
-    for (const typed of [undefined, '', 'gmail.com', '@gmail.com', 'name@', 'a b@x.co', `${'a'.repeat(250)}@x.co`]) expect(emailSearch(typed)).toBeNull()
-  })
-  it('keeps the search on both lists\' next pages', () => {
+describe('finding one person\'s request', () => {
+  it('filters by account id from /admin/users, never by an email in the URL (review, 2 Dec 2026)', () => {
     const page = readFileSync('app/admin/deletions/page.tsx', 'utf8')
-    expect(page).toContain("params={{ cpage: searchParams.cpage ?? '', q: typed }}")
-    expect(page).toContain("params={{ page: searchParams.page ?? '', q: typed }}")
+    expect(page).toContain("query.eq('user_id', user)")
+    expect(page).not.toMatch(/searchParams\.q\b/)
+    expect(page).toContain("params={{ cpage: searchParams.cpage ?? '', user }}")
   })
 })
