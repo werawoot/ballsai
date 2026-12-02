@@ -761,7 +761,8 @@
     "runNotFound": "That run was not found; it may already be removed",
     "deletionNotFound": "This deletion request was not found. It may be closed already or the account removed.",
     "deletionAlreadyCompleted": "This request is already closed.",
-    "deletionDataNotErased": "Cannot close yet: this account still has athlete data. Ask the owner to delete their data again from /profile, or check first."
+    "deletionDataNotErased": "Cannot close yet: this account still has personal data (athlete profile, runs, a run goal, or a name or phone). Ask the owner to delete their data again from /profile.",
+    "deletionFilesNotErased": "Cannot close yet: this account still has photos or videos in Storage. Remove them in Supabase › Storage, in the account id folder of athlete-highlights and athlete-avatars, first."
   },
   "impact": {
     "back": "Home",
@@ -3444,6 +3445,13 @@
     "accountId": "Account id",
     "close": "Close request (data erased)",
     "closing": "Closing…",
-    "removeHint": "Remove this account in Supabase › Authentication › Users with the account id above."
+    "removeHint": "Remove this account in Supabase › Authentication › Users with the account id above.",
+    "searchLabel": "Search by full email",
+    "search": "Search",
+    "searchClear": "Clear search",
+    "searchInvalid": "Type the whole email address, e.g. name@gmail.com",
+    "closedAgo": "closed {count, plural, one {# day} other {# days}} ago",
+    "copy": "Copy",
+    "copied": "Copied"
   }
 }

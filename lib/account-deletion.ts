@@ -13,6 +13,14 @@ export function maskEmail(email: string | null | undefined): string {
   return `${email[0]}***${email.slice(at)}`
 }
 
+// The admin finds one request by the full email (owner, 2 Dec 2026), typed as it is; anything that
+// is not one address is no search. Case does not matter; LIKE wildcards are escaped.
+export function emailSearch(raw: string | undefined): string | null {
+  const email = (raw ?? '').trim()
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null
+  return email.replace(/[\\%_]/g, char => `\\${char}`)
+}
+
 export function daysWaiting(requestedAt: string, now: Date = new Date()): number {
   return Math.max(0, Math.floor((now.getTime() - new Date(requestedAt).getTime()) / DAY_MS))
 }
@@ -22,6 +30,7 @@ const REFUSALS: Array<[string, ApiErrorCode, number]> = [
   ['REQUEST_NOT_FOUND', 'deletionNotFound', 404],
   ['ALREADY_COMPLETED', 'deletionAlreadyCompleted', 409],
   ['DATA_NOT_ERASED', 'deletionDataNotErased', 409],
+  ['FILES_NOT_ERASED', 'deletionFilesNotErased', 409],
 ]
 
 export function deletionRpcError(error: { code?: string | null; message?: string | null }): { code: ApiErrorCode; status: number } | null {

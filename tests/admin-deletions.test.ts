@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import th from '@/messages/th.json'
 import en from '@/messages/en.json'
-import { daysWaiting, deletionRpcError, maskEmail } from '@/lib/account-deletion'
+import { daysWaiting, deletionRpcError, emailSearch, maskEmail } from '@/lib/account-deletion'
 
 // /admin/deletions (owner, 2 Dec 2026): the PDPA deletion queue. An admin closes a request only
 // through complete_account_deletion_request (sql/111), which is audited and refuses a request
@@ -71,6 +71,7 @@ describe('POST /api/admin/deletions', () => {
     ['REQUEST_NOT_FOUND', 'deletionNotFound', 404],
     ['ALREADY_COMPLETED', 'deletionAlreadyCompleted', 409],
     ['DATA_NOT_ERASED', 'deletionDataNotErased', 409],
+    ['FILES_NOT_ERASED', 'deletionFilesNotErased', 409],
   ])('answers %s with %s, never the database text', async (raised, code, status) => {
     boundary.rpc.mockResolvedValue({ data: null, error: { code: 'P0001', message: raised } })
     const response = await post({ requestId: 7 })
@@ -85,7 +86,7 @@ describe('POST /api/admin/deletions', () => {
     expect((await (await post({ requestId: 7 })).json()).code).toBe('featureNotReady')
   })
 
-  it.each(['deletionNotFound', 'deletionAlreadyCompleted', 'deletionDataNotErased'])('%s has Thai and English text', code => {
+  it.each(['deletionNotFound', 'deletionAlreadyCompleted', 'deletionDataNotErased', 'deletionFilesNotErased'])('%s has Thai and English text', code => {
     expect(th.apiErrors[code as keyof typeof th.apiErrors]).toBeTruthy()
     expect(en.apiErrors[code as keyof typeof en.apiErrors]).toBeTruthy()
   })
@@ -102,5 +103,20 @@ describe('finding the queue', () => {
   it('is linked from the Command Center count and the admin menu', () => {
     expect(read('app/admin/operations/page.tsx')).toContain('title="คำขอลบข้อมูล" count={n(deletions)} detail="ต้องปิด Auth account เป็นขั้นตอนสุดท้าย" href="/admin/deletions"')
     expect(read('app/admin/_components/AdminNavigation.tsx')).toContain("href: '/admin/deletions'")
+  })
+})
+
+describe('finding one request by its full email', () => {
+  it('takes a whole address as it is typed, and escapes LIKE wildcards', () => {
+    expect(emailSearch('  Name@Gmail.com ')).toBe('Name@Gmail.com')
+    expect(emailSearch('a_b%c@x.co')).toBe('a\\_b\\%c@x.co')
+  })
+  it('is no search for anything that is not one address', () => {
+    for (const typed of [undefined, '', 'gmail.com', '@gmail.com', 'name@', 'a b@x.co', `${'a'.repeat(250)}@x.co`]) expect(emailSearch(typed)).toBeNull()
+  })
+  it('keeps the search on both lists\' next pages', () => {
+    const page = readFileSync('app/admin/deletions/page.tsx', 'utf8')
+    expect(page).toContain("params={{ cpage: searchParams.cpage ?? '', q: typed }}")
+    expect(page).toContain("params={{ page: searchParams.page ?? '', q: typed }}")
   })
 })

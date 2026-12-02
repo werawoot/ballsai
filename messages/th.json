@@ -761,7 +761,8 @@
     "runNotFound": "ไม่พบการวิ่งนี้ อาจถูกลบไปแล้ว",
     "deletionNotFound": "ไม่พบคำขอลบข้อมูลนี้ อาจถูกปิดหรือบัญชีถูกลบไปแล้ว",
     "deletionAlreadyCompleted": "คำขอนี้ปิดไปแล้ว",
-    "deletionDataNotErased": "ยังปิดไม่ได้ ข้อมูลนักกีฬาของบัญชีนี้ยังอยู่ ให้เจ้าของบัญชีกดลบข้อมูลใน /profile อีกครั้ง หรือตรวจสอบก่อน"
+    "deletionDataNotErased": "ยังปิดไม่ได้ บัญชีนี้ยังมีข้อมูลส่วนตัวเหลืออยู่ (โปรไฟล์นักกีฬา การวิ่ง เป้าหมายวิ่ง หรือชื่อหรือเบอร์โทร) ให้เจ้าของบัญชีกดลบข้อมูลใน /profile อีกครั้ง",
+    "deletionFilesNotErased": "ยังปิดไม่ได้ รูปหรือวิดีโอของบัญชีนี้ยังอยู่ใน Storage ลบที่ Supabase › Storage ในโฟลเดอร์รหัสบัญชี (athlete-highlights และ athlete-avatars) ก่อน"
   },
   "impact": {
     "back": "หน้าแรก",
@@ -3444,6 +3445,13 @@
     "accountId": "รหัสบัญชี",
     "close": "ปิดคำขอ (ข้อมูลถูกลบแล้ว)",
     "closing": "กำลังปิด…",
-    "removeHint": "ลบบัญชีนี้ที่ Supabase › Authentication › Users ด้วยรหัสบัญชีด้านบน"
+    "removeHint": "ลบบัญชีนี้ที่ Supabase › Authentication › Users ด้วยรหัสบัญชีด้านบน",
+    "searchLabel": "ค้นด้วยอีเมลเต็ม",
+    "search": "ค้นหา",
+    "searchClear": "ล้างการค้นหา",
+    "searchInvalid": "พิมพ์อีเมลให้ครบทั้งที่อยู่ เช่น name@gmail.com",
+    "closedAgo": "ปิดมา {count} วัน",
+    "copy": "คัดลอก",
+    "copied": "คัดลอกแล้ว"
   }
 }
