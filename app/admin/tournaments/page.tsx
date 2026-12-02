@@ -3,103 +3,104 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import Pagination from '@/components/Pagination'
 import { parsePage } from '@/lib/pagination'
-import { owingSlip, tournamentFilter, waitedDays } from '@/lib/admin-tournaments'
+import { LATE_DAYS, STUCK_KINDS, cursorOf, parseCursor, tournamentFilter, waitedDays, type StuckKind, type StuckRow } from '@/lib/admin-tournaments'
 import '../organizers/organizers.css'
 
-// Tournaments and slips across the whole system (owner, 2 Dec 2026, part 3). Three lists, each one
-// page at a time: slips waiting for an organizer, oldest first (payments_admin_unconfirmed_queue_idx);
-// rejected slips whose team has sent no new one, newest rejection first; and every tournament by start
-// date, each with its teams and slips counted in one call (admin_tournament_counts, sql/116). The
-// organizer decides a slip on their own dashboard; this page shows who is waiting on whom.
+// Tournaments and slips across the whole system (owner, 2 Dec 2026, part 3: "ทีมที่รอสลิปนานเกิน X วัน
+// สลิปที่ถูกปฏิเสธ เพื่อช่วยผู้จัดที่ติดขัด"). Three queues of pending teams, oldest first, each paged in
+// the database on (since, team id) by admin_stuck_teams (sql/117): registered with no slip, a slip
+// waiting for the organizer, every slip rejected with no new one. Then every tournament by start date
+// with its teams and slips counted in one call (admin_tournament_counts). Rows waiting LATE_DAYS or
+// more are marked. The organizer decides a slip on their own dashboard; this page shows who waits on whom.
 const PAGE_SIZE = 25
 
-type Named = { name: string | null; status?: string | null; organizer_id?: string | null } | null
-type PaymentRow = { id: string; team_id: string; tournament_id: string; created_at: string; rejected_at: string | null; rejection_reason: string | null; amount: number | null; teams: Named; tournaments: Named }
 type TournamentRow = { id: string; name: string; status: string; start_date: string | null; end_date: string | null; location: string | null; organizer_id: string | null; fee: number | null }
 type Counts = { tournament_id: string; teams_total: number; teams_pending: number; teams_confirmed: number; slips_waiting: number; rejected_waiting: number }
+type Params = { no_slip?: string; waiting?: string; rejected?: string; page?: string; status?: string }
 
-export default async function AdminTournamentsPage(props: { searchParams?: Promise<{ wpage?: string; rpage?: string; page?: string; status?: string }> }) {
+export default async function AdminTournamentsPage(props: { searchParams?: Promise<Params> }) {
   const searchParams = (await props.searchParams) ?? {}
-  const waitingPage = parsePage(searchParams.wpage)
-  const rejectedPage = parsePage(searchParams.rpage)
   const page = parsePage(searchParams.page)
   const filter = tournamentFilter(searchParams.status)
   const db = await createServerSupabaseClient()
   const [t, locale] = await Promise.all([getTranslations('adminTournaments'), getLocale()])
   const date = (at: string | null) => at ? new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'th-TH', { dateStyle: 'medium', timeZone: 'Asia/Bangkok' }).format(new Date(at)) : '-'
+  const money = (amount: number) => new Intl.NumberFormat(locale === 'en' ? 'en-GB' : 'th-TH').format(amount)
   const now = new Date()
-  const keep = { wpage: searchParams.wpage ?? '', rpage: searchParams.rpage ?? '', page: searchParams.page ?? '', status: filter === 'all' ? '' : filter }
 
-  const columns = 'id, team_id, tournament_id, created_at, rejected_at, rejection_reason, amount, teams(name, status), tournaments(name, organizer_id)'
-  const waitingFrom = (waitingPage - 1) * PAGE_SIZE
-  const rejectedFrom = (rejectedPage - 1) * PAGE_SIZE
+  const queues = await Promise.all(STUCK_KINDS.map(async kind => {
+    const cursor = parseCursor(searchParams[kind])
+    const { data, error } = await db.rpc('admin_stuck_teams', { p_kind: kind, p_after_at: cursor?.at ?? null, p_after_id: cursor?.id ?? null, p_limit: PAGE_SIZE + 1 })
+    const rows = (data ?? []) as StuckRow[]
+    return { kind, cursor, error, rows: rows.slice(0, PAGE_SIZE), hasNext: rows.length > PAGE_SIZE }
+  }))
+
   const from = (page - 1) * PAGE_SIZE
   let tournamentsQuery = db.from('tournaments').select('id, name, status, start_date, end_date, location, organizer_id, fee')
   if (filter !== 'all') tournamentsQuery = tournamentsQuery.eq('status', filter)
-  const [waiting, rejected, tournaments] = await Promise.all([
-    db.from('payments').select(columns).eq('status', 'pending')
-      .order('created_at', { ascending: true }).order('id', { ascending: true }).range(waitingFrom, waitingFrom + PAGE_SIZE),
-    db.from('payments').select(columns).eq('status', 'rejected')
-      .order('rejected_at', { ascending: false }).order('id', { ascending: true }).range(rejectedFrom, rejectedFrom + PAGE_SIZE),
-    tournamentsQuery.order('start_date', { ascending: false, nullsFirst: false }).order('id', { ascending: true }).range(from, from + PAGE_SIZE),
-  ])
-  const waitingRows = (waiting.data ?? []) as unknown as PaymentRow[]
-  const rejectedRows = (rejected.data ?? []) as unknown as PaymentRow[]
+  // start_date desc nulls first, id desc: the (start_date, id) index read backwards.
+  const tournaments = await tournamentsQuery.order('start_date', { ascending: false, nullsFirst: true }).order('id', { ascending: false }).range(from, from + PAGE_SIZE)
   const tournamentRows = (tournaments.data ?? []) as TournamentRow[]
   const tournamentPage = tournamentRows.slice(0, PAGE_SIZE)
-
-  // A rejected slip is shown while its team is still pending and has no open slip (SQL105).
-  const rejectedPageRows = rejectedRows.slice(0, PAGE_SIZE)
-  const rejectedTeams = [...new Set(rejectedPageRows.map(row => row.team_id))]
-  const organizerIds = [...new Set([...waitingRows, ...rejectedPageRows].map(row => row.tournaments?.organizer_id).concat(tournamentPage.map(row => row.organizer_id)).filter((id): id is string => Boolean(id)))]
-  const [openSlips, counts, organizers] = await Promise.all([
-    rejectedTeams.length ? db.from('payments').select('team_id').in('team_id', rejectedTeams).neq('status', 'rejected') : { data: [] as { team_id: string }[] },
+  const organizerIds = [...new Set(tournamentPage.map(row => row.organizer_id).filter((id): id is string => Boolean(id)))]
+  const [counts, organizers] = await Promise.all([
     tournamentPage.length ? db.rpc('admin_tournament_counts', { p_ids: tournamentPage.map(row => row.id) }) : { data: [] as Counts[], error: null },
-    organizerIds.length ? db.from('profiles').select('id, full_name').in('id', organizerIds) : { data: [] as { id: string; full_name: string | null }[] },
+    organizerIds.length ? db.from('profiles').select('id, full_name').in('id', organizerIds) : { data: [] as { id: string; full_name: string | null }[], error: null },
   ])
-  const owing = owingSlip(rejectedPageRows.map(row => ({ ...row, teamStatus: row.teams?.status ?? null })), new Set(((openSlips.data ?? []) as { team_id: string }[]).map(row => row.team_id)))
   const countsById = new Map(((counts.data ?? []) as Counts[]).map(row => [row.tournament_id, row]))
   const organizerName = new Map(((organizers.data ?? []) as { id: string; full_name: string | null }[]).map(row => [row.id, row.full_name?.trim() || t('noName')]))
-  const who = (id: string | null | undefined) => id ? organizerName.get(id) ?? t('noName') : t('noOrganizer')
-  const slip = (row: PaymentRow, extra: React.ReactNode) => <li key={row.id} className="ao-item">
-    <p className="ao-org"><b>{row.teams?.name ?? t('noName')}</b> · <Link href={`/tournaments/${row.tournament_id}`}>{row.tournaments?.name ?? '-'}</Link></p>
-    <p>{t('organizer')}: {who(row.tournaments?.organizer_id)}{row.amount != null ? ` · ${t('amount', { amount: row.amount })}` : ''}</p>
-    {extra}
-  </li>
+  const who = (id: string | null) => !id ? t('noOrganizer') : organizers.error ? t('unknown') : organizerName.get(id) ?? t('noName')
+
+  const keep = (except: keyof Params, value = ''): string => {
+    const params = new URLSearchParams()
+    for (const key of ['no_slip', 'waiting', 'rejected', 'page', 'status'] as const) {
+      const v = key === except ? value : (searchParams[key] ?? '')
+      if (v && !(key === 'status' && filter === 'all')) params.set(key, v)
+    }
+    const query = params.toString()
+    return `/admin/tournaments${query ? `?${query}` : ''}`
+  }
+  const queueText: Record<StuckKind, { title: string; intro: string; empty: string; since: (row: StuckRow) => string }> = {
+    no_slip: { title: t('noSlipTitle'), intro: t('noSlipIntro'), empty: t('noSlipEmpty'), since: row => t('registered', { date: date(row.since) }) },
+    waiting: { title: t('waitingTitle'), intro: t('waitingIntro'), empty: t('waitingEmpty'), since: row => t('sent', { date: date(row.since) }) },
+    rejected: { title: t('rejectedTitle'), intro: t('rejectedIntro'), empty: t('rejectedEmpty'), since: row => t('rejectedOn', { date: date(row.since) }) },
+  }
 
   return (
     <main className="ao-page">
       <header className="ao-head">
         <p className="ao-eyebrow">{t('eyebrow')}</p>
         <h1>{t('title')}</h1>
-        <p>{t('intro')}</p>
+        <p>{t('intro', { days: LATE_DAYS })}</p>
       </header>
 
-      <section className="ao-section" aria-labelledby="at-waiting">
-        <h2 id="at-waiting">{t('waitingTitle')}</h2>
-        <p className="ao-muted">{t('waitingIntro')}</p>
-        {waiting.error ? <p className="ao-alert" role="status">{t('loadFailed')}</p>
-          : waitingRows.length === 0 ? <p className="ao-muted">{t('waitingEmpty')}</p>
-          : <ul className="ao-list">{waitingRows.slice(0, PAGE_SIZE).map(row => slip(row, <p>{t('sent', { date: date(row.created_at) })} · <b>{t('waited', { count: waitedDays(row.created_at, now) })}</b></p>))}</ul>}
-        <Pagination basePath="/admin/tournaments" page={waitingPage} hasNext={waitingRows.length > PAGE_SIZE} pageParam="wpage" params={{ ...keep, wpage: '' }} />
-      </section>
-
-      <section className="ao-section" aria-labelledby="at-rejected">
-        <h2 id="at-rejected">{t('rejectedTitle')}</h2>
-        <p className="ao-muted">{t('rejectedIntro')}</p>
-        {rejected.error ? <p className="ao-alert" role="status">{t('loadFailed')}</p>
-          : owing.length === 0 ? <p className="ao-muted">{t('rejectedEmpty')}</p>
-          : <ul className="ao-list">{owing.map(row => slip(row, <>
-            <p>{t('rejectedOn', { date: date(row.rejected_at) })}</p>
-            {row.rejection_reason && <p className="ao-note">{t('reason')}: {row.rejection_reason}</p>}
-          </>))}</ul>}
-        <Pagination basePath="/admin/tournaments" page={rejectedPage} hasNext={rejectedRows.length > PAGE_SIZE} pageParam="rpage" params={{ ...keep, rpage: '' }} />
-      </section>
+      {queues.map(queue => {
+        const text = queueText[queue.kind]
+        return <section key={queue.kind} className="ao-section" aria-labelledby={`at-${queue.kind}`}>
+          <h2 id={`at-${queue.kind}`}>{text.title}</h2>
+          <p className="ao-muted">{text.intro}</p>
+          {queue.error ? <p className="ao-alert" role="status">{t(queue.error.code === 'PGRST202' ? 'queuesNotReady' : 'loadFailed')}</p>
+            : queue.rows.length === 0 ? <p className="ao-muted">{queue.cursor ? t('noMore') : text.empty}</p>
+            : <ul className="ao-list">{queue.rows.map(row => {
+              const days = waitedDays(row.since, now)
+              return <li key={row.team_id} className="ao-item">
+                <p className="ao-org"><b>{row.team_name ?? t('noName')}</b> · {row.tournament_id ? <Link href={`/tournaments/${row.tournament_id}`}>{row.tournament_name ?? '-'}</Link> : '-'}</p>
+                <p>{t('organizer')}: {row.organizer_name ?? t('noName')} · {t('coach')}: {row.coach_name ?? t('noName')}</p>
+                <p>{text.since(row)} · {days >= LATE_DAYS ? <b className="ao-error">{t('late', { count: days })}</b> : t('waited', { count: days })}{row.amount != null ? ` · ${t('amount', { amount: money(row.amount) })}` : ''}</p>
+                {row.rejection_reason && <p className="ao-note">{t('reason')}: {row.rejection_reason}</p>}
+              </li>
+            })}</ul>}
+          <nav className="ao-actions" aria-label={text.title}>
+            {queue.cursor && <Link className="ao-page-link" href={keep(queue.kind)}>← {t('fromStart')}</Link>}
+            {queue.hasNext && <Link className="ao-page-link" href={keep(queue.kind, cursorOf(queue.rows[queue.rows.length - 1]))}>{t('next')} →</Link>}
+          </nav>
+        </section>
+      })}
 
       <section className="ao-section" aria-labelledby="at-all">
         <h2 id="at-all">{t('allTitle')}</h2>
         <nav className="ao-actions" aria-label={t('filterLabel')}>
-          {(['all', 'open', 'closed'] as const).map(value => <Link key={value} aria-current={filter === value ? 'page' : undefined} className={filter === value ? 'ao-approve' : ''} href={`/admin/tournaments${value === 'all' ? '' : `?status=${value}`}`} style={{ alignItems: 'center', borderRadius: 10, display: 'inline-flex', fontWeight: 800, minHeight: 44, padding: '0 16px', textDecoration: 'none' }}>{t(`filter.${value}`)}</Link>)}
+          {(['all', 'open', 'closed'] as const).map(value => <Link key={value} aria-current={filter === value ? 'page' : undefined} className={`ao-page-link${filter === value ? ' is-on' : ''}`} href={`/admin/tournaments${value === 'all' ? '' : `?status=${value}`}`}>{t(`filter.${value}`)}</Link>)}
         </nav>
         {counts.error && <p className="ao-alert" role="status">{t('countsNotReady')}</p>}
         {tournaments.error ? <p className="ao-alert" role="status">{t('loadFailed')}</p>
@@ -109,13 +110,13 @@ export default async function AdminTournamentsPage(props: { searchParams?: Promi
             return <li key={row.id} className="ao-item">
               <p className="ao-org"><Link href={`/tournaments/${row.id}`}><b>{row.name}</b></Link> · {t(`status.${row.status === 'open' || row.status === 'closed' ? row.status : 'other'}`)}</p>
               <p>{date(row.start_date)}{row.end_date && row.end_date !== row.start_date ? ` – ${date(row.end_date)}` : ''}{row.location ? ` · ${row.location}` : ''}</p>
-              <p>{t('organizer')}: {who(row.organizer_id)}{row.fee != null ? ` · ${t('fee', { amount: row.fee })}` : ''}</p>
+              <p>{t('organizer')}: {who(row.organizer_id)}{row.fee != null ? ` · ${t('fee', { amount: money(row.fee) })}` : ''}</p>
               {c && <p>{t('counts', { total: c.teams_total, confirmed: c.teams_confirmed, pending: c.teams_pending })}
                 {c.slips_waiting > 0 && <> · <b>{t('slipsWaiting', { count: c.slips_waiting })}</b></>}
                 {c.rejected_waiting > 0 && <> · <b>{t('owing', { count: c.rejected_waiting })}</b></>}</p>}
             </li>
           })}</ul>}
-        <Pagination basePath="/admin/tournaments" page={page} hasNext={tournamentRows.length > PAGE_SIZE} params={{ ...keep, page: '' }} />
+        <Pagination basePath="/admin/tournaments" page={page} hasNext={tournamentRows.length > PAGE_SIZE} params={{ no_slip: searchParams.no_slip ?? '', waiting: searchParams.waiting ?? '', rejected: searchParams.rejected ?? '', status: filter === 'all' ? '' : filter }} />
       </section>
     </main>
   )

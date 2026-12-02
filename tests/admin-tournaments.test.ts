@@ -2,20 +2,25 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import th from '@/messages/th.json'
 import en from '@/messages/en.json'
-import { owingSlip, tournamentFilter, waitedDays } from '@/lib/admin-tournaments'
+import { LATE_DAYS, STUCK_KINDS, cursorOf, parseCursor, tournamentFilter, waitedDays } from '@/lib/admin-tournaments'
 
-// /admin/tournaments (owner, 2 Dec 2026, part 3: "ภาพรวมทัวร์นาเมนต์และสลิป"): the slips that have
-// waited longest for an organizer, the rejected slips no one has sent again, and every tournament a
-// page at a time with its teams and slips counted (admin_tournament_counts, sql/116).
+// /admin/tournaments (owner, 2 Dec 2026, part 3: "ทีมที่รอสลิปนานเกิน X วัน สลิปที่ถูกปฏิเสธ เพื่อช่วย
+// ผู้จัดที่ติดขัด"). Review of the first version: a team that never sent a slip was missing, and the
+// rejected list was filtered after paging. The three queues are now paged in the database
+// (admin_stuck_teams, sql/117) and the tournaments counted in one call (admin_tournament_counts).
 
-describe('which rejected slips still need a new one', () => {
-  const rejected = (team: string, teamStatus = 'pending') => ({ id: `p-${team}`, team_id: team, teamStatus })
-  it('keeps a pending team with no open slip, drops one that sent a new slip or is no longer pending', () => {
-    const open = new Set(['t2'])
-    expect(owingSlip([rejected('t1'), rejected('t2'), rejected('t3', 'confirmed')], open).map(row => row.team_id)).toEqual(['t1'])
+describe('the queues', () => {
+  it('are registered-with-no-slip, waiting-for-the-organizer and rejected-not-resent', () => {
+    expect(STUCK_KINDS).toEqual(['no_slip', 'waiting', 'rejected'])
   })
-  it('shows a team once when it has two rejected slips', () => {
-    expect(owingSlip([rejected('t1'), { id: 'p-older', team_id: 't1', teamStatus: 'pending' }], new Set()).map(row => row.id)).toEqual(['p-t1'])
+  it('page on (since, team id), and a broken cursor is the first page', () => {
+    const row = { since: '2026-11-30T03:00:00+00:00', team_id: '00000000-0000-4000-8000-000000000201' }
+    expect(parseCursor(cursorOf(row))).toEqual({ at: '2026-11-30T03:00:00.000Z', id: row.team_id })
+    for (const raw of [undefined, '', 'x~y', '2026-11-30~not-a-uuid', 'nonsense~00000000-0000-4000-8000-000000000201']) expect(parseCursor(raw)).toBeNull()
+  })
+  it('mark a row late after LATE_DAYS', () => {
+    expect(LATE_DAYS).toBe(3)
+    expect(waitedDays('2026-11-29T00:00:00Z', new Date('2026-12-02T12:00:00Z'))).toBe(3)
   })
 })
 
@@ -28,26 +33,21 @@ describe('the tournament filter', () => {
   })
 })
 
-describe('how long a slip has waited', () => {
-  it('counts whole days', () => {
-    expect(waitedDays('2026-11-30T00:00:00Z', new Date('2026-12-02T12:00:00Z'))).toBe(2)
-  })
-})
-
 describe('the page', () => {
   const page = readFileSync('app/admin/tournaments/page.tsx', 'utf8')
-  it('counts a page of tournaments in one call, not one per tournament', () => {
+  it('reads each queue from the database, paged there, and counts a page of tournaments in one call', () => {
+    expect(page).toContain("rpc('admin_stuck_teams'")
     expect(page).toContain("rpc('admin_tournament_counts'")
+    expect(page).not.toMatch(/from\('payments'\)/)
   })
-  it('reads the slip queues oldest first and every list one page at a time', () => {
-    expect(page).toMatch(/eq\('status', 'pending'\)[\s\S]*order\('created_at', \{ ascending: true \}\)/)
-    expect(page.match(/<Pagination /g)?.length).toBe(3)
+  it('orders tournaments the way the (start_date, id) index reads backwards', () => {
+    expect(page).toContain(".order('start_date', { ascending: false, nullsFirst: true }).order('id', { ascending: false })")
   })
   it('is in the admin menu and linked from the Command Center', () => {
     expect(readFileSync('app/admin/_components/AdminNavigation.tsx', 'utf8')).toContain("href: '/admin/tournaments'")
     expect(readFileSync('app/admin/operations/page.tsx', 'utf8')).toContain('href="/admin/tournaments"')
   })
-  it.each(['title', 'waitingTitle', 'rejectedTitle', 'allTitle', 'countsNotReady'])('%s has Thai and English text', key => {
+  it.each(['title', 'noSlipTitle', 'waitingTitle', 'rejectedTitle', 'allTitle', 'countsNotReady', 'queuesNotReady', 'late'])('%s has Thai and English text', key => {
     expect((th.adminTournaments as unknown as Record<string, string>)[key]).toBeTruthy()
     expect((en.adminTournaments as unknown as Record<string, string>)[key]).toBeTruthy()
   })

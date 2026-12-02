@@ -29,3 +29,6 @@
 .ao-search button { background: #0B1220; border: 0; border-radius: 10px; color: #fff; cursor: pointer; font: inherit; font-weight: 800; min-height: 44px; padding: 0 18px; }
 .ao-search a { color: #0F7A3F; font-weight: 700; }
 .ao-copy { background: #F3F6F9; border: 1px solid #E2E8F0; border-radius: 8px; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 700; min-height: 32px; padding: 0 10px; }
+/* /admin/tournaments: page links and the status filter (sql/117). */
+.ao-page-link { align-items: center; border: 1.5px solid #E2E8F0; border-radius: 10px; color: #0B1220; display: inline-flex; font-weight: 800; min-height: 44px; padding: 0 16px; text-decoration: none; }
+.ao-page-link.is-on { background: #16E06E; border-color: #16E06E; }
