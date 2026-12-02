@@ -758,7 +758,10 @@
     "cannotReturnToDraft": "An opened tournament cannot go back to draft",
     "reasonRequired": "Please give a reason of at least 3 characters",
     "draftNotPublic": "A draft cannot publish its fixtures; open it first",
-    "runNotFound": "That run was not found; it may already be removed"
+    "runNotFound": "That run was not found; it may already be removed",
+    "deletionNotFound": "This deletion request was not found. It may be closed already or the account removed.",
+    "deletionAlreadyCompleted": "This request is already closed.",
+    "deletionDataNotErased": "Cannot close yet: this account still has athlete data. Ask the owner to delete their data again from /profile, or check first."
   },
   "impact": {
     "back": "Home",
@@ -3420,5 +3423,27 @@
     "open": "See progress",
     "notReady": "This part is not available yet.",
     "totalsTitle": "All training so far"
+  },
+  "adminDeletions": {
+    "eyebrow": "PDPA · deletion requests",
+    "title": "Data and account deletion requests",
+    "intro": "When someone deletes their data from /profile, the athlete data is erased at once and a request comes here for an admin to remove the sign-in account, which the app cannot do itself (it holds no service role key).",
+    "step1": "Press \"Close request\" first. It checks the athlete data is gone and records the close in the Audit Trail.",
+    "step2": "Then open Supabase › Authentication › Users, search the account id, and press Delete user.",
+    "step3": "Once the account is removed the row leaves this page by itself; the Audit Trail entry stays as the record.",
+    "notReady": "This page needs sql/111 first.",
+    "openTitle": "Waiting to be closed (oldest first)",
+    "openEmpty": "No requests are waiting.",
+    "closedTitle": "Closed, account still to remove in Supabase",
+    "closedIntro": "These requests are closed but the sign-in account still exists.",
+    "closedEmpty": "No accounts waiting to be removed.",
+    "noEmail": "(no email)",
+    "waited": "waited {count, plural, one {# day} other {# days}}",
+    "requested": "Requested",
+    "closed": "closed",
+    "accountId": "Account id",
+    "close": "Close request (data erased)",
+    "closing": "Closing…",
+    "removeHint": "Remove this account in Supabase › Authentication › Users with the account id above."
   }
 }
