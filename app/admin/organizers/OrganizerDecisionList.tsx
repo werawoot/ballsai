@@ -9,7 +9,8 @@ export type OrganizerItem = { userId: string; name: string; email: string; orgNa
 
 // Approve, decline (with a reason) or revoke (with a reason). The database decides who may
 // and refuses a second decision; this only sends the choice and shows the answer.
-export default function OrganizerDecisionList({ requests = [], organizers = [] }: { requests?: RequestItem[]; organizers?: OrganizerItem[] }) {
+// onChanged: a page that holds its own list (/admin/users) reloads it; otherwise the route refreshes.
+export default function OrganizerDecisionList({ requests = [], organizers = [], onChanged }: { requests?: RequestItem[]; organizers?: OrganizerItem[]; onChanged?: () => void }) {
   const t = useTranslations('adminOrganizers')
   const apiErrors = useTranslations('apiErrors')
   const router = useRouter()
@@ -34,7 +35,8 @@ export default function OrganizerDecisionList({ requests = [], organizers = [] }
       setMessages(current => ({ ...current, [key]: data?.code && apiErrors.has(data.code as never) ? apiErrors(data.code as never) : (data?.error ?? apiErrors('requestInvalid')) }))
       return
     }
-    router.refresh()
+    if (onChanged) onChanged()
+    else router.refresh()
   }
   const reasonOk = (key: string) => (reasons[key] ?? '').trim().length >= 3
   const reasonField = (key: string, label: string) => <>
