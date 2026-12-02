@@ -14,6 +14,7 @@ import {
   Medal,
   ShieldCheck,
   Trophy,
+  UserSearch,
   UserX,
   UsersRound,
 } from 'lucide-react'
@@ -29,6 +30,7 @@ const primary: NavItem[] = [
   { href: '/admin/operations', label: 'Command Center', detail: 'คิวงานและความพร้อม', icon: <LayoutDashboard size={18} /> },
   { href: '/admin', label: 'Athletes & Ranking', detail: 'Card และ Power Rating', icon: <Medal size={18} /> },
   { href: '/admin/trust', label: 'Trust & Integrity', detail: 'หลักฐานและข้อโต้แย้ง', icon: <ShieldCheck size={18} /> },
+  { href: '/admin/users', label: 'Users & Roles', detail: 'ค้นหาบัญชีและบทบาท', icon: <UserSearch size={18} /> },
   { href: '/admin/organizers', label: 'Organizers', detail: 'คำขอเป็นผู้จัด', icon: <ClipboardList size={18} /> },
   { href: '/admin/deletions', label: 'PDPA Deletions', detail: 'คำขอลบข้อมูลและบัญชี', icon: <UserX size={18} /> },
   { href: '/admin/moderation', label: 'Moderation', detail: 'รายงาน Highlight', icon: <Gavel size={18} /> },

@@ -3453,5 +3453,46 @@
     "closedAgo": "closed {count, plural, one {# day} other {# days}} ago",
     "copy": "Copy",
     "copied": "Copied"
+  },
+  "adminUsers": {
+    "eyebrow": "Accounts and roles",
+    "title": "Find an account",
+    "intro": "Find an account by its full email or the start of a name. Emails show partly hidden and every search is written to the Audit Trail. This page sets no role: an organizer asks at /organizer-request and an admin decides on the Organizers page.",
+    "searchLabel": "Full email, or the start of a name (2 characters or more)",
+    "search": "Search",
+    "searchClear": "Clear search",
+    "searchHint": "Type the whole email address; a name matches the start of the account name or the athlete name.",
+    "searchInvalid": "Type the whole email address, or at least 2 characters of a name (60 at most).",
+    "adminRequired": "Admins only.",
+    "notReady": "This page needs sql/113 first.",
+    "failed": "The search did not work. Try again.",
+    "results": "Results",
+    "empty": "No account found.",
+    "noName": "(no name)",
+    "noEmail": "(no email)",
+    "role": "Role",
+    "joined": "joined",
+    "roles": {
+      "user": "User",
+      "organizer": "Organizer",
+      "admin": "Admin"
+    },
+    "athletePublic": "Athlete profile (public)",
+    "athletePrivate": "Athlete profile (private)",
+    "noAthlete": "No athlete profile",
+    "organizerRequest": "Organizer request",
+    "requestStatus": {
+      "pending": "waiting",
+      "approved": "approved",
+      "declined": "declined",
+      "revoked": "revoked"
+    },
+    "decideRequest": "Decide the request",
+    "deletionOpen": "An open deletion request since {date}.",
+    "openDeletions": "Go to the deletion queue",
+    "accountId": "Account id",
+    "next": "Next page",
+    "organizersTitle": "Revoke organizer access",
+    "revokeHint": "Revoke with a reason: their open tournaments close and they are notified."
   }
 }
