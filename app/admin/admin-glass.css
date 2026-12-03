@@ -1,0 +1,94 @@
+/* The admin area on the light glass design (ADR-014; owner, 3 Dec 2026: "ย้าย admin เป็นธีมใหม่").
+   Round A: the shell (the blurred grass behind every admin page, the menu as white glass) and the
+   pages built on classes: Organizers, PDPA Deletions, Users & Roles, Tournaments & Slips (.ao-) and
+   the Audit Trail (.audit-). The pages that still carry their colours inline move in later rounds.
+   Every rule is scoped to the opted-in shell (`.admin-shell.gl`). */
+
+/* The font and text colour go only on the menu and the moved pages: the pages still to move keep
+   their own (review, 3 Dec 2026; ADR-014: no restyling a page as a side effect). */
+.admin-shell.gl .admin-nav, .admin-shell.gl .ao-page, .admin-shell.gl .audit-page, .admin-shell.gl .admin-state { color: var(--gl-text); font-family: var(--gl-font); }
+
+/* The menu: white glass, navy words, green for the page you are on. */
+.admin-shell.gl .admin-nav { -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); background: rgba(255,255,255,.82); border-right: 1px solid rgba(255,255,255,.7); box-shadow: 8px 0 32px rgba(11,18,32,.08); color: var(--gl-text); }
+.admin-shell.gl .admin-nav-brand { color: var(--gl-navy); }
+.admin-shell.gl .admin-nav-brand-mark { background: var(--gl-green); border-radius: 9px; box-shadow: none; color: var(--gl-navy); transform: none; }
+.admin-shell.gl .admin-nav-brand-mark svg { transform: none; }
+.admin-shell.gl .admin-nav-brand b { font-family: var(--gl-font); font-weight: 700; letter-spacing: 0; }
+.admin-shell.gl .admin-nav-brand small { color: var(--gl-green-ink); font-family: var(--gl-font); letter-spacing: .5px; }
+.admin-shell.gl .admin-nav-status { background: var(--gl-green-surface); border-color: rgba(22,224,110,.35); }
+.admin-shell.gl .admin-nav-status i { background: var(--gl-green); box-shadow: 0 0 0 4px rgba(22,224,110,.18); }
+.admin-shell.gl .admin-nav-status span { color: #334155; font-family: var(--gl-font); letter-spacing: .3px; }
+.admin-shell.gl .admin-nav-status b { color: var(--gl-green-ink); }
+.admin-shell.gl .admin-nav-groups p { color: #475569; font-family: var(--gl-font); letter-spacing: .5px; }
+.admin-shell.gl .admin-nav-link { color: #334155; }
+.admin-shell.gl .admin-nav-link:hover { background: rgba(11,18,32,.05); color: var(--gl-navy); }
+.admin-shell.gl .admin-nav-link-active { background: var(--gl-green); border-color: var(--gl-green); box-shadow: 0 8px 22px rgba(22,224,110,.3); color: var(--gl-navy); }
+.admin-shell.gl .admin-nav-icon { color: var(--gl-navy); }
+.admin-shell.gl .admin-nav-copy small { color: #475569; }
+.admin-shell.gl .admin-nav-link-active .admin-nav-copy small { color: var(--gl-navy); }
+.admin-shell.gl .admin-nav-chevron { color: #94A3B8; }
+.admin-shell.gl .admin-nav-link-active .admin-nav-chevron { color: var(--gl-navy); }
+.admin-shell.gl .admin-nav-public { border-top-color: rgba(11,18,32,.1); color: #334155; }
+.admin-shell.gl .admin-nav-public:hover { color: var(--gl-green-ink); }
+.admin-shell.gl .admin-nav-link:focus-visible, .admin-shell.gl .admin-nav-public:focus-visible, .admin-shell.gl .admin-nav-brand:focus-visible { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
+@media (max-width: 840px) {
+  .admin-shell.gl .admin-nav { border-right: 0; border-top: 1px solid rgba(11,18,32,.08); box-shadow: 0 -8px 24px rgba(11,18,32,.08); }
+}
+
+/* Organizers, PDPA Deletions, Users & Roles, Tournaments & Slips: frosted cards over the grass. */
+.admin-shell.gl .ao-page { color: var(--gl-text); }
+.admin-shell.gl .ao-head h1, .admin-shell.gl .ao-section h2 { color: var(--gl-navy); font-family: var(--gl-font); font-weight: 700; }
+.admin-shell.gl .ao-head p, .admin-shell.gl .ao-muted { color: #334155; }
+.admin-shell.gl .ao-eyebrow { color: var(--gl-green-ink-on-tint) !important; }
+.admin-shell.gl .ao-item { background: var(--gl-card-bg-solid); border: 1px solid var(--gl-card-border); border-radius: 18px; box-shadow: 0 10px 26px rgba(11,18,32,.08); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .admin-shell.gl .ao-item { -webkit-backdrop-filter: blur(var(--gl-card-blur)) saturate(1.4); backdrop-filter: blur(var(--gl-card-blur)) saturate(1.4); background: var(--gl-card-bg); }
+}
+.admin-shell.gl .ao-item a { color: var(--gl-green-ink); }
+.admin-shell.gl .ao-note { background: rgba(255,255,255,.72); }
+.admin-shell.gl .ao-alert { background: #FEF3C7; color: #8A5A00; }
+.admin-shell.gl .ao-error { color: #B91C1C; }
+.admin-shell.gl .ao-actions button, .admin-shell.gl .ao-search button, .admin-shell.gl .ao-page-link { border-radius: 999px; font-family: var(--gl-font); }
+.admin-shell.gl .ao-approve { background: var(--gl-green); box-shadow: 0 8px 22px rgba(22,224,110,.3); color: var(--gl-navy); }
+.admin-shell.gl .ao-decline { background: #B91C1C; }
+.admin-shell.gl .ao-search button { background: var(--gl-navy); }
+.admin-shell.gl .ao-search input, .admin-shell.gl .ao-item input { background: rgba(255,255,255,.92); border-color: var(--gl-line); border-radius: 12px; }
+.admin-shell.gl .ao-search a { color: var(--gl-green-ink-on-tint); }
+.admin-shell.gl .ao-page-link { background: rgba(255,255,255,.88); border-color: var(--gl-line); }
+.admin-shell.gl .ao-page-link.is-on { background: var(--gl-green); border-color: var(--gl-green); box-shadow: 0 8px 22px rgba(22,224,110,.3); }
+.admin-shell.gl .ao-copy { background: rgba(255,255,255,.92); border-color: var(--gl-line); border-radius: 999px; }
+.admin-shell.gl .ao-page button:focus-visible, .admin-shell.gl .ao-page a:focus-visible, .admin-shell.gl .ao-page input:focus-visible { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
+
+/* The Audit Trail: a navy head over the grass instead of the dark red one, green for the record. */
+.admin-shell.gl .audit-page { background: transparent; color: var(--gl-text); }
+.admin-shell.gl .audit-topbar { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); background: rgba(11,18,32,.82); }
+.admin-shell.gl .audit-topbar span { color: var(--gl-green); font-family: var(--gl-font); }
+.admin-shell.gl .audit-hero { background: linear-gradient(118deg, rgba(11,18,32,.92), rgba(11,18,32,.74) 60%, rgba(15,122,63,.72)); }
+.admin-shell.gl .audit-hero:after { display: none; }
+.admin-shell.gl .audit-hero p, .admin-shell.gl .audit-hero h1 em { color: var(--gl-green); }
+.admin-shell.gl .audit-hero p { font-family: var(--gl-font); }
+.admin-shell.gl .audit-hero h1 { font-family: var(--gl-font); font-weight: 700; letter-spacing: 0; line-height: 1.05; }
+.admin-shell.gl .audit-hero > svg { color: rgba(22,224,110,.3); }
+.admin-shell.gl .audit-hero span { color: rgba(255,255,255,.88); }
+.admin-shell.gl .audit-filters, .admin-shell.gl .audit-card, .admin-shell.gl .audit-empty { background: var(--gl-card-bg-solid); border-color: var(--gl-card-border); box-shadow: 0 10px 26px rgba(11,18,32,.08); }
+.admin-shell.gl .audit-filters button { background: var(--gl-green); border-radius: 999px; color: var(--gl-navy); }
+.admin-shell.gl .audit-filters > span, .admin-shell.gl .audit-filters > a { color: #334155; }
+.admin-shell.gl .audit-card { border-left-color: var(--gl-green); }
+.admin-shell.gl .audit-card-head > div > span { color: var(--gl-green-ink); font-family: var(--gl-font); }
+.admin-shell.gl .audit-card-head small, .admin-shell.gl .audit-card time, .admin-shell.gl .audit-actor, .admin-shell.gl .audit-empty { color: #475569; }
+.admin-shell.gl .audit-dot { background: var(--gl-navy); border-color: #CFE8D2; color: var(--gl-green); }
+.admin-shell.gl .audit-timeline > article:not(:last-child):before { background: rgba(11,18,32,.18); }
+.admin-shell.gl .audit-more { background: var(--gl-navy); border-radius: 999px; }
+.admin-shell.gl .audit-footnote { color: #334155; }
+.admin-shell.gl .audit-filters select { background: rgba(255,255,255,.92); }
+.admin-shell.gl .audit-filters button:focus-visible, .admin-shell.gl .audit-more:focus-visible, .admin-shell.gl .audit-topbar a:focus-visible { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
+
+/* The loading and error screens every admin page shares (error.tsx, loading.tsx). */
+.admin-shell.gl .admin-state { align-items: center; display: flex; justify-content: center; min-height: 100vh; padding: 24px; }
+.admin-shell.gl .admin-state-card { background: var(--gl-card-bg-solid); border: 1px solid var(--gl-card-border); border-radius: 20px; box-shadow: 0 18px 50px rgba(11,18,32,.12); max-width: 440px; padding: 25px; }
+.admin-shell.gl .admin-state-card h1 { color: var(--gl-navy); font-size: 24px; font-weight: 700; margin: 8px 0; }
+.admin-shell.gl .admin-state-card p { color: #334155; font-size: 14px; line-height: 1.6; margin: 0; }
+.admin-shell.gl .admin-state-card .admin-state-eyebrow { color: var(--gl-green-ink); font-size: 12px; font-weight: 700; letter-spacing: .5px; }
+.admin-shell.gl .admin-state-card button { background: var(--gl-green); border: 0; border-radius: 999px; box-shadow: 0 8px 22px rgba(22,224,110,.3); color: var(--gl-navy); cursor: pointer; font: 700 15px var(--gl-font); margin-top: 18px; min-height: 44px; padding: 0 20px; }
+.admin-shell.gl .admin-state-card button:focus-visible { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
+.admin-shell.gl .admin-state-loading { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); background: rgba(255,255,255,.86); border-bottom: 3px solid var(--gl-green); border-radius: 14px; color: var(--gl-navy); font-weight: 700; padding: 12px 18px; }
