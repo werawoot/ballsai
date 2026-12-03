@@ -37,20 +37,19 @@ export default function HallAwardForm({ players }: { players: Player[] }) {
     setCitation(''); router.refresh()
   }
 
-  const input = { width: '100%', border: '1px solid #ded8cd', background: '#fff', padding: '10px 11px', fontSize: 13, fontFamily: 'var(--font-sarabun)' } as const
-  return <section style={{ background: 'white', border: '1px solid #ded8cd', maxWidth: 680, padding: 20 }}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#c91c24', fontFamily: 'var(--font-oswald)', fontSize: 18, fontWeight: 800 }}><Award size={20} /> ประกาศ Hall of Fame</div>
-    <p style={{ color: '#777', fontSize: 12, lineHeight: 1.55, margin: '7px 0 18px' }}>รายการนี้เป็นเกียรติยศถาวร ไม่เปลี่ยนตาม Live Ranking</p>
-    <div style={{ display: 'grid', gap: 12 }}>
-      <select value={playerId} onChange={event => setPlayerId(event.target.value)} style={input}><option value="">เลือกนักกีฬาจาก Ranking</option>{players.map(item => <option key={item.id} value={item.id}>{item.player_name} · {item.team} · {item.province}</option>)}</select>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
-        <select value={category} onChange={event => setCategory(event.target.value)} style={input}>{[['champion','CHAMPION'],['mvp','MVP'],['golden_boot','GOLDEN BOOT'],['province_leader','PROVINCE LEADER'],['rising_star','RISING STAR'],['fair_play','FAIR PLAY']].map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select>
-        <select value={ageGroup} onChange={event => setAgeGroup(event.target.value)} style={input}>{['U12','U15','U18','OPEN'].map(item => <option key={item}>{item}</option>)}</select>
-        <input value={season} onChange={event => setSeason(event.target.value.slice(0, 12))} placeholder="Season" style={input} />
+  return <section className="ag-panel ag-section ag-hall">
+    <h2><Award aria-hidden size={20} className="ag-ok" /> ประกาศ Hall of Fame</h2>
+    <p>รายการนี้เป็นเกียรติยศถาวร ไม่เปลี่ยนตาม Live Ranking</p>
+    <div className="ag-form">
+      <select aria-label="นักกีฬา" value={playerId} onChange={event => setPlayerId(event.target.value)}><option value="">เลือกนักกีฬาจาก Ranking</option>{players.map(item => <option key={item.id} value={item.id}>{item.player_name} · {item.team} · {item.province}</option>)}</select>
+      <div className="ag-form-row">
+        <select aria-label="ประเภทรางวัล" value={category} onChange={event => setCategory(event.target.value)}>{[['champion','CHAMPION'],['mvp','MVP'],['golden_boot','GOLDEN BOOT'],['province_leader','PROVINCE LEADER'],['rising_star','RISING STAR'],['fair_play','FAIR PLAY']].map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select>
+        <select aria-label="รุ่นอายุ" value={ageGroup} onChange={event => setAgeGroup(event.target.value)}>{['U12','U15','U18','OPEN'].map(item => <option key={item}>{item}</option>)}</select>
+        <input aria-label="Season" value={season} onChange={event => setSeason(event.target.value.slice(0, 12))} placeholder="Season" />
       </div>
-      <textarea value={citation} onChange={event => setCitation(event.target.value.slice(0, 280))} rows={4} placeholder="คำเชิดชูผลงาน เช่น MVP จากฟอร์มที่โดดเด่นตลอดการแข่งขัน" style={{ ...input, resize: 'vertical' }} />
+      <textarea aria-label="คำเชิดชูผลงาน" value={citation} onChange={event => setCitation(event.target.value.slice(0, 280))} rows={4} placeholder="คำเชิดชูผลงาน เช่น MVP จากฟอร์มที่โดดเด่นตลอดการแข่งขัน" />
     </div>
-    {message && <p style={{ color: message.startsWith('ประกาศ') ? '#15803d' : '#c91c24', fontSize: 12, fontWeight: 700, marginTop: 12 }}>{message}</p>}
-    <button type="button" disabled={loading} onClick={publish} style={{ alignItems: 'center', background: loading ? '#aaa' : '#c91c24', border: 0, color: 'white', cursor: loading ? 'wait' : 'pointer', display: 'flex', fontFamily: 'var(--font-oswald)', fontSize: 13, fontWeight: 800, gap: 7, justifyContent: 'center', marginTop: 16, minHeight: 44, width: '100%' }}><Save size={17} />{loading ? 'กำลังประกาศ…' : 'ประกาศสู่ HALL OF FAME'}</button>
+    <div role="status">{message && <p className={`ag-msg ${message.startsWith('ประกาศ') ? 'is-ok' : 'is-error'}`}>{message}</p>}</div>
+    <button type="button" disabled={loading} onClick={publish} className="ag-btn is-primary is-wide"><Save size={17} />{loading ? 'กำลังประกาศ…' : 'ประกาศสู่ HALL OF FAME'}</button>
   </section>
 }
