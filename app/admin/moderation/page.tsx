@@ -1,4 +1,3 @@
-import BrandMark from '@/components/BrandMark'
 import Link from 'next/link'
 import { ArrowLeft, ChevronRight, ShieldAlert } from 'lucide-react'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
@@ -89,59 +88,37 @@ export default async function HighlightModerationPage(props: { searchParams?: Pr
   const nextCursor = hasMore ? cursorRows.at(-1)?.created_at : null
 
   return (
-    <main style={{ background: '#f8f8f8', minHeight: '100vh', paddingBottom: 40 }}>
-      <header style={{ position: 'sticky', top: 0, zIndex: 100, display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 16px', height: 54, background: '#CC0001', boxShadow: '0 2px 12px rgba(204,0,1,0.3)' }}>
-        <Link href="/" style={{ fontFamily: 'var(--font-oswald)', fontSize: 24, fontWeight: 800, letterSpacing: 2, color: 'white', display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}>
-          <BrandMark size={24} /> DOENSAI.com
-        </Link>
-        <Link href="/admin" style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'rgba(255,255,255,0.8)', fontSize: 13, fontWeight: 600, textDecoration: 'none' }}>
-          <ArrowLeft size={16} /> กลับ
-        </Link>
-      </header>
-
-      <div style={{ background: '#CC0001', padding: '20px 16px 36px', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'repeating-linear-gradient(-45deg,transparent,transparent 20px,rgba(255,255,255,0.03) 20px,rgba(255,255,255,0.03) 21px)' }} />
-        <div style={{ position: 'relative' }}>
-          <h1 style={{ fontFamily: 'var(--font-oswald)', fontSize: 'clamp(28px,8vw,48px)', fontWeight: 700, color: 'white', lineHeight: 0.9, textTransform: 'uppercase' }}>
-            HIGHLIGHT<br />
-            <span style={{ WebkitTextStroke: '2px rgba(255,255,255,0.4)', color: 'transparent' }}>MODERATION</span>
-          </h1>
-          <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: 13, marginTop: 10 }}>ตรวจเนื้อหาที่ถูกรายงาน · ซ่อนได้ทันทีและกู้คืนได้</p>
+    <main className="ag-page is-narrow">
+      <div className="ag-topbar"><Link href="/admin"><ArrowLeft size={16} /> กลับ</Link></div>
+      <section className="ag-hero">
+        <div>
+          <h1>HIGHLIGHT<br /><em>MODERATION</em></h1>
+          <p>ตรวจเนื้อหาที่ถูกรายงาน · ซ่อนได้ทันทีและกู้คืนได้</p>
         </div>
-      </div>
+      </section>
 
-      <svg viewBox="0 0 375 28" preserveAspectRatio="none" style={{ display: 'block', width: '100%', height: 28, marginTop: -1 }}>
-        <path d="M0,0 C100,28 275,0 375,20 L375,0 Z" fill="#CC0001" />
-      </svg>
+      {setupNeeded && (
+        <div className="ag-alert">
+          <div>ยังอ่านคิวรายงานไม่ได้ — กรุณา apply <code>sql/highlight-moderation-v1.sql</code> ใน Supabase project ที่ถูกต้องก่อน</div>
+        </div>
+      )}
 
-      <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
-        {setupNeeded && (
-          <div style={{ background: '#fef9c3', color: '#854d0e', borderRadius: 12, padding: '12px 14px', fontSize: 12, fontWeight: 700, lineHeight: 1.7 }}>
-            ยังอ่านคิวรายงานไม่ได้ — กรุณา apply <code>sql/highlight-moderation-v1.sql</code> ใน Supabase project ที่ถูกต้องก่อน
-          </div>
-        )}
+      <nav aria-label="ตัวกรองคิว Moderation" className="ag-tabs">
+        <Link href="/admin/moderation?queue=reported" aria-current={queueMode === 'reported' ? 'page' : undefined}>รายงานรอตรวจ</Link>
+        <Link href="/admin/moderation?queue=hidden" aria-current={queueMode === 'hidden' ? 'page' : undefined}>เนื้อหาที่ซ่อน</Link>
+      </nav>
 
-        <nav aria-label="ตัวกรองคิว Moderation" style={{ background: '#111827', borderRadius: 12, display: 'grid', gap: 5, gridTemplateColumns: '1fr 1fr', padding: 5 }}>
-          <Link href="/admin/moderation?queue=reported" style={{ background: queueMode === 'reported' ? '#cc0001' : 'transparent', borderRadius: 8, color: 'white', fontSize: 12, fontWeight: 800, padding: 9, textAlign: 'center', textDecoration: 'none' }}>รายงานรอตรวจ</Link>
-          <Link href="/admin/moderation?queue=hidden" style={{ background: queueMode === 'hidden' ? '#cc0001' : 'transparent', borderRadius: 8, color: 'white', fontSize: 12, fontWeight: 800, padding: 9, textAlign: 'center', textDecoration: 'none' }}>เนื้อหาที่ซ่อน</Link>
-        </nav>
+      {queueMode === 'reported' && <section className="ag-panel ag-section">
+        <h2><ShieldAlert aria-hidden size={17} className="ag-warn" /> รอตรวจ ({queue.length})</h2>
+        <HighlightModerationList items={queue} emptyText="ไม่มีเนื้อหาที่ถูกรายงานรอตรวจ" />
+      </section>}
 
-        {queueMode === 'reported' && <div style={{ background: 'white', borderRadius: 14, border: '1.5px solid #e5e5e5', padding: 16, boxShadow: '0 1px 4px rgba(0,0,0,0.04)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontFamily: 'var(--font-oswald)', fontSize: 15, fontWeight: 700, color: '#CC0001', textTransform: 'uppercase', marginBottom: 12 }}>
-            <ShieldAlert size={17} /> รอตรวจ ({queue.length})
-          </div>
-          <HighlightModerationList items={queue} emptyText="ไม่มีเนื้อหาที่ถูกรายงานรอตรวจ" />
-        </div>}
+      {queueMode === 'hidden' && <section className="ag-panel ag-section">
+        <h2>ซ่อนอยู่ ({hiddenItems.length})</h2>
+        <HighlightModerationList items={hiddenItems} emptyText="ยังไม่มีเนื้อหาที่ถูกซ่อน" />
+      </section>}
 
-        {queueMode === 'hidden' && <div style={{ background: 'white', borderRadius: 14, border: '1.5px solid #e5e5e5', padding: 16, boxShadow: '0 1px 4px rgba(0,0,0,0.04)' }}>
-          <div style={{ fontFamily: 'var(--font-oswald)', fontSize: 15, fontWeight: 700, color: '#111', textTransform: 'uppercase', marginBottom: 12 }}>
-            ซ่อนอยู่ ({hiddenItems.length})
-          </div>
-          <HighlightModerationList items={hiddenItems} emptyText="ยังไม่มีเนื้อหาที่ถูกซ่อน" />
-        </div>}
-
-        {nextCursor && <Link href={`/admin/moderation?queue=${queueMode}&before=${encodeURIComponent(nextCursor)}`} style={{ alignItems: 'center', alignSelf: 'center', background: '#111827', borderRadius: 9, color: 'white', display: 'inline-flex', fontSize: 12, fontWeight: 800, gap: 6, padding: '10px 14px', textDecoration: 'none' }}>ดูรายการถัดไป <ChevronRight size={15} /></Link>}
-      </div>
+      {nextCursor && <div className="ag-center"><Link href={`/admin/moderation?queue=${queueMode}&before=${encodeURIComponent(nextCursor)}`} className="ag-more">ดูรายการถัดไป <ChevronRight size={15} /></Link></div>}
     </main>
   )
 }

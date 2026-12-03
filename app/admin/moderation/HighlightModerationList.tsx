@@ -43,52 +43,52 @@ export default function HighlightModerationList({ items, emptyText }: { items: M
   }
 
   if (items.length === 0) {
-    return <p style={{ fontSize: 12, color: '#888', margin: 0 }}>{emptyText}</p>
+    return <p className="ag-empty">{emptyText}</p>
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <div className="ag-items">
       {message && (
-        <div style={{ background: message.kind === 'success' ? '#dcfce7' : '#fee2e2', color: message.kind === 'success' ? '#166534' : '#991b1b', borderRadius: 10, padding: '10px 12px', fontSize: 12, fontWeight: 700 }}>
+        <p role="status" className={`ag-msg ${message.kind === 'success' ? 'is-ok' : 'is-error'}`}>
           {message.text}
-        </div>
+        </p>
       )}
 
       {items.map(item => {
         const isHidden = item.moderationStatus === 'hidden'
         return (
-          <div key={item.id} style={{ border: '1.5px solid #eee', borderRadius: 12, padding: 12, background: isHidden ? '#fafafa' : 'white' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'flex-start' }}>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 13, fontWeight: 800, color: '#111' }}>{item.title}</div>
-                <div style={{ fontSize: 11, color: '#888', marginTop: 3 }}>
+          <article key={item.id} className={`ag-item${isHidden ? ' is-muted' : ''}`}>
+            <div className="ag-item-row">
+              <div className="ag-item-body">
+                <b>{item.title}</b>
+                <p>
                   {item.athleteName} · {item.mediaType === 'video' ? 'วิดีโอ' : 'รูปภาพ'} · {new Date(item.createdAt).toLocaleDateString('th-TH')}
-                </div>
+                </p>
               </div>
-              {isHidden && <span style={{ flex: '0 0 auto', background: '#f3f4f6', color: '#6b7280', borderRadius: 20, padding: '5px 11px', fontSize: 11, fontWeight: 800 }}>ซ่อนอยู่</span>}
+              {isHidden && <span className="ag-chip">ซ่อนอยู่</span>}
             </div>
 
             {item.reports.length > 0 && (
-              <ul style={{ margin: '10px 0 0', padding: '10px 0 0 18px', borderTop: '1px solid #f0f0f0', fontSize: 11, color: '#991b1b', lineHeight: 1.6 }}>
+              <ul className="ag-reports">
                 {item.reports.map(report => (
-                  <li key={report.id}>{report.reason} <span style={{ color: '#999' }}>· {new Date(report.createdAt).toLocaleDateString('th-TH')}</span></li>
+                  <li key={report.id}>{report.reason} <span>· {new Date(report.createdAt).toLocaleDateString('th-TH')}</span></li>
                 ))}
               </ul>
             )}
 
-            <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginTop: 12 }}>
-              <a href={`/api/highlights/${item.id}/media`} target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'white', color: '#111', border: '1.5px solid #e5e5e5', borderRadius: 20, padding: '6px 12px', fontSize: 11, fontWeight: 800, textDecoration: 'none' }}>
+            <div className="ag-actions">
+              <a href={`/api/highlights/${item.id}/media`} target="_blank" rel="noreferrer" className="ag-btn">
                 <ExternalLink size={13} /> เปิดดู
               </a>
-              <button onClick={() => moderate(item, isHidden ? 'unhide' : 'hide')} disabled={Boolean(busyId)} style={{ display: 'flex', alignItems: 'center', gap: 5, background: isHidden ? '#111827' : '#fff8e6', color: isHidden ? 'white' : '#854d0e', border: `1.5px solid ${isHidden ? '#111827' : '#f4d98b'}`, borderRadius: 20, padding: '6px 12px', fontSize: 11, fontWeight: 800, cursor: busyId ? 'default' : 'pointer' }}>
+              <button type="button" onClick={() => moderate(item, isHidden ? 'unhide' : 'hide')} disabled={Boolean(busyId)} className={`ag-btn ${isHidden ? 'is-dark' : 'is-warn'}`}>
                 {busyId === item.id ? <Loader2 size={13} /> : isHidden ? <Eye size={13} /> : <EyeOff size={13} />}
                 {isHidden ? 'แสดงอีกครั้ง' : 'ซ่อนทันที'}
               </button>
-              <button onClick={() => moderate(item, 'delete')} disabled={Boolean(busyId)} style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'white', color: '#CC0001', border: '1.5px solid #f2d0d0', borderRadius: 20, padding: '6px 12px', fontSize: 11, fontWeight: 800, cursor: busyId ? 'default' : 'pointer' }}>
+              <button type="button" onClick={() => moderate(item, 'delete')} disabled={Boolean(busyId)} className="ag-btn is-danger">
                 <Trash2 size={13} /> ลบถาวร
               </button>
             </div>
-          </div>
+          </article>
         )
       })}
     </div>

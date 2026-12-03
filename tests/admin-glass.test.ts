@@ -39,3 +39,26 @@ describe('admin-glass.css', () => {
     expect(css).toMatch(/\.admin-shell\.gl \.audit-hero \{[^}]*rgba\(11,18,32/)
   })
 })
+
+// Round B (owner, 3 Dec 2026: "ทำรอบ B ต่อเลยครับ"): the Command Center, Trust & Integrity, Moderation,
+// Venue Photos and Hall of Fame move from inline colours to the shared .ag- classes.
+describe('admin glass round B', () => {
+  const pages = [
+    'app/admin/operations/page.tsx', 'app/admin/trust/page.tsx', 'app/admin/moderation/page.tsx',
+    'app/admin/moderation/HighlightModerationList.tsx', 'app/admin/venue-photos/page.tsx',
+    'app/admin/venue-photos/VenuePhotoModerationList.tsx', 'app/admin/hall/page.tsx', 'app/admin/hall/HallAwardForm.tsx',
+  ]
+  it.each(pages)('%s carries no colours inline and none of the old red or gold', file => {
+    const source = read(file)
+    expect(source).not.toMatch(/#cc0001|#c91c24|#f5c518/i)
+    expect(source).not.toMatch(/style=\{\{[^}]*(color|background|border)/)
+    expect(source).toContain('className="ag-')
+  })
+  it('opens each page on the shared glass page', () => {
+    for (const file of pages.filter(file => file.endsWith('page.tsx'))) expect(read(file)).toContain('className="ag-page')
+  })
+  it('stacks the two columns on a phone', () => {
+    const css = read('app/admin/admin-glass.css')
+    expect(css).toMatch(/@media \(max-width: 840px\) \{[^@]*\.admin-shell\.gl \.ag-cols \{ grid-template-columns: 1fr; \}/)
+  })
+})
