@@ -1,8 +1,21 @@
 -- Rollback of SQL119, either project, as postgres. Puts back SQL112's complete_account_deletion_request
 -- (close the request only; the sign-in account is removed by hand). Accounts already deleted or
--- locked stay so, and their audit entries stay.
+-- locked stay so, and their audit entries stay. The indexes SQL119 added go.
 
 begin;
+
+drop index if exists public.payments_user_id_idx;
+drop index if exists public.team_members_invited_by_idx;
+drop index if exists public.coach_attestations_coach_id_idx;
+drop index if exists public.coach_verified_fields_coach_id_idx;
+drop index if exists public.match_plans_created_by_idx;
+drop index if exists public.organization_members_invited_by_idx;
+drop index if exists public.venue_photos_uploaded_by_idx;
+drop index if exists public.verification_evidence_submitted_by_idx;
+drop index if exists public.venue_booking_coordination_actor_id_idx;
+drop index if exists public.venue_booking_coordination_resolved_by_idx;
+drop index if exists public.coach_skill_assessments_coach_id_idx;
+drop index if exists public.match_result_submissions_requested_by_idx;
 
 create or replace function public.complete_account_deletion_request(p_request_id bigint)
 returns jsonb

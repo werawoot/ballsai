@@ -101,7 +101,7 @@ describe('the rpc refusals', () => {
 describe('finding the queue', () => {
   const read = (path: string) => readFileSync(path, 'utf8')
   it('is linked from the Command Center count and the admin menu', () => {
-    expect(read('app/admin/operations/page.tsx')).toContain('title="คำขอลบข้อมูล" count={n(deletions)} detail="ปิดคำขอแล้วระบบลบบัญชีให้เอง" href="/admin/deletions"')
+    expect(read('app/admin/operations/page.tsx')).toContain('title="คำขอลบข้อมูล" count={n(deletions)} detail={late ? `เกิน ${DELETION_LATE_DAYS} วัน ${late} รายการ · ปิดคำขอแล้วระบบลบบัญชีให้เอง` : "ปิดคำขอแล้วระบบลบบัญชีให้เอง"} href="/admin/deletions"')
     expect(read('app/admin/_components/AdminNavigation.tsx')).toContain("href: '/admin/deletions'")
   })
 })

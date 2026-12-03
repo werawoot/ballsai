@@ -36,6 +36,8 @@ export default function DeletionQueue({ items, kind }: { items: DeletionItem[]; 
     }
     if (data?.outcome === 'deleted') setNotice(t('doneDeleted'))
     else if (data?.outcome === 'locked') setNotice(t('doneLocked'))
+    // Before sql/119 the request closes but no account is removed; say so rather than imply it was.
+    else setNotice(t('doneNoRemoval'))
     router.refresh()
   }
 

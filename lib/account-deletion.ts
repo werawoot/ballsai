@@ -11,6 +11,11 @@ const DAY_MS = 86_400_000
 // when a request waits long). A page choice the owner can change.
 export const DELETION_LATE_DAYS = 7
 
+// The requested_at before which an open request counts as late.
+export function deletionLateSince(now: Date = new Date()): string {
+  return new Date(now.getTime() - DELETION_LATE_DAYS * DAY_MS).toISOString()
+}
+
 export function maskEmail(email: string | null | undefined): string {
   if (!email) return ''
   const at = email.lastIndexOf('@')
