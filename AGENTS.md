@@ -178,10 +178,12 @@ Known manual seams, by design for now:
   athlete list in `/dashboard/results` is the accepted roster of the chosen tournament's
   teams. The old free-text `teams.members` is cleared by sql/83 (ADR-011). A child without
   their own account is ADR-011 phase 2, not built yet.
-- Removing an auth account is a human step: the app holds no service role key on purpose,
-  so `delete_my_athlete_data()` erases the athlete's data and files a request in
-  `account_deletion_requests` for an admin to close. Do not add a service role key to the
-  app to automate this without the owner deciding it.
+- Removing an auth account: the app holds no service role key on purpose, so
+  `delete_my_athlete_data()` erases the athlete's data and files a request in
+  `account_deletion_requests` for an admin to close at `/admin/deletions`. Since sql/119 (owner,
+  3 Dec 2026, T68) closing it also removes the sign-in account in the database, or locks it and
+  strips its name and email when others' records point to it; no step by hand in Supabase. Do not
+  add a service role key to the app without the owner deciding it.
 - Only one competition window is active at a time. `lib/season.ts` is the single source:
   `ACTIVE_SPORT` and `ACTIVE_SEASON`, from `NEXT_PUBLIC_ACTIVE_SPORT` /
   `NEXT_PUBLIC_ACTIVE_SEASON`, defaulting to `football` / `2026`. Never write those
