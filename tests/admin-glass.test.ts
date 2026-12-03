@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 // The admin area on the light glass design (ADR-014; owner, 3 Dec 2026: "ย้าย admin เป็นธีมใหม่").
@@ -71,5 +71,34 @@ describe('admin glass round B', () => {
   it('stacks the two columns on a phone', () => {
     const css = read('app/admin/admin-glass.css')
     expect(css).toMatch(/@media \(max-width: 840px\) \{[^@]*\.admin-shell\.gl \.ag-cols \{ grid-template-columns: 1fr; \}/)
+  })
+})
+
+// Round C (owner, 3 Dec 2026: "ทำรอบ C ต่อเลยครับ"): Athletes & Ranking, Ranking Setup, Infrastructure and
+// the edit and delete player controls. With it, no admin page keeps the old red.
+describe('admin glass round C', () => {
+  const files = ['app/admin/page.tsx', 'app/admin/create/page.tsx', 'app/admin/infrastructure/page.tsx', 'app/admin/EditPlayerButton.tsx', 'app/admin/DeletePlayerButton.tsx']
+  it.each(files)('%s carries no colours inline and none of the old red or gold', file => {
+    const source = read(file)
+    expect(source).not.toMatch(/#cc0001|#a40000|#f5c518|font-oswald/i)
+    expect(source).not.toMatch(/style=\{\{/)
+    expect(source).toContain('className="ag-')
+  })
+  it('opens the edit sheet above the admin menu bar on a phone, as a labelled dialog', () => {
+    const css = read('app/admin/admin-glass.css')
+    const sheet = Number(css.match(/\.ag-sheet-backdrop \{[^}]*z-index: (\d+)/)?.[1])
+    const menu = Number(read('app/admin/admin.css').match(/\.admin-nav \{[^}]*position:fixed;[^}]*z-index:(\d+)/)?.[1])
+    expect(menu).toBeGreaterThan(0)
+    expect(sheet).toBeGreaterThan(menu)
+    const edit = read('app/admin/EditPlayerButton.tsx')
+    expect(edit).toContain('role="dialog" aria-modal="true" aria-labelledby={titleId}')
+    expect(edit).toContain('aria-label="ปิด"')
+  })
+  it('drops the Infrastructure page’s own bottom bar, which sat on the admin menu bar', () => {
+    expect(read('app/admin/infrastructure/page.tsx')).not.toMatch(/position: ?["']fixed/)
+  })
+  it('leaves no admin page with the old red', () => {
+    const walk = (dir: string): string[] => readdirSync(dir).flatMap(name => { const path = `${dir}/${name}`; return statSync(path).isDirectory() ? walk(path) : [path] })
+    for (const file of walk('app/admin').filter(path => /\.(tsx|css)$/.test(path) && !path.endsWith('admin.css'))) expect(read(file), file).not.toMatch(/#cc0001/i)
   })
 })

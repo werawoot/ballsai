@@ -108,73 +108,72 @@ export default function EditPlayerButton({
     router.refresh()
   }
 
-  const inputStyle = {
-    width: '100%', border: '1.5px solid #e5e5e5', borderRadius: 8,
-    padding: '8px 12px', fontSize: 14, outline: 'none',
-    fontFamily: 'var(--font-sarabun)', color: '#111', background: '#fafafa'
-  }
+  // Escape closes the sheet, as the close button does.
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
 
-  const numInputStyle = {
-    ...inputStyle, fontFamily: 'var(--font-oswald)', fontSize: 16, fontWeight: 700, textAlign: 'center' as const
-  }
-
+  const titleId = `edit-player-title-${player.id}`
   return (
     <>
-      <button onClick={() => setOpen(true)} style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px', borderRadius: 10, border: 'none', background: '#CC0001', color: 'white', fontSize: 13, fontWeight: 800, cursor: 'pointer', fontFamily: 'var(--font-oswald)' }}>
-        <Pencil size={15} /> แก้ไข
+      <button type="button" onClick={() => setOpen(true)} className="ag-btn is-primary">
+        <Pencil aria-hidden size={15} /> แก้ไข
       </button>
 
       {open && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 200, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
-          <div style={{ background: 'white', borderRadius: '20px 20px 0 0', width: '100%', maxWidth: 480, maxHeight: '90vh', overflowY: 'auto', padding: '24px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-              <div style={{ fontFamily: 'var(--font-oswald)', fontSize: 18, fontWeight: 700, color: '#111' }}>แก้ไขนักกีฬา</div>
-              <button onClick={() => setOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#aaa' }}><X size={22} /></button>
+        <div className="ag-sheet-backdrop">
+          <div className="ag-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+            <div className="ag-sheet-head">
+              <h2 id={titleId}>แก้ไขนักกีฬา</h2>
+              <button type="button" onClick={() => setOpen(false)} aria-label="ปิด" className="ag-icon-btn"><X aria-hidden size={22} /></button>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div style={{ padding: 12, border: `1.5px solid ${form.player_id ? '#15803d' : '#e5e5e5'}`, borderRadius: 8, background: form.player_id ? '#f0fdf4' : '#fafafa' }}>
-                <label htmlFor={`athlete-account-${player.id}`} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 800, color: '#555', marginBottom: 7 }}><Link2 size={14} /> ATHLETE ACCOUNT</label>
-                <input value={accountQuery} onChange={event => setAccountQuery(event.target.value)} placeholder="พิมพ์ชื่อนักกีฬาเพื่อค้นหา" aria-label="ค้นหา Athlete Account" style={{ ...inputStyle, marginBottom: 7, background: 'white' }} />
-                <select id={`athlete-account-${player.id}`} value={form.player_id} onChange={event => selectAthleteAccount(event.target.value)} style={{ ...inputStyle, padding: '9px 10px', background: 'white' }}>
+            <div className="ag-form">
+              <div className={`ag-panel${form.player_id ? ' is-linked' : ''}`}>
+                <label htmlFor={`athlete-account-${player.id}`} className="ag-label"><Link2 aria-hidden size={14} /> ATHLETE ACCOUNT</label>
+                <input value={accountQuery} onChange={event => setAccountQuery(event.target.value)} placeholder="พิมพ์ชื่อนักกีฬาเพื่อค้นหา" aria-label="ค้นหา Athlete Account" />
+                <select id={`athlete-account-${player.id}`} value={form.player_id} onChange={event => selectAthleteAccount(event.target.value)} className="ag-gap-top">
                   <option value="">ยังไม่เชื่อมบัญชี</option>
                   {form.player_id && !availableAccounts.some(account => account.user_id === form.player_id) && <option value={form.player_id}>{player.player_name} · บัญชีที่เชื่อมอยู่</option>}
                   {availableAccounts.map(account => <option key={account.user_id} value={account.user_id}>{account.display_name} · {account.current_team || account.province || 'DOENSAI.com Athlete'}</option>)}
                 </select>
-                <p style={{ fontSize: 10, color: '#888', lineHeight: 1.5, marginTop: 7 }}>{searchingAccounts ? 'กำลังค้นหา…' : 'แสดงไม่เกิน 20 บัญชีจากการค้นหา ระบบไม่โหลดรายชื่อทั้งหมดขึ้นมาในครั้งเดียว'}</p>
+                <p className="ag-hint">{searchingAccounts ? 'กำลังค้นหา…' : 'แสดงไม่เกิน 20 บัญชีจากการค้นหา ระบบไม่โหลดรายชื่อทั้งหมดขึ้นมาในครั้งเดียว'}</p>
               </div>
 
               {[['ชื่อนักกีฬา', 'player_name'], ['ทีม', 'team'], ['จังหวัด', 'province']].map(([label, key]) => (
                 <div key={key}>
-                  <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#aaa', marginBottom: 4, textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</label>
-                  <input value={form[key as 'player_name' | 'team' | 'province']} onChange={e => setForm({ ...form, [key]: e.target.value })} style={inputStyle} />
+                  <label htmlFor={`${key}-${player.id}`}>{label}</label>
+                  <input id={`${key}-${player.id}`} value={form[key as 'player_name' | 'team' | 'province']} onChange={e => setForm({ ...form, [key]: e.target.value })} />
                 </div>
               ))}
 
               <div>
-                <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#aaa', marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.5 }}>ตำแหน่ง</label>
-                <div style={{ display: 'flex', gap: 8 }}>
+                <span className="ag-label">ตำแหน่ง</span>
+                <div className="ag-seg">
                   {['FW', 'MF', 'DF', 'GK'].map(pos => (
-                    <button key={pos} onClick={() => setForm({ ...form, position: pos })} style={{ flex: 1, padding: '8px', borderRadius: 8, border: '1.5px solid', borderColor: form.position === pos ? '#CC0001' : '#e5e5e5', background: form.position === pos ? '#CC0001' : 'white', color: form.position === pos ? 'white' : '#555', fontSize: 13, fontWeight: 800, cursor: 'pointer', fontFamily: 'var(--font-barlow)' }}>{pos}</button>
+                    <button type="button" key={pos} aria-pressed={form.position === pos} onClick={() => setForm({ ...form, position: pos })}>{pos}</button>
                   ))}
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <div className="ag-num-grid">
                 {[['OVR', 'ovr'], ['POWER', 'pts'], ['PAC', 'pac'], ['SHO', 'sho'], ['PAS', 'pas'], ['DRI', 'dri'], ['DEF', 'def'], ['CHANGE', 'rank_change']].map(([label, key]) => (
                   <div key={key}>
-                    <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#aaa', marginBottom: 4, textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</label>
+                    <label htmlFor={`${key}-${player.id}`}>{label}</label>
                     {/* An empty skill box means not assessed yet (T32) and is saved as empty. */}
-                    <input type="number" value={form[key as keyof typeof form] ?? ''} placeholder={SKILL_KEYS.includes(key as SkillKey) ? SKILL_NOT_ASSESSED : undefined} onChange={e => setForm({ ...form, [key]: SKILL_KEYS.includes(key as SkillKey) && e.target.value === '' ? null : parseInt(e.target.value) || 0 })} style={numInputStyle} />
+                    <input id={`${key}-${player.id}`} type="number" value={form[key as keyof typeof form] ?? ''} placeholder={SKILL_KEYS.includes(key as SkillKey) ? SKILL_NOT_ASSESSED : undefined} onChange={e => setForm({ ...form, [key]: SKILL_KEYS.includes(key as SkillKey) && e.target.value === '' ? null : parseInt(e.target.value) || 0 })} />
                   </div>
                 ))}
               </div>
             </div>
 
-            {message && <div role="alert" style={{ marginTop: 12, padding: '9px 11px', borderRadius: 7, background: '#fff1f1', color: '#a40000', fontSize: 12, fontWeight: 700 }}>{message}</div>}
+            {message && <p role="alert" className="ag-msg is-error ag-gap-top">{message}</p>}
 
-            <button onClick={handleSave} disabled={loading} style={{ width: '100%', marginTop: 20, background: '#CC0001', color: 'white', border: 'none', borderRadius: 12, padding: '14px', fontSize: 15, fontWeight: 800, fontFamily: 'var(--font-oswald)', letterSpacing: 1, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-              <Save size={18} /> {loading ? 'กำลังบันทึก...' : 'บันทึก'}
+            <button type="button" onClick={handleSave} disabled={loading} className="ag-btn is-primary is-wide">
+              <Save aria-hidden size={18} /> {loading ? 'กำลังบันทึก...' : 'บันทึก'}
             </button>
           </div>
         </div>
