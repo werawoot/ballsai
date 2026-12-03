@@ -762,7 +762,10 @@
     "deletionNotFound": "This deletion request was not found. It may be closed already or the account removed.",
     "deletionAlreadyCompleted": "This request is already closed.",
     "deletionDataNotErased": "Cannot close yet: this account still has personal data (athlete profile, runs, a run goal, or a name or phone). Ask the owner to delete their data again from /profile.",
-    "deletionFilesNotErased": "Cannot close yet: this account still has photos or videos in Storage. Remove them in Supabase › Storage, in the account id folder of athlete-highlights and athlete-avatars, first."
+    "deletionFilesNotErased": "Cannot close yet: this account still has photos or videos in Storage. Remove them in Supabase › Storage, in the account id folder of athlete-highlights and athlete-avatars, first.",
+    "slipReviewReasonRequired": "Give a reason of 3 to 200 characters, to confirm or to reject the slip",
+    "slipNotWaiting": "This slip is no longer waiting: the organizer or another admin has decided it",
+    "slipUseAdminPage": "An admin decides another organizer’s slip only on the admin Tournaments & Slips page (with a reason, recorded in the Audit Trail)"
   },
   "impact": {
     "back": "Home",
@@ -3504,9 +3507,9 @@
   "adminTournaments": {
     "eyebrow": "Tournaments and slips",
     "title": "Tournaments and slips overview",
-    "intro": "Three queues of teams still waiting, oldest first: registered with no slip, slips waiting for the organizer, and rejected slips not sent again. Rows waiting {days} days or more are marked. Organizers decide slips on their own dashboard; this page shows who is waiting on whom.",
+    "intro": "Three queues of teams still waiting, longest first: registered with no slip, a slip waiting for the organizer, a rejected slip with no new one. Rows waiting {days} days or more are marked. The organizer normally checks slips on their own dashboard; when an organizer is stuck, an admin can confirm or reject a waiting slip here, with a reason that is kept in the Audit Trail.",
     "waitingTitle": "Slips waiting for the organizer (oldest first)",
-    "waitingIntro": "If one waits long, contact that tournament's organizer.",
+    "waitingIntro": "If one waits long, contact the organizer first. The money goes to the organizer's account and an admin sees only the slip: confirm for them only when sure.",
     "waitingEmpty": "No slips are waiting.",
     "rejectedTitle": "Rejected slips not yet sent again",
     "rejectedIntro": "The team is still waiting and the coach can send a new slip. If it stays long, contact the coach.",
@@ -3548,6 +3551,16 @@
     "noMore": "Nothing more.",
     "fromStart": "Back to the start",
     "next": "Next page",
-    "queuesNotReady": "This queue needs sql/117 first."
+    "queuesNotReady": "This queue needs sql/117 first.",
+    "reviewOpenSlip": "View slip",
+    "reviewReason": "Reason (required; kept in the Audit Trail and sent to the organizer; on a rejection the coach sees it too)",
+    "reviewReasonHint": "e.g. The organizer confirmed by phone that the money arrived",
+    "reviewConfirm": "Confirm slip for the organizer",
+    "reviewReject": "Reject slip",
+    "reviewWorking": "Saving…",
+    "reviewConfirmAsk": "Confirm the slip of {team} for the organizer? The team is confirmed at once, and it cannot be undone",
+    "reviewRejectAsk": "Reject the slip of {team}? The coach is told the reason and must send a new slip; it cannot be undone",
+    "reviewReasonRule": "At least 3 characters; the buttons work once a reason is in",
+    "reviewNotReady": "The waiting slips could not be loaded, so they cannot be decided here yet; reload the page"
   }
 }

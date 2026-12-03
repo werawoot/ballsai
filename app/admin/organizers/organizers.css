@@ -32,3 +32,7 @@
 /* /admin/tournaments: page links and the status filter (sql/117). */
 .ao-page-link { align-items: center; border: 1.5px solid #E2E8F0; border-radius: 10px; color: #0B1220; display: inline-flex; font-weight: 800; min-height: 44px; padding: 0 16px; text-decoration: none; }
 .ao-page-link.is-on { background: #16E06E; border-color: #16E06E; }
+/* /admin/tournaments: an admin decides a waiting slip (sql/118). */
+.ao-review { border-top: 1px solid #E2E8F0; display: grid; gap: 6px; justify-items: start; margin-top: 10px; padding-top: 10px; }
+.ao-review label { font-size: 13px; font-weight: 700; margin-top: 4px; }
+.ao-review input { border: 1.5px solid #E2E8F0; border-radius: 10px; font: inherit; font-size: 16px; min-height: 44px; padding: 8px 10px; width: 100%; }

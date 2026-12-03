@@ -38,7 +38,10 @@ describe('the page', () => {
   it('reads each queue from the database, paged there, and counts a page of tournaments in one call', () => {
     expect(page).toContain("rpc('admin_stuck_teams'")
     expect(page).toContain("rpc('admin_tournament_counts'")
-    expect(page).not.toMatch(/from\('payments'\)/)
+    // The one payments read: the waiting slip id of the teams already on the waiting page (sql/118,
+    // 3 Dec 2026), never a scan that filters a queue in the app.
+    expect(page.match(/from\('payments'\)/g)?.length ?? 0).toBe(1)
+    expect(page).toContain(".from('payments').select('id, team_id').in('team_id', waitingTeams).eq('status', 'pending')")
   })
   it('orders tournaments the way the (start_date, id) index reads backwards', () => {
     expect(page).toContain(".order('start_date', { ascending: false, nullsFirst: true }).order('id', { ascending: false })")
