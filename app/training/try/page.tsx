@@ -40,7 +40,7 @@ export default async function TryPage() {
     <main className="bds-page ty gl gl-scene" style={glassSceneStyle(PAGE_PHOTOS.training)}>
       <PageHeader back={{ href: '/training', label: t('title') }} />
       <TryFlow
-        bands={BANDS.map(band => ({ key: band, label: t(`bands.${band}`) }))}
+        bands={BANDS.map(band => ({ key: band, label: t(`bands.${band}`), ages: t(`try.bandAges.${band}`) }))}
         choice={choice}
         goals={TRAINING_GOALS.map(goal => ({ key: goal, label: t(`goals.options.${goal}.label`), hint: t(`goals.options.${goal}.hint`) }))}
         programs={programs}

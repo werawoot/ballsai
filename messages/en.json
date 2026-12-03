@@ -2187,13 +2187,16 @@
       "finishEarly": "End today’s session",
       "doneEyebrow": "First session complete",
       "stoppedEyebrow": "Session ended",
-      "doneTitle": "{minutes} minutes trained",
+      "doneTitle": "{time} trained",
       "drillsLabel": "Drills completed",
       "programLabel": "Programme",
       "notSaved": "Nothing has been saved yet. Sign up to start this programme, keep your sessions and count your streak.",
       "signUp": "Sign up and start this programme",
       "again": "Try again",
-      "metaTitle": "Try a first session · DOENSAI"
+      "metaTitle": "Try a first session · DOENSAI",
+      "oneSet": "This try runs one set of each drill. The full programme takes about {minutes} minutes a session.",
+      "oneSetDose": "Try: 1 set · full programme {dose}",
+      "nowDrill": "Next drill: {name}"
     }
   },
   "guardianSteps": {

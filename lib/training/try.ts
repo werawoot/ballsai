@@ -40,5 +40,8 @@ export function skipRun(run: Run, drills: readonly Timed[]): Run {
   return { ...run, index, left: drills[index].seconds }
 }
 
-/** Whole minutes actually trained, rounded up. */
-export const tryMinutes = (seconds: number) => Math.ceil(Math.max(0, seconds) / 60)
+/** The time actually trained as m:ss, never rounded up. */
+export function tryClock(seconds: number) {
+  const whole = Math.max(0, Math.floor(seconds))
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
+}

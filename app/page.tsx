@@ -149,12 +149,13 @@ export default async function Home() {
           <div className="hm-hero-text">
             {/* Training first (owner, 3 Dec 2026: "เข้ามาปุ๊บเน้นไปที่ระบบเทรนนิ่งก่อน"): the first
                 session needs no account; tournaments are the second way in. */}
-            <h1><span className="hm-line">ฝึกบอลวันละ <span className="hm-big gl-num">{SHORTEST_SESSION}</span> นาที</span><span className="hm-line hm-line-2">เก่งขึ้นจริง วัดผลได้</span></h1>
+            <h1><span className="hm-line">ฝึกบอลวันละ <span className="hm-big gl-num">{SHORTEST_SESSION}</span> นาที</span><span className="hm-line hm-line-2">ฝึกตามวัย มีแบบทดสอบวัดผล</span></h1>
             <p>โปรแกรมตามช่วงอายุ มีจับเวลาให้ทุกท่า · ลองก่อนได้เลย ไม่ต้องสมัคร</p>
             <div className="hm-ctas">
               <Link href="/training/try" className="gl-btn gl-btn-primary hm-cta">เริ่มฝึกวันแรก<ArrowRight size={18} aria-hidden="true" /></Link>
               <Link href="/tournaments" className="hm-cta-ghost">ค้นหารายการแข่ง</Link>
             </div>
+            <Link href="/dashboard" className="hm-organizer">เป็นผู้จัด? สร้างรายการแข่ง</Link>
             <div className="hm-sports" aria-label="กีฬาในระบบ">
               <span>กีฬา:</span>
               {SPORTS.map(sport => sport.ready
@@ -170,6 +171,28 @@ export default async function Home() {
             </div>
           </div>
 
+          {/* Training first (owner, 3 Dec 2026): how the first session goes, beside the headline. */}
+          <aside className="hm-train gl-panel" aria-labelledby="hm-train-title">
+            <h2 id="hm-train-title">เริ่มได้ใน 3 ขั้น</h2>
+            <ol>
+              <li><span className="gl-num" aria-hidden="true">1</span><span><b>ตอบ 2 ข้อ</b><small>ช่วงอายุ กับอยากเก่งเรื่องไหน</small></span></li>
+              <li><span className="gl-num" aria-hidden="true">2</span><span><b>ฝึกตามจอ</b><small>จับเวลาและเปลี่ยนท่าให้เอง</small></span></li>
+              <li><span className="gl-num" aria-hidden="true">3</span><span><b>สมัครเพื่อเก็บผล</b><small>แล้วทำแบบทดสอบดูความคืบหน้า</small></span></li>
+            </ol>
+            <Link href="/training/try" className="gl-btn gl-btn-primary">ลองฝึกเลย<ArrowRight size={18} aria-hidden="true" /></Link>
+          </aside>
+        </section>
+
+        {statItems.length > 0 && <section className="hm-stats" aria-label="ตัวเลขของระบบ">
+          {statItems.map(item => <div className="hm-stat gl-panel gl-reveal" key={item.label}>
+            <span className="hm-stat-icon"><item.icon size={24} aria-hidden="true" /></span>
+            <div><small>{item.label}</small><b className="gl-num">{item.value.toLocaleString('en-US')}</b></div>
+          </div>)}
+        </section>}
+      </div>
+
+      <div className="hm-body">
+        <section className="hm-next-row" aria-label="รายการแข่ง">
           {next && nextBox && <aside className="hm-next gl-panel" aria-labelledby="hm-next-name">
             <div className="hm-next-top">
               <span className="gl-status is-open">รายการถัดไป</span>
@@ -196,15 +219,6 @@ export default async function Home() {
           {!next && <HomeCardRing cards={RING_CARDS} ctaHref={user ? '/card' : '/login'} labels={{ sample: 'การ์ดตัวอย่าง', region: 'การ์ดนักกีฬาตัวอย่าง 3 ขั้น', previous: 'การ์ดก่อนหน้า', next: 'การ์ดถัดไป', pause: 'หยุดหมุนการ์ด', play: 'หมุนการ์ดต่อ', cta: 'เริ่มสร้างการ์ดของคุณ', slide: 'การ์ด' }} />}
         </section>
 
-        {statItems.length > 0 && <section className="hm-stats" aria-label="ตัวเลขของระบบ">
-          {statItems.map(item => <div className="hm-stat gl-panel gl-reveal" key={item.label}>
-            <span className="hm-stat-icon"><item.icon size={24} aria-hidden="true" /></span>
-            <div><small>{item.label}</small><b className="gl-num">{item.value.toLocaleString('en-US')}</b></div>
-          </div>)}
-        </section>}
-      </div>
-
-      <div className="hm-body">
         <section className="hm-panel gl-card gl-reveal hm-tournaments" aria-labelledby="hm-open-title">
           <div className="hm-panel-head"><h2 id="hm-open-title">รายการแข่งที่เปิดรับสมัคร</h2><Link href="/tournaments">ดูทั้งหมด<ArrowRight size={16} aria-hidden="true" /></Link></div>
           {shownTournaments.length > 0 ? <div className="hm-cards">

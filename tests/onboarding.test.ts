@@ -3,7 +3,7 @@ import { createElement, type ComponentType } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { NextIntlClientProvider } from 'next-intl'
 import { describe, expect, it, vi } from 'vitest'
-import { CHANGE_ROLE_PATH, CHOICES, destinationFor, goalFor, personaOf, savedAnswers, welcomeIsDone } from '@/lib/onboarding'
+import { CHANGE_ROLE_PATH, CHOICES, afterWelcome, destinationFor, goalFor, personaOf, savedAnswers, welcomeIsDone } from '@/lib/onboarding'
 import { guardianStepsApply } from '@/lib/guardian-steps'
 import th from '@/messages/th.json'
 import en from '@/messages/en.json'
@@ -41,6 +41,14 @@ describe('what the six choices save', () => {
   // to choosing a programme, not to the card.
   it('takes a new athlete to choosing a training programme (ADR-015)', () => {
     expect(destinationFor('athlete')).toBe('/training')
+  })
+
+  it('brings back to the programme a guest tried, once they say they are an athlete (owner, 3 Dec 2026)', () => {
+    expect(afterWelcome('athlete', '/training/u10-foundation-01', false)).toBe('/training/u10-foundation-01')
+    expect(afterWelcome('guardian', '/training/u10-foundation-01', false)).toBe(destinationFor('guardian'))
+    expect(afterWelcome('athlete', '/tournaments', false)).toBe(destinationFor('athlete'))
+    expect(afterWelcome('coach', '/join/abc', false)).toBe('/join/abc')
+    expect(afterWelcome(null, '/tournaments', true)).toBe('/tournaments')
   })
 
   it('takes the other roles to the same place as before', () => {

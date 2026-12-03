@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { sessionDrills } from '@/lib/training/content'
 import { TRAINING_GOALS } from '@/lib/training/goals'
-import { startRun, tickRun, skipRun, tryMinutes, tryProgram } from '@/lib/training/try'
+import { startRun, tickRun, skipRun, tryClock, tryProgram } from '@/lib/training/try'
 
 // The first session without an account (owner, 3 Dec 2026: "ลองเซสชันแรกได้เลย"): two
 // answers pick a programme, the timer runs the drills one after another, and nothing is
@@ -52,10 +52,11 @@ describe('the guided timer', () => {
     expect(skipRun(run, drills)).toMatchObject({ completed: 0, finished: true })
   })
 
-  it('reports whole minutes actually trained, never a made-up figure', () => {
-    expect(tryMinutes(0)).toBe(0)
-    expect(tryMinutes(20)).toBe(1)
-    expect(tryMinutes(310)).toBe(6)
+  it('reports the time actually trained, never rounded up', () => {
+    expect(tryClock(0)).toBe('0:00')
+    expect(tryClock(20)).toBe('0:20')
+    expect(tryClock(61)).toBe('1:01')
+    expect(tryClock(310)).toBe('5:10')
   })
 })
 
