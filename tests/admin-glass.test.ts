@@ -25,6 +25,16 @@ describe('admin-glass.css', () => {
   it('marks the page you are on in green, not red', () => {
     expect(css).toMatch(/\.admin-shell\.gl \.admin-nav-link-active \{[^}]*background: var\(--gl-green\)/)
   })
+  it('keeps the font off the shell, so the pages still to move keep their own (review, 3 Dec 2026)', () => {
+    expect(css).not.toMatch(/\.admin-shell\.gl \{[^}]*font-family/)
+  })
+  it('moves the shared loading and error screens off the old red', () => {
+    for (const file of ['app/admin/error.tsx', 'app/admin/loading.tsx']) {
+      const screen = read(file)
+      expect(screen).toContain('className="admin-state"')
+      expect(screen).not.toMatch(/cc0001|style=\{\{/)
+    }
+  })
   it('moves the Audit Trail head off its dark red', () => {
     expect(css).toMatch(/\.admin-shell\.gl \.audit-hero \{[^}]*rgba\(11,18,32/)
   })

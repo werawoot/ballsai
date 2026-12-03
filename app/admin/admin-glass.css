@@ -4,7 +4,9 @@
    the Audit Trail (.audit-). The pages that still carry their colours inline move in later rounds.
    Every rule is scoped to the opted-in shell (`.admin-shell.gl`). */
 
-.admin-shell.gl { background: transparent; color: var(--gl-text); font-family: var(--gl-font); }
+/* The font and text colour go only on the menu and the moved pages: the pages still to move keep
+   their own (review, 3 Dec 2026; ADR-014: no restyling a page as a side effect). */
+.admin-shell.gl .admin-nav, .admin-shell.gl .ao-page, .admin-shell.gl .audit-page, .admin-shell.gl .admin-state { color: var(--gl-text); font-family: var(--gl-font); }
 
 /* The menu: white glass, navy words, green for the page you are on. */
 .admin-shell.gl .admin-nav { -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); background: rgba(255,255,255,.82); border-right: 1px solid rgba(255,255,255,.7); box-shadow: 8px 0 32px rgba(11,18,32,.08); color: var(--gl-text); }
@@ -24,7 +26,7 @@
 .admin-shell.gl .admin-nav-icon { color: var(--gl-navy); }
 .admin-shell.gl .admin-nav-copy small { color: #475569; }
 .admin-shell.gl .admin-nav-link-active .admin-nav-copy small { color: var(--gl-navy); }
-.admin-shell.gl .admin-nav-chevron, .admin-shell.gl .admin-nav-link-active .admin-nav-chevron { color: #94A3B8; }
+.admin-shell.gl .admin-nav-chevron { color: #94A3B8; }
 .admin-shell.gl .admin-nav-link-active .admin-nav-chevron { color: var(--gl-navy); }
 .admin-shell.gl .admin-nav-public { border-top-color: rgba(11,18,32,.1); color: #334155; }
 .admin-shell.gl .admin-nav-public:hover { color: var(--gl-green-ink); }
@@ -80,3 +82,13 @@
 .admin-shell.gl .audit-footnote { color: #334155; }
 .admin-shell.gl .audit-filters select { background: rgba(255,255,255,.92); }
 .admin-shell.gl .audit-filters button:focus-visible, .admin-shell.gl .audit-more:focus-visible, .admin-shell.gl .audit-topbar a:focus-visible { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
+
+/* The loading and error screens every admin page shares (error.tsx, loading.tsx). */
+.admin-shell.gl .admin-state { align-items: center; display: flex; justify-content: center; min-height: 100vh; padding: 24px; }
+.admin-shell.gl .admin-state-card { background: var(--gl-card-bg-solid); border: 1px solid var(--gl-card-border); border-radius: 20px; box-shadow: 0 18px 50px rgba(11,18,32,.12); max-width: 440px; padding: 25px; }
+.admin-shell.gl .admin-state-card h1 { color: var(--gl-navy); font-size: 24px; font-weight: 700; margin: 8px 0; }
+.admin-shell.gl .admin-state-card p { color: #334155; font-size: 14px; line-height: 1.6; margin: 0; }
+.admin-shell.gl .admin-state-card .admin-state-eyebrow { color: var(--gl-green-ink); font-size: 12px; font-weight: 700; letter-spacing: .5px; }
+.admin-shell.gl .admin-state-card button { background: var(--gl-green); border: 0; border-radius: 999px; box-shadow: 0 8px 22px rgba(22,224,110,.3); color: var(--gl-navy); cursor: pointer; font: 700 15px var(--gl-font); margin-top: 18px; min-height: 44px; padding: 0 20px; }
+.admin-shell.gl .admin-state-card button:focus-visible { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
+.admin-shell.gl .admin-state-loading { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); background: rgba(255,255,255,.86); border-bottom: 3px solid var(--gl-green); border-radius: 14px; color: var(--gl-navy); font-weight: 700; padding: 12px 18px; }
