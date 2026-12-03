@@ -102,3 +102,18 @@ describe('admin glass round C', () => {
     for (const file of walk('app/admin').filter(path => /\.(tsx|css)$/.test(path) && !path.endsWith('admin.css'))) expect(read(file), file).not.toMatch(/#cc0001/i)
   })
 })
+
+describe('admin glass round C review fixes (3 Dec 2026)', () => {
+  it('keeps focus inside the edit sheet and gives it back to the button that opened it', () => {
+    const edit = read('app/admin/EditPlayerButton.tsx')
+    expect(edit).toContain("document.body.style.overflow = 'hidden'")
+    expect(edit).toContain('opener?.focus()')
+    expect(edit).toMatch(/event\.key !== 'Tab'/)
+  })
+  it('keeps the "and N more" line a row of its table', () => {
+    expect(read('app/admin/infrastructure/page.tsx')).not.toMatch(/<span className="ag-more-rows">/)
+  })
+  it('reads the season from lib/season.ts, not a literal', () => {
+    expect(read('app/admin/page.tsx')).not.toContain('Season 2026')
+  })
+})

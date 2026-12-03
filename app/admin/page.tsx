@@ -72,20 +72,20 @@ export default async function AdminPage(props: { searchParams?: Promise<{ page?:
 
   return (
     <main className="ag-page">
-      <div className="ag-topbar">
+      <header className="ag-topbar">
         <Link href="/" className="ag-brand"><BrandMark size={22} /> DOENSAI.com</Link>
         <span>ADMIN</span>
-      </div>
+      </header>
 
       <section className="ag-hero">
         <div>
           <h1>ADMIN<br /><em>PANEL</em></h1>
-          <p>จัดการ Power Rating Season 2026</p>
+          <p>จัดการ Power Rating Season {ACTIVE_SEASON}</p>
         </div>
       </section>
 
       <div className="ag-toolbar">
-        <h2>{query ? `ผลค้นหา “${query}”` : 'นักกีฬาที่มี Ranking'} ({totalPlayers.toLocaleString()})</h2>
+        <h2 className="ag-caps">{query ? `ผลค้นหา “${query}”` : 'นักกีฬาที่มี Ranking'} ({totalPlayers.toLocaleString()})</h2>
         <div className="ag-links">
           <Link href="/admin/hall" className="ag-btn"><Trophy aria-hidden size={14} /> Hall of Fame</Link>
           <Link href="/admin/moderation" className="ag-btn"><ShieldAlert aria-hidden size={14} /> Moderation</Link>
@@ -98,8 +98,8 @@ export default async function AdminPage(props: { searchParams?: Promise<{ page?:
 
       <form action="/admin" method="GET" className="ag-searchbar">
         <input name="q" defaultValue={query} placeholder="ค้นหาชื่อนักกีฬาใน Ranking" aria-label="ค้นหาชื่อนักกีฬาใน Ranking" />
-        {query && <Link href="/admin">ล้าง</Link>}
         <button type="submit" className="ag-btn is-dark">ค้นหา</button>
+        {query && <Link href="/admin">ล้าง</Link>}
       </form>
 
       <div className="ag-players">
@@ -149,9 +149,9 @@ export default async function AdminPage(props: { searchParams?: Promise<{ page?:
         {!players?.length && <div className="ag-empty-box">ไม่พบนักกีฬาในเงื่อนไขนี้</div>}
       </div>
       {totalPages > 1 && <nav aria-label="หน้ารายการ Ranking" className="ag-pager">
-        {page > 1 ? <Link href={pageHref(page - 1)} className="ag-btn">ก่อนหน้า</Link> : <span className="ag-btn" aria-disabled="true">ก่อนหน้า</span>}
+        {page > 1 ? <Link href={pageHref(page - 1)} className="ag-btn">ก่อนหน้า</Link> : <span className="ag-btn is-off">ก่อนหน้า</span>}
         <span>หน้า {page.toLocaleString()} / {totalPages.toLocaleString()}</span>
-        {page < totalPages ? <Link href={pageHref(page + 1)} className="ag-btn is-dark">ถัดไป</Link> : <span className="ag-btn" aria-disabled="true">ถัดไป</span>}
+        {page < totalPages ? <Link href={pageHref(page + 1)} className="ag-btn is-dark">ถัดไป</Link> : <span className="ag-btn is-off">ถัดไป</span>}
       </nav>}
     </main>
   );

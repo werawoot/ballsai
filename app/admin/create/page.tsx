@@ -81,10 +81,10 @@ export default function CreatePlayerPage() {
   const blocked = loading || loadingAccounts || !selectedPlayerId
   return (
     <main className="ag-page is-narrow">
-      <div className="ag-topbar">
+      <header className="ag-topbar">
         <Link href="/" className="ag-brand"><BrandMark size={22} /> DOENSAI.com</Link>
         <Link href="/admin"><ArrowLeft size={16} /> กลับ</Link>
-      </div>
+      </header>
 
       <section className="ag-hero"><div><h1>เพิ่ม<br /><em>นักกีฬา</em></h1></div></section>
 
@@ -104,7 +104,7 @@ export default function CreatePlayerPage() {
         </section>
 
         <section className="ag-panel">
-          <h2>ข้อมูลทั่วไป</h2>
+          <h2 className="ag-caps">ข้อมูลทั่วไป</h2>
           <div className="ag-form">
             {[['ชื่อนักกีฬา *', 'player_name'], ['ทีม/สโมสร *', 'team'], ['จังหวัด *', 'province']].map(([label, key]) => (
               <div key={key}>
@@ -124,7 +124,7 @@ export default function CreatePlayerPage() {
         </section>
 
         <section className="ag-panel">
-          <h2>Rating V1</h2>
+          <h2 className="ag-caps">Rating V1</h2>
           <div className="ag-num-grid">
             {[['OVR', 'ovr'], ['POWER RATING', 'pts'], ['PAC', 'pac'], ['SHO', 'sho'], ['PAS', 'pas'], ['DRI', 'dri'], ['DEF', 'def'], ['LAST CHANGE', 'rank_change']].map(([label, key]) => (
               <div key={key}>
@@ -135,7 +135,7 @@ export default function CreatePlayerPage() {
           </div>
         </section>
 
-        <div role="status">{message && <p className="ag-msg is-error">{message}</p>}</div>
+        {message && <p role="alert" className="ag-msg is-error">{message}</p>}
 
         <button type="button" onClick={handleSubmit} disabled={blocked} className="ag-btn is-primary is-wide">
           <Save aria-hidden size={18} /> {loading ? 'กำลังบันทึก...' : 'เพิ่มนักกีฬา'}

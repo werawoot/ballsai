@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link2, Pencil, Save, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { SKILL_KEYS, SKILL_NOT_ASSESSED, type SkillKey } from '@/lib/skill-ratings'
@@ -108,24 +108,39 @@ export default function EditPlayerButton({
     router.refresh()
   }
 
-  // Escape closes the sheet, as the close button does.
+  // A modal sheet (review, 3 Dec 2026): focus moves in and stays in, Escape closes it, the page
+  // behind does not scroll, and focus goes back to "แก้ไข" when it closes.
+  const openerRef = useRef<HTMLButtonElement>(null)
+  const sheetRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }
+    const opener = openerRef.current
+    const sheet = sheetRef.current
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    sheet?.querySelector<HTMLElement>('button, input, select')?.focus()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { setOpen(false); return }
+      if (event.key !== 'Tab' || !sheet) return
+      const items = [...sheet.querySelectorAll<HTMLElement>('button:not(:disabled), input, select')]
+      const first = items[0], last = items[items.length - 1]
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus() }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus() }
+    }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = overflow; opener?.focus() }
   }, [open])
 
   const titleId = `edit-player-title-${player.id}`
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="ag-btn is-primary">
+      <button ref={openerRef} type="button" onClick={() => setOpen(true)} className="ag-btn is-primary">
         <Pencil aria-hidden size={15} /> แก้ไข
       </button>
 
       {open && (
         <div className="ag-sheet-backdrop">
-          <div className="ag-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+          <div ref={sheetRef} className="ag-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId}>
             <div className="ag-sheet-head">
               <h2 id={titleId}>แก้ไขนักกีฬา</h2>
               <button type="button" onClick={() => setOpen(false)} aria-label="ปิด" className="ag-icon-btn"><X aria-hidden size={22} /></button>

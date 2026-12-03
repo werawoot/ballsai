@@ -216,7 +216,6 @@
 
 /* Round C (owner, 3 Dec 2026: "ทำรอบ C ต่อเลยครับ"): Athletes & Ranking (/admin), Ranking Setup
    (/admin/create), Infrastructure, and the edit and delete player controls. */
-.admin-shell.gl .ag-topbar .ag-brand { font-weight: 700; }
 .admin-shell.gl .ag-toolbar { align-items: center; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-top: 18px; }
 .admin-shell.gl .ag-toolbar h2 { color: var(--gl-navy); font-size: 18px; font-weight: 700; margin: 0; }
 .admin-shell.gl .ag-links { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -224,7 +223,7 @@
 .admin-shell.gl .ag-searchbar input { background: transparent; border: 0; color: var(--gl-text); flex: 1; font: 16px var(--gl-font); min-height: 44px; min-width: 0; outline: none; }
 .admin-shell.gl .ag-searchbar:focus-within { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
 .admin-shell.gl .ag-searchbar input:focus-visible { outline: none; }
-.admin-shell.gl .ag-searchbar a { color: var(--gl-green-ink); font-size: 13px; font-weight: 700; padding: 0 10px; }
+.admin-shell.gl .ag-searchbar a { align-items: center; color: var(--gl-green-ink); display: inline-flex; font-size: 13px; font-weight: 700; min-height: 44px; padding: 0 12px; }
 .admin-shell.gl .ag-players { display: grid; gap: 10px; margin-top: 14px; }
 .admin-shell.gl .ag-player-head { align-items: center; display: flex; gap: 12px; margin-bottom: 10px; }
 .admin-shell.gl .ag-rank { color: #64748B; flex: 0 0 28px; font-size: 20px; font-weight: 700; text-align: center; }
@@ -246,7 +245,7 @@
 .admin-shell.gl .ag-empty-box { background: rgba(255,255,255,.9); border: 1.5px dashed #CBD5E1; border-radius: 16px; color: #334155; font-size: 13px; padding: 32px; text-align: center; }
 .admin-shell.gl .ag-pager { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; }
 .admin-shell.gl .ag-pager > span { color: #334155; font-size: 13px; font-weight: 700; }
-.admin-shell.gl .ag-pager .ag-btn[aria-disabled="true"] { color: #64748B; cursor: default; }
+.admin-shell.gl .ag-pager .ag-btn.is-off { color: #64748B; cursor: default; }
 
 /* Forms: Ranking Setup and the edit sheet. */
 .admin-shell.gl .ag-form label, .admin-shell.gl .ag-label { color: #334155; display: block; font-size: 12px; font-weight: 700; letter-spacing: .3px; margin-bottom: 5px; }
@@ -262,8 +261,8 @@
 .admin-shell.gl .ag-form .ag-search-field input { background: transparent; border: 0; padding-left: 0; }
 .admin-shell.gl .ag-search-field:focus-within { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
 .admin-shell.gl .ag-form .ag-search-field input:focus-visible { outline: none; }
-.admin-shell.gl .ag-hint { color: #334155; font-size: 12px; line-height: 1.5; margin: 8px 0 0; }
-.admin-shell.gl .ag-hint.is-warn { color: #8A5A00; }
+.admin-shell.gl .ag-hint, .admin-shell.gl .ag-panel p.ag-hint { color: #334155; font-size: 12px; line-height: 1.5; margin: 8px 0 0; }
+.admin-shell.gl .ag-panel p.ag-hint.is-warn, .admin-shell.gl .ag-hint.is-warn { color: #8A5A00; }
 .admin-shell.gl .ag-btn.is-primary:disabled { background: #E2E8F0; border-color: #E2E8F0; box-shadow: none; color: #475569; opacity: 1; }
 
 /* The edit sheet: above the admin menu bar on a phone (it sat under it before, 3 Dec 2026). */
@@ -282,7 +281,9 @@
 .admin-shell.gl .ag-table { background: var(--gl-card-bg-solid); border: 1px solid var(--gl-line); border-radius: 16px; box-shadow: 0 10px 26px rgba(11,18,32,.08); overflow: hidden; }
 .admin-shell.gl .ag-table [role="row"] { align-items: center; border-bottom: 1px solid #EEF2F6; display: grid; font-size: 13px; gap: 8px; padding: 10px 12px; }
 .admin-shell.gl .ag-table [role="row"]:last-child { border-bottom: 0; }
-.admin-shell.gl .ag-table .ag-thead { background: rgba(243,246,249,.95); color: #475569; font-size: 11px; font-weight: 700; letter-spacing: .3px; }
+.admin-shell.gl .ag-table .ag-thead { background: rgba(243,246,249,.95); color: #475569; font-size: 11px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; }
+/* The headings these pages wrote in capitals before (review, 3 Dec 2026). */
+.admin-shell.gl .ag-caps { text-transform: uppercase; }
 .admin-shell.gl .ag-table.is-3 [role="row"] { grid-template-columns: 40px 1fr 1fr; }
 .admin-shell.gl .ag-table.is-4 [role="row"] { grid-template-columns: 40px 1fr 1fr 1fr; }
 .admin-shell.gl .ag-table.is-venue [role="row"] { grid-template-columns: 52px 1fr 1fr 70px; }
@@ -291,7 +292,7 @@
 .admin-shell.gl .ag-table .ag-strong { color: var(--gl-navy); font-weight: 600; overflow-wrap: anywhere; }
 .admin-shell.gl .ag-table .ag-soft { color: #334155; font-size: 12px; overflow-wrap: anywhere; }
 .admin-shell.gl .ag-table .ag-region { color: var(--gl-green-ink); font-size: 12px; font-weight: 600; }
-.admin-shell.gl .ag-table .ag-more-rows { color: #334155; display: block; font-size: 12px; font-weight: 600; padding: 12px; text-align: center; }
+.admin-shell.gl .ag-table [role="row"].ag-more-rows { color: #334155; display: block; font-size: 12px; font-weight: 600; padding: 12px; text-align: center; }
 .admin-shell.gl .ag-section-title { align-items: center; color: var(--gl-navy); display: flex; font-size: 17px; font-weight: 700; gap: 8px; margin: 22px 0 10px; }
 .admin-shell.gl .ag-section-title::before { background: var(--gl-green); border-radius: 2px; content: ''; height: 18px; width: 4px; }
 @media (max-width: 520px) {

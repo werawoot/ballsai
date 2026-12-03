@@ -81,10 +81,10 @@ export default async function InfrastructurePage() {
 
   return (
     <main className="ag-page">
-      <div className="ag-topbar">
+      <header className="ag-topbar">
         <Link href="/admin" className="ag-brand"><BrandMark size={22} /> DOENSAI.com</Link>
         <span>INFRASTRUCTURE</span>
-      </div>
+      </header>
 
       <section className="ag-hero">
         <div>
@@ -102,7 +102,7 @@ export default async function InfrastructurePage() {
         ))}
       </div>
 
-      <h2 className="ag-section-title">ภูมิภาค (Regions)</h2>
+      <h2 className="ag-section-title ag-caps">ภูมิภาค (Regions)</h2>
       <div className="ag-table is-3" role="table" aria-label="ภูมิภาค (Regions)">
         <div role="row" className="ag-thead"><span role="columnheader">ID</span><span role="columnheader">English</span><span role="columnheader">ไทย</span></div>
         {regions.map((region) => (
@@ -114,7 +114,7 @@ export default async function InfrastructurePage() {
         ))}
       </div>
 
-      <h2 className="ag-section-title">จังหวัด (Provinces)</h2>
+      <h2 className="ag-section-title ag-caps">จังหวัด (Provinces)</h2>
       <div className="ag-table is-4" role="table" aria-label="จังหวัด (Provinces)">
         <div role="row" className="ag-thead"><span role="columnheader">ID</span><span role="columnheader">English</span><span role="columnheader">ไทย</span><span role="columnheader">Region</span></div>
         {provincesWithRegion.map((province) => (
@@ -127,7 +127,7 @@ export default async function InfrastructurePage() {
         ))}
       </div>
 
-      <h2 className="ag-section-title">สนามกีฬา (Venues)</h2>
+      <h2 className="ag-section-title ag-caps">สนามกีฬา (Venues)</h2>
       <div className="ag-table is-venue" role="table" aria-label="สนามกีฬา (Venues)">
         <div role="row" className="ag-thead"><span role="columnheader">ID</span><span role="columnheader">Name</span><span role="columnheader">Location</span><span role="columnheader">Status</span></div>
         {(venuesData.data || []).map((venue) => (
@@ -138,10 +138,10 @@ export default async function InfrastructurePage() {
             <span role="cell"><span className={`ag-chip ${venue.is_published ? "ag-is-green" : ""}`}>{venue.is_published ? "Live" : "Hidden"}</span></span>
           </div>
         ))}
-        {venueCount > LIST_SIZE && <span className="ag-more-rows">...and {venueCount - LIST_SIZE} more venues</span>}
+        {venueCount > LIST_SIZE && <div role="row" className="ag-more-rows"><span role="cell">...and {venueCount - LIST_SIZE} more venues</span></div>}
       </div>
 
-      <h2 className="ag-section-title">ผู้ใช้งาน (Profiles)</h2>
+      <h2 className="ag-section-title ag-caps">ผู้ใช้งาน (Profiles)</h2>
       <div className="ag-table is-profile" role="table" aria-label="ผู้ใช้งาน (Profiles)">
         <div role="row" className="ag-thead"><span role="columnheader">ID</span><span role="columnheader">Name</span><span role="columnheader">Role</span><span role="columnheader">Team</span></div>
         {allProfiles.data?.map((profile) => (
@@ -152,7 +152,7 @@ export default async function InfrastructurePage() {
             <span role="cell" className="ag-soft">{profile.team || "-"}</span>
           </div>
         ))}
-        {profileCount > LIST_SIZE && <span className="ag-more-rows">...and {profileCount - LIST_SIZE} more profiles</span>}
+        {profileCount > LIST_SIZE && <div role="row" className="ag-more-rows"><span role="cell">...and {profileCount - LIST_SIZE} more profiles</span></div>}
       </div>
     </main>
   );
