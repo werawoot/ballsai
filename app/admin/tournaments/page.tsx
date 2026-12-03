@@ -4,6 +4,7 @@ import { createServerSupabaseClient } from '@/lib/supabase-server'
 import Pagination from '@/components/Pagination'
 import { parsePage } from '@/lib/pagination'
 import { LATE_DAYS, STUCK_KINDS, cursorOf, parseCursor, tournamentFilter, waitedDays, type StuckKind, type StuckRow } from '@/lib/admin-tournaments'
+import SlipReview from './SlipReview'
 import '../organizers/organizers.css'
 
 // Tournaments and slips across the whole system (owner, 2 Dec 2026, part 3: "ทีมที่รอสลิปนานเกิน X วัน
@@ -11,7 +12,8 @@ import '../organizers/organizers.css'
 // the database on (since, team id) by admin_stuck_teams (sql/117): registered with no slip, a slip
 // waiting for the organizer, every slip rejected with no new one. Then every tournament by start date
 // with its teams and slips counted in one call (admin_tournament_counts). Rows waiting LATE_DAYS or
-// more are marked. The organizer decides a slip on their own dashboard; this page shows who waits on whom.
+// more are marked. The organizer decides a slip on their own dashboard; when one is stuck, an admin may
+// confirm or reject a waiting slip here, with a reason, through admin_review_payment (sql/118, audited).
 const PAGE_SIZE = 25
 
 type TournamentRow = { id: string; name: string; status: string; start_date: string | null; end_date: string | null; location: string | null; organizer_id: string | null; fee: number | null }
@@ -34,6 +36,14 @@ export default async function AdminTournamentsPage(props: { searchParams?: Promi
     const rows = (data ?? []) as StuckRow[]
     return { kind, cursor, error, rows: rows.slice(0, PAGE_SIZE), hasNext: rows.length > PAGE_SIZE }
   }))
+
+  // The waiting slip of each team on the waiting page: one read, at most PAGE_SIZE teams, through the
+  // one-open-payment-per-team index (sql/105). A team decided in the meantime simply has none.
+  const waitingTeams = queues.find(queue => queue.kind === 'waiting')?.rows.map(row => row.team_id) ?? []
+  const waitingPayments = waitingTeams.length
+    ? await db.from('payments').select('id, team_id').in('team_id', waitingTeams).eq('status', 'pending')
+    : { data: [] as { id: string; team_id: string }[] }
+  const paymentOf = new Map(((waitingPayments.data ?? []) as { id: string; team_id: string }[]).map(row => [row.team_id, row.id]))
 
   const from = (page - 1) * PAGE_SIZE
   let tournamentsQuery = db.from('tournaments').select('id, name, status, start_date, end_date, location, organizer_id, fee')
@@ -88,6 +98,7 @@ export default async function AdminTournamentsPage(props: { searchParams?: Promi
                 <p>{t('organizer')}: {row.organizer_name ?? t('noName')} · {t('coach')}: {row.coach_name ?? t('noName')}</p>
                 <p>{text.since(row)} · {days >= LATE_DAYS ? <b className="ao-error">{t('late', { count: days })}</b> : t('waited', { count: days })}{row.amount != null ? ` · ${t('amount', { amount: money(row.amount) })}` : ''}</p>
                 {row.rejection_reason && <p className="ao-note">{t('reason')}: {row.rejection_reason}</p>}
+                {queue.kind === 'waiting' && paymentOf.has(row.team_id) && <SlipReview paymentId={paymentOf.get(row.team_id)!} teamName={row.team_name ?? t('noName')} />}
               </li>
             })}</ul>}
           <nav className="ao-actions" aria-label={text.title}>

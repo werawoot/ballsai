@@ -149,3 +149,23 @@ describe('words for the SQL105 codes', () => {
     expect(en.apiErrors[code as keyof typeof en.apiErrors]).toBeTruthy()
   })
 })
+
+// An admin decides another organizer's slip only on /admin/tournaments, where admin_review_payment
+// (sql/118) asks for a reason and writes the audit entry (owner, 3 Dec 2026: "ยืนยัน/ปฏิเสธได้ + บันทึก").
+describe('an admin on the organizer routes', () => {
+  it('is sent to the audited admin page for another organizer’s slip, both ways', async () => {
+    boundary.getUser.mockResolvedValue({ data: { user: { id: 'admin-1' } } })
+    boundary.profile = { role: 'admin' }
+    const reject = await postReject({ reason: 'ยอดไม่ครบ' })
+    expect([reject.status, (await reject.json()).code]).toEqual([403, 'slipUseAdminPage'])
+    const confirm = await postConfirm()
+    expect([confirm.status, (await confirm.json()).code]).toEqual([403, 'slipUseAdminPage'])
+    expect(boundary.rpc).not.toHaveBeenCalled()
+  })
+  it('still decides the slips of a tournament the admin runs as its organizer', async () => {
+    boundary.getUser.mockResolvedValue({ data: { user: { id: 'organizer-1' } } })
+    boundary.profile = { role: 'admin' }
+    expect((await postConfirm()).status).toBe(200)
+    expect(boundary.rpc).toHaveBeenCalledWith('confirm_payment_safely', { p_payment_id: PAYMENT })
+  })
+})

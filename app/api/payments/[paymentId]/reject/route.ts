@@ -40,7 +40,8 @@ export async function POST(request: Request, props: { params: Promise<{ paymentI
   if (paymentError || !payment) return apiError('paymentNotFound', 404)
 
   const tournament = firstRelation((payment as PaymentQueryResult).tournaments)
-  if (profile.role !== 'admin' && tournament?.organizer_id !== user.id) return apiError('paymentForbidden', 403)
+  // An admin decides another organizer's slip on /admin/tournaments, with an audit entry (sql/118).
+  if (tournament?.organizer_id !== user.id) return apiError(profile.role === 'admin' ? 'slipUseAdminPage' : 'paymentForbidden', 403)
 
   const { error } = await supabase.rpc('reject_payment_safely', { p_payment_id: params.paymentId, p_reason: reason })
   if (error) {

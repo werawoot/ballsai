@@ -49,7 +49,10 @@ export async function POST(_request: Request, props: { params: Promise<{ payment
   const tournament = firstRelation(typedPayment.tournaments)
   const isAdmin = profile?.role === 'admin'
 
-  if (!isAdmin && tournament?.organizer_id !== user.id) {
+  if (tournament?.organizer_id !== user.id) {
+    // An admin decides another organizer's slip on /admin/tournaments, with a reason and an audit
+    // entry (sql/118, owner 3 Dec 2026), not here.
+    if (isAdmin) return apiError('slipUseAdminPage', 403)
     return NextResponse.json({ error: 'ไม่มีสิทธิ์ยืนยันรายการนี้' }, { status: 403 })
   }
 

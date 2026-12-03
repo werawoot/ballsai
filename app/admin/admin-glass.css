@@ -302,3 +302,7 @@
 .admin-shell.gl .ag-gap-top { margin-top: 8px; }
 .admin-shell.gl .ag-label svg { margin-right: 4px; vertical-align: -2px; }
 .admin-shell.gl .ag-meta-text { color: var(--gl-text-2); font-size: 12px; }
+/* /admin/tournaments: the admin's slip decision (sql/118). */
+.admin-shell.gl .ao-review { border-top-color: var(--gl-line); }
+.admin-shell.gl .ao-review input { background: rgba(255,255,255,.92); border-color: var(--gl-line); border-radius: 12px; }
+.admin-shell.gl .ao-review input:focus-visible { outline: 3px solid var(--gl-navy); outline-offset: 2px; }

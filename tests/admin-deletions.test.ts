@@ -31,7 +31,7 @@ beforeEach(() => {
 
 describe('the email on the admin page', () => {
   it('keeps the first letter and the domain, and hides the rest', () => {
-    expect(maskEmail('topkung72@gmail.com')).toBe('t***@gmail.com')
+    expect(maskEmail('somchai.dee@example.com')).toBe('s***@example.com')
     expect(maskEmail('a@b.co')).toBe('a***@b.co')
     expect(maskEmail(null)).toBe('')
     expect(maskEmail('not-an-email')).toBe('***')
