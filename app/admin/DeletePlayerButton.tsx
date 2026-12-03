@@ -24,11 +24,11 @@ export default function DeletePlayerButton({ playerId }: { playerId: string }) {
   }
 
   return (
-    <div style={{ flex: 1 }}>
-      <button onClick={handleDelete} disabled={loading} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px', borderRadius: 10, border: '1.5px solid #e5e5e5', background: 'white', color: '#CC0001', fontSize: 13, fontWeight: 800, cursor: 'pointer', fontFamily: 'var(--font-oswald)' }}>
-        <Trash2 size={15} /> {loading ? '...' : 'ลบ'}
+    <div>
+      <button type="button" onClick={handleDelete} disabled={loading} className="ag-btn is-danger">
+        <Trash2 aria-hidden size={15} /> {loading ? '...' : 'ลบ'}
       </button>
-      {message && <small role="alert" style={{ color: '#a40000', display: 'block', fontSize: 10, marginTop: 5 }}>{message}</small>}
+      {message && <small role="alert" className="ag-field-error">{message}</small>}
     </div>
   )
 }

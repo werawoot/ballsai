@@ -72,676 +72,88 @@ export default async function InfrastructurePage() {
   const venueCount = venuesData.count ?? venuesData.data?.length ?? 0;
   const profileCount = allProfiles.count ?? allProfiles.data?.length ?? 0;
 
+  const stats = [
+    { icon: <MapPin aria-hidden size={18} />, label: "Provinces", value: provinces.length, tone: "ag-is-green" },
+    { icon: <Building2 aria-hidden size={18} />, label: "Regions", value: regions.length, tone: "ag-is-navy" },
+    { icon: <Database aria-hidden size={18} />, label: "Venues", value: venueCount, tone: "ag-is-amber" },
+    { icon: <Users aria-hidden size={18} />, label: "Profiles", value: profileCount, tone: "ag-is-navy" },
+  ];
+
   return (
-    <main
-      style={{
-        background: "#f8f8f8",
-        minHeight: "100vh",
-        paddingBottom: 80,
-        overflowX: "hidden",
-      }}
-    >
-      {/* TOPBAR */}
-      <header
-        style={{
-          position: "sticky",
-          top: 0,
-          zIndex: 100,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          padding: "0 16px",
-          height: 54,
-          background: "#CC0001",
-          boxShadow: "0 2px 12px rgba(204,0,1,0.3)",
-        }}
-      >
-        <Link
-          href="/admin"
-          style={{
-            fontFamily: "var(--font-oswald)",
-            fontSize: 20,
-            fontWeight: 800,
-            letterSpacing: 2,
-            color: "white",
-            display: "flex",
-            alignItems: "center",
-            gap: 8,
-            textDecoration: "none",
-          }}
-        >
-          <BrandMark size={22} /> DOENSAI.com
-        </Link>
-        <div
-          style={{
-            fontFamily: "var(--font-oswald)",
-            fontSize: 11,
-            fontWeight: 700,
-            color: "rgba(255,255,255,0.8)",
-            letterSpacing: 1,
-          }}
-        >
-          INFRASTRUCTURE
-        </div>
+    <main className="ag-page">
+      <header className="ag-topbar">
+        <Link href="/admin" className="ag-brand"><BrandMark size={22} /> DOENSAI.com</Link>
+        <span>INFRASTRUCTURE</span>
       </header>
 
-      {/* HERO */}
-      <div
-        style={{
-          background: "#CC0001",
-          padding: "20px 16px 32px",
-          position: "relative",
-          overflow: "hidden",
-        }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            backgroundImage:
-              "repeating-linear-gradient(-45deg,transparent,transparent 20px,rgba(255,255,255,0.03) 20px,rgba(255,255,255,0.03) 21px)",
-          }}
-        />
-        <div style={{ position: "relative" }}>
-          <h1
-            style={{
-              fontFamily: "var(--font-oswald)",
-              fontSize: "clamp(24px,6vw,36px)",
-              fontWeight: 700,
-              color: "white",
-              lineHeight: 0.95,
-              textTransform: "uppercase",
-            }}
-          >
-            INFRASTRUCTURE
-            <br />
-            <span
-              style={{
-                WebkitTextStroke: "2px rgba(255,255,255,0.4)",
-                color: "transparent",
-              }}
-            >
-              MANAGEMENT
-            </span>
-          </h1>
-          <p
-            style={{
-              color: "rgba(255,255,255,0.7)",
-              fontSize: 12,
-              marginTop: 8,
-            }}
-          >
-            จัดการข้อมูลพื้นฐานของระบบ
-          </p>
+      <section className="ag-hero">
+        <div>
+          <h1>INFRASTRUCTURE<br /><em>MANAGEMENT</em></h1>
+          <p>จัดการข้อมูลพื้นฐานของระบบ</p>
         </div>
+      </section>
+
+      <div className="ag-metrics is-four">
+        {stats.map((stat) => (
+          <article key={stat.label} className={`ag-metric ${stat.tone}`}>
+            <span className="ag-icon">{stat.icon}</span>
+            <b className="ag-value">{stat.value}</b> <strong>{stat.label}</strong>
+          </article>
+        ))}
       </div>
 
-      {/* Wave */}
-      <svg
-        viewBox="0 0 375 28"
-        preserveAspectRatio="none"
-        style={{ display: "block", width: "100%", height: 28, marginTop: -1 }}
-      >
-        <path d="M0,0 C100,28 275,0 375,20 L375,0 Z" fill="#CC0001" />
-      </svg>
-
-      <div style={{ padding: "16px" }}>
-        {/* STATS */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(4, 1fr)",
-            gap: 8,
-            marginBottom: 20,
-          }}
-        >
-          {[
-            {
-              icon: <MapPin size={18} color="#CC0001" />,
-              label: "Provinces",
-              value: provinces.length,
-            },
-            {
-              icon: <Building2 size={18} color="#3b82f6" />,
-              label: "Regions",
-              value: regions.length,
-            },
-            {
-              icon: <Database size={18} color="#f59e0b" />,
-              label: "Venues",
-              value: venueCount,
-            },
-            {
-              icon: <Users size={18} color="#8b5cf6" />,
-              label: "Profiles",
-              value: profileCount,
-            },
-          ].map((stat, i) => (
-            <div
-              key={i}
-              style={{
-                background: "white",
-                borderRadius: 10,
-                border: "1.5px solid #e5e5e5",
-                padding: "12px 8px",
-                textAlign: "center",
-                boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "center",
-                  marginBottom: 6,
-                }}
-              >
-                {stat.icon}
-              </div>
-              <div
-                style={{
-                  fontFamily: "var(--font-oswald)",
-                  fontSize: 18,
-                  fontWeight: 700,
-                  color: "#111",
-                  lineHeight: 1,
-                }}
-              >
-                {stat.value}
-              </div>
-              <div
-                style={{
-                  fontSize: 9,
-                  fontWeight: 700,
-                  color: "#aaa",
-                  marginTop: 2,
-                }}
-              >
-                {stat.label}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* REGIONS SECTION */}
-        <div style={{ marginBottom: 20 }}>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: 12,
-            }}
-          >
-            <div
-              style={{
-                fontFamily: "var(--font-oswald)",
-                fontSize: 16,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-              }}
-            >
-              <div
-                style={{
-                  width: 4,
-                  height: 18,
-                  background: "#3b82f6",
-                  borderRadius: 2,
-                }}
-              />
-              ภูมิภาค (Regions)
-            </div>
+      <h2 className="ag-section-title ag-caps">ภูมิภาค (Regions)</h2>
+      <div className="ag-table is-3" role="table" aria-label="ภูมิภาค (Regions)">
+        <div role="row" className="ag-thead"><span role="columnheader">ID</span><span role="columnheader">English</span><span role="columnheader">ไทย</span></div>
+        {regions.map((region) => (
+          <div role="row" key={region.region_id}>
+            <span role="cell" className="ag-id">{region.region_id}</span>
+            <span role="cell" className="ag-strong">{region.region_name_en}</span>
+            <span role="cell" className="ag-soft">{region.region_name_th}</span>
           </div>
-
-          <div
-            style={{
-              background: "white",
-              borderRadius: 12,
-              border: "1.5px solid #e5e5e5",
-              overflow: "hidden",
-              boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
-            }}
-          >
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "40px 1fr 1fr",
-                padding: "10px 12px",
-                background: "#fafafa",
-                borderBottom: "1px solid #e5e5e5",
-                fontSize: 10,
-                fontWeight: 800,
-                color: "#666",
-                textTransform: "uppercase",
-              }}
-            >
-              <div>ID</div>
-              <div>English</div>
-              <div>ไทย</div>
-            </div>
-            {regions.map((region) => (
-              <div
-                key={region.region_id}
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "40px 1fr 1fr",
-                  padding: "10px 12px",
-                  borderBottom: "1px solid #f0f0f0",
-                  fontSize: 13,
-                  alignItems: "center",
-                }}
-              >
-                <div
-                  style={{
-                    fontFamily: "var(--font-oswald)",
-                    fontWeight: 700,
-                    color: "#666",
-                  }}
-                >
-                  {region.region_id}
-                </div>
-                <div style={{ color: "#111", fontWeight: 600 }}>
-                  {region.region_name_en}
-                </div>
-                <div style={{ color: "#555" }}>{region.region_name_th}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* PROVINCES SECTION */}
-        <div style={{ marginBottom: 20 }}>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: 12,
-            }}
-          >
-            <div
-              style={{
-                fontFamily: "var(--font-oswald)",
-                fontSize: 16,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-              }}
-            >
-              <div
-                style={{
-                  width: 4,
-                  height: 18,
-                  background: "#CC0001",
-                  borderRadius: 2,
-                }}
-              />
-              จังหวัด (Provinces)
-            </div>
-          </div>
-
-          <div
-            style={{
-              background: "white",
-              borderRadius: 12,
-              border: "1.5px solid #e5e5e5",
-              overflow: "hidden",
-              boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
-            }}
-          >
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "40px 1fr 1fr 1fr",
-                padding: "10px 12px",
-                background: "#fafafa",
-                borderBottom: "1px solid #e5e5e5",
-                fontSize: 10,
-                fontWeight: 800,
-                color: "#666",
-                textTransform: "uppercase",
-              }}
-            >
-              <div>ID</div>
-              <div>English</div>
-              <div>ไทย</div>
-              <div>Region</div>
-            </div>
-            {provincesWithRegion.map((province) => (
-              <div
-                key={province.province_id}
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "40px 1fr 1fr 1fr",
-                  padding: "10px 12px",
-                  borderBottom: "1px solid #f0f0f0",
-                  fontSize: 13,
-                  alignItems: "center",
-                }}
-              >
-                <div
-                  style={{
-                    fontFamily: "var(--font-oswald)",
-                    fontWeight: 700,
-                    color: "#666",
-                  }}
-                >
-                  {province.province_id}
-                </div>
-                <div style={{ color: "#111", fontWeight: 600 }}>
-                  {province.province_name_en}
-                </div>
-                <div style={{ color: "#555" }}>{province.province_name_th}</div>
-                <div
-                  style={{ color: "#3b82f6", fontWeight: 600, fontSize: 11 }}
-                >
-                  {province.region_name_en}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* VENUES SECTION */}
-        <div style={{ marginBottom: 20 }}>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: 12,
-            }}
-          >
-            <div
-              style={{
-                fontFamily: "var(--font-oswald)",
-                fontSize: 16,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-              }}
-            >
-              <div
-                style={{
-                  width: 4,
-                  height: 18,
-                  background: "#f59e0b",
-                  borderRadius: 2,
-                }}
-              />
-              สนามกีฬา (Venues)
-            </div>
-          </div>
-
-          <div
-            style={{
-              background: "white",
-              borderRadius: 12,
-              border: "1.5px solid #e5e5e5",
-              overflow: "hidden",
-              boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
-            }}
-          >
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "40px 1fr 1fr 80px",
-                padding: "10px 12px",
-                background: "#fafafa",
-                borderBottom: "1px solid #e5e5e5",
-                fontSize: 10,
-                fontWeight: 800,
-                color: "#666",
-                textTransform: "uppercase",
-              }}
-            >
-              <div>ID</div>
-              <div>Name</div>
-              <div>Location</div>
-              <div>Status</div>
-            </div>
-            {(venuesData.data || []).map((venue) => (
-              <div
-                key={venue.id}
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "40px 1fr 1fr 80px",
-                  padding: "10px 12px",
-                  borderBottom: "1px solid #f0f0f0",
-                  fontSize: 13,
-                  alignItems: "center",
-                }}
-              >
-                <div
-                  style={{
-                    fontFamily: "var(--font-oswald)",
-                    fontWeight: 700,
-                    color: "#666",
-                  }}
-                >
-                  {venue.id.slice(0, 6)}
-                </div>
-                <div style={{ color: "#111", fontWeight: 600 }}>
-                  {venue.name}
-                </div>
-                <div style={{ color: "#555", fontSize: 12 }}>
-                  <div>{venue.address}</div>
-                  <div style={{ fontSize: 11, color: "#888" }}>
-                    {venue.province}
-                  </div>
-                </div>
-                <div
-                  style={{
-                    fontFamily: "var(--font-oswald)",
-                    color: "#f59e0b",
-                    fontWeight: 700,
-                    fontSize: 12,
-                  }}
-                >
-                  {venue.is_published ? "Live" : "Hidden"}
-                </div>
-              </div>
-            ))}
-            {venueCount > LIST_SIZE && (
-              <div
-                style={{
-                  padding: "12px",
-                  textAlign: "center",
-                  fontSize: 12,
-                  color: "#888",
-                  fontWeight: 600,
-                }}
-              >
-                ...and {venueCount - LIST_SIZE} more venues
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* PROFILES SECTION */}
-        <div style={{ marginBottom: 20 }}>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: 12,
-            }}
-          >
-            <div
-              style={{
-                fontFamily: "var(--font-oswald)",
-                fontSize: 16,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-              }}
-            >
-              <div
-                style={{
-                  width: 4,
-                  height: 18,
-                  background: "#8b5cf6",
-                  borderRadius: 2,
-                }}
-              />
-              ผู้ใช้งาน (Profiles)
-            </div>
-          </div>
-
-          <div
-            style={{
-              background: "white",
-              borderRadius: 12,
-              border: "1.5px solid #e5e5e5",
-              overflow: "hidden",
-              boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
-            }}
-          >
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "40px 1fr 1fr 60px",
-                padding: "10px 12px",
-                background: "#fafafa",
-                borderBottom: "1px solid #e5e5e5",
-                fontSize: 10,
-                fontWeight: 800,
-                color: "#666",
-                textTransform: "uppercase",
-              }}
-            >
-              <div>ID</div>
-              <div>Name</div>
-              <div>Role</div>
-              <div>Team</div>
-            </div>
-            {allProfiles.data?.map((profile) => (
-              <div
-                key={profile.id}
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "40px 1fr 1fr 60px",
-                  padding: "10px 12px",
-                  borderBottom: "1px solid #f0f0f0",
-                  fontSize: 13,
-                  alignItems: "center",
-                }}
-              >
-                <div
-                  style={{
-                    fontFamily: "var(--font-oswald)",
-                    fontWeight: 700,
-                    color: "#666",
-                    fontSize: 11,
-                  }}
-                >
-                  {profile.id.slice(0, 6)}...
-                </div>
-                <div style={{ color: "#111", fontWeight: 600 }}>
-                  {profile.full_name || "-"}
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                  <span
-                    style={{
-                      fontSize: 9,
-                      fontWeight: 800,
-                      padding: "2px 8px",
-                      borderRadius: 10,
-                      background:
-                        profile.role === "admin"
-                          ? "#CC0001"
-                          : profile.role === "organizer"
-                            ? "#f59e0b"
-                            : "#e5e5e5",
-                      color:
-                        profile.role === "admin" || profile.role === "organizer"
-                          ? "white"
-                          : "#666",
-                    }}
-                  >
-                    {profile.role || "user"}
-                  </span>
-                </div>
-                <div style={{ color: "#555", fontSize: 11 }}>
-                  {profile.team || "-"}
-                </div>
-              </div>
-            ))}
-            {profileCount > LIST_SIZE && (
-              <div
-                style={{
-                  padding: "12px",
-                  textAlign: "center",
-                  fontSize: 12,
-                  color: "#888",
-                  fontWeight: 600,
-                }}
-              >
-                ...and {profileCount - LIST_SIZE} more profiles
-              </div>
-            )}
-          </div>
-        </div>
+        ))}
       </div>
 
-      {/* BOTTOM NAV */}
-      <nav
-        style={{
-          position: "fixed",
-          bottom: 0,
-          left: 0,
-          right: 0,
-          background: "white",
-          borderTop: "1.5px solid #e5e5e5",
-          display: "flex",
-          justifyContent: "space-around",
-          padding: "6px 0",
-          zIndex: 100,
-          boxShadow: "0 -4px 20px rgba(0,0,0,0.06)",
-        }}
-      >
-        <Link
-          href="/admin"
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 2,
-            padding: "4px 12px",
-            textDecoration: "none",
-            color: "#aaa",
-            minWidth: 55,
-          }}
-        >
-          <Database size={22} />
-          <span style={{ fontSize: 10, fontWeight: 700 }}>Players</span>
-        </Link>
-        <Link
-          href="/admin/infrastructure"
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 2,
-            padding: "4px 12px",
-            textDecoration: "none",
-            color: "#CC0001",
-            minWidth: 55,
-          }}
-        >
-          <Building2 size={22} />
-          <span style={{ fontSize: 10, fontWeight: 700 }}>Infrastructure</span>
-        </Link>
-      </nav>
+      <h2 className="ag-section-title ag-caps">จังหวัด (Provinces)</h2>
+      <div className="ag-table is-4" role="table" aria-label="จังหวัด (Provinces)">
+        <div role="row" className="ag-thead"><span role="columnheader">ID</span><span role="columnheader">English</span><span role="columnheader">ไทย</span><span role="columnheader">Region</span></div>
+        {provincesWithRegion.map((province) => (
+          <div role="row" key={province.province_id}>
+            <span role="cell" className="ag-id">{province.province_id}</span>
+            <span role="cell" className="ag-strong">{province.province_name_en}</span>
+            <span role="cell" className="ag-soft">{province.province_name_th}</span>
+            <span role="cell" className="ag-region">{province.region_name_en}</span>
+          </div>
+        ))}
+      </div>
+
+      <h2 className="ag-section-title ag-caps">สนามกีฬา (Venues)</h2>
+      <div className="ag-table is-venue" role="table" aria-label="สนามกีฬา (Venues)">
+        <div role="row" className="ag-thead"><span role="columnheader">ID</span><span role="columnheader">Name</span><span role="columnheader">Location</span><span role="columnheader">Status</span></div>
+        {(venuesData.data || []).map((venue) => (
+          <div role="row" key={venue.id}>
+            <span role="cell" className="ag-id">{venue.id.slice(0, 6)}</span>
+            <span role="cell" className="ag-strong">{venue.name}</span>
+            <span role="cell" className="ag-soft">{venue.address}<br /><span className="ag-meta-text">{venue.province}</span></span>
+            <span role="cell"><span className={`ag-chip ${venue.is_published ? "ag-is-green" : ""}`}>{venue.is_published ? "Live" : "Hidden"}</span></span>
+          </div>
+        ))}
+        {venueCount > LIST_SIZE && <div role="row" className="ag-more-rows"><span role="cell">...and {venueCount - LIST_SIZE} more venues</span></div>}
+      </div>
+
+      <h2 className="ag-section-title ag-caps">ผู้ใช้งาน (Profiles)</h2>
+      <div className="ag-table is-profile" role="table" aria-label="ผู้ใช้งาน (Profiles)">
+        <div role="row" className="ag-thead"><span role="columnheader">ID</span><span role="columnheader">Name</span><span role="columnheader">Role</span><span role="columnheader">Team</span></div>
+        {allProfiles.data?.map((profile) => (
+          <div role="row" key={profile.id}>
+            <span role="cell" className="ag-id">{profile.id.slice(0, 6)}...</span>
+            <span role="cell" className="ag-strong">{profile.full_name || "-"}</span>
+            <span role="cell"><span className={`ag-chip ${profile.role === "admin" ? "ag-is-navy" : profile.role === "organizer" ? "ag-is-amber" : ""}`}>{profile.role || "user"}</span></span>
+            <span role="cell" className="ag-soft">{profile.team || "-"}</span>
+          </div>
+        ))}
+        {profileCount > LIST_SIZE && <div role="row" className="ag-more-rows"><span role="cell">...and {profileCount - LIST_SIZE} more profiles</span></div>}
+      </div>
     </main>
   );
 }
