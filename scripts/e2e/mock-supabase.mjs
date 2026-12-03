@@ -23,6 +23,8 @@ export const E2E_GUARDIAN = '22222222-2222-4222-8222-222222222222'
 export const E2E_COACH = '44444444-4444-4444-8444-444444444444'
 // The organizer of the tournaments registration-flow.mjs seeds (profiles.role 'organizer').
 export const E2E_ORGANIZER = '66666666-6666-4666-8666-666666666666'
+// An admin (profiles.role 'admin'), so the /admin pages can be opened and looked at (admin glass, 3 Dec 2026).
+export const E2E_ADMIN = '77777777-7777-4777-8777-777777777777'
 
 export const bangkokToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)
 
@@ -38,6 +40,7 @@ export function createState({ athleteBirthDate = '2012-03-04', tournaments = [] 
     [E2E_GUARDIAN]: { id: E2E_GUARDIAN, email: 'e2e-guardian@example.com', aud: 'authenticated', role: 'authenticated' },
     [E2E_COACH]: { id: E2E_COACH, email: 'e2e-coach@example.com', aud: 'authenticated', role: 'authenticated' },
     [E2E_ORGANIZER]: { id: E2E_ORGANIZER, email: 'e2e-organizer@example.com', aud: 'authenticated', role: 'authenticated' },
+    [E2E_ADMIN]: { id: E2E_ADMIN, email: 'e2e-admin@example.com', aud: 'authenticated', role: 'authenticated' },
   }
   return {
     users,
@@ -47,6 +50,7 @@ export function createState({ athleteBirthDate = '2012-03-04', tournaments = [] 
         { id: E2E_GUARDIAN, full_name: 'ผู้ปกครอง ทดสอบ', role: 'player', onboarding_persona: 'guardian' },
         { id: E2E_COACH, full_name: 'โค้ช ทดสอบ', role: 'player', onboarding_persona: 'coach_organizer', province: 'เชียงใหม่' },
         { id: E2E_ORGANIZER, full_name: 'ผู้จัด ทดสอบ', role: 'organizer', onboarding_persona: 'coach_organizer' },
+        { id: E2E_ADMIN, full_name: 'แอดมิน ทดสอบ', role: 'admin' },
       ],
       athlete_profiles: [{ user_id: E2E_ATHLETE, display_name: 'ทดสอบ อัตโนมัติ', position: 'MF', province: 'กรุงเทพมหานคร', is_public: false, verification_level: 'self', birth_date: athleteBirthDate, guardian_consent_at: '2026-01-01T00:00:00Z' }],
       // The embedded athlete_profiles object stands in for PostgREST's resource embedding.
