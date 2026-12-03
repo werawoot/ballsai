@@ -2160,6 +2160,40 @@
       "loadFailed": "Could not load your runs. Please try again",
       "goalUnit": "Unit",
       "goalTarget": "How many a week"
+    },
+    "try": {
+      "step": "Question {step} of 2",
+      "bandQ": "How old are you?",
+      "bandHint": "Used to pick a programme for your age. We do not ask for your birth date.",
+      "bandAges": {
+        "u10_u13": "10–13 years",
+        "u14_u17": "14–17 years"
+      },
+      "goalQ": "What do you want to get better at first?",
+      "back": "Back",
+      "nothingSaved": "Try it without an account. Your answers and this session are not saved.",
+      "programLine": "{title} · {count} drills",
+      "drillOf": "Drill {step} of {total}",
+      "seconds": "seconds",
+      "secondsLeft": "{count} seconds left",
+      "start": "Start",
+      "resume": "Continue",
+      "pause": "Pause",
+      "skip": "Skip this drill",
+      "soundOn": "Turn sound on",
+      "soundOff": "Turn sound off",
+      "next": "Next: {name}",
+      "last": "Last drill",
+      "finishEarly": "End today’s session",
+      "doneEyebrow": "First session complete",
+      "stoppedEyebrow": "Session ended",
+      "doneTitle": "{minutes} minutes trained",
+      "drillsLabel": "Drills completed",
+      "programLabel": "Programme",
+      "notSaved": "Nothing has been saved yet. Sign up to start this programme, keep your sessions and count your streak.",
+      "signUp": "Sign up and start this programme",
+      "again": "Try again",
+      "metaTitle": "Try a first session · DOENSAI"
     }
   },
   "guardianSteps": {

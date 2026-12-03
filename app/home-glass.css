@@ -29,6 +29,7 @@
 .hm-hero h1 { font: 700 clamp(34px, 8.6vw, 64px)/1.12 var(--gl-font); margin: 0; text-shadow: 0 4px 24px rgba(0,0,0,.45); }
 .hm-line { display: block; }
 .hm-line-2 { font-size: .62em; font-weight: 600; margin-top: 6px; }
+.hm-big { color: var(--gl-green); display: inline-block; font-size: 1.5em; font-weight: 800; letter-spacing: -.04em; line-height: .9; }
 .hm-hero p { color: rgba(255,255,255,.95); font-size: 17px; line-height: 1.6; margin: 0; max-width: 640px; text-shadow: 0 2px 12px rgba(0,0,0,.5); }
 .hm-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
 .hm-cta { flex: 1 1 220px; max-width: 280px; min-height: 54px; font-size: 17px; }

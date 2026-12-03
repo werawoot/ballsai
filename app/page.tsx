@@ -14,11 +14,12 @@ import { BACKDROP, coverDetailFor, STADIUM } from '@/lib/stock-photos'
 import { tournamentCountdown, tournamentDateRange, tournamentDayBox, tournamentFee } from '@/lib/tournament-dates'
 import { provinceName } from '@/lib/thai-provinces'
 import { ACTIVE_SEASON, ACTIVE_SPORT } from '@/lib/season'
+import { TRAINING_PROGRAMS } from '@/lib/training/content'
 import './glass.css'
 import './home-glass.css'
 
 // The home page in the light glass design (ADR-014, owner 21 Oct 2026): a glass bar over
-// a real stadium photo, the headline and two ways in, and the next tournament on a glass
+// a real stadium photo, the headline (training first since 3 Dec 2026) and two ways in, and the next tournament on a glass
 // card. Below: the platform numbers (only once they are worth showing, lib/home-stats.ts),
 // open tournaments, the top of the skill ranking, and what the platform does, with what is
 // not built yet marked as coming. Everything shown is a real row; there are no adverts
@@ -59,6 +60,9 @@ const RING_CARDS: RingCard[] = [
   { tier: 'rated', step: 'ขั้นที่ 2', title: 'ลงแข่ง ผลขึ้นการ์ด', body: 'ผลแข่งที่ผู้จัดยืนยันเปลี่ยนเป็นคะแนนฝีมือ แต้ม และเหรียญแรก', rating: '1,024', ratingLabel: 'คะแนนฝีมือ', position: 'FW', name: 'นักกีฬาตัวอย่าง', facts: [{ label: 'แต้ม', value: '120' }, { label: 'เหรียญ', value: '1' }], stats: ['PAC', 'SHO', 'PAS', 'DRI', 'DEF'].map(label => ({ label, value: '—' })) },
   { tier: 'hall', step: 'ขั้นที่ 3', title: 'สะสมผลงาน ไปถึงหอเกียรติยศ', body: 'โค้ชประเมินฝีมือ เก็บเหรียญทุกนัด แล้วติดอันดับและหอเกียรติยศ', rating: '1,860', ratingLabel: 'คะแนนฝีมือ', position: 'FW', name: 'นักกีฬาตัวอย่าง', facts: [{ label: 'แต้ม', value: '2,450' }, { label: 'เหรียญ', value: '12' }], stats: [{ label: 'PAC', value: '82' }, { label: 'SHO', value: '79' }, { label: 'PAS', value: '74' }, { label: 'DRI', value: '80' }, { label: 'DEF', value: '61' }] },
 ]
+
+// The shortest programme a person can start alone: the hero's minutes are never rounded down.
+const SHORTEST_SESSION = Math.min(...TRAINING_PROGRAMS.filter(program => program.access === 'solo').map(program => program.minutes))
 
 const sportIcon = (key: string) => <svg className="hm-sport-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{SPORT_ICONS[key]}</svg>
 
@@ -143,11 +147,13 @@ export default async function Home() {
 
         <section className="hm-hero">
           <div className="hm-hero-text">
-            <h1><span className="hm-line">ฟุตบอลเดินสาย</span><span className="hm-line hm-line-2">มากกว่าการแข่งขัน คือโอกาสของทุกคน</span></h1>
-            <p>จัดการแข่งขัน · เชื่อมทีม · สร้างนักกีฬา · พัฒนาวงการกีฬาไทยด้วยข้อมูล</p>
+            {/* Training first (owner, 3 Dec 2026: "เข้ามาปุ๊บเน้นไปที่ระบบเทรนนิ่งก่อน"): the first
+                session needs no account; tournaments are the second way in. */}
+            <h1><span className="hm-line">ฝึกบอลวันละ <span className="hm-big gl-num">{SHORTEST_SESSION}</span> นาที</span><span className="hm-line hm-line-2">เก่งขึ้นจริง วัดผลได้</span></h1>
+            <p>โปรแกรมตามช่วงอายุ มีจับเวลาให้ทุกท่า · ลองก่อนได้เลย ไม่ต้องสมัคร</p>
             <div className="hm-ctas">
-              <Link href="/tournaments" className="gl-btn gl-btn-primary hm-cta">ค้นหารายการแข่ง<ArrowRight size={18} aria-hidden="true" /></Link>
-              <Link href="/dashboard" className="hm-cta-ghost">สร้างรายการแข่ง</Link>
+              <Link href="/training/try" className="gl-btn gl-btn-primary hm-cta">เริ่มฝึกวันแรก<ArrowRight size={18} aria-hidden="true" /></Link>
+              <Link href="/tournaments" className="hm-cta-ghost">ค้นหารายการแข่ง</Link>
             </div>
             <div className="hm-sports" aria-label="กีฬาในระบบ">
               <span>กีฬา:</span>
