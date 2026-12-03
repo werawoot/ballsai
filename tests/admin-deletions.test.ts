@@ -101,7 +101,7 @@ describe('the rpc refusals', () => {
 describe('finding the queue', () => {
   const read = (path: string) => readFileSync(path, 'utf8')
   it('is linked from the Command Center count and the admin menu', () => {
-    expect(read('app/admin/operations/page.tsx')).toContain('title="คำขอลบข้อมูล" count={n(deletions)} detail="ต้องปิด Auth account เป็นขั้นตอนสุดท้าย" href="/admin/deletions"')
+    expect(read('app/admin/operations/page.tsx')).toContain('title="คำขอลบข้อมูล" count={n(deletions)} detail={late ? `เกิน ${DELETION_LATE_DAYS} วัน ${late} รายการ · ปิดคำขอแล้วระบบลบบัญชีให้เอง` : "ปิดคำขอแล้วระบบลบบัญชีให้เอง"} href="/admin/deletions"')
     expect(read('app/admin/_components/AdminNavigation.tsx')).toContain("href: '/admin/deletions'")
   })
 })
@@ -112,5 +112,32 @@ describe('finding one person\'s request', () => {
     expect(page).toContain("query.eq('user_id', user)")
     expect(page).not.toMatch(/searchParams\.q\b/)
     expect(page).toContain("params={{ cpage: searchParams.cpage ?? '', user }}")
+  })
+})
+
+// T68 (owner, 3 Dec 2026: "แอดมินปิดคำขอ = ลบทันที", "ปิดการเข้าระบบ + ลบชื่อ/อีเมล"): closing a request
+// removes the sign-in account in the same step (sql/119); an account others' records point to is
+// locked and stripped of name and email instead. No step in Supabase by hand any more.
+describe('closing removes the account (sql/119)', () => {
+  it('tells the page whether the account was deleted or locked', async () => {
+    boundary.rpc.mockResolvedValueOnce({ data: { userId: 'u1', outcome: 'locked' }, error: null })
+    expect(await (await post({ requestId: 7 })).json()).toEqual({ ok: true, outcome: 'locked' })
+    boundary.rpc.mockResolvedValueOnce({ data: { userId: 'u1', outcome: 'deleted' }, error: null })
+    expect(await (await post({ requestId: 8 })).json()).toEqual({ ok: true, outcome: 'deleted' })
+  })
+  it('words the refusal of an admin closing their own request', () => {
+    expect(deletionRpcError({ message: 'OWN_ACCOUNT' })).toEqual({ code: 'deletionOwnAccount', status: 403 })
+    for (const messages of [th, en]) expect(messages.apiErrors.deletionOwnAccount).toBeTruthy()
+  })
+  it('no longer sends the admin to Supabase to delete the account by hand', () => {
+    for (const messages of [th, en]) {
+      const words = JSON.stringify(messages.adminDeletions)
+      expect(words).not.toMatch(/Authentication › Users|Delete user/)
+    }
+  })
+  it('asks once more before closing, because it cannot be undone, and marks a request waiting long', () => {
+    const queue = readFileSync('app/admin/deletions/DeletionQueue.tsx', 'utf8')
+    expect(queue).toContain('window.confirm(')
+    expect(queue).toMatch(/DELETION_LATE_DAYS/)
   })
 })

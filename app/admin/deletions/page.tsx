@@ -6,10 +6,10 @@ import { daysWaiting, maskEmail } from '@/lib/account-deletion'
 import DeletionQueue, { type DeletionItem } from './DeletionQueue'
 import '../organizers/organizers.css'
 
-// The PDPA deletion queue (owner, 2 Dec 2026; sql/111). Two lists, each one page at a time:
-// open requests, oldest first, which an admin closes once the athlete data is gone; and closed
-// requests whose sign-in account still exists (the row is removed with the account, ON DELETE
-// CASCADE), which the admin removes by hand in Supabase Auth. Emails show partly hidden. To find one
+// The PDPA deletion queue (owner, 2 Dec 2026; sql/111, sql/119). Two lists, each one page at a time:
+// open requests, oldest first, which an admin closes once the athlete data is gone, removing the
+// sign-in account in the same step (T68); and closed requests whose account was locked instead,
+// because others' records point to it (a deleted account takes its request row with it). Emails show partly hidden. To find one
 // person's request, an admin searches at /admin/users (by POST, so no email sits in a URL) and
 // follows its link here, filtered by account id (?user=).
 const PAGE_SIZE = 25

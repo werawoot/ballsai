@@ -7,6 +7,15 @@ import type { ApiErrorCode } from '@/lib/api-error'
 
 const DAY_MS = 86_400_000
 
+// An open request waiting this many days or more is marked late on /admin/deletions (T68: a reminder
+// when a request waits long). A page choice the owner can change.
+export const DELETION_LATE_DAYS = 7
+
+// The requested_at before which an open request counts as late.
+export function deletionLateSince(now: Date = new Date()): string {
+  return new Date(now.getTime() - DELETION_LATE_DAYS * DAY_MS).toISOString()
+}
+
 export function maskEmail(email: string | null | undefined): string {
   if (!email) return ''
   const at = email.lastIndexOf('@')
@@ -24,6 +33,7 @@ const REFUSALS: Array<[string, ApiErrorCode, number]> = [
   ['ALREADY_COMPLETED', 'deletionAlreadyCompleted', 409],
   ['DATA_NOT_ERASED', 'deletionDataNotErased', 409],
   ['FILES_NOT_ERASED', 'deletionFilesNotErased', 409],
+  ['OWN_ACCOUNT', 'deletionOwnAccount', 403],
 ]
 
 export function deletionRpcError(error: { code?: string | null; message?: string | null }): { code: ApiErrorCode; status: number } | null {
