@@ -2,9 +2,9 @@
 -- In an empty local Postgres 16 or 17 database, run the SQL110 chain (sql/checks/110-sandbox-base.sql
 -- lists it, then sql/110-payment-rejected-notification-v1.sql), then:
 --   psql -d <db> -f sql/checks/118-sandbox-base.sql
---   psql -d <db> -f sql/checks/118-sandbox-test.sql      (before SQL118: 5 of 10 not true)
+--   psql -d <db> -f sql/checks/118-sandbox-test.sql      (before SQL118: 9 of 15 not true)
 --   psql -d <db> -f sql/118-admin-slip-review-v1.sql
---   psql -d <db> -f sql/checks/118-sandbox-test.sql      (after: 10 of 10 true)
+--   psql -d <db> -f sql/checks/118-sandbox-test.sql      (after: 15 of 15 true)
 -- The audit log of sql/35 as both projects have it (its table, indexes, policy and writer), and the
 -- profile columns its writer reads. sql/35 itself needs tables this chain does not build.
 alter table public.profiles add column if not exists full_name text;

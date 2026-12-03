@@ -99,3 +99,20 @@ describe('the page', () => {
     expect(review).toContain('window.confirm(')
   })
 })
+
+describe('sql/118 closes the old ways (owner, 3 Dec 2026: "ปิดด้วย", "แจ้งผู้จัด")', () => {
+  const sql = readFileSync('sql/118-admin-slip-review-v1.sql', 'utf8')
+  it('leaves no admin exception in the SQL105 functions, only the mark admin_review_payment sets', () => {
+    expect(sql).not.toContain("v_role <> 'admin'")
+    expect(sql.match(/current_setting\('app\.admin_review', true\) = v_payment\.id::text/g)?.length).toBe(2)
+    expect(sql).toContain("perform set_config('app.admin_review', p_payment_id::text, true);")
+  })
+  it('takes the admin out of the payments update policy', () => {
+    const policy = sql.slice(sql.indexOf('create policy "payments_update_organizer"'))
+    expect(policy).not.toContain('is_admin')
+  })
+  it('tells the organizer, with the reason', () => {
+    expect(sql).toMatch(/create_notification\(\s*v_organizer_id,\s*'team_status'/)
+    expect(sql).toContain("'payment_admin_review:' || p_payment_id::text")
+  })
+})

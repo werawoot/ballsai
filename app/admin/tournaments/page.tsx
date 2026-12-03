@@ -42,7 +42,7 @@ export default async function AdminTournamentsPage(props: { searchParams?: Promi
   const waitingTeams = queues.find(queue => queue.kind === 'waiting')?.rows.map(row => row.team_id) ?? []
   const waitingPayments = waitingTeams.length
     ? await db.from('payments').select('id, team_id').in('team_id', waitingTeams).eq('status', 'pending')
-    : { data: [] as { id: string; team_id: string }[] }
+    : { data: [] as { id: string; team_id: string }[], error: null }
   const paymentOf = new Map(((waitingPayments.data ?? []) as { id: string; team_id: string }[]).map(row => [row.team_id, row.id]))
 
   const from = (page - 1) * PAGE_SIZE
@@ -89,6 +89,7 @@ export default async function AdminTournamentsPage(props: { searchParams?: Promi
         return <section key={queue.kind} className="ao-section" aria-labelledby={`at-${queue.kind}`}>
           <h2 id={`at-${queue.kind}`}>{text.title}</h2>
           <p className="ao-muted">{text.intro}</p>
+          {queue.kind === 'waiting' && queue.rows.length > 0 && waitingPayments.error && <p className="ao-alert" role="status">{t('reviewNotReady')}</p>}
           {queue.error ? <p className="ao-alert" role="status">{t(queue.error.code === 'PGRST202' ? 'queuesNotReady' : 'loadFailed')}</p>
             : queue.rows.length === 0 ? <p className="ao-muted">{queue.cursor ? t('noMore') : text.empty}</p>
             : <ul className="ao-list">{queue.rows.map(row => {

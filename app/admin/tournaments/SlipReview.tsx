@@ -36,7 +36,8 @@ export default function SlipReview({ paymentId, teamName }: { paymentId: string;
   return <div className="ao-review">
     <a href={`/api/payments/${paymentId}/slip`} target="_blank" rel="noreferrer" className="ao-page-link">{t('reviewOpenSlip')}</a>
     <label htmlFor={fieldId}>{t('reviewReason')}</label>
-    <input id={fieldId} value={reason} maxLength={SLIP_REVIEW_REASON.max} onChange={event => setReason(event.target.value)} placeholder={t('reviewReasonHint')} />
+    <input id={fieldId} value={reason} required minLength={SLIP_REVIEW_REASON.min} maxLength={SLIP_REVIEW_REASON.max} aria-describedby={`${fieldId}-rule`} onChange={event => setReason(event.target.value)} placeholder={t('reviewReasonHint')} />
+    <small id={`${fieldId}-rule`} className="ao-muted">{t('reviewReasonRule')}</small>
     <div className="ao-actions">
       <button type="button" className="ao-approve" disabled={busy !== null || tooShort} onClick={() => decide('confirm')}>{busy === 'confirm' ? t('reviewWorking') : t('reviewConfirm')}</button>
       <button type="button" className="ao-decline" disabled={busy !== null || tooShort} onClick={() => decide('reject')}>{busy === 'reject' ? t('reviewWorking') : t('reviewReject')}</button>
