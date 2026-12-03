@@ -8,11 +8,11 @@ export const dynamic = 'force-dynamic'
 type CountResult = { count: number | null; error: { code?: string } | null }
 
 function Metric({ value, label, note, tone = 'navy' }: { value: number; label: string; note: string; tone?: 'navy' | 'amber' | 'red' | 'green' }) {
-  return <article className={`ag-metric is-${tone}`}><b className="ag-value">{value}</b><strong>{label}</strong><small>{note}</small></article>
+  return <article className={`ag-metric ag-is-${tone}`}><b className="ag-value">{value}</b><strong>{label}</strong><small>{note}</small></article>
 }
 
 function WorkItem({ icon, title, body, href, state }: { icon: React.ReactNode; title: string; body: string; href: string; state: string }) {
-  return <Link href={href} className="ag-queue is-amber"><span>{icon}</span><span><b>{title}</b><small>{body}</small></span><span className="ag-chip">{state}</span></Link>
+  return <Link href={href} className="ag-queue ag-is-amber"><span>{icon}</span><span><b>{title}</b><small>{body}</small></span><span className="ag-chip">{state}</span></Link>
 }
 
 export default async function AdminTrustPage() {

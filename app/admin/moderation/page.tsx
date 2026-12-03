@@ -1,3 +1,4 @@
+import BrandMark from '@/components/BrandMark'
 import Link from 'next/link'
 import { ArrowLeft, ChevronRight, ShieldAlert } from 'lucide-react'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
@@ -89,7 +90,7 @@ export default async function HighlightModerationPage(props: { searchParams?: Pr
 
   return (
     <main className="ag-page is-narrow">
-      <div className="ag-topbar"><Link href="/admin"><ArrowLeft size={16} /> กลับ</Link></div>
+      <div className="ag-topbar"><Link href="/" className="ag-brand"><BrandMark size={22} /> DOENSAI.com</Link><Link href="/admin"><ArrowLeft size={16} /> กลับ</Link></div>
       <section className="ag-hero">
         <div>
           <h1>HIGHLIGHT<br /><em>MODERATION</em></h1>

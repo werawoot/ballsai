@@ -123,16 +123,16 @@
 .admin-shell.gl .ag-metric small { color: var(--gl-text-2); display: block; font-size: 12px; line-height: 1.45; margin-top: 3px; }
 .admin-shell.gl .ag-icon { align-items: center; border: 1px solid; border-radius: 10px; display: inline-flex; height: 36px; justify-content: center; width: 36px; }
 /* Tones: text on white at 4.5:1 or more; the tint and border go behind the icon and count. */
-.admin-shell.gl .is-green { --ag-tone: #0F7A3F; --ag-tint: #E8F9EE; --ag-edge: #B7EBC7; }
-.admin-shell.gl .is-amber { --ag-tone: #8A5A00; --ag-tint: #FFF6DF; --ag-edge: #F0D899; }
-.admin-shell.gl .is-red { --ag-tone: #B42318; --ag-tint: #FFF1F1; --ag-edge: #FECACA; }
-.admin-shell.gl .is-navy { --ag-tone: #17355C; --ag-tint: #EEF3FA; --ag-edge: #CFD9E8; }
+.admin-shell.gl .ag-is-green { --ag-tone: #0F7A3F; --ag-tint: #E8F9EE; --ag-edge: #B7EBC7; }
+.admin-shell.gl .ag-is-amber { --ag-tone: #8A5A00; --ag-tint: #FFF6DF; --ag-edge: #F0D899; }
+.admin-shell.gl .ag-is-red { --ag-tone: #B42318; --ag-tint: #FFF1F1; --ag-edge: #FECACA; }
+.admin-shell.gl .ag-is-navy { --ag-tone: #17355C; --ag-tint: #EEF3FA; --ag-edge: #CFD9E8; }
 .admin-shell.gl .ag-icon, .admin-shell.gl .ag-value, .admin-shell.gl .ag-queue > span:first-child, .admin-shell.gl .ag-count { color: var(--ag-tone); }
 .admin-shell.gl .ag-icon { background: var(--ag-tint); border-color: var(--ag-edge); }
 .admin-shell.gl .ag-cols { display: grid; gap: 16px; grid-template-columns: minmax(0,1.15fr) minmax(280px,.85fr); margin-top: 18px; }
 .admin-shell.gl .ag-side { display: grid; gap: 12px; height: fit-content; }
 .admin-shell.gl .ag-panel { padding: 17px; }
-.admin-shell.gl .ag-panel > .ag-eyebrow, .admin-shell.gl .ag-eyebrow-ink { color: var(--gl-green-ink); font-size: 12px; font-weight: 700; letter-spacing: .5px; margin: 0; }
+.admin-shell.gl .ag-panel > .ag-eyebrow { color: var(--gl-green-ink); font-size: 12px; font-weight: 700; letter-spacing: .5px; margin: 0; }
 .admin-shell.gl .ag-panel h2 { align-items: center; color: var(--gl-navy); display: flex; font-size: 20px; font-weight: 700; gap: 8px; margin: 3px 0 13px; }
 .admin-shell.gl .ag-panel.is-dark { background: rgba(11,18,32,.9); border-color: rgba(255,255,255,.14); color: #fff; }
 .admin-shell.gl .ag-panel.is-dark > .ag-eyebrow { color: var(--gl-green); }
@@ -142,7 +142,8 @@
 .admin-shell.gl .ag-list { display: grid; gap: 8px; }
 .admin-shell.gl .ag-queue { align-items: center; background: rgba(255,255,255,.92); border: 1px solid var(--gl-line); border-left: 4px solid var(--ag-tone); border-radius: 14px; color: var(--gl-text); display: grid; gap: 10px; grid-template-columns: 32px minmax(0,1fr) auto; min-height: 44px; padding: 12px; text-decoration: none; }
 .admin-shell.gl .ag-queue:hover { background: #fff; box-shadow: 0 6px 18px rgba(11,18,32,.08); }
-.admin-shell.gl .ag-queue b { color: var(--gl-navy); display: block; font-size: 13px; }
+/* The title only: the count is a <b> too and keeps its tone (review, 3 Dec 2026). */
+.admin-shell.gl .ag-queue > span b { color: var(--gl-navy); display: block; font-size: 13px; }
 .admin-shell.gl .ag-queue small { color: var(--gl-text-2); display: block; font-size: 12px; line-height: 1.4; margin-top: 2px; }
 .admin-shell.gl .ag-count { background: var(--ag-tint); border-radius: 999px; font-size: 16px; font-weight: 700; padding: 5px 10px; text-align: center; }
 .admin-shell.gl .ag-tools { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
@@ -171,7 +172,7 @@
 .admin-shell.gl .ag-item-row { align-items: flex-start; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
 .admin-shell.gl .ag-item-body { flex: 1 1 220px; min-width: 0; }
 .admin-shell.gl .ag-item-body b { color: var(--gl-navy); font-size: 14px; overflow-wrap: anywhere; }
-.admin-shell.gl .ag-item-body p, .admin-shell.gl .ag-meta { color: var(--gl-text-2); font-size: 12px; line-height: 1.5; margin: 4px 0 0; }
+.admin-shell.gl .ag-item-body p { color: var(--gl-text-2); font-size: 12px; line-height: 1.5; margin: 4px 0 0; }
 .admin-shell.gl .ag-chips { align-items: center; display: flex; flex-wrap: wrap; gap: 6px; }
 .admin-shell.gl .ag-chip { background: var(--ag-tint, #F3F6F9); border-radius: 999px; color: var(--ag-tone, #334155); font-size: 11px; font-weight: 700; padding: 4px 9px; white-space: nowrap; }
 .admin-shell.gl .ag-reports { border-top: 1px solid var(--gl-line); color: #B42318; font-size: 12px; line-height: 1.6; margin: 10px 0 0; padding: 10px 0 0 18px; }
@@ -190,6 +191,7 @@
 .admin-shell.gl .ag-thumb { align-items: center; background: var(--gl-navy); border-radius: 12px; display: grid; flex: 0 0 auto; height: 88px; justify-items: center; overflow: hidden; position: relative; width: 118px; }
 .admin-shell.gl .ag-thumb img { object-fit: cover; }
 .admin-shell.gl .ag-thumb svg { color: rgba(255,255,255,.7); }
+.admin-shell.gl .ag-thumb svg.ag-failed { color: #FECACA; }
 
 /* Hall of Fame: the award form. */
 .admin-shell.gl .ag-form { display: grid; gap: 12px; }
@@ -206,3 +208,7 @@
 .admin-shell.gl .ag-warn { color: #B42318; flex: 0 0 auto; }
 .admin-shell.gl .ag-item-body p.ag-caption { color: #334155; }
 .admin-shell.gl .ag-hall { max-width: 680px; }
+.admin-shell.gl .ag-hall .ag-msg { margin-top: 12px; }
+/* Items sit on a white panel: a visible line, not the white glass edge. */
+.admin-shell.gl .ag-item { border-color: var(--gl-line); }
+.admin-shell.gl .ag-topbar .ag-brand img { border-radius: 6px; }

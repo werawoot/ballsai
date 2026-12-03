@@ -48,11 +48,9 @@ export default function HighlightModerationList({ items, emptyText }: { items: M
 
   return (
     <div className="ag-items">
-      {message && (
-        <p role="status" className={`ag-msg ${message.kind === 'success' ? 'is-ok' : 'is-error'}`}>
-          {message.text}
-        </p>
-      )}
+      <div role="status">
+        {message && <p className={`ag-msg ${message.kind === 'success' ? 'is-ok' : 'is-error'}`}>{message.text}</p>}
+      </div>
 
       {items.map(item => {
         const isHidden = item.moderationStatus === 'hidden'

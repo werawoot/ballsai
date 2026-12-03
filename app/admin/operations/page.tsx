@@ -7,11 +7,11 @@ export const dynamic = 'force-dynamic'
 type Tone = 'green' | 'amber' | 'red' | 'navy'
 
 function Metric({ icon, value, title, detail, tone = 'navy' }: { icon: React.ReactNode; value: number; title: string; detail: string; tone?: Tone }) {
-  return <article className={`ag-metric is-${tone}`}><div className="ag-metric-head"><span className="ag-icon">{icon}</span><b className="ag-value">{value}</b></div><strong>{title}</strong><small>{detail}</small></article>
+  return <article className={`ag-metric ag-is-${tone}`}><div className="ag-metric-head"><span className="ag-icon">{icon}</span><b className="ag-value">{value}</b></div><strong>{title}</strong><small>{detail}</small></article>
 }
 
 function Queue({ icon, title, count, detail, href, tone }: { icon: React.ReactNode; title: string; count: number; detail: string; href: string; tone: Tone }) {
-  return <Link href={href} className={`ag-queue is-${tone}`}><span>{icon}</span><span><b>{title}</b><small>{detail}</small></span><b className="ag-count">{count}</b></Link>
+  return <Link href={href} className={`ag-queue ag-is-${tone}`}><span>{icon}</span><span><b>{title}</b><small>{detail}</small></span><b className="ag-count">{count}</b></Link>
 }
 
 function Tool({ href, icon, title, detail }: { href: string; icon: React.ReactNode; title: string; detail: string }) {

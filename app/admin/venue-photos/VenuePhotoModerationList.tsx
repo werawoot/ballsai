@@ -20,16 +20,16 @@ export type VenuePhotoModerationItem = {
 type Preview = { state: 'loading' } | { state: 'ready'; url: string } | { state: 'error' }
 
 function statusCopy(status: VenuePhotoModerationItem['status']) {
-  if (status === 'visible') return { label: 'เผยแพร่แล้ว', tone: 'is-green' }
-  if (status === 'hidden') return { label: 'ถูกซ่อน', tone: 'is-red' }
-  return { label: 'รอตรวจสอบ', tone: 'is-amber' }
+  if (status === 'visible') return { label: 'เผยแพร่แล้ว', tone: 'ag-is-green' }
+  if (status === 'hidden') return { label: 'ถูกซ่อน', tone: 'ag-is-red' }
+  return { label: 'รอตรวจสอบ', tone: 'ag-is-amber' }
 }
 
 export default function VenuePhotoModerationList({ items }: { items: VenuePhotoModerationItem[] }) {
   const router = useRouter()
   const [pending, setPending] = useState<string | null>(null)
   const [previews, setPreviews] = useState<Record<string, Preview>>({})
-  const [feedback, setFeedback] = useState<string | null>(null)
+  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null)
 
   useEffect(() => {
     for (const item of items) {
@@ -50,15 +50,16 @@ export default function VenuePhotoModerationList({ items }: { items: VenuePhotoM
     }).catch(() => null)
     const body = response ? await response.json().catch(() => null) as { error?: string } | null : null
     setPending(null)
-    if (!response?.ok) { setFeedback(body?.error ?? 'เปลี่ยนสถานะรูปไม่สำเร็จ'); return }
-    setFeedback(status === 'visible' ? 'อนุมัติรูปแล้ว' : 'ซ่อนรูปแล้ว')
+    if (!response?.ok) { setFeedback({ ok: false, text: body?.error ?? 'เปลี่ยนสถานะรูปไม่สำเร็จ' }); return }
+    setFeedback({ ok: true, text: status === 'visible' ? 'อนุมัติรูปแล้ว' : 'ซ่อนรูปแล้ว' })
     router.refresh()
   }
 
   if (!items.length) return <p className="ag-empty">ไม่มีรูปในคิวนี้</p>
 
   return <div className="ag-items">
-    {feedback && <p role="status" aria-live="polite" className="ag-msg is-ok">{feedback}</p>}
+    {/* An error used to show in the success green (review, 3 Dec 2026). */}
+    {feedback && <p role="status" aria-live="polite" className={`ag-msg ${feedback.ok ? 'is-ok' : 'is-error'}`}>{feedback.text}</p>}
     {items.map(item => {
       const copy = statusCopy(item.status)
       const preview = previews[item.id]
@@ -75,14 +76,14 @@ export default function VenuePhotoModerationList({ items }: { items: VenuePhotoM
           {preview?.state === 'ready'
             ? <Image src={preview.url} alt={`รูปสนาม ${item.venueName}`} fill sizes="118px" unoptimized />
             : preview?.state === 'error'
-              ? <ImageOff aria-label="เปิดดูรูปไม่สำเร็จ" size={22} />
+              ? <ImageOff aria-label="เปิดดูรูปไม่สำเร็จ" className="ag-failed" size={22} />
               : <Loader2 aria-label="กำลังโหลดรูป" size={22} />}
         </div>
         <div className="ag-item-body">
           <div className="ag-chips">
             <b>{item.venueName}</b>
             <span className={`ag-chip ${copy.tone}`}>{copy.label}</span>
-            {item.isCover && <span className="ag-chip is-amber">รูปปก</span>}
+            {item.isCover && <span className="ag-chip ag-is-amber">รูปปก</span>}
           </div>
           <p>{item.province} · ส่งเมื่อ {new Date(item.createdAt).toLocaleDateString('th-TH')}</p>
           {item.caption && <p className="ag-caption">{item.caption}</p>}

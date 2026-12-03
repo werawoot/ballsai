@@ -57,6 +57,17 @@ describe('admin glass round B', () => {
   it('opens each page on the shared glass page', () => {
     for (const file of pages.filter(file => file.endsWith('page.tsx'))) expect(read(file)).toContain('className="ag-page')
   })
+  it('keeps the queue count in its tone: the title rule does not reach the count (review, 3 Dec 2026)', () => {
+    const css = read('app/admin/admin-glass.css')
+    expect(css).toContain('.admin-shell.gl .ag-queue > span b {')
+    expect(css).not.toMatch(/\.ag-queue b \{/)
+  })
+  it('names the tones with the ag- prefix, so no later page picks them up by accident', () => {
+    expect(read('app/admin/admin-glass.css')).not.toMatch(/\.admin-shell\.gl \.is-(green|amber|red|navy) /)
+  })
+  it('shows a failed venue photo action as an error, not in the success green', () => {
+    expect(read('app/admin/venue-photos/VenuePhotoModerationList.tsx')).toContain("feedback.ok ? 'is-ok' : 'is-error'")
+  })
   it('stacks the two columns on a phone', () => {
     const css = read('app/admin/admin-glass.css')
     expect(css).toMatch(/@media \(max-width: 840px\) \{[^@]*\.admin-shell\.gl \.ag-cols \{ grid-template-columns: 1fr; \}/)

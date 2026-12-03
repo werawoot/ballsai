@@ -49,7 +49,7 @@ export default function HallAwardForm({ players }: { players: Player[] }) {
       </div>
       <textarea aria-label="คำเชิดชูผลงาน" value={citation} onChange={event => setCitation(event.target.value.slice(0, 280))} rows={4} placeholder="คำเชิดชูผลงาน เช่น MVP จากฟอร์มที่โดดเด่นตลอดการแข่งขัน" />
     </div>
-    {message && <p role="status" className={`ag-msg ag-section ${message.startsWith('ประกาศ') ? 'is-ok' : 'is-error'}`}>{message}</p>}
+    <div role="status">{message && <p className={`ag-msg ${message.startsWith('ประกาศ') ? 'is-ok' : 'is-error'}`}>{message}</p>}</div>
     <button type="button" disabled={loading} onClick={publish} className="ag-btn is-primary is-wide"><Save size={17} />{loading ? 'กำลังประกาศ…' : 'ประกาศสู่ HALL OF FAME'}</button>
   </section>
 }
