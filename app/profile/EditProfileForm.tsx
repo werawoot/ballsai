@@ -61,6 +61,8 @@ function saveErrorKey(message: string): MessageKey {
   if (message.includes('PUBLIC_REQUIRES_GUARDIAN_LINK')) return 'needsGuardianLink'
   if (message.includes('PUBLIC_REQUIRES_GUARDIAN_CONSENT')) return 'minorNeedsConsent'
   if (message.includes('PUBLIC_REQUIRES_BIRTH_DATE')) return 'needsBirthDate'
+  // An admin hid the profile (sql/120); only an admin can lift it.
+  if (message.includes('PROFILE_HIDDEN_BY_ADMIN')) return 'hiddenByAdmin'
   if (message.includes('athlete_profiles')) return 'notReady'
   console.error(JSON.stringify({ level: 'error', event: 'athlete_profile_save_failed', message }))
   return 'saveFailed'
@@ -85,6 +87,7 @@ export default function EditProfileForm({
   highlights: initialHighlights,
   userId,
   avatarUrl,
+  adminHold = null,
 }: {
   profile: ProfileForm | null
   athleteProfile: AthleteProfileForm | null
@@ -94,6 +97,8 @@ export default function EditProfileForm({
   userId: string
   // A signed URL for the stored photo (T51); profile_image_url itself is an object path.
   avatarUrl?: string | null
+  // An admin's hide (sql/120): the profile stays private until an admin lifts it; the owner sees why.
+  adminHold?: { reason: string } | null
 }) {
   const t = useTranslations('profileEdit')
   const locale = useLocale() as Locale
@@ -144,7 +149,7 @@ export default function EditProfileForm({
   const isMinor = age !== null && age < MINOR_UNDER
   // A birth date that gives no believable age cannot say whether a guardian must consent,
   // so the profile stays private until the date is fixed.
-  const canPublish = Boolean(fields.birthDate) && !birthDateWrong && (!isMinor || hasGuardianConsent)
+  const canPublish = !adminHold && Boolean(fields.birthDate) && !birthDateWrong && (!isMinor || hasGuardianConsent)
   const displayedImageUrl = imagePreviewUrl || (removeCurrentImage || !profileImageUrl ? '' : avatarUrl ?? '')
   const dirty = selectedImage !== null || removeCurrentImage || (Object.keys(fields) as (keyof typeof fields)[]).some(key => fields[key] !== saved[key])
 
@@ -172,7 +177,7 @@ export default function EditProfileForm({
     setDetailsStatus(null)
     if (!fields.displayName.trim() || !fields.birthDate) return setDetailsStatus({ kind: 'error', key: 'nameAndBirth' })
     if (birthDateWrong) return setDetailsStatus({ kind: 'error', key: 'birthDateRange' })
-    if (fields.isPublic && !canPublish) return setDetailsStatus({ kind: 'error', key: 'minorNeedsConsent' })
+    if (fields.isPublic && !canPublish) return setDetailsStatus({ kind: 'error', key: adminHold ? 'hiddenByAdmin' : 'minorNeedsConsent' })
 
     const supabase = createClient()
     setSaving(true)
@@ -394,6 +399,7 @@ export default function EditProfileForm({
               <div><b id="pf-public-label">{t('privacy.toggle')}</b><span>{fields.isPublic && canPublish ? t('privacy.on') : t('privacy.off')}</span></div>
               <button type="button" role="switch" className="pf-switch" aria-labelledby="pf-public-label" aria-checked={fields.isPublic && canPublish} disabled={!canPublish} onClick={() => set('isPublic')(!fields.isPublic)} />
             </div>
+            {adminHold && <div className="pf-callout is-warn" role="status"><ShieldAlert size={18} aria-hidden="true" style={{ flex: 'none' }} /><span>{t('privacy.hiddenByAdmin', { reason: adminHold.reason })}</span></div>}
             {!fields.birthDate && <div className="pf-callout is-warn"><ShieldAlert size={18} aria-hidden="true" style={{ flex: 'none' }} /><span>{t('privacy.needBirthDate')}</span></div>}
             {birthDateWrong && <div className="pf-callout is-warn"><ShieldAlert size={18} aria-hidden="true" style={{ flex: 'none' }} /><span>{t('privacy.fixBirthDate')}</span></div>}
             {isMinor && (hasGuardianConsent

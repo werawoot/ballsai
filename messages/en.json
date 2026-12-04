@@ -1541,7 +1541,8 @@
         "coach_verified": "Confirmed by coach",
         "performance_verified": "Confirmed by match results"
       },
-      "fixBirthDate": "Fix your birth date first to make the profile public"
+      "fixBirthDate": "Fix your birth date first to make the profile public",
+      "hiddenByAdmin": "An admin has hidden this profile from the public. Reason: {reason} · You can still edit everything else, and make it public again once an admin unhides it."
     },
     "save": {
       "dirty": "Unsaved changes",
@@ -1609,7 +1610,8 @@
       "highlightNeedFile": "Add a moment name and choose a file first",
       "highlightType": "JPG, PNG, WEBP, MP4 or WEBM up to 25 MB",
       "highlightFailed": "Could not upload the highlight. Save your athlete details first, then try again.",
-      "deleteFailed": "Could not remove it. Please try again."
+      "deleteFailed": "Could not remove it. Please try again.",
+      "hiddenByAdmin": "An admin has hidden this profile. You can make it public again once an admin unhides it."
     }
   },
   "loginOtp": {
@@ -3502,8 +3504,8 @@
   },
   "adminUsers": {
     "eyebrow": "Accounts and roles",
-    "title": "Find an account",
-    "intro": "Find an account by its full email or the start of a name. Emails show partly hidden and the accounts shown are written to the Audit Trail. This page sets no role: an organizer asks on the \"Become an organizer\" page and an admin decides on the Organizers page.",
+    "title": "Accounts",
+    "intro": "See every account, newest first, or search by full email or the start of a name. Emails are partly hidden and every account shown is written to the Audit Trail. Suspend an account, hide an athlete profile or make someone an organizer from each account, always with a reason. New admins are added in Supabase only.",
     "searchLabel": "Full email, or the start of a name (3 characters or more)",
     "search": "Search",
     "searchClear": "Clear search",
@@ -3545,7 +3547,72 @@
     "noBirthDate": "No birth date yet",
     "adult": "18 or older",
     "minorConsent": "Under 18 · guardian consent recorded",
-    "minorNoConsent": "Under 18 · no guardian consent yet"
+    "minorNoConsent": "Under 18 · no guardian consent yet",
+    "filterLabel": "Show accounts",
+    "filters": {
+      "all": "All",
+      "user": "Users",
+      "organizer": "Organizers",
+      "admin": "Admins",
+      "suspended": "Suspended",
+      "hidden": "Profile hidden"
+    },
+    "listTitle": "Latest accounts",
+    "searchingFor": "Showing search results",
+    "controlsNotReady": "Suspending and hiding are not available until sql/120 is applied.",
+    "suspendedSince": "Suspended since {date}",
+    "hiddenSince": "Profile hidden since {date}",
+    "suspendedWhy": "Why suspended",
+    "hiddenWhy": "Why hidden",
+    "accountClosed": "This account was closed by a deletion request.",
+    "reasonLabel": "Reason (at least 3 characters, kept in the Audit Trail)",
+    "working": "Saving…",
+    "actions": {
+      "suspend": {
+        "label": "Suspend account",
+        "effect": "They cannot sign in and are signed out everywhere. Nothing is deleted and their tournaments stay as they are, until an admin lifts it.",
+        "confirm": "Suspend"
+      },
+      "unsuspend": {
+        "label": "Lift suspension",
+        "effect": "They can sign in again and get a notification with the reason.",
+        "confirm": "Lift suspension"
+      },
+      "hide": {
+        "label": "Hide athlete profile",
+        "effect": "The profile becomes private at once. The owner sees the reason and cannot make it public again until an admin unhides it.",
+        "confirm": "Hide"
+      },
+      "unhide": {
+        "label": "Unhide",
+        "effect": "The profile stays private; the owner can make it public again under the usual consent rules.",
+        "confirm": "Unhide"
+      },
+      "make_organizer": {
+        "label": "Make organizer",
+        "effect": "They can open registration, confirm slips and record results at once. A waiting request is approved with it. Revoke it under \"Revoke organizer access\".",
+        "confirm": "Make organizer"
+      }
+    },
+    "actionDone": {
+      "suspend": "Account suspended",
+      "unsuspend": "Suspension lifted",
+      "hide": "Profile hidden",
+      "unhide": "Profile unhidden",
+      "make_organizer": "Organizer access given"
+    },
+    "actionProblems": {
+      "ownAccount": "You cannot do this to your own account.",
+      "adminTarget": "You cannot do this to an admin account.",
+      "accountClosed": "This account is closed.",
+      "alreadyDone": "This account has changed. Reload to see its current state.",
+      "suspendedFirst": "This account is suspended. Lift the suspension first.",
+      "reasonRequired": "Give a reason of 3 to 500 characters.",
+      "notFound": "Account or athlete profile not found.",
+      "adminRequired": "Admins only.",
+      "notReady": "Not available until sql/120 is applied.",
+      "failed": "Could not save. Try again."
+    }
   },
   "adminTournaments": {
     "eyebrow": "Tournaments and slips",

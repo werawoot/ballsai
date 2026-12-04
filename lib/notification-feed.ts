@@ -32,6 +32,8 @@ const KINDS: Record<string, NotificationKind> = {
   organizer_request: 'organizer',
   organizer_decision: 'organizer',
   tournament_closed: 'tournament',
+  // sql/120: a notice about one's own account (profile hidden or unhidden, suspension lifted).
+  account_notice: 'other',
 }
 
 export function notificationKind(type: string | null | undefined): NotificationKind {
