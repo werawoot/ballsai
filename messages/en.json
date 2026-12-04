@@ -1486,7 +1486,8 @@
       "firstTitle": "Measure your progress for the first time",
       "body": "{count, plural, one {# self-test is} other {# self-tests are}} due. Do them after a warm-up and compare with your own last results.",
       "firstBody": "{count, plural, one {# self-test} other {# self-tests}}. Do them after a warm-up; your first results are your own starting point for next time."
-    }
+    },
+    "hiddenByAdmin": "An admin has hidden your athlete profile from the public. Reason: {reason} · Everything else works as usual, and you can make it public again once an admin unhides it."
   },
   "profileEdit": {
     "title": "Edit profile",
@@ -3555,7 +3556,8 @@
       "organizer": "Organizers",
       "admin": "Admins",
       "suspended": "Suspended",
-      "hidden": "Profile hidden"
+      "hidden": "Profile hidden",
+      "requested": "Organizer request waiting"
     },
     "listTitle": "Latest accounts",
     "searchingFor": "Showing search results",
@@ -3570,7 +3572,7 @@
     "actions": {
       "suspend": {
         "label": "Suspend account",
-        "effect": "They cannot sign in and are signed out everywhere. Nothing is deleted and their tournaments stay as they are, until an admin lifts it.",
+        "effect": "They cannot sign in, and the app signs them out at their next page (a token already issued still works against the API for up to about 1 hour). Nothing is deleted and their tournaments stay as they are, until an admin lifts it.",
         "confirm": "Suspend"
       },
       "unsuspend": {
@@ -3580,7 +3582,7 @@
       },
       "hide": {
         "label": "Hide athlete profile",
-        "effect": "The profile becomes private at once. The owner sees the reason and cannot make it public again until an admin unhides it.",
+        "effect": "The profile becomes private and leaves the rankings at once. The owner sees the reason and cannot make it public again until an admin unhides it.",
         "confirm": "Hide"
       },
       "unhide": {
@@ -3590,7 +3592,7 @@
       },
       "make_organizer": {
         "label": "Make organizer",
-        "effect": "They can open registration, confirm slips and record results at once. A waiting request is approved with it. Revoke it under \"Revoke organizer access\".",
+        "effect": "They can open registration, confirm slips and record results at once. A waiting request is approved with it. Revoke it under \"Revoke organizer access\" below the list.",
         "confirm": "Make organizer"
       }
     },
@@ -3606,7 +3608,6 @@
       "adminTarget": "You cannot do this to an admin account.",
       "accountClosed": "This account is closed.",
       "alreadyDone": "This account has changed. Reload to see its current state.",
-      "suspendedFirst": "This account is suspended. Lift the suspension first.",
       "reasonRequired": "Give a reason of 3 to 500 characters.",
       "notFound": "Account or athlete profile not found.",
       "adminRequired": "Admins only.",

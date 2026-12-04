@@ -11,13 +11,17 @@
 -- Why (owner, 4 Dec 2026: "หน้า admin ไม่เห็นจะควบคุม user ได้เลย"; then chose all four):
 --   /admin/users could only search. An admin now also:
 --   1. Lists every account, newest first, a page at a time, by role or by "suspended" /
---      "hidden". Emails stay masked and every account shown is written to the audit log, as for
+--      "hidden" / "organizer request waiting". Emails stay masked and every account shown is written to the audit log, as for
 --      the search (SQL115).
 --   2. Suspends an account until an admin lifts it (owner: "จนกว่าแอดมินปลด"): the person cannot
---      sign in and is signed out everywhere; nothing of theirs is deleted, and an organizer's
+--      sign in, and their sessions and refresh tokens are removed, so the app signs them out at
+--      their next page; an access token already issued keeps working against the API until it
+--      expires (Supabase's JWT expiry, 1 hour by default). Nothing of theirs is deleted, and an organizer's
 --      tournaments stay as they are (owner: "รายการคงอยู่"). Lifting it lets them sign in again.
 --   3. Hides an athlete profile from the public, and the owner cannot publish it again until an
---      admin unhides it (owner: "ไม่ได้ จนแอดมินเปิดให้"). The owner sees why. Unhiding does not
+--      admin unhides it (owner: "ไม่ได้ จนแอดมินเปิดให้"). The owner sees why. Their rank rows leave
+--      /ranking, /players and the home page too (player_ranks.hidden_by_admin); Hall of Fame entries,
+--      official records an admin writes, stay. Unhiding does not
 --      publish: the owner does that, through the same consent rules as before.
 --   4. Makes an account an organizer directly (owner: "ผู้จัดเท่านั้น"); removing it stays
 --      revoke_organizer_access (SQL89), which also closes their open tournaments. No page may make
@@ -25,8 +29,11 @@
 --   Every action needs a reason (3 to 500 characters), never applies to the admin's own account
 --   or to an admin account, writes one audit entry, and tells the person in the app where they
 --   can still read it (not on suspension: they cannot sign in to read it).
--- And: a signed-in session can no longer make any account an admin, nor remove the last admin
---   (SQL77 let a signed-in admin do both with a direct UPDATE). The SQL editor still can.
+-- And: a signed-in session can no longer make an account an admin or remove an admin (SQL77 let a
+--   signed-in admin do both with a direct UPDATE), so the last admin cannot be removed from a page
+--   either; the SQL editor still can. Every role change from a signed-in session is audited by a
+--   trigger, a direct UPDATE included. Closing an admin's own deletion request (sql/119) therefore
+--   needs the SQL editor when it would lock the account.
 -- Scale (AGENTS.md, nationwide): the list reads one page through an index on
 --   (created_at, id) or (role, created_at, id), never the whole table; a suspension is one row
 --   in a table of suspended accounts only, a hide one row in a table of hidden profiles only.
@@ -75,11 +82,24 @@ create policy athlete_profile_holds_select_own_or_admin on public.athlete_profil
   for select to authenticated
   using (user_id = (select auth.uid()) or (select public.is_admin()));
 
+-- A hidden athlete leaves the public ranking as well: anyone may read player_ranks (supabase-rls),
+-- and /ranking, /players and the home page read it directly. The owner and admins still see it.
+-- A column with a constant default is added without rewriting the table.
+alter table public.player_ranks add column if not exists hidden_by_admin boolean not null default false;
+drop policy if exists "player_ranks_select_public" on public.player_ranks;
+create policy "player_ranks_select_public"
+on public.player_ranks
+for select
+to anon, authenticated
+using (not hidden_by_admin or player_id = (select auth.uid()) or (select public.is_admin()));
+
 create index if not exists profiles_created_at_id_idx on public.profiles (created_at desc, id desc);
 create index if not exists profiles_role_created_at_id_idx on public.profiles (role, created_at desc, id desc);
 
 -- The notice a person reads about their own account (hidden, unhidden, made an organizer,
--- suspension lifted). NOT VALID then VALIDATE: the old rows are checked without blocking writes.
+-- suspension lifted). Added NOT VALID here (a short lock, no scan); the old rows are checked by the
+-- VALIDATE after the commit at the end of this file, in its own transaction, which does not block
+-- reads or writes while it scans.
 alter table public.notifications drop constraint if exists notifications_notification_type_check;
 alter table public.notifications add constraint notifications_notification_type_check
   check (notification_type in (
@@ -87,7 +107,6 @@ alter table public.notifications add constraint notifications_notification_type_
     'team_announcement', 'team_event_reminder', 'team_training_plan', 'hall_of_fame',
     'organizer_request', 'organizer_decision', 'tournament_closed', 'account_notice'
   )) not valid;
-alter table public.notifications validate constraint notifications_notification_type_check;
 
 -- 2. Guards ----------------------------------------------------------------------------------
 
@@ -132,13 +151,12 @@ begin
     return new;
   end if;
 
+  -- An admin moves accounts between user and organizer only; making or removing an admin is
+  -- the SQL editor's (owner: "ผู้จัดเท่านั้น"), so the last admin cannot be removed from a page either.
   if public.is_admin() then
-    if new.role = 'admin' and (tg_op = 'INSERT' or old.role is distinct from 'admin') then
+    if (tg_op = 'INSERT' and new.role = 'admin')
+       or (tg_op = 'UPDATE' and new.role is distinct from old.role and (new.role = 'admin' or old.role = 'admin')) then
       raise exception 'ADMIN_ROLE_SQL_ONLY' using errcode = '42501';
-    end if;
-    if tg_op = 'UPDATE' and old.role = 'admin' and new.role is distinct from 'admin'
-       and not exists (select 1 from public.profiles p where p.role = 'admin' and p.id <> old.id) then
-      raise exception 'LAST_ADMIN' using errcode = '42501';
     end if;
     return new;
   end if;
@@ -164,10 +182,32 @@ end;
 $$;
 revoke all on function public.profiles_guard_privileged_columns() from public, anon, authenticated;
 
+-- Every role change made from a signed-in session leaves an audit entry, whichever way it was made
+-- (these functions, sql/89's decisions, or an admin's direct UPDATE, which carries no reason).
+create or replace function public.profiles_audit_role_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is not null and new.role is distinct from old.role then
+    perform audit.write_admin_event('profile.role_changed', 'profile', new.id::text, 'Role changed',
+      jsonb_build_object('role', old.role), jsonb_build_object('role', new.role));
+  end if;
+  return null;
+end;
+$$;
+revoke all on function public.profiles_audit_role_change() from public, anon, authenticated;
+drop trigger if exists profiles_audit_role_change on public.profiles;
+create trigger profiles_audit_role_change
+after update of role on public.profiles
+for each row execute function public.profiles_audit_role_change();
+
 -- 3. Reading ---------------------------------------------------------------------------------
 
 -- One page of accounts, newest first. p_role: 'user' | 'organizer' | 'admin' | null (all).
--- p_state: 'suspended' | 'hidden' | null. The next page starts after (p_before_created, p_before_id).
+-- p_state: 'suspended' | 'hidden' | 'requested' (an organizer request waiting) | null. The next page starts after (p_before_created, p_before_id).
 create or replace function public.admin_list_accounts(
   p_role text default null,
   p_state text default null,
@@ -196,7 +236,9 @@ set search_path = ''
 as $$
 declare
   v_limit integer := least(greatest(coalesce(p_limit, 25), 1), 50);
-  v_before timestamp := p_before_created at time zone 'UTC';
+  -- The first page starts after "infinity", so every page uses the same index condition.
+  v_before timestamp := coalesce(p_before_created at time zone 'UTC', 'infinity'::timestamp);
+  v_before_id uuid := coalesce(p_before_id, 'ffffffff-ffff-ffff-ffff-ffffffffffff'::uuid);
   v_ids uuid[];
 begin
   if auth.uid() is null or not public.is_admin() then
@@ -205,7 +247,7 @@ begin
   if p_role is not null and p_role not in ('user', 'organizer', 'admin') then
     raise exception 'LIST_INVALID' using errcode = '22023';
   end if;
-  if p_state is not null and p_state not in ('suspended', 'hidden') then
+  if p_state is not null and p_state not in ('suspended', 'hidden', 'requested') then
     raise exception 'LIST_INVALID' using errcode = '22023';
   end if;
   if (p_before_created is null) <> (p_before_id is null) then
@@ -217,26 +259,35 @@ begin
     select array_agg(x.id) into v_ids from (
       select p.id from public.account_suspensions s join public.profiles p on p.id = s.user_id
       where (p_role is null or p.role = p_role)
-        and (v_before is null or (p.created_at, p.id) < (v_before, p_before_id))
+        and (p.created_at, p.id) < (v_before, v_before_id)
       order by p.created_at desc, p.id desc limit v_limit
     ) x;
   elsif p_state = 'hidden' then
     select array_agg(x.id) into v_ids from (
       select p.id from public.athlete_profile_holds h join public.profiles p on p.id = h.user_id
       where (p_role is null or p.role = p_role)
-        and (v_before is null or (p.created_at, p.id) < (v_before, p_before_id))
+        and (p.created_at, p.id) < (v_before, v_before_id)
+      order by p.created_at desc, p.id desc limit v_limit
+    ) x;
+  elsif p_state = 'requested' then
+    -- Accounts with an organizer request still waiting (sql/89), the queue at /admin/organizers.
+    select array_agg(x.id) into v_ids from (
+      select p.id from public.organizer_requests r join public.profiles p on p.id = r.user_id
+      where r.status = 'pending'
+        and (p_role is null or p.role = p_role)
+        and (p.created_at, p.id) < (v_before, v_before_id)
       order by p.created_at desc, p.id desc limit v_limit
     ) x;
   elsif p_role is not null then
     select array_agg(x.id) into v_ids from (
       select p.id from public.profiles p
-      where p.role = p_role and (v_before is null or (p.created_at, p.id) < (v_before, p_before_id))
+      where p.role = p_role and (p.created_at, p.id) < (v_before, v_before_id)
       order by p.created_at desc, p.id desc limit v_limit
     ) x;
   else
     select array_agg(x.id) into v_ids from (
       select p.id from public.profiles p
-      where v_before is null or (p.created_at, p.id) < (v_before, p_before_id)
+      where (p.created_at, p.id) < (v_before, v_before_id)
       order by p.created_at desc, p.id desc limit v_limit
     ) x;
   end if;
@@ -416,8 +467,10 @@ begin
   end if;
   insert into public.athlete_profile_holds (user_id, reason, hidden_by) values (p_user_id, v_reason, auth.uid());
   update public.athlete_profiles set is_public = false, updated_at = now() where user_id = p_user_id and is_public;
+  -- The rank rows go too: /ranking, /players and the home page read player_ranks directly.
+  update public.player_ranks set hidden_by_admin = true where player_id = p_user_id;
   perform public.create_notification(p_user_id, 'account_notice', 'โปรไฟล์นักกีฬาของคุณถูกซ่อนจากสาธารณะ',
-    left('ผู้ดูแลระบบซ่อนโปรไฟล์ของคุณ เหตุผล: ' || v_reason || ' · คุณยังใช้งานอย่างอื่นได้ตามปกติ', 500), '/profile', 'profile_hidden:' || p_user_id::text || ':' || extract(epoch from now())::bigint::text);
+    left('ผู้ดูแลระบบซ่อนโปรไฟล์ของคุณ เหตุผล: ' || v_reason || ' · คุณยังใช้งานอย่างอื่นได้ตามปกติ', 500), '/profile/edit', 'profile_hidden:' || p_user_id::text || ':' || extract(epoch from now())::bigint::text);
   perform audit.write_admin_event('athlete_profile.hidden', 'athlete_profile', p_user_id::text, 'Admin hid an athlete profile',
     jsonb_build_object('role', v_role, 'is_public', v_public), jsonb_build_object('reason', v_reason));
 end;
@@ -442,8 +495,9 @@ begin
   end if;
   -- The profile stays private: publishing again is the owner's choice, under the consent rules.
   delete from public.athlete_profile_holds where user_id = p_user_id;
+  update public.player_ranks set hidden_by_admin = false where player_id = p_user_id;
   perform public.create_notification(p_user_id, 'account_notice', 'เปิดโปรไฟล์เป็นสาธารณะได้อีกครั้ง',
-    left('ผู้ดูแลระบบยกเลิกการซ่อนแล้ว · ' || v_reason || ' · โปรไฟล์ยังเป็นส่วนตัว เปิดเป็นสาธารณะได้ที่หน้าแก้ไขโปรไฟล์', 500), '/profile', 'profile_unhidden:' || p_user_id::text || ':' || extract(epoch from now())::bigint::text);
+    left('ผู้ดูแลระบบยกเลิกการซ่อนแล้ว · ' || v_reason || ' · โปรไฟล์ยังเป็นส่วนตัว เปิดเป็นสาธารณะได้ที่หน้าแก้ไขโปรไฟล์', 500), '/profile/edit', 'profile_unhidden:' || p_user_id::text || ':' || extract(epoch from now())::bigint::text);
   perform audit.write_admin_event('athlete_profile.unhidden', 'athlete_profile', p_user_id::text, 'Admin unhid an athlete profile',
     jsonb_build_object('role', v_role, 'hidden_at', v_hidden), jsonb_build_object('reason', v_reason));
 end;
@@ -464,9 +518,6 @@ begin
   if v_role is distinct from 'user' then
     raise exception 'NOT_A_USER' using errcode = 'P0001', detail = coalesce(v_role, 'null');
   end if;
-  if exists (select 1 from public.account_suspensions s where s.user_id = p_user_id) then
-    raise exception 'ACCOUNT_SUSPENDED' using errcode = 'P0001';
-  end if;
   update public.profiles set role = 'organizer' where id = p_user_id;
   -- A request still waiting is answered by this, so it leaves the queue at /admin/organizers.
   update public.organizer_requests
@@ -483,3 +534,6 @@ revoke all on function public.admin_make_organizer(uuid, text) from public, anon
 grant execute on function public.admin_make_organizer(uuid, text) to authenticated;
 
 commit;
+
+-- Outside the transaction above (see the notification types).
+alter table public.notifications validate constraint notifications_notification_type_check;

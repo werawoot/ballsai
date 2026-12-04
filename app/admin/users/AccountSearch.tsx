@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { ACCOUNT_FILTERS, accountSearch, availableActions, displayName, type AccountAction, type AccountControls, type AccountFilter, type AccountRow } from '@/lib/admin-accounts'
@@ -39,26 +39,38 @@ export default function AccountSearch() {
   const [reasons, setReasons] = useState<Record<string, string>>({})
   const [acting, setActing] = useState<string | null>(null)
   const [notices, setNotices] = useState<Record<string, { ok: boolean; text: string }>>({})
+  // Only the newest request may change the page: a slower, older answer is dropped.
+  const latest = useRef(0)
+  // The view on screen now (query, filter, pages), for a reload after an action.
+  const view = useRef<{ query: string; filter: AccountFilter; pages: Cursor[] }>({ query: '', filter: 'all', pages: [null] })
 
   // Shows a page's answer; also the first page, which the effect fetches before any state changes.
-  const apply = useCallback((data: (Answer & { problem?: string }) | null, ok: boolean, nextQuery: string, nextFilter: AccountFilter, stack: Cursor[]) => {
+  const apply = useCallback((ticket: number, data: (Answer & { problem?: string }) | null, ok: boolean, nextQuery: string, nextFilter: AccountFilter, stack: Cursor[]) => {
+    if (ticket !== latest.current) return
     setBusy(false)
     if (!ok || !data?.rows) { setProblem(data?.problem ?? 'failed'); setAnswer(null); return }
     setProblem(null)
+    view.current = { query: nextQuery, filter: nextFilter, pages: stack }
     setQuery(nextQuery)
     setFilter(nextFilter)
     setPages(stack)
     setAnswer(data)
   }, [])
+  const keepNotices = useRef(false)
   const load = useCallback(async (nextQuery: string, nextFilter: AccountFilter, stack: Cursor[]) => {
+    const ticket = ++latest.current
     setBusy(true)
+    // A notice belongs to the view it was made in; an action's own reload keeps it.
+    if (!keepNotices.current) setNotices({})
+    keepNotices.current = false
     const { data, ok } = await fetchPage(nextQuery, nextFilter, stack[stack.length - 1])
-    apply(data, ok, nextQuery, nextFilter, stack)
+    apply(ticket, data, ok, nextQuery, nextFilter, stack)
   }, [apply])
 
   useEffect(() => {
     let live = true
-    void fetchPage('', 'all', null).then(({ data, ok }) => { if (live) apply(data, ok, '', 'all', [null]) })
+    const ticket = ++latest.current
+    void fetchPage('', 'all', null).then(({ data, ok }) => { if (live) apply(ticket, data, ok, '', 'all', [null]) })
     return () => { live = false }
   }, [apply])
 
@@ -68,7 +80,7 @@ export default function AccountSearch() {
     if (parsed.kind === 'invalid') { setProblem('searchInvalid'); return Promise.resolve() }
     return load(parsed.query, filter, [null])
   }
-  const reload = () => load(query, filter, pages)
+  const reload = () => { keepNotices.current = true; return load(view.current.query, view.current.filter, view.current.pages) }
   const act = async (row: AccountRow, action: AccountAction) => {
     const key = `${row.id}:${action}`
     setActing(key)
@@ -110,7 +122,7 @@ export default function AccountSearch() {
     </form>
 
     {!query && <div className="au-filters" role="group" aria-label={t('filterLabel')}>
-      {ACCOUNT_FILTERS.map(item => <button key={item} type="button" aria-pressed={filter === item} disabled={busy} onClick={() => load('', item, [null])}>{t(`filters.${item}`)}</button>)}
+      {ACCOUNT_FILTERS.map(item => <button key={item} type="button" aria-pressed={filter === item} disabled={busy || acting !== null} onClick={() => load('', item, [null])}>{t(`filters.${item}`)}</button>)}
     </div>}
     {query && <p className="ao-muted">{t('searchingFor')} <button type="button" className="au-link" onClick={() => { setTyped(''); void load('', filter, [null]) }}>{t('searchClear')}</button></p>}
 

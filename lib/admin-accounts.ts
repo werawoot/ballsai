@@ -48,13 +48,13 @@ export function displayName(row: { full_name: string | null; display_name: strin
 
 // --- Control of accounts (sql/120; owner, 4 Dec 2026) ----------------------------------------
 
-export const ACCOUNT_FILTERS = ['all', 'user', 'organizer', 'admin', 'suspended', 'hidden'] as const
+export const ACCOUNT_FILTERS = ['all', 'user', 'organizer', 'admin', 'suspended', 'hidden', 'requested'] as const
 export type AccountFilter = (typeof ACCOUNT_FILTERS)[number]
 
-/** A list chip: a role, a state (suspended, hidden), or everyone. Anything unknown is everyone. */
-export function accountListFilter(raw: unknown): { filter: AccountFilter; role: 'user' | 'organizer' | 'admin' | null; state: 'suspended' | 'hidden' | null } {
+/** A list chip: a role, a state (suspended, hidden, an organizer request waiting), or everyone. Anything unknown is everyone. */
+export function accountListFilter(raw: unknown): { filter: AccountFilter; role: 'user' | 'organizer' | 'admin' | null; state: 'suspended' | 'hidden' | 'requested' | null } {
   const filter = (ACCOUNT_FILTERS as readonly string[]).includes(raw as string) ? raw as AccountFilter : 'all'
-  if (filter === 'suspended' || filter === 'hidden') return { filter, role: null, state: filter }
+  if (filter === 'suspended' || filter === 'hidden' || filter === 'requested') return { filter, role: null, state: filter }
   return { filter, role: filter === 'all' ? null : filter, state: null }
 }
 
@@ -96,11 +96,11 @@ export function availableActions(row: AccountRow, controls: AccountControls | un
   const actions: AccountAction[] = [controls.suspended_at ? 'unsuspend' : 'suspend']
   if (controls.profile_hidden_at) actions.push('unhide')
   else if (row.has_athlete_profile) actions.push('hide')
-  if (row.role === 'user' && !controls.suspended_at) actions.push('make_organizer')
+  if (row.role === 'user') actions.push('make_organizer')
   return actions
 }
 
-export type AccountActionProblem = 'ownAccount' | 'adminTarget' | 'accountClosed' | 'alreadyDone' | 'suspendedFirst' | 'reasonRequired' | 'notFound' | 'adminRequired' | 'notReady' | 'failed'
+export type AccountActionProblem = 'ownAccount' | 'adminTarget' | 'accountClosed' | 'alreadyDone' | 'reasonRequired' | 'notFound' | 'adminRequired' | 'notReady' | 'failed'
 
 export function accountActionProblem(error: { code?: string | null; message?: string | null }): AccountActionProblem {
   if (['PGRST202', '42883'].includes(error.code ?? '')) return 'notReady'
@@ -109,7 +109,6 @@ export function accountActionProblem(error: { code?: string | null; message?: st
   if (message.includes('ADMIN_TARGET')) return 'adminTarget'
   if (message.includes('ACCOUNT_CLOSED')) return 'accountClosed'
   if (/ALREADY_SUSPENDED|NOT_SUSPENDED|ALREADY_HIDDEN|NOT_HIDDEN|NOT_A_USER/.test(message)) return 'alreadyDone'
-  if (message.includes('ACCOUNT_SUSPENDED')) return 'suspendedFirst'
   if (message.includes('REASON_REQUIRED')) return 'reasonRequired'
   if (/ACCOUNT_NOT_FOUND|ATHLETE_NOT_FOUND/.test(message)) return 'notFound'
   if (message.includes('ADMIN_REQUIRED')) return 'adminRequired'

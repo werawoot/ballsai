@@ -33,6 +33,7 @@ describe('the account list filters', () => {
     expect(accountListFilter('organizer')).toEqual({ filter: 'organizer', role: 'organizer', state: null })
     expect(accountListFilter('suspended')).toEqual({ filter: 'suspended', role: null, state: 'suspended' })
     expect(accountListFilter('hidden')).toEqual({ filter: 'hidden', role: null, state: 'hidden' })
+    expect(accountListFilter('requested')).toEqual({ filter: 'requested', role: null, state: 'requested' })
     expect(accountListFilter('drop table')).toEqual({ filter: 'all', role: null, state: null })
     expect(accountListFilter(undefined)).toEqual({ filter: 'all', role: null, state: null })
   })
@@ -43,9 +44,9 @@ describe('what an admin may do to an account', () => {
     expect(availableActions(row(), controls(), ADMIN)).toEqual(['suspend', 'hide', 'make_organizer'])
   })
 
-  it('offers lifting what is in place, and no organizer role while suspended', () => {
+  it('offers lifting what is in place', () => {
     expect(availableActions(row(), controls({ suspended_at: '2026-12-04T00:00:00Z', profile_hidden_at: '2026-12-04T00:00:00Z' }), ADMIN))
-      .toEqual(['unsuspend', 'unhide'])
+      .toEqual(['unsuspend', 'unhide', 'make_organizer'])
   })
 
   it('offers no hide without an athlete profile, and no organizer role to an organizer', () => {
@@ -82,14 +83,13 @@ describe('refusals from the database', () => {
     expect(accountActionProblem({ message: 'ACCOUNT_CLOSED' })).toBe('accountClosed')
     expect(accountActionProblem({ message: 'ALREADY_SUSPENDED' })).toBe('alreadyDone')
     expect(accountActionProblem({ message: 'NOT_HIDDEN' })).toBe('alreadyDone')
-    expect(accountActionProblem({ message: 'ACCOUNT_SUSPENDED' })).toBe('suspendedFirst')
     expect(accountActionProblem({ message: 'REASON_REQUIRED' })).toBe('reasonRequired')
     expect(accountActionProblem({ code: 'PGRST202', message: '' })).toBe('notReady')
     expect(accountActionProblem({ message: 'boom' })).toBe('failed')
   })
 
   it('has words for each, in Thai and English', () => {
-    for (const key of ['ownAccount', 'adminTarget', 'accountClosed', 'alreadyDone', 'suspendedFirst', 'reasonRequired', 'notReady', 'failed']) {
+    for (const key of ['ownAccount', 'adminTarget', 'accountClosed', 'alreadyDone', 'reasonRequired', 'notReady', 'failed']) {
       expect(th.adminUsers.actionProblems, key).toHaveProperty(key)
       expect(en.adminUsers.actionProblems, key).toHaveProperty(key)
     }

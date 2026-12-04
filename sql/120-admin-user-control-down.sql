@@ -1,12 +1,15 @@
 -- Rollback of SQL120, either project, as postgres. Lifts every suspension (sign-in works again),
--- removes every admin hide (profiles stay private until their owners publish), drops the new
+-- removes every admin hide (profiles stay private until their owners publish; rank rows return), drops the new
 -- functions, tables, trigger and indexes, and puts back SQL77's guard. Roles set through
 -- admin_make_organizer stay. The audit entries stay. Notifications of type account_notice are
 -- deleted, because SQL89's type list does not allow them.
 
 begin;
 
-update auth.users u set banned_until = null from public.account_suspensions s where s.user_id = u.id;
+-- Not an account SQL119 locked when its deletion request closed: that one stays banned.
+update auth.users u set banned_until = null from public.account_suspensions s
+where s.user_id = u.id
+  and not exists (select 1 from public.account_deletion_requests d where d.user_id = u.id and d.completed_at is not null);
 
 drop function if exists public.admin_make_organizer(uuid, text);
 drop function if exists public.admin_unhide_athlete_profile(uuid, text);
@@ -20,6 +23,15 @@ drop trigger if exists athlete_profiles_guard_admin_hidden on public.athlete_pro
 drop function if exists public.athlete_profiles_guard_admin_hidden();
 drop table if exists public.athlete_profile_holds;
 drop table if exists public.account_suspensions;
+drop trigger if exists profiles_audit_role_change on public.profiles;
+drop function if exists public.profiles_audit_role_change();
+drop policy if exists "player_ranks_select_public" on public.player_ranks;
+create policy "player_ranks_select_public"
+on public.player_ranks
+for select
+to anon, authenticated
+using (true);
+alter table public.player_ranks drop column if exists hidden_by_admin;
 drop index if exists public.profiles_created_at_id_idx;
 drop index if exists public.profiles_role_created_at_id_idx;
 

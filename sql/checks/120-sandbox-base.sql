@@ -7,7 +7,7 @@
 -- The parts SQL120 touches besides the SQL119 base, as Staging has them (read 4 Dec 2026):
 -- profiles.created_at (timestamp without time zone), athlete_profiles' public and consent columns
 -- with the consent trigger, organizer_requests (sql/89), notifications and create_notification
--- (sql/17, sql/42, sql/89's type list), the SQL77 guard and admin_find_accounts (SQL115, a stub).
+-- (sql/17, sql/42, sql/89's type list), the SQL77 guard, admin_find_accounts (SQL115, a stub) and player_ranks.
 alter table public.profiles add column if not exists created_at timestamp without time zone not null default (now() at time zone 'UTC');
 alter table public.athlete_profiles add column if not exists is_public boolean not null default false;
 alter table public.athlete_profiles add column if not exists birth_date date;
@@ -42,3 +42,9 @@ create or replace function public.admin_find_accounts(p_query text, p_after uuid
 returns table (id uuid) language sql as $$ select null::uuid where false $$;
 grant select, update on public.athlete_profiles to authenticated;
 grant select, update on public.profiles to authenticated;
+-- player_ranks as supabase-rls.sql leaves it: anyone may read every row.
+create table if not exists public.player_ranks (id uuid primary key default gen_random_uuid(), player_id uuid, player_name text, pts integer);
+alter table public.player_ranks enable row level security;
+drop policy if exists "player_ranks_select_public" on public.player_ranks;
+create policy "player_ranks_select_public" on public.player_ranks for select to anon, authenticated using (true);
+grant select on public.player_ranks to anon, authenticated;
