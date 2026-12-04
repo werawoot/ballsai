@@ -33,6 +33,8 @@ export default async function EditProfilePage() {
     supabase.from('athlete_achievements').select('id, title, event_name, achievement_year, proof_url, verification_status').eq('athlete_id', user.id).order('created_at', { ascending: false }),
     supabase.from('athlete_highlights').select('id, title, media_path, media_type, moderation_status').eq('athlete_id', user.id).order('created_at', { ascending: false }),
   ])
+  // An admin's hide of this profile, with its reason (sql/120); before sql/120 there is no table.
+  const { data: hold } = await supabase.from('athlete_profile_holds').select('reason').eq('user_id', user.id).maybeSingle()
   // The birth date and consent time come only through my_athlete_private (sql/58).
   const storedAvatar = (athleteProfile as { profile_image_url?: string | null } | null)?.profile_image_url
   // The weight is health data and comes only through athlete_weight_kg (sql/106).
@@ -59,6 +61,7 @@ export default async function EditProfilePage() {
           highlights={(highlights ?? []) as never}
           userId={user.id}
           avatarUrl={storedAvatar ? avatarUrls.get(storedAvatar) ?? null : null}
+          adminHold={hold ? { reason: (hold as { reason: string }).reason } : null}
         />
       </div>
     </main>

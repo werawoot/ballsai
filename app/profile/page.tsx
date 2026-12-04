@@ -87,7 +87,7 @@ export default async function ProfilePage() {
   // A guardian, coach, organizer or venue owner is not shown the athlete's own parts; someone
   // who coaches or runs a venue may also play, so their card stays one tap away.
   const hasAthleteProfile = home.athlete ? 1 : 0
-  const [loaded, avatarUrls, extras, unread, openRows, sessionsEver, selfTests] = await Promise.all([
+  const [loaded, avatarUrls, extras, unread, openRows, sessionsEver, selfTests, hold] = await Promise.all([
     roleKind ? loadRoleHome(supabase, roleKind, user.id) : null,
     // The photo is a private object (T51); the owner may always sign their own.
     signAvatarUrls(supabase, [athleteHome ? (home.athlete?.profile_image_url as string | null | undefined) : null]),
@@ -102,6 +102,8 @@ export default async function ProfilePage() {
     // Self-tests (behind NEXT_PUBLIC_SELF_TESTS): the latest two results per test, to remind the
     // athlete when one is due again. Three indexed reads of two rows, only while switched on.
     athleteHome && home.athlete && selfTestsEnabled() ? fetchSelfTestResults(supabase, user.id) : null,
+    // An admin's hide of the athlete profile and why (sql/120): one row by primary key, none before it.
+    athleteHome ? supabase.from('athlete_profile_holds').select('reason').eq('user_id', user.id).maybeSingle().then(({ data }) => data as { reason: string } | null) : null,
   ])
   const athlete = (athleteHome ? home.athlete : null) as AthleteProfile | null
   const teamInvites = athleteHome ? home.memberships.filter(membership => membership.status === 'pending').length : 0
@@ -195,6 +197,9 @@ export default async function ProfilePage() {
           {roleKind && (loaded ? <RoleHomeCard kind={roleKind} home={loaded.home} stats={loaded.stats} /> : <RoleLoadFailed />)}
 
           {athleteHome && <>
+          {hold && <section className="pf-card" role="status">
+            <div className="pf-callout is-warn" style={{ marginTop: 0 }}><span>{t('hiddenByAdmin', { reason: hold.reason })}</span></div>
+          </section>}
           {!athlete && <section className="pf-card">
             <div className="pf-card-head"><div><h2 className="pf-card-title">{t('noAthlete.title')}</h2><p className="pf-card-desc">{t('noAthlete.body')}</p></div></div>
             <Link href="/profile/edit" className="pf-btn pf-btn-primary"><Camera size={17} aria-hidden="true" />{t('noAthlete.cta')}</Link>
