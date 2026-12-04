@@ -64,6 +64,7 @@ export function wrappedSummary({ period, today, enrollments, checkins, runs }: {
     minutes += program.minutes
     perProgram.set(program.id, (perProgram.get(program.id) ?? 0) + 1)
   }
+  // On a tie, the programme trained first in the period (check-ins come oldest first).
   let top: WrappedSummary['top'] = null
   for (const [programId, count] of perProgram) if (!top || count > top.sessions) top = { programId, sessions: count }
 

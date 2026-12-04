@@ -53,9 +53,14 @@ describe('the summary', () => {
     expect(week.runs.count).toBe(1)
   })
 
-  it('names the programme trained most, the first on a tie', () => {
+  it('names the programme trained most', () => {
     const month = wrappedSummary({ period: 'month', today: TODAY, enrollments, checkins, runs })
     expect(month.top).toEqual({ programId: a.id, sessions: 2 })
+  })
+
+  it('on a tie, names the programme trained first in the period', () => {
+    const tie = [{ enrollment_id: 'e2', session_date: '2026-12-01' }, { enrollment_id: 'e1', session_date: '2026-12-02' }]
+    expect(wrappedSummary({ period: 'month', today: TODAY, enrollments, checkins: tie, runs: [] }).top).toEqual({ programId: b.id, sessions: 1 })
   })
 
   it('says when there is nothing yet', () => {
@@ -85,6 +90,8 @@ describe('where it sits', () => {
     expect(page).toMatch(/fetchTrainingHistory\(/)
     expect(page).toMatch(/fetchRunsBetween\(/)
     expect(page).toMatch(/redirect\('\/login\?next=\/progress\/wrapped'\)/)
+    // A failed run read is never a zero: it says so, and does not turn the page into "nothing yet".
+    expect(page).toMatch(/summary\.empty && runs !== null/)
     expect(readFileSync('lib/running-data.ts', 'utf8')).toMatch(/export async function fetchRunsBetween[\s\S]*\.range\(/)
   })
 

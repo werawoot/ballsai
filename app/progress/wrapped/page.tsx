@@ -8,7 +8,7 @@ import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { thaiDate } from '@/lib/athlete-private'
 import { fetchTrainingHistory } from '@/lib/training/progress-data'
 import { fetchRunsBetween } from '@/lib/running-data'
-import { dayStreak } from '@/lib/athlete-home'
+import { historyStreak } from '@/lib/athlete-home'
 import { getProgram, say } from '@/lib/training/content'
 import { WRAPPED_PERIODS, parsePeriod, periodRange, wrappedSummary } from '@/lib/training/wrapped'
 import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
@@ -41,10 +41,9 @@ export default async function WrappedPage(props: { searchParams: Promise<{ perio
     supabase.from('athlete_profiles').select('display_name').eq('user_id', user.id).maybeSingle().then(({ data }) => data as { display_name?: string | null } | null, () => null),
   ])
   const summary = wrappedSummary({ period, today, enrollments: history.enrollments, checkins: history.checkins, runs: runs ?? [] })
-  // Days in a row, as /progress counts them: every programme the athlete did not stop.
-  const checkinMap: Record<string, string[]> = {}
-  for (const row of history.checkins) (checkinMap[row.enrollment_id] ??= []).push(row.session_date)
-  const streak = dayStreak({ available: history.available, enrollments: history.enrollments.filter(item => item.status !== 'stopped'), checkins: checkinMap }, today)
+  // Days in a row, counted as /progress counts them. Minutes and sessions above count every
+  // programme, stopped ones too: they were trained.
+  const streak = historyStreak(history, today)
 
   const name = athlete?.display_name?.trim().split(/\s+/)[0] || 'none'
   const tag = locale === 'th' ? 'th-TH' : 'en-GB'
@@ -54,9 +53,9 @@ export default async function WrappedPage(props: { searchParams: Promise<{ perio
   const periodName = t(`periods.${period}`)
   const trained = new Set(summary.trainedDays)
   // The period's days as a calendar strip, Monday first, so the filled days read as a pattern.
-  const lead = (new Date(`${range.from}T00:00:00Z`).getUTCDay() + 6) % 7
+  const blanks = (new Date(`${range.from}T00:00:00Z`).getUTCDay() + 6) % 7
   const calendar = [
-    ...Array.from({ length: lead }, () => null),
+    ...Array.from({ length: blanks }, () => null),
     ...Array.from({ length: range.days }, (_, index) => {
       const date = new Date(`${range.from}T00:00:00Z`)
       date.setUTCDate(date.getUTCDate() + index)
@@ -81,7 +80,10 @@ export default async function WrappedPage(props: { searchParams: Promise<{ perio
         {!history.available && <p className="wr-card wr-note" role="status">{t('notReady')}</p>}
         {history.available && !history.complete && <p className="wr-card wr-note" role="alert">{t('incomplete')}</p>}
 
-        {history.available && summary.empty
+        {/* A run that failed to load is never shown as none, and never turns the page into "nothing yet". */}
+        {runs === null && <p className="wr-card wr-note" role="status">{t('runsFailed')}</p>}
+
+        {history.available && summary.empty && runs !== null
           ? <section className="wr-card wr-empty" aria-labelledby="wr-empty">
             <h2 id="wr-empty">{t('emptyTitle', { period: periodName })}</h2>
             <p>{t('emptyBody')}</p>
@@ -99,7 +101,7 @@ export default async function WrappedPage(props: { searchParams: Promise<{ perio
             <section className="wr-card wr-days" aria-labelledby="wr-days">
               <div className="wr-row"><h2 id="wr-days">{t('daysTitle')}</h2><span className="wr-pill">{t('daysLine', { trained: summary.trainedDays.length, days: range.days })}</span></div>
               <div className="wr-week" aria-hidden="true">{[0, 1, 2, 3, 4, 5, 6].map(day => <span key={day}>{t(`days.d${day as 0 | 1 | 2 | 3 | 4 | 5 | 6}`)}</span>)}</div>
-              <ol className="wr-cal">
+              <ol className="wr-cal" aria-labelledby="wr-days">
                 {calendar.map((day, index) => day === null
                   ? <li key={`pad-${index}`} className="is-pad" aria-hidden="true" />
                   : <li key={day} className={trained.has(day) ? 'is-on' : undefined}>
@@ -123,7 +125,6 @@ export default async function WrappedPage(props: { searchParams: Promise<{ perio
               </section>}
             </div>
 
-            {runs === null && <p className="wr-card wr-note" role="status">{t('runsFailed')}</p>}
             {summary.runs.count > 0 && <section className="wr-card" aria-labelledby="wr-run">
               <Footprints size={22} aria-hidden="true" className="wr-icon" />
               <h2 id="wr-run">{t('runTitle')}</h2>
