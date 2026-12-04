@@ -171,11 +171,11 @@ body {
    their side padding back rather than truncate a destination's name. Touch targets are
    unchanged (still the full column, 53px tall). */
 @media (max-width:359px) { .bds-nav { padding-left:2px; padding-right:2px; } .bds-nav-label { font-size:11px; } }
-/* The training app's bar (owner, 4 Dec 2026; the athlete in training mode only; `body` outranks the
-   glass pages' bar rule): a white glass
+/* The training app's bar (owner, 4 Dec 2026; the athlete in training mode only; `html body` outranks the
+   glass pages' bar rule, body:has(.gl) .bds-nav at (0,2,1)): a white glass
    pill floating over the page, the active tab a navy pill with a green icon. Same 70px: 1 border
    + 5 + 57 + 5 + 1, so the items fit as in the flat bar; the spacer adds the 10px float. */
-body .bds-nav.is-pill { background:rgba(255,255,255,.9); border:1px solid rgba(11,18,32,.08); border-radius:28px; bottom:calc(10px + env(safe-area-inset-bottom)); box-shadow:0 14px 36px rgba(11,18,32,.22); height:var(--nav-height); left:max(12px,calc((100vw - 520px) / 2)); padding:5px; right:max(12px,calc((100vw - 520px) / 2)); }
+html body .bds-nav.is-pill { background:rgba(255,255,255,.9); border:1px solid rgba(11,18,32,.08); border-radius:28px; bottom:calc(10px + env(safe-area-inset-bottom)); box-shadow:0 14px 36px rgba(11,18,32,.22); height:var(--nav-height); left:max(12px,calc((100vw - 520px) / 2)); padding:5px; right:max(12px,calc((100vw - 520px) / 2)); }
 .bds-nav-spacer.is-pill { height:calc(var(--nav-height) + 10px + env(safe-area-inset-bottom)); }
 .bds-nav.is-pill .bds-nav-item { border-radius:22px; color:#5B6475; }
 .bds-nav.is-pill .bds-nav-item:hover { color:#0B1220; }
@@ -184,7 +184,7 @@ body .bds-nav.is-pill { background:rgba(255,255,255,.9); border:1px solid rgba(1
 .bds-nav.is-pill .bds-nav-item.is-pending .bds-nav-icon { background:rgba(22,224,110,.25); color:#0B1220; }
 .bds-nav.is-pill .bds-nav-item:focus-visible { outline:2px solid #0F7A3F; outline-offset:-2px; }
 .bds-nav.is-pill .bds-nav-badge { background:#DC2626; box-shadow:0 0 0 2px #fff; }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { body .bds-nav.is-pill { background:#fff; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { html body .bds-nav.is-pill { background:#fff; } }
 /* Top progress bar: fills fast, then crawls, so a slow page still looks alive; completes
    and fades the moment the route lands. */
 .bds-route-progress { background:linear-gradient(90deg,var(--nav-red) 0%,#ef3b3f 55%,var(--nav-gold) 100%); box-shadow:0 0 12px rgba(204,0,1,.55),0 0 4px rgba(244,185,66,.6); height:3px; left:0; opacity:0; pointer-events:none; position:fixed; right:0; top:0; transform:scaleX(0); transform-origin:0 50%; z-index:1000; }

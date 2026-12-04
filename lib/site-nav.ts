@@ -88,7 +88,7 @@ const athleteTrainingBar: readonly NavItem[] = [
   { id: 'training', href: '/training', owns: ['/training'] },
   { id: 'progress', href: '/progress', owns: ['/progress'] },
   { id: 'card', href: '/card', owns: ['/card'] },
-  { id: 'me', href: '/me', owns: ['/me', '/profile', '/notifications', '/tournaments', ...GENERAL_PROFILE.owns.filter(prefix => !TRAINING_CLAIMS.includes(prefix) && prefix !== '/profile')] },
+  { id: 'me', href: '/me', owns: ['/me', '/notifications', '/tournaments', ...GENERAL_PROFILE.owns.filter(prefix => !TRAINING_CLAIMS.includes(prefix))] },
 ]
 
 export const ROLE_NAV: Readonly<Record<'athlete' | 'guardian' | 'coach' | 'organizer', readonly NavItem[]>> = {
@@ -108,6 +108,12 @@ export const ROLE_NAV: Readonly<Record<'athlete' | 'guardian' | 'coach' | 'organ
 export function navItemsFor(kind: NavKind | null | undefined, mode?: AppMode | null): readonly NavItem[] {
   if (kind === 'athlete' && mode === 'training') return athleteTrainingBar
   return kind && kind in ROLE_NAV ? ROLE_NAV[kind as keyof typeof ROLE_NAV] : NAV_ITEMS
+}
+
+/** Which tab carries the unread count: notifications, else the athlete's home, else profile. */
+export function unreadBadgeTab(items: readonly NavItem[]): NavItemId | null {
+  for (const id of ['notifications', 'myHome', 'me'] as const) if (items.some(item => item.id === id)) return id
+  return null
 }
 
 /**

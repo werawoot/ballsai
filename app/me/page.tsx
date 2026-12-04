@@ -12,6 +12,7 @@ import CardGuide from '@/components/CardGuide'
 import PublicProfileShare from '@/app/profile/PublicProfileShare'
 import DeleteMyDataSection from '@/app/profile/DeleteMyDataSection'
 import AppModeSwitch from './AppModeSwitch'
+import { profileReadiness } from '@/lib/profile-readiness'
 import { fetchMyAppMode } from '@/lib/app-mode-data'
 import { fetchProfileHome } from '@/lib/profile-home'
 import { homeKind, type HomeKind } from '@/lib/role-home'
@@ -145,7 +146,7 @@ export default async function MePage() {
 
         <div className="pf-main">
           {/* Training or compete (sql/122); not shown before the column exists. */}
-          {kind === 'athlete' && appMode && <AppModeSwitch mode={appMode} />}
+          {kind === 'athlete' && appMode && <AppModeSwitch mode={appMode} profileMissing={!profileReadiness({ displayName: athlete?.display_name, birthDate, guardianConsentAt: home.private?.guardian_consent_at, mediaCount: 0, isPublic: Boolean(athlete?.is_public), pendingGuardianRequests: 0 }, thaiDate(new Date())).canPublish} />}
 
           {athlete && <section className="pf-card" aria-labelledby="me-stats">
             <div className="pf-card-head"><h2 id="me-stats" className="pf-card-title">{t('stats.title', { season: ACTIVE_SEASON })}</h2></div>

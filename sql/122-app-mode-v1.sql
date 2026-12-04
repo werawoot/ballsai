@@ -14,12 +14,17 @@
 -- consent trigger, unchanged). Each person changes only their own mode, through
 -- set_my_app_mode; an athlete who already has a team or a rank starts in compete mode, so the
 -- app they know does not change under them.
--- Nationwide: adding the column with a constant default does not rewrite the table (PostgreSQL
--- 11+). The backfill is one UPDATE driven by two indexed lookups (team_members by athlete_id and
--- status, player_ranks by player_id), run once. set_my_app_mode touches one row by primary key
--- and is idempotent: a repeated call leaves the same row.
+-- Nationwide (review, 4 Dec 2026): three short steps, so profiles (read by every page) is never
+-- held long. 1) The column, with a constant default (no table rewrite, PostgreSQL 11+), and the
+-- check NOT VALID (no scan), under a 5 s lock_timeout: it fails rather than queue behind a long
+-- query. 2) The backfill, once only: it marks the column when done, so a re-run, or a later apply
+-- on another project, never moves back to compete an athlete who chose training. It takes row
+-- locks only, through two indexed lookups (team_members by athlete_id and status, player_ranks by
+-- player_id). 3) VALIDATE, which does not block reads or writes. set_my_app_mode touches one row
+-- by primary key and is idempotent: a repeated call leaves the same row.
 
 begin;
+set local lock_timeout = '5s';
 
 do $$
 begin
@@ -34,17 +39,10 @@ alter table public.profiles add column if not exists app_mode text not null defa
 do $$
 begin
   if not exists (select 1 from pg_constraint where conrelid = 'public.profiles'::regclass and conname = 'profiles_app_mode_check') then
-    alter table public.profiles add constraint profiles_app_mode_check check (app_mode in ('training', 'compete'));
+    alter table public.profiles add constraint profiles_app_mode_check check (app_mode in ('training', 'compete')) not valid;
   end if;
 end;
 $$;
-
--- Who already competes keeps the app they know. Run once: only rows still on the default move.
-update public.profiles p
-set app_mode = 'compete'
-where p.app_mode = 'training'
-  and (exists (select 1 from public.team_members tm where tm.athlete_id = p.id and tm.status = 'accepted')
-       or exists (select 1 from public.player_ranks r where r.player_id = p.id));
 
 create or replace function public.set_my_app_mode(p_mode text)
 returns text
@@ -72,3 +70,21 @@ revoke all on function public.set_my_app_mode(text) from public, anon, authentic
 grant execute on function public.set_my_app_mode(text) to authenticated;
 
 commit;
+
+-- Who already competes keeps the app they know. Once: the column's comment marks it done.
+begin;
+do $$
+begin
+  if col_description('public.profiles'::regclass, (select attnum from pg_attribute where attrelid = 'public.profiles'::regclass and attname = 'app_mode')) is null then
+    update public.profiles p
+    set app_mode = 'compete'
+    where p.app_mode = 'training'
+      and (exists (select 1 from public.team_members tm where tm.athlete_id = p.id and tm.status = 'accepted')
+           or exists (select 1 from public.player_ranks r where r.player_id = p.id));
+    comment on column public.profiles.app_mode is 'training or compete (sql/122); backfilled once from teams and ranks';
+  end if;
+end;
+$$;
+commit;
+
+alter table public.profiles validate constraint profiles_app_mode_check;

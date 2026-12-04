@@ -10,10 +10,12 @@ import { fetchUnreadNotificationCount } from '@/lib/notification-count'
 import { unreadBadge } from '@/lib/notification-unread'
 import { homeKind } from '@/lib/role-home'
 import { APP_MODE_EVENT, parseAppMode, type AppMode } from '@/lib/app-mode'
+import { fetchMyAppMode } from '@/lib/app-mode-data'
 import {
   NAV_PENDING_WATCHDOG_MS,
   abandonNavigation,
   activeNavItem,
+  unreadBadgeTab,
   cachedAppMode,
   linkNavigationTarget,
   navigationTarget,
@@ -154,8 +156,7 @@ export default function SiteNav() {
             : plan.use,
           // Read on its own so a database without sql/122 (no column) still draws the role's bar.
           plan.read || remembered === undefined
-            ? supabase.from('profiles').select('app_mode').eq('id', userId).maybeSingle()
-              .then(({ data: row, error }) => error ? null : parseAppMode((row as { app_mode?: unknown } | null)?.app_mode), () => remembered ?? null)
+            ? fetchMyAppMode(supabase, userId)
             : remembered,
         ])
         : [null, null, null] as const
@@ -196,6 +197,7 @@ export default function SiteNav() {
   const loading = phase === 'loading'
   // The training app's floating pill (owner, 4 Dec 2026); every other bar keeps its look.
   const pill = kind === 'athlete' && mode === 'training' ? ' is-pill' : ''
+  const bellTab = unreadBadgeTab(items)
 
   return <>
     <div className={`bds-route-progress${loading ? ' is-loading' : phase === 'done' ? ' is-done' : ''}`} aria-hidden="true" />
@@ -207,8 +209,9 @@ export default function SiteNav() {
         const Icon = ICONS[item.id]
         const isActive = item.id === active
         const isPending = loading && pending?.href === item.href
-        // Unread notifications: on their tab, or on the athlete's home, which holds the bell.
-        const itemBadge = item.id === 'notifications' || item.id === 'myHome' ? badge : null
+        // Unread notifications: on their tab, or on the athlete's home, which holds the bell; in
+        // training mode, which has neither, on the profile tab, where notifications are listed.
+        const itemBadge = item.id === bellTab ? badge : null
         return <Link
           key={item.id}
           href={item.href}

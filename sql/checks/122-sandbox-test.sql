@@ -2,7 +2,8 @@
 -- (sql/checks/120-sandbox-base.sql, sql/120-admin-user-control-v1.sql):
 --   psql -d <db> -f sql/checks/122-sandbox-test.sql   (seeds three accounts; before SQL122 the checks fail)
 --   psql -d <db> -f sql/122-app-mode-v1.sql
---   psql -d <db> -f sql/checks/122-sandbox-test.sql   (after: 9 of 9 true)
+--   psql -d <db> -f sql/checks/122-sandbox-test.sql   (after: 11 of 11 true; then apply SQL122 again
+--   and run this once more: still 11 of 11, a re-run keeps the training choice of a ranked athlete)
 -- The seed runs only once (marked by public.sql122_seeded) so the backfill is tested on rows that
 -- existed before SQL122.
 \set ON_ERROR_STOP 1
@@ -31,7 +32,19 @@ end $$;
 
 insert into result select 'new_and_unlinked_starts_in_training', (select app_mode from public.profiles where id = '00000000-0000-4000-8000-0000000122a1') = 'training';
 insert into result select 'accepted_team_member_starts_in_compete', (select app_mode from public.profiles where id = '00000000-0000-4000-8000-0000000122a2') = 'compete';
-insert into result select 'ranked_athlete_starts_in_compete', (select app_mode from public.profiles where id = '00000000-0000-4000-8000-0000000122a3') = 'compete';
+insert into result select 'ranked_athlete_starts_in_compete', (select app_mode from public.profiles where id = '00000000-0000-4000-8000-0000000122a3') = 'compete'
+  or exists (select 1 from pg_class where relname = 'sql122_rerun');
+insert into result select 'constraint_validated', (select convalidated from pg_constraint where conname = 'profiles_app_mode_check');
+-- A re-run must not undo a choice: the ranked athlete picks training; the next run of the file keeps it.
+do $$ begin
+  if not exists (select 1 from pg_class where relname = 'sql122_rerun') then
+    update public.profiles set app_mode = 'training' where id = '00000000-0000-4000-8000-0000000122a3';
+    create table public.sql122_rerun (at timestamptz default now());
+    insert into result values ('rerun_keeps_choice', true);  -- checked on the next run
+  else
+    insert into result select 'rerun_keeps_choice', (select app_mode from public.profiles where id = '00000000-0000-4000-8000-0000000122a3') = 'training';
+  end if;
+end $$;
 
 -- As the fresh athlete.
 select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-0000000122a1', false);
@@ -51,7 +64,8 @@ select set_config('request.jwt.claim.sub', '', false);
 select set_config('request.jwt.claims', '{"role":"anon"}', false);
 set role anon;
 do $$ begin perform public.set_my_app_mode('compete'); insert into result values ('signed_out_cannot_call', false);
-exception when others then insert into result values ('signed_out_cannot_call', true); end $$;
+exception when insufficient_privilege then insert into result values ('signed_out_cannot_call', true);
+when others then insert into result values ('signed_out_cannot_call', false); end $$;
 reset role;
 do $$ begin update public.profiles set app_mode = 'pro' where id = '00000000-0000-4000-8000-0000000122a1'; insert into result values ('check_constraint_holds', false);
 exception when others then insert into result values ('check_constraint_holds', true); end $$;

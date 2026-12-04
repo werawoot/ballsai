@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { APP_MODES, appModeLanding, appModeProblem, effectiveAppMode, parseAppMode } from '@/lib/app-mode'
-import { NAV_ITEMS, activeNavItem, cachedAppMode, navItemsFor } from '@/lib/site-nav'
+import { NAV_ITEMS, activeNavItem, cachedAppMode, navItemsFor, unreadBadgeTab } from '@/lib/site-nav'
 import th from '@/messages/th.json'
 import en from '@/messages/en.json'
 
@@ -38,6 +38,12 @@ describe('the mode', () => {
 describe('the athlete bar per mode', () => {
   it('in training mode: train, progress, card, profile', () => {
     expect(ids('training')).toEqual(['training', 'progress', 'card', 'me'])
+  })
+
+  it('keeps the unread count on a tab in every bar', () => {
+    expect(unreadBadgeTab(navItemsFor('athlete', 'training'))).toBe('me')
+    expect(unreadBadgeTab(navItemsFor('athlete', 'compete'))).toBe('myHome')
+    expect(unreadBadgeTab(navItemsFor('coach'))).toBe('notifications')
   })
 
   it('in compete mode, or unknown: the bar athletes have today', () => {
@@ -83,10 +89,12 @@ describe('the switch', () => {
     expect(sw).toMatch(/rpc\('set_my_app_mode', \{ p_mode: /)
     expect(sw).not.toMatch(/from\('profiles'\)/)
     expect(sw).toMatch(/APP_MODE_EVENT/)
+    // Consent rules are pointed to only when something is missing, never changed here.
+    expect(sw).toMatch(/current === 'compete' && profileMissing/)
   })
 
   it('is offered to athletes on /me', () => {
-    expect(me).toMatch(/kind === 'athlete' && appMode && <AppModeSwitch mode=\{appMode\} \/>/)
+    expect(me).toMatch(/kind === 'athlete' && appMode && <AppModeSwitch mode=\{appMode\} profileMissing=\{/)
   })
 
   it('sends a training athlete from the compete home to training', () => {
@@ -101,7 +109,7 @@ describe('the switch', () => {
   })
 
   it('has its words in Thai and English', () => {
-    for (const key of ['title', 'training', 'trainingHint', 'compete', 'competeHint', 'competeNeeds', 'working', 'notReady', 'failed']) {
+    for (const key of ['title', 'training', 'trainingHint', 'compete', 'competeHint', 'competeTeam', 'competeProfile', 'competeProfileLink', 'working', 'notReady', 'failed']) {
       expect(th.mePage.mode, key).toHaveProperty(key)
       expect(en.mePage.mode, key).toHaveProperty(key)
     }

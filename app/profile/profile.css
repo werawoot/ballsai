@@ -583,7 +583,7 @@ textarea.pf-input { min-height:110px; resize:vertical; }
 .pf.gl .me-mode-option.is-on { background: #0B1220; border-color: #0B1220; color: #fff; }
 .pf.gl .me-mode-option.is-on small { color: #D0D5DD; }
 .pf.gl .me-mode-option.is-on svg { color: #16E06E; }
-.pf.gl .me-mode-option:focus-visible { outline: 3px solid #16E06E; outline-offset: 2px; }
-.pf.gl .me-mode-option:disabled { cursor: progress; opacity: .7; }
+.pf.gl .me-mode-option:focus-visible { outline: 3px solid #0F7A3F; outline-offset: 2px; }
+.pf.gl .me-mode-option[aria-disabled='true'] { cursor: progress; opacity: .7; }
 .pf.gl .me-mode-problem { color: #B42318; }
 .pf.gl .me-mode .pf-note a { color: #0F7A3F; font-weight: 700; }
