@@ -2007,7 +2007,8 @@
       "sessions": "sessions done",
       "self": "Logged by the athlete",
       "selfNote": "Training never changes Power Rating, rank or match XP.",
-      "backToProgram": "Back to the programme"
+      "backToProgram": "Back to the programme",
+      "backToToday": "Back to today"
     },
     "drill": {
       "picture": "Picture: DOENSAI (3D)",
@@ -3686,5 +3687,52 @@
     "reviewRejectAsk": "Reject the slip of {team}? The coach is told the reason and must send a new slip; it cannot be undone",
     "reviewReasonRule": "At least 3 characters; the buttons work once a reason is in",
     "reviewNotReady": "The waiting slips could not be loaded, so they cannot be decided here yet; reload the page"
+  },
+  "todayPage": {
+    "metaTitle": "Today",
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "hello": "{greeting}, {name}",
+    "helloNoName": "{greeting}",
+    "streak": "{count, plural, one {# day in a row} other {# days in a row}}",
+    "streakLabel": "Kept to the plan {count} days in a row",
+    "sessionsToday": "Today's training",
+    "sessionsOf": "{done}/{planned} sessions",
+    "minutesLeft": "{count} min to go",
+    "start": "Start",
+    "done": "Done",
+    "rest": "Rest day",
+    "restBody": "Rest is part of training.",
+    "next": "Next: {date} · {title}",
+    "allDone": "All done for today. Well done!",
+    "weekTitle": "This week",
+    "weekLine": "{done}/{planned} planned sessions done",
+    "weekMinutes": "min",
+    "noProgramme": "Start by choosing a programme",
+    "noProgrammeBody": "Pick a programme for your age, and this page will tell you what to train each day.",
+    "pickProgramme": "Choose a programme",
+    "tryFirst": "Try one session first",
+    "selfNote": "Every number counts the times you tapped \"Done\" yourself, once per programme per day. Minutes are each programme's planned length.",
+    "days": {
+      "d0": "M",
+      "d1": "T",
+      "d2": "W",
+      "d3": "T",
+      "d4": "F",
+      "d5": "S",
+      "d6": "S"
+    },
+    "dayDone": "Done",
+    "dayPlanned": "Training day",
+    "dayRest": "Rest day",
+    "today": "Today",
+    "drills": "{count} drills",
+    "minutes": "{count} min",
+    "allTraining": "See all programmes",
+    "notReady": "Training isn't available right now. Try again later.",
+    "minutesLeftUnit": "min left today"
   }
 }

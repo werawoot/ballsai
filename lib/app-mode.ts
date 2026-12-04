@@ -22,8 +22,8 @@ export function effectiveAppMode(mode: AppMode | null): AppMode {
 }
 
 /** Where an athlete in this mode starts. */
-export function appModeLanding(mode: AppMode): '/training' | '/profile' {
-  return mode === 'training' ? '/training' : '/profile'
+export function appModeLanding(mode: AppMode): '/today' | '/profile' {
+  return mode === 'training' ? '/today' : '/profile'
 }
 
 /** What the switch can say about a refusal. */

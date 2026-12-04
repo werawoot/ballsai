@@ -13,7 +13,7 @@ export function siteUrl(): string {
 export const PRIVATE_PATHS = [
   '/admin', '/api', '/auth', '/bds-wallet', '/card', '/career', '/dashboard', '/guardian', '/login',
   '/match-plan', '/me', '/notifications', '/onboarding', '/organization', '/parent', '/profile', '/progress',
-  '/sponsor', '/team-members', '/venue', '/venues/bookings', '/welcome',
+  '/sponsor', '/team-members', '/today', '/venue', '/venues/bookings', '/welcome',
 ]
 
 // Public pages that show young athletes' names. They stay open to people, but search engines

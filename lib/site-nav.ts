@@ -75,7 +75,7 @@ function roleBar(first: NavItem[], middle: NavItem[] = []): readonly NavItem[] {
 const ATHLETE_CLAIMS = ['/profile', '/training', '/progress']
 const athleteBar: readonly NavItem[] = [
   { id: 'myHome', href: '/profile', owns: ['/profile'] },
-  { id: 'training', href: '/training', owns: ['/training'] },
+  { id: 'training', href: '/training', owns: ['/training', '/today'] },
   { id: 'progress', href: '/progress', owns: ['/progress'] },
   { id: 'me', href: '/me', owns: ['/me', '/profile/edit', '/notifications', '/tournaments', ...GENERAL_PROFILE.owns.filter(prefix => !ATHLETE_CLAIMS.includes(prefix))] },
 ]
@@ -85,7 +85,8 @@ const athleteBar: readonly NavItem[] = [
 // everything else that is theirs sits under the profile tab until they switch.
 const TRAINING_CLAIMS = ['/training', '/progress', '/card']
 const athleteTrainingBar: readonly NavItem[] = [
-  { id: 'training', href: '/training', owns: ['/training'] },
+  // Its first tab opens on today (/today); the programmes, drills and runs behind it stay in it.
+  { id: 'training', href: '/today', owns: ['/today', '/training'] },
   { id: 'progress', href: '/progress', owns: ['/progress'] },
   { id: 'card', href: '/card', owns: ['/card'] },
   { id: 'me', href: '/me', owns: ['/me', '/notifications', '/tournaments', ...GENERAL_PROFILE.owns.filter(prefix => !TRAINING_CLAIMS.includes(prefix))] },

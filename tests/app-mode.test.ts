@@ -24,7 +24,7 @@ describe('the mode', () => {
   })
 
   it('lands a training athlete on training and a competing one on their home', () => {
-    expect(appModeLanding('training')).toBe('/training')
+    expect(appModeLanding('training')).toBe('/today')
     expect(appModeLanding('compete')).toBe('/profile')
   })
 
