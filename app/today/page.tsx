@@ -10,7 +10,7 @@ import { fetchMyTraining } from '@/lib/training/data'
 import { trainingToday } from '@/lib/training/today'
 import { say } from '@/lib/training/content'
 import { dayStreak } from '@/lib/athlete-home'
-import { bangkokHour, dayPart, todaySummary } from '@/lib/training/today-page'
+import { bangkokHour, dayPart, todaySummary, type TodayDay } from '@/lib/training/today-page'
 import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
 import '../glass.css'
 import './today.css'
@@ -46,88 +46,100 @@ export default async function TodayPage() {
   const dateFormat = (options: Intl.DateTimeFormatOptions, day: string) => new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-GB', { ...options, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`))
   const firstOpen = summary.sessions.find(item => !item.done)
 
+  const helloLine = summary.state === 'train' ? t('minutesLeft', { count: summary.minutesLeft })
+    : summary.state === 'allDone' ? t('allDone')
+    : summary.state === 'rest' ? t('restBody')
+    : null
+  const dayText = (day: TodayDay) => day.planned === 0 ? t('dayRest')
+    : day.done >= day.planned ? t('dayDone')
+    : day.done > 0 ? t('dayPartial', { done: day.done, planned: day.planned })
+    : t('dayPlanned')
+
   return (
     <main className="td gl gl-scene" style={glassSceneStyle(PAGE_PHOTOS.training)}>
-      <PageHeader eyebrow={t('today')} />
+      <PageHeader />
       <div className="td-shell">
         <section className="td-hello" aria-labelledby="td-hello">
           <div>
             <h1 id="td-hello">{name ? t('hello', { greeting, name }) : t('helloNoName', { greeting })}</h1>
-            {summary.state !== 'noProgramme' && <p>{summary.state === 'train' ? t('minutesLeft', { count: summary.minutesLeft })
-              : summary.state === 'allDone' ? t('allDone')
-              : t('rest')}</p>}
+            {helloLine && <p>{helloLine}</p>}
           </div>
-          {summary.state !== 'noProgramme' && <p className="td-streak" aria-label={t('streakLabel', { count: summary.streak })}>
-            <Flame size={18} aria-hidden="true" /><b className="td-n">{summary.streak}</b><small aria-hidden="true">{t('streak', { count: summary.streak })}</small>
+          {summary.streak > 0 && <p className="td-streak">
+            <Flame size={18} aria-hidden="true" /><b className="td-n" aria-hidden="true">{summary.streak}</b><small aria-hidden="true">{t('streak', { count: summary.streak })}</small>
+            <span className="sr-only">{t('streakLabel', { count: summary.streak })}</span>
           </p>}
         </section>
 
-        {!training.available && <p className="td-card td-note" role="status">{t('notReady')}</p>}
+        {summary.state === 'unavailable' && <p className="td-card td-note" role="status">{t('notReady')}</p>}
 
-        {summary.state === 'noProgramme'
-          ? <section className="td-card td-empty" aria-labelledby="td-empty">
-            <h2 id="td-empty">{t('noProgramme')}</h2>
-            <p>{t('noProgrammeBody')}</p>
-            <div className="td-actions">
-              <Link href="/training?tab=programs" className="td-go">{t('pickProgramme')}</Link>
-              <Link href="/training/try" className="td-go is-line">{t('tryFirst')}</Link>
-            </div>
+        {summary.state === 'noProgramme' && <section className="td-card td-empty" aria-labelledby="td-empty">
+          <h2 id="td-empty">{t('noProgramme')}</h2>
+          <p>{t('noProgrammeBody')}</p>
+          <div className="td-actions">
+            <Link href="/training?tab=programs" className="td-go">{t('pickProgramme')}</Link>
+            <Link href="/training/try" className="td-go is-line">{t('tryFirst')}</Link>
+          </div>
+        </section>}
+
+        {(summary.state === 'rest' || summary.state === 'train' || summary.state === 'allDone') && <>
+          <section className="td-card td-week" aria-labelledby="td-week">
+            <h2 id="td-week" className="sr-only">{t('weekTitle')}</h2>
+            <p className="td-date">
+              <b className="td-n" aria-hidden="true">{dateFormat({ day: '2-digit' }, today)}</b>
+              <span aria-hidden="true">{dateFormat({ month: 'short' }, today)}</span>
+              <span className="sr-only">{dateFormat({ weekday: 'long', day: 'numeric', month: 'long' }, today)}</span>
+            </p>
+            <ol className="td-days">
+              {summary.days.map(day => <li key={day.date} className={`${day.planned === 0 ? '' : day.done >= day.planned ? 'is-done' : day.done > 0 ? 'is-partial' : 'is-planned'}${day.isToday ? ' is-today' : ''}`}>
+                <i aria-hidden="true">{day.planned > 0 && day.done >= day.planned && <Check size={13} strokeWidth={3} />}</i>
+                <small aria-hidden="true">{t(`days.d${day.weekday as 0 | 1 | 2 | 3 | 4 | 5 | 6}`)}</small>
+                <span className="sr-only">{dateFormat({ weekday: 'long' }, day.date)}: {dayText(day)}</span>
+              </li>)}
+            </ol>
           </section>
-          : <>
-            <section className="td-card td-week" aria-labelledby="td-date">
-              <div className="td-date" id="td-date" aria-label={dateFormat({ weekday: 'long', day: 'numeric', month: 'long' }, today)}>
-                <b className="td-n">{dateFormat({ day: '2-digit' }, today)}</b>
-                <span>{dateFormat({ month: 'short' }, today)}</span>
-              </div>
-              <ol className="td-days" aria-label={t('weekTitle')}>
-                {summary.days.map(day => <li key={day.date} className={`${day.done ? 'is-done' : day.planned ? 'is-planned' : ''}${day.isToday ? ' is-today' : ''}`}>
-                  <i aria-hidden="true">{day.done && <Check size={13} strokeWidth={3} />}</i>
-                  <small aria-hidden="true">{t(`days.d${day.weekday as 0 | 1 | 2 | 3 | 4 | 5 | 6}`)}</small>
-                  <span className="sr-only">{dateFormat({ weekday: 'long' }, day.date)}: {day.done ? t('dayDone') : day.planned ? t('dayPlanned') : t('dayRest')}</span>
-                </li>)}
-              </ol>
-            </section>
 
-            <section className="td-card td-plan" aria-labelledby="td-plan">
-              <div className="td-row">
-                <h2 id="td-plan">{t('sessionsToday')}</h2>
-                {summary.planned > 0 && <span className="td-pill">{t('sessionsOf', { done: summary.done, planned: summary.planned })}</span>}
+          <section className="td-card td-plan" aria-labelledby="td-plan">
+            <div className="td-row">
+              <h2 id="td-plan">{t('sessionsToday')}</h2>
+              {summary.planned > 0 && <span className="td-pill">{t('sessionsOf', { done: summary.done, planned: summary.planned })}</span>}
+            </div>
+            {summary.state === 'rest'
+              ? <div className="td-rest">
+                <p className="td-big">{t('rest')}</p>
+                {summary.next && <p>{t('next', { date: dateFormat({ weekday: 'short', day: 'numeric', month: 'short' }, summary.next.date), title: say(summary.next.program.title, locale) })}</p>}
               </div>
-              {summary.state === 'rest'
-                ? <div className="td-rest">
-                  <p className="td-big">{t('rest')}</p>
-                  <p>{t('restBody')}</p>
-                  {summary.next && <p>{t('next', { date: dateFormat({ weekday: 'short', day: 'numeric', month: 'short' }, summary.next.date), title: say(summary.next.program.title, locale) })}</p>}
-                </div>
-                : <>
-                  <p className="td-figure"><b className="td-n td-huge">{summary.minutesLeft}</b><span>{t('minutesLeftUnit')}</span></p>
-                  <ul className="td-sessions">
-                    {summary.sessions.map(item => <li key={item.programId}>
-                      <Link href={`/training/${item.programId}`} className="td-session-text">
-                        <b>{say(item.program.title, locale)}</b>
-                        <small>{t('minutes', { count: item.minutes })} · {t('drills', { count: item.drills })}</small>
-                      </Link>
-                      {item.done
-                        ? <span className="td-done"><Check size={16} strokeWidth={3} aria-hidden="true" />{t('done')}</span>
-                        : <Link href={`/training/${item.programId}/session`} className={`td-start${item === firstOpen ? ' is-primary' : ''}`}><Play size={15} aria-hidden="true" />{t('start')}</Link>}
-                    </li>)}
-                  </ul>
-                </>}
-            </section>
+              : <>
+                {summary.state === 'allDone'
+                  ? <p className="td-figure"><b className="td-n td-huge">{summary.done}</b><span>{t('doneTodayUnit')}</span></p>
+                  : <p className="td-figure"><b className="td-n td-huge">{summary.minutesLeft}</b><span>{t('minutesLeftUnit')}</span></p>}
+                <ul className="td-sessions">
+                  {summary.sessions.map(item => <li key={item.programId}>
+                    <Link href={`/training/${item.programId}`} className="td-session-text">
+                      <b>{say(item.program.title, locale)}</b>
+                      <small>{t('minutes', { count: item.minutes })} · {t('drills', { count: item.drills })} · {t('programWeek', { week: item.week, weeks: item.weeks })}</small>
+                    </Link>
+                    {item.done
+                      ? <span className="td-done"><Check size={16} strokeWidth={3} aria-hidden="true" />{t('done')}</span>
+                      : <Link href={`/training/${item.programId}/session`} className={`td-start${item === firstOpen ? ' is-primary' : ''}`}><Play size={15} aria-hidden="true" />{t('start')}</Link>}
+                  </li>)}
+                </ul>
+              </>}
+          </section>
 
-            {summary.week && <section className="td-card td-total" aria-labelledby="td-total">
-              <div className="td-row">
-                <h2 id="td-total">{t('weekTitle')}</h2>
-                <span className="td-muted">{t('weekLine', { done: summary.week.done, planned: summary.week.planned })}</span>
-              </div>
-              <p className="td-figure"><b className="td-n td-huge">{summary.week.minutes}</b><span>{t('weekMinutes')}</span></p>
-              <div className="td-meter" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={summary.week.percent} aria-label={t('weekLine', { done: summary.week.done, planned: summary.week.planned })}>
-                <i style={{ width: `${Math.min(100, summary.week.percent)}%` }} />
-              </div>
-            </section>}
+          {summary.week && <section className="td-card td-total" aria-labelledby="td-total">
+            <div className="td-row">
+              <h2 id="td-total">{t('weekTitle')}</h2>
+              <span className="td-muted">{t('weekLine', { done: summary.week.done, planned: summary.week.planned })}</span>
+            </div>
+            <p className="td-figure"><b className="td-n td-huge">{summary.week.minutes}</b><span>{t('weekOf', { planned: summary.week.plannedMinutes })}</span></p>
+            <div className="td-meter" role="progressbar" aria-valuemin={0} aria-valuemax={summary.week.plannedMinutes} aria-valuenow={summary.week.minutes} aria-label={t('weekTitle')}>
+              <i style={{ width: `${Math.min(100, summary.week.percent)}%` }} />
+            </div>
+            <p className="td-credit">{t('weekCredit')}</p>
+          </section>}
 
-            <p className="td-links"><Link href="/training?tab=mine">{t('allTraining')} →</Link></p>
-          </>}
+          <p className="td-links"><Link href="/training?tab=mine">{t('allTraining')} →</Link></p>
+        </>}
 
         <p className="td-self">{t('selfNote')}</p>
       </div>

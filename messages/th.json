@@ -3733,6 +3733,11 @@
     "minutes": "{count} นาที",
     "allTraining": "ดูโปรแกรมทั้งหมด",
     "notReady": "ส่วนฝึกซ้อมยังไม่พร้อม ลองใหม่ภายหลัง",
-    "minutesLeftUnit": "นาทีที่เหลือวันนี้"
+    "minutesLeftUnit": "นาทีที่เหลือวันนี้",
+    "dayPartial": "ฝึกแล้ว {done} จาก {planned}",
+    "weekOf": "/ {planned} นาที",
+    "weekCredit": "นาทีนับตามความยาวในแผนของครั้งที่กด \"ฝึกเสร็จ\"",
+    "doneTodayUnit": "ครั้งที่ฝึกแล้ววันนี้",
+    "programWeek": "สัปดาห์ {week}/{weeks}"
   }
 }

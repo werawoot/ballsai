@@ -39,15 +39,18 @@ describe('the time of day', () => {
 })
 
 describe('what today holds', () => {
+  it('says training is unavailable rather than asking for a programme it cannot read', () => {
+    expect(todaySummary(null, 0).state).toBe('unavailable')
+  })
+
   it('asks for a programme when there is none', () => {
-    expect(todaySummary(null, 0).state).toBe('noProgramme')
     expect(todaySummary(trainingToday({ available: true, enrollments: [], checkins: {} }, TODAY), 0).state).toBe('noProgramme')
   })
 
   it('lists today\'s sessions with their planned minutes and drills', () => {
     const summary = todaySummary(trainingToday(training([0, 2, 4]), TODAY), 0)
     expect(summary.state).toBe('train')
-    expect(summary.sessions).toEqual([{ programId: solo.id, program: solo, minutes: solo.minutes, drills: solo.drills.length, done: false }])
+    expect(summary.sessions).toEqual([{ programId: solo.id, program: solo, minutes: solo.minutes, drills: solo.drills.length, week: 1, weeks: solo.weeks, done: false }])
     expect(summary.minutesLeft).toBe(solo.minutes)
     expect(summary.planned).toBe(1)
     expect(summary.done).toBe(0)
@@ -68,8 +71,23 @@ describe('what today holds', () => {
 
   it('adds up the week from check-ins only', () => {
     const summary = todaySummary(trainingToday(training([0, 2, 4], ['2026-11-30']), TODAY), 0)
-    expect(summary.week).toEqual({ done: 1, planned: 3, percent: 33, minutes: solo.minutes })
-    expect(summary.days.map(day => day.done)).toEqual([true, false, false, false, false, false, false])
+    // Minutes against planned minutes, so the number and its meter count the same thing.
+    expect(summary.week).toEqual({ done: 1, planned: 3, minutes: solo.minutes, plannedMinutes: 3 * solo.minutes, percent: 33 })
+    expect(summary.days.map(day => [day.done, day.planned])).toEqual([[1, 1], [0, 0], [0, 1], [0, 0], [0, 1], [0, 0], [0, 0]])
+  })
+
+  it('counts a day as done only when every programme planned that day is', () => {
+    const other = TRAINING_PROGRAMS.find(program => program.access === 'solo' && program.id !== solo.id)!
+    const two = {
+      available: true,
+      enrollments: [
+        { id: 'e1', program_id: solo.id, weekdays: [4], start_date: '2026-11-30', status: 'active' },
+        { id: 'e2', program_id: other.id, weekdays: [4], start_date: '2026-11-30', status: 'active' },
+      ],
+      checkins: { e1: [TODAY] },
+    }
+    const friday = todaySummary(trainingToday(two, TODAY), 0).days[4]
+    expect([friday.done, friday.planned]).toEqual([1, 2])
   })
 })
 

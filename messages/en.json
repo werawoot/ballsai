@@ -3733,6 +3733,11 @@
     "minutes": "{count} min",
     "allTraining": "See all programmes",
     "notReady": "Training isn't available right now. Try again later.",
-    "minutesLeftUnit": "min left today"
+    "minutesLeftUnit": "min left today",
+    "dayPartial": "{done} of {planned} done",
+    "weekOf": "/ {planned} min",
+    "weekCredit": "Minutes are each programme's planned length, for each session you marked done.",
+    "doneTodayUnit": "sessions done today",
+    "programWeek": "Week {week}/{weeks}"
   }
 }
