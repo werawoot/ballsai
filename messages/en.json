@@ -3323,6 +3323,19 @@
         "label": "Tournaments",
         "hint": "Tournaments open for entries, and results"
       }
+    },
+    "mode": {
+      "title": "App mode",
+      "training": "Training",
+      "trainingHint": "Focus on training, your progress and your card",
+      "compete": "Compete",
+      "competeHint": "Adds your athlete home, teams, tournaments and results",
+      "working": "Changing mode…",
+      "notReady": "Mode can't be changed yet; this part is still being set up.",
+      "failed": "Couldn't change mode. Try again.",
+      "competeTeam": "When you want to play in a tournament, your coach can add you to their team. Until then, train and use your card as usual.",
+      "competeProfile": "To make your profile public, add your birth date; an athlete under {minorUnder} also needs a guardian's consent.",
+      "competeProfileLink": "Go to your profile details"
     }
   },
   "progressPage": {

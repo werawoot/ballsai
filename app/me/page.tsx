@@ -11,6 +11,9 @@ import PageHeader from '@/components/PageHeader'
 import CardGuide from '@/components/CardGuide'
 import PublicProfileShare from '@/app/profile/PublicProfileShare'
 import DeleteMyDataSection from '@/app/profile/DeleteMyDataSection'
+import AppModeSwitch from './AppModeSwitch'
+import { profileReadiness } from '@/lib/profile-readiness'
+import { fetchMyAppMode } from '@/lib/app-mode-data'
 import { fetchProfileHome } from '@/lib/profile-home'
 import { homeKind, type HomeKind } from '@/lib/role-home'
 import { ageOn, shownAge, thaiDate } from '@/lib/athlete-private'
@@ -65,7 +68,7 @@ export default async function MePage() {
 
   const [t, p, s] = await Promise.all([getTranslations('mePage'), getTranslations('profileHome'), getTranslations('roleHome')])
   // The same one call as /profile (sql/91).
-  const home = await fetchProfileHome(supabase)
+  const [home, appMode] = await Promise.all([fetchProfileHome(supabase), fetchMyAppMode(supabase, user.id)])
   const kind = homeKind({ persona: home.profile?.onboarding_persona, role: home.profile?.role })
   const athlete = home.athlete as AthleteRow | null
   const rank = home.rank
@@ -142,6 +145,9 @@ export default async function MePage() {
         </aside>
 
         <div className="pf-main">
+          {/* Training or compete (sql/122); not shown before the column exists. */}
+          {kind === 'athlete' && appMode && <AppModeSwitch mode={appMode} profileMissing={!profileReadiness({ displayName: athlete?.display_name, birthDate, guardianConsentAt: home.private?.guardian_consent_at, mediaCount: 0, isPublic: Boolean(athlete?.is_public), pendingGuardianRequests: 0 }, thaiDate(new Date())).canPublish} />}
+
           {athlete && <section className="pf-card" aria-labelledby="me-stats">
             <div className="pf-card-head"><h2 id="me-stats" className="pf-card-title">{t('stats.title', { season: ACTIVE_SEASON })}</h2></div>
             {statCells

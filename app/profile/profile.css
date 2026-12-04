@@ -572,3 +572,18 @@ textarea.pf-input { min-height:110px; resize:vertical; }
 .pf.gl.pf-progress .pf-card .pf-chip:not(.is-green):not(.is-gold) { background: rgba(11,18,32,.06); border-color: rgba(11,18,32,.14); color: var(--gl-navy); }
 .pf.gl.pf-progress .pf-card .pf-btn-ghost { background: rgba(255,255,255,.7); border-color: rgba(11,18,32,.22); color: var(--gl-navy) !important; }
 .pf.gl .pg-weeks li { position: relative; }
+
+/* Training or compete (sql/122; owner, 4 Dec 2026): two big choices, the chosen one navy with a
+   green icon, as in the floating bar. */
+.pf.gl .me-mode-options { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pf.gl .me-mode-option { align-items: flex-start; background: #fff; border: 1px solid var(--pf-line); border-radius: 18px; color: #0B1220; cursor: pointer; display: flex; flex-direction: column; font: inherit; gap: 4px; min-height: 44px; min-width: 0; padding: 14px; text-align: left; }
+.pf.gl .me-mode-option b { font-size: 16px; }
+.pf.gl .me-mode-option small { color: #475467; font-size: 13px; line-height: 1.4; }
+.pf.gl .me-mode-option svg { color: #0F7A3F; }
+.pf.gl .me-mode-option.is-on { background: #0B1220; border-color: #0B1220; color: #fff; }
+.pf.gl .me-mode-option.is-on small { color: #D0D5DD; }
+.pf.gl .me-mode-option.is-on svg { color: #16E06E; }
+.pf.gl .me-mode-option:focus-visible { outline: 3px solid #0F7A3F; outline-offset: 2px; }
+.pf.gl .me-mode-option[aria-disabled='true'] { cursor: progress; opacity: .7; }
+.pf.gl .me-mode-problem { color: #B42318; }
+.pf.gl .me-mode .pf-note a { color: #0F7A3F; font-weight: 700; }
