@@ -41,6 +41,15 @@ const DESTINATIONS: Record<Choice, string> = {
 }
 export const destinationFor = (choice: Choice): string => DESTINATIONS[choice]
 
+/** Where /welcome goes next. A team join link (ADR-011) always brings the person back to send
+ * their request; an athlete who came from a training page (the first try, owner 3 Dec 2026)
+ * goes back to that programme; otherwise the role's own home. */
+export function afterWelcome(choice: Choice | null, nextPath: string, skipped: boolean): string {
+  if (skipped || !choice || nextPath.startsWith('/join/')) return nextPath
+  if (personaOf(choice) === 'athlete' && nextPath.startsWith('/training/')) return nextPath
+  return destinationFor(choice)
+}
+
 export function savedAnswers(choice: Choice | null, sport: string, skipped: boolean) {
   if (skipped || !choice) return { onboarding_persona: null, onboarding_sport: null, onboarding_goal: null }
   return { onboarding_persona: personaOf(choice), onboarding_sport: sport, onboarding_goal: goalFor(choice) }
