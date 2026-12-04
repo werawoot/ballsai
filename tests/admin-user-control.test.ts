@@ -110,6 +110,9 @@ describe('the routes', () => {
     expect(action).toMatch(/checkUserRateLimit/)
     expect(action).toMatch(/ACCOUNT_ACTION_RPC\[/)
     expect(action).not.toMatch(/from\('profiles'\)|from\('account_suspensions'\)|\.update\(/)
+    // A hide must not wait for the 60 s public cache.
+    expect(action).toMatch(/revalidateTag\('public-ranking'\)/)
+    expect(action).toMatch(/revalidateTag\('public-player'\)/)
   })
 })
 

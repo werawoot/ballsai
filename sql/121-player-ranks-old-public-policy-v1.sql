@@ -13,6 +13,11 @@
 -- anyone, except rows an admin hid, which only the athlete and admins see. "Admin can manage ranks"
 -- (admins only) stays. The file refuses to finish if any other policy still lets anyone read every
 -- row, so a third old name cannot hide the same problem.
+-- And (review, 4 Dec 2026): a rank row made after the hide (an admin's /admin/create, or any other
+-- insert) starts hidden too, so a new row cannot bring a hidden athlete back to the rankings.
+-- Known effect, from SQL120's design, live on Production once this lands: while an athlete is
+-- hidden, an organizer cannot see their rank row, so their match results cannot be recorded or
+-- linked until an admin unhides them (as for a private profile today).
 
 begin;
 
@@ -26,6 +31,26 @@ end;
 $$;
 
 drop policy if exists "Anyone can view ranks" on public.player_ranks;
+
+create or replace function public.player_ranks_follow_hold()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.player_id is not null
+     and exists (select 1 from public.athlete_profile_holds h where h.user_id = new.player_id) then
+    new.hidden_by_admin := true;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.player_ranks_follow_hold() from public, anon, authenticated;
+drop trigger if exists player_ranks_follow_hold on public.player_ranks;
+create trigger player_ranks_follow_hold
+before insert or update of player_id on public.player_ranks
+for each row execute function public.player_ranks_follow_hold();
 
 do $$
 begin

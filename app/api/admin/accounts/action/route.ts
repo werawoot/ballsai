@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { checkAddressRateLimit, checkUserRateLimit } from '@/lib/rate-limit'
 import { apiError } from '@/lib/api-error'
@@ -36,6 +37,13 @@ export async function POST(request: Request) {
     const status = problem === 'adminRequired' || problem === 'ownAccount' || problem === 'adminTarget' ? 403
       : problem === 'notReady' ? 503 : problem === 'notFound' ? 404 : problem === 'failed' ? 500 : 409
     return NextResponse.json({ problem }, { status })
+  }
+  // A hide takes the athlete off the cached public ranking, player and directory pages at once,
+  // not after their 60 s cache (lib/public-data.ts); an unhide brings the rank rows back.
+  if (action === 'hide' || action === 'unhide') {
+    revalidateTag('public-ranking')
+    revalidateTag('public-athletes')
+    revalidateTag('public-player')
   }
   return NextResponse.json({ ok: true, action })
 }
