@@ -3323,6 +3323,18 @@
         "label": "Tournaments",
         "hint": "Tournaments open for entries, and results"
       }
+    },
+    "mode": {
+      "title": "App mode",
+      "training": "Training",
+      "trainingHint": "Focus on training, your progress and your card",
+      "compete": "Compete",
+      "competeHint": "Adds your athlete home, teams, tournaments and results",
+      "competeNeeds": "Playing in a tournament needs a team a coach invites you to. A public profile needs a birth date, and an athlete under 18 needs a guardian's consent.",
+      "competeNeedsLink": "Check your profile",
+      "working": "Changing mode…",
+      "notReady": "Mode can't be changed yet; this part is still being set up.",
+      "failed": "Couldn't change mode. Try again."
     }
   },
   "progressPage": {

@@ -9,10 +9,12 @@ import { createClient } from '@/lib/supabase'
 import { fetchUnreadNotificationCount } from '@/lib/notification-count'
 import { unreadBadge } from '@/lib/notification-unread'
 import { homeKind } from '@/lib/role-home'
+import { APP_MODE_EVENT, parseAppMode, type AppMode } from '@/lib/app-mode'
 import {
   NAV_PENDING_WATCHDOG_MS,
   abandonNavigation,
   activeNavItem,
+  cachedAppMode,
   linkNavigationTarget,
   navigationTarget,
   NAVIGATION_START_EVENT,
@@ -64,6 +66,8 @@ export default function SiteNav() {
   const [pending, setPending] = useState<NavPending>(null)
   const [unread, setUnread] = useState<number | null>(null)
   const [kind, setKind] = useState<NavKind | null>(null)
+  // Training or compete (sql/122); null until read, or before sql/122, which keeps today's bar.
+  const [mode, setMode] = useState<AppMode | null>(null)
 
   // Derived, not tracked: the tap is loading while we are still on the route it was made
   // from, and done the moment we are anywhere else.
@@ -137,8 +141,9 @@ export default function SiteNav() {
       // (T60); the unread count on every route change, so coming back from /notifications
       // shows the new number.
       const plan = rolePlan(cached, userId, pathname)
-      if (plan.use) setKind(plan.use)
-      const [count, role] = userId
+      const remembered = cachedAppMode(cached, userId)
+      if (plan.use) { setKind(plan.use); setMode(remembered ?? null) }
+      const [count, role, appMode] = userId
         ? await Promise.all([
           fetchUnreadNotificationCount(supabase, userId),
           // Which bar to draw (lib/role-home.ts decides the kind). RLS lets a person read
@@ -147,13 +152,19 @@ export default function SiteNav() {
             ? supabase.from('profiles').select('onboarding_persona, role').eq('id', userId).maybeSingle()
               .then(({ data: row }) => row ? homeKind({ persona: row.onboarding_persona, role: row.role }) : null, () => plan.use)
             : plan.use,
+          // Read on its own so a database without sql/122 (no column) still draws the role's bar.
+          plan.read || remembered === undefined
+            ? supabase.from('profiles').select('app_mode').eq('id', userId).maybeSingle()
+              .then(({ data: row, error }) => error ? null : parseAppMode((row as { app_mode?: unknown } | null)?.app_mode), () => remembered ?? null)
+            : remembered,
         ])
-        : [null, null]
+        : [null, null, null] as const
       if (cancelled) return
       setUnread(count)
       setKind(role)
+      setMode(appMode)
       try {
-        if (userId && role) window.sessionStorage.setItem(KIND_KEY, JSON.stringify({ userId, kind: role }))
+        if (userId && role) window.sessionStorage.setItem(KIND_KEY, JSON.stringify({ userId, kind: role, mode: appMode }))
         else window.sessionStorage.removeItem(KIND_KEY)
       } catch { /* the bar still works without it */ }
     }
@@ -162,19 +173,36 @@ export default function SiteNav() {
     return () => { cancelled = true }
   }, [pathname, visible])
 
+  // A switch on /me (AppModeSwitch) moves the bar at once, and is remembered for this tab.
+  useEffect(() => {
+    const onMode = (event: Event) => {
+      const next = parseAppMode((event as CustomEvent<unknown>).detail)
+      if (!next) return
+      setMode(next)
+      try {
+        const saved = JSON.parse(readCachedRole() ?? 'null') as Record<string, unknown> | null
+        if (saved) window.sessionStorage.setItem(KIND_KEY, JSON.stringify({ ...saved, mode: next }))
+      } catch { /* the bar still follows without it */ }
+    }
+    window.addEventListener(APP_MODE_EVENT, onMode)
+    return () => window.removeEventListener(APP_MODE_EVENT, onMode)
+  }, [])
+
   if (!visible) return null
 
-  const items = navItemsFor(kind)
+  const items = navItemsFor(kind, mode)
   const active = activeNavItem(pathname, items)
   const badge = unreadBadge(unread)
   const loading = phase === 'loading'
+  // The training app's floating pill (owner, 4 Dec 2026); every other bar keeps its look.
+  const pill = kind === 'athlete' && mode === 'training' ? ' is-pill' : ''
 
   return <>
     <div className={`bds-route-progress${loading ? ' is-loading' : phase === 'done' ? ' is-done' : ''}`} aria-hidden="true" />
     {/* Holds the page's last line of content clear of the fixed bar, on exactly the routes
         that have one. It replaces the old blanket `body { padding-bottom: 80px }`. */}
-    <div className="bds-nav-spacer" aria-hidden="true" />
-    <nav className="bds-nav" aria-label={t('label')} aria-busy={loading}>
+    <div className={`bds-nav-spacer${pill}`} aria-hidden="true" />
+    <nav className={`bds-nav${pill}`} aria-label={t('label')} aria-busy={loading}>
       {items.map(item => {
         const Icon = ICONS[item.id]
         const isActive = item.id === active

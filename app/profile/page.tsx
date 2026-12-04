@@ -22,6 +22,8 @@ import { shownAge, thaiDate } from '@/lib/athlete-private'
 import { profileReadiness, type ReadinessItem } from '@/lib/profile-readiness'
 import { signAvatarUrls } from '@/lib/athlete-avatar'
 import { fetchProfileHome } from '@/lib/profile-home'
+import { appModeLanding, effectiveAppMode } from '@/lib/app-mode'
+import { fetchMyAppMode } from '@/lib/app-mode-data'
 import { recommendedProgram } from '@/lib/training/home'
 import { homeKind, type HomeKind } from '@/lib/role-home'
 import { loadRoleHome } from '@/lib/role-home-data'
@@ -77,12 +79,15 @@ export default async function ProfilePage() {
   if (!user) redirect('/login')
 
   const t = await getTranslations('profileHome')
-  // One call to my_profile_home (sql/91).
-  const home = await fetchProfileHome(supabase)
+  // One call to my_profile_home (sql/91), and the app mode beside it (sql/122; null before it).
+  const [home, appMode] = await Promise.all([fetchProfileHome(supabase), fetchMyAppMode(supabase, user.id)])
   const profile = home.profile as Profile | null
   const today = thaiDate(new Date())
   const kind = homeKind({ persona: profile?.onboarding_persona, role: profile?.role })
   const athleteHome = kind === 'athlete'
+  // Training mode (owner, 4 Dec 2026): this is the compete home; a training athlete starts on
+  // training, and switches on /me when they want to compete.
+  if (athleteHome && effectiveAppMode(appMode) === 'training') redirect(appModeLanding('training'))
   const roleKind = athleteHome ? null : kind
   // A guardian, coach, organizer or venue owner is not shown the athlete's own parts; someone
   // who coaches or runs a venue may also play, so their card stays one tap away.

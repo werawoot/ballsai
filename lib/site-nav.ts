@@ -13,6 +13,8 @@
 //
 // Kept free of React so every rule here can be tested directly.
 
+import { parseAppMode, type AppMode } from '@/lib/app-mode'
+
 export type NavItemId = 'home' | 'discover' | 'tournaments' | 'notifications' | 'profile'
   // Role tabs (owner, 9 Oct 2026): the bar belongs to the person's role. See ROLE_NAV.
   | 'training' | 'card' | 'team' | 'kids' | 'plan' | 'manage' | 'results'
@@ -78,6 +80,17 @@ const athleteBar: readonly NavItem[] = [
   { id: 'me', href: '/me', owns: ['/me', '/profile/edit', '/notifications', '/tournaments', ...GENERAL_PROFILE.owns.filter(prefix => !ATHLETE_CLAIMS.includes(prefix))] },
 ]
 
+// Training mode (owner, 4 Dec 2026; sql/122): the athlete's app is a training app first. Its
+// bar starts on training and keeps the card one tap away; their compete home (/profile) and
+// everything else that is theirs sits under the profile tab until they switch.
+const TRAINING_CLAIMS = ['/training', '/progress', '/card']
+const athleteTrainingBar: readonly NavItem[] = [
+  { id: 'training', href: '/training', owns: ['/training'] },
+  { id: 'progress', href: '/progress', owns: ['/progress'] },
+  { id: 'card', href: '/card', owns: ['/card'] },
+  { id: 'me', href: '/me', owns: ['/me', '/profile', '/notifications', '/tournaments', ...GENERAL_PROFILE.owns.filter(prefix => !TRAINING_CLAIMS.includes(prefix) && prefix !== '/profile')] },
+]
+
 export const ROLE_NAV: Readonly<Record<'athlete' | 'guardian' | 'coach' | 'organizer', readonly NavItem[]>> = {
   athlete: athleteBar,
   guardian: roleBar([{ id: 'kids', href: '/guardian', owns: ['/guardian'] }], [TOURNAMENTS]),
@@ -92,8 +105,23 @@ export const ROLE_NAV: Readonly<Record<'athlete' | 'guardian' | 'coach' | 'organ
 }
 
 /** The bar for this person: their role's, or the general one when signed out or unknown. */
-export function navItemsFor(kind: NavKind | null | undefined): readonly NavItem[] {
+export function navItemsFor(kind: NavKind | null | undefined, mode?: AppMode | null): readonly NavItem[] {
+  if (kind === 'athlete' && mode === 'training') return athleteTrainingBar
   return kind && kind in ROLE_NAV ? ROLE_NAV[kind as keyof typeof ROLE_NAV] : NAV_ITEMS
+}
+
+/**
+ * The mode remembered with the role (rolePlan's cache), for this account only. `undefined`:
+ * never read for this account in this tab, so read it; `null`: read, and not set (before
+ * sql/122), which keeps today's bar without asking again on every route.
+ */
+export function cachedAppMode(cached: string | null, userId: string | null): AppMode | null | undefined {
+  if (!userId || !cached) return undefined
+  try {
+    const saved = JSON.parse(cached) as { userId?: unknown; mode?: unknown }
+    if (!saved || saved.userId !== userId || !('mode' in saved)) return undefined
+    return parseAppMode(saved.mode)
+  } catch { return undefined }
 }
 
 const NAV_KINDS: readonly NavKind[] = ['athlete', 'guardian', 'coach', 'organizer', 'venue', 'sponsor']
