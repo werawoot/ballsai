@@ -70,6 +70,8 @@ export default function SessionRunner({ programId, enrollmentId, userId, today, 
     <div className="tr-stats"><div><b>{after.done}</b><small>{t('done.sessions')}</small></div><div><b>{after.streak}</b><small>{t('done.streak')}</small></div></div>
     <span className="ui-chip is-self" style={{ marginTop: 10 }}>{t('done.self')}</span>
     <p className="tr-self">{t('done.selfNote')}</p>
+    {/* Back to the day (/today), where the next session of the day is one tap away. */}
+    <Link className="ui-btn ui-btn-primary" href="/today" style={{ marginTop: 12, maxWidth: 320 }}>{t('done.backToToday')}</Link>
     <Link className="ui-btn ui-btn-ghost" href={`/training/${programId}`} style={{ marginTop: 10, maxWidth: 320 }}>{t('done.backToProgram')}</Link>
   </div>
 
