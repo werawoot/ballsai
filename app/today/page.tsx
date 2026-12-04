@@ -136,6 +136,7 @@ export default async function TodayPage() {
               <i style={{ width: `${Math.min(100, summary.week.percent)}%` }} />
             </div>
             <p className="td-credit">{t('weekCredit')}</p>
+            <p className="td-credit"><Link href="/progress/wrapped?period=week">{t('recap')} →</Link></p>
           </section>}
 
           <p className="td-links"><Link href="/training?tab=mine">{t('allTraining')} →</Link></p>

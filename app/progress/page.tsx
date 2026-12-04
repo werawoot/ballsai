@@ -33,7 +33,7 @@ export default async function ProgressPage() {
   if (!user) redirect('/login?next=/progress')
 
   const showTests = selfTestsEnabled()
-  const [t, tr, ts, locale, history, myGoal, tests] = await Promise.all([getTranslations('progressPage'), getTranslations('training'), getTranslations('selfTests'), getLocale(), fetchTrainingHistory(supabase, user.id), fetchMyGoal(supabase, user.id),
+  const [t, tr, ts, tw, locale, history, myGoal, tests] = await Promise.all([getTranslations('progressPage'), getTranslations('training'), getTranslations('selfTests'), getTranslations('wrappedPage'), getLocale(), fetchTrainingHistory(supabase, user.id), fetchMyGoal(supabase, user.id),
     showTests ? fetchSelfTestResults(supabase, user.id) : Promise.resolve({ ready: false, rows: [] })])
   const today = thaiDate(new Date())
   const view = progressView({ enrollments: history.enrollments, checkins: history.checkins, today })
@@ -57,6 +57,8 @@ export default async function ProgressPage() {
           <p className="pf-card-desc">{t('lead')}</p>
           {!history.available && <p className="pf-note" role="status">{tr('notReady')}</p>}
           {history.available && !history.complete && <p className="pf-note" role="alert">{t('incomplete')}</p>}
+          {/* The recap of this week or month in big numbers (/progress/wrapped). */}
+          {hasHistory && <p style={{ margin: '14px 0 0' }}><Link href="/progress/wrapped" className="pf-btn pf-btn-line tap-44">{tw('open')} →</Link></p>}
         </section>
 
         {/* The goal (ADR-015): what this progress is for, and the way to change it. */}
