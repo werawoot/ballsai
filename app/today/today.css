@@ -88,3 +88,4 @@ body:has(.td.gl-scene) { background: var(--gl-pitch, #14532D); }
   .td-start, .td-go { transition: transform .15s ease; }
   .td-start:active, .td-go:active { transform: scale(.97); }
 }
+.td-credit a { color: var(--gl-green-ink); display: inline-flex; font-size: 15px; font-weight: 700; min-height: 44px; align-items: center; }

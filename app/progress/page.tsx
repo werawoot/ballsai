@@ -12,7 +12,7 @@ import SelfTestSummaryList from '@/components/SelfTestSummaryList'
 import { fetchSelfTestResults } from '@/lib/training/self-test-data'
 import { progressView } from '@/lib/training/progress'
 import { SESSIONS_PER_LEVEL, trainingLevel } from '@/lib/training/level'
-import { dayStreak } from '@/lib/athlete-home'
+import { historyStreak } from '@/lib/athlete-home'
 import { say } from '@/lib/training/content'
 import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
 import WeeksChart from '@/components/WeeksChart'
@@ -33,16 +33,11 @@ export default async function ProgressPage() {
   if (!user) redirect('/login?next=/progress')
 
   const showTests = selfTestsEnabled()
-  const [t, tr, ts, locale, history, myGoal, tests] = await Promise.all([getTranslations('progressPage'), getTranslations('training'), getTranslations('selfTests'), getLocale(), fetchTrainingHistory(supabase, user.id), fetchMyGoal(supabase, user.id),
+  const [t, tr, ts, tw, locale, history, myGoal, tests] = await Promise.all([getTranslations('progressPage'), getTranslations('training'), getTranslations('selfTests'), getTranslations('wrappedPage'), getLocale(), fetchTrainingHistory(supabase, user.id), fetchMyGoal(supabase, user.id),
     showTests ? fetchSelfTestResults(supabase, user.id) : Promise.resolve({ ready: false, rows: [] })])
   const today = thaiDate(new Date())
   const view = progressView({ enrollments: history.enrollments, checkins: history.checkins, today })
-  // Days in a row across every programme the athlete did not stop: a finished programme keeps
-  // its run; a stopped one would count its unplanned remainder as missed days.
-  const active = history.enrollments.filter(item => item.status !== 'stopped')
-  const checkinMap: Record<string, string[]> = {}
-  for (const row of history.checkins) (checkinMap[row.enrollment_id] ??= []).push(row.session_date)
-  const streak = dayStreak({ available: history.available, enrollments: active, checkins: checkinMap }, today)
+  const streak = historyStreak(history, today)
   const number = new Intl.NumberFormat(locale === 'th' ? 'th-TH' : 'en-GB')
   const shortDate = new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
   const hasHistory = view.sessions > 0
@@ -57,6 +52,8 @@ export default async function ProgressPage() {
           <p className="pf-card-desc">{t('lead')}</p>
           {!history.available && <p className="pf-note" role="status">{tr('notReady')}</p>}
           {history.available && !history.complete && <p className="pf-note" role="alert">{t('incomplete')}</p>}
+          {/* The recap of this week or month in big numbers (/progress/wrapped). */}
+          {hasHistory && <p style={{ margin: '14px 0 0' }}><Link href="/progress/wrapped" className="pf-btn pf-btn-line tap-44">{tw('open')} →</Link></p>}
         </section>
 
         {/* The goal (ADR-015): what this progress is for, and the way to change it. */}

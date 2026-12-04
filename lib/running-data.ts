@@ -36,3 +36,24 @@ export async function fetchMyRunning(client: SupabaseClient, userId: string, pag
     goal: (goal.data as RunGoal | null) ?? null,
   }
 }
+
+/**
+ * Every run the athlete logged between two Bangkok dates, both included (/progress/wrapped). Read
+ * a page of 1,000 at a time, ordered by a unique key last, so a long month is never cut off at the
+ * API limit. Null when any page fails, so the page says so instead of showing a short total.
+ */
+export async function fetchRunsBetween(client: SupabaseClient, userId: string, from: string, to: string): Promise<{ run_date: string; distance_m: number; duration_s: number }[] | null> {
+  const PAGE = 1000
+  const rows: { run_date: string; distance_m: number; duration_s: number }[] = []
+  for (let start = 0; ; start += PAGE) {
+    const { data, error } = await client.from('run_logs').select('run_date, distance_m, duration_s').eq('user_id', userId)
+      .gte('run_date', from).lte('run_date', to)
+      .order('run_date', { ascending: true }).order('id', { ascending: true })
+      .range(start, start + PAGE - 1)
+    // Before sql/108 there is no run to count; any other failure is not a zero.
+    if (error) return MISSING_CODES.includes(error.code ?? '') ? [] : null
+    const got = (data ?? []) as typeof rows
+    rows.push(...got)
+    if (got.length < PAGE) return rows
+  }
+}

@@ -135,6 +135,17 @@ export function nextSession(view: TrainingTodayView): NextSession | null {
  * run before it is trained; and a week whose missed day was made up later that week counts whole,
  * the same rule as lib/training/schedule.ts. Self-reported, like every check-in.
  */
+/**
+ * Days in a row from the whole history (/progress, /progress/wrapped): every programme the athlete
+ * did not stop. A finished programme keeps its run; a stopped one would count its unplanned
+ * remainder as missed days.
+ */
+export function historyStreak(history: { available: boolean; enrollments: { id: string; program_id: string; weekdays: number[]; start_date: string; status: string }[]; checkins: { enrollment_id: string; session_date: string }[] }, today: string): number {
+  const checkins: Record<string, string[]> = {}
+  for (const row of history.checkins) (checkins[row.enrollment_id] ??= []).push(row.session_date)
+  return dayStreak({ available: history.available, enrollments: history.enrollments.filter(item => item.status !== 'stopped'), checkins }, today)
+}
+
 export function dayStreak(training: MyTraining, today: string): number {
   const planned = new Set<string>()
   const done = new Set<string>()

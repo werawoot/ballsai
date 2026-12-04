@@ -3738,6 +3738,52 @@
     "weekOf": "/ {planned} นาที",
     "weekCredit": "นาทีนับตามความยาวในแผนของครั้งที่กด \"ฝึกเสร็จ\"",
     "doneTodayUnit": "ครั้งที่ฝึกแล้ววันนี้",
-    "programWeek": "สัปดาห์ {week}/{weeks}"
+    "programWeek": "สัปดาห์ {week}/{weeks}",
+    "recap": "ดูสรุปการฝึก"
+  },
+  "wrappedPage": {
+    "metaTitle": "สรุปการฝึก",
+    "title": "สรุปการฝึก",
+    "periods": {
+      "week": "สัปดาห์นี้",
+      "month": "เดือนนี้"
+    },
+    "periodLabel": "ช่วงเวลา",
+    "range": "{from} – {to}",
+    "minutesLead": "{period}{name, select, none {คุณ} other { {name} }}ฝึกไป",
+    "minutesUnit": "นาที",
+    "hours": "รวม {hours} ชั่วโมง {minutes} นาที",
+    "sessionsLine": "จาก {sessions} ครั้ง ใน {days} วัน",
+    "daysTitle": "วันที่ได้ฝึก",
+    "daysLine": "{trained} จาก {days} วัน",
+    "streakTitle": "ตอนนี้ฝึกตามแผนติดกัน",
+    "streakUnit": "วัน",
+    "topTitle": "โปรแกรมที่ฝึกมากที่สุด",
+    "topLine": "{count} ครั้ง",
+    "runTitle": "วิ่ง",
+    "runLine": "{count} ครั้ง · {time}",
+    "runUnit": "กม.",
+    "emptyTitle": "ยังไม่มีการฝึกใน{period}",
+    "emptyBody": "กดฝึกเสร็จสักครั้ง แล้วสรุปของคุณจะเริ่มขึ้นที่นี่",
+    "toToday": "ไปฝึกวันนี้",
+    "source": "ทุกตัวเลขมาจากที่คุณบันทึกเอง: กด \"ฝึกเสร็จ\" (นาทีคือความยาวตามแผนของโปรแกรม) และการวิ่งที่คุณจดไว้",
+    "incomplete": "โหลดประวัติไม่ครบ ตัวเลขอาจน้อยกว่าจริง ลองใหม่อีกครั้ง",
+    "notReady": "ส่วนฝึกซ้อมยังไม่พร้อม ลองใหม่ภายหลัง",
+    "unknownLength": "{count} ครั้งเป็นโปรแกรมที่ไม่มีแล้ว จึงไม่นับนาที",
+    "runsFailed": "โหลดข้อมูลการวิ่งไม่ได้ จึงไม่ได้แสดง",
+    "days": {
+      "d0": "จ",
+      "d1": "อ",
+      "d2": "พ",
+      "d3": "พฤ",
+      "d4": "ศ",
+      "d5": "ส",
+      "d6": "อา"
+    },
+    "dayTrained": "ได้ฝึก",
+    "dayNot": "ไม่ได้ฝึก",
+    "back": "ความคืบหน้า",
+    "open": "ดูสรุปการฝึก",
+    "runTime": "{hours, plural, =0 {} other {# ชม. }}{minutes} นาที"
   }
 }

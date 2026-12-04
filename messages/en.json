@@ -3738,6 +3738,52 @@
     "weekOf": "/ {planned} min",
     "weekCredit": "Minutes are each programme's planned length, for each session you marked done.",
     "doneTodayUnit": "sessions done today",
-    "programWeek": "Week {week}/{weeks}"
+    "programWeek": "Week {week}/{weeks}",
+    "recap": "See your recap"
+  },
+  "wrappedPage": {
+    "metaTitle": "Training recap",
+    "title": "Training recap",
+    "periods": {
+      "week": "This week",
+      "month": "This month"
+    },
+    "periodLabel": "Period",
+    "range": "{from} – {to}",
+    "minutesLead": "{period}{name, select, none {, you} other {, {name}}} trained for",
+    "minutesUnit": "minutes",
+    "hours": "{hours} h {minutes} min in all",
+    "sessionsLine": "over {sessions, plural, one {# session} other {# sessions}} on {days, plural, one {# day} other {# days}}",
+    "daysTitle": "Days you trained",
+    "daysLine": "{trained} of {days, plural, one {# day} other {# days}}",
+    "streakTitle": "Days in a row on your plan, now",
+    "streakUnit": "days",
+    "topTitle": "Your most-trained programme",
+    "topLine": "{count, plural, one {# session} other {# sessions}}",
+    "runTitle": "Running",
+    "runLine": "{count, plural, one {# run} other {# runs}} · {time}",
+    "runUnit": "km",
+    "emptyTitle": "No training {period} yet",
+    "emptyBody": "Mark one session done and your recap starts here.",
+    "toToday": "Train today",
+    "source": "Every number is what you recorded yourself: sessions you marked done (minutes are each programme's planned length) and the runs you logged.",
+    "incomplete": "Your history didn't load completely, so these numbers may be low. Try again.",
+    "notReady": "Training isn't available right now. Try again later.",
+    "unknownLength": "{count, plural, one {# session was} other {# sessions were}} in programmes that no longer exist, so their minutes aren't counted.",
+    "runsFailed": "Your runs couldn't be loaded, so they aren't shown.",
+    "days": {
+      "d0": "M",
+      "d1": "T",
+      "d2": "W",
+      "d3": "T",
+      "d4": "F",
+      "d5": "S",
+      "d6": "S"
+    },
+    "dayTrained": "trained",
+    "dayNot": "not trained",
+    "back": "Progress",
+    "open": "See your training recap",
+    "runTime": "{hours, plural, =0 {} other {# h }}{minutes} min"
   }
 }
