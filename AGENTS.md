@@ -68,6 +68,10 @@ tournament registration or another person's approval in front of something one p
 do by themselves. When a feature needs someone else, the page still shows what this person
 can do now, and the invitation appears as one clear next step, not as a wall.
 
+One approved exception (owner, 5 Dec 2026, ADR-017): a child **under 11** starts only after a
+guardian signs up or confirms for them (PDPA section 20). Everyone 11 and over, and every other role,
+keeps the rule above.
+
 Known places that break this rule today (to fix, design agreed first):
 
 - A coach gets a team only by registering it in a tournament (`teams.tournament_id`,
