@@ -1,0 +1,150 @@
+# ADR-017: Training-first UX, flexible by default, and features by age
+
+Status: the owner's decisions below are agreed (4–5 Dec 2026). Everything under "Proposed" is the
+assistant's reading of them, not yet confirmed by the owner. Nothing here is built yet beyond what
+already exists (SQL122 app mode, `/today`, `/progress/wrapped`). It extends ADR-015 (athlete MVP:
+training first). Each part is built in its own PR, design first; the legal points are checked by a
+lawyer before they go live.
+
+## Context
+
+A trace of today's code (5 Dec 2026): a new athlete who starts from the home page's training button
+reaches their first *recorded* session on about the 13th screen, and trains twice to get there. The
+guided first try (`/training/try`, about 5 screens) is not saved; then they sign up (`/login`, email
+and code, about 3 screens), choose one of six roles and a sport (`/welcome`, 2 screens), open a
+programme and pick its weekdays (`/training/[id]`, `/training/[id]/start`), and train again on a tick
+list (`/training/[id]/session`). The before/after flow and the research summary the owner reviewed
+were shared as an artifact ("DOENSAI user flow"); its sources are listed at the end.
+
+## The owner's decisions (their words, 4–5 Dec 2026)
+
+1. **Training first, competition later.** "เน้นไปที่เป็นแอพออกกำลังกายก่อนเลย แล้วค่อยปรับ ... อยากออกไปแข่งขันแล้วก็ค่อยเปลี่ยน uxui".
+2. **One main page, other functions behind a menu.** "โฟกัสฟังก์ชันนี้เป็นหลักให้เข้ามาและใช้งานหน้านี้ให้ง่ายที่สุด แล้วถ้าจะใช้ฟังก์ชันอื่นค่อยมีเมนูให้เลือกว่าเตรียมออกไปแข่งขัน".
+3. **Answers to the first flow questions:** the one who opens the app uses it themselves on their own
+   phone ("เด็กใช้เอง"); **train first, sign up after** ("ฝึกก่อน สมัครทีหลัง"); **the app makes the
+   plan from 3 answers** ("แอปจัดให้จาก 3 คำตอบ"); reminders are **phone notifications** ("แจ้งเตือนบนมือถือ").
+4. **Every age, with limits for children.** "เราไม่ได้เป็นเด็กอย่างเดียวนะครับ คือรองรับทุกช่วงวัย แต่แค่ว่าถ้าเป็นเด็กเราก็ไม่อนุญาตให้ใช้ฟังก์ชันที่ไม่เหมาะสม".
+   This widens decision 3's "เด็กใช้เอง": a person of any age uses the app on their own phone.
+5. **Flexible, comfortable, worth coming back to.** "แอปอย่าทำให้ฟิกจนผู้ใช้อึดอัด ต้องทำให้ยืดหยุ่นให้ผู้ใช้รู้สึกสบายเวลาใช้และอยากกลับมาใช้อีก".
+6. **Strava as the example.** The owner shared Strava's welcome slides ("อันนี้เป็นยูยูไอแรกที่ผมอยากให้เด็กเข้ามาเริ่มทำกิจกรรมพวกนี้ก่อน ก่อนที่จะเริ่มไปเกี่ยวกับการแข่งขัน") and its sign-up and set-up screens ("อันนี้ดูเป็นตัวอย่างนะครับ").
+7. **Minimum age 11.** Asked for the app's minimum age, the owner chose "11 ปีครับ" (the assistant had
+   recommended 13, with 11 as the alternative just above PDPA's line; the owner gave no other reason).
+
+Not decided: whether a child under 11 can use the app at all, through a guardian (see Open, 1).
+
+## Proposed (the assistant's reading; to confirm with the owner)
+
+### A. Flexible by default (reading of decision 5)
+
+- Set-up questions can be skipped and changed later, **except the birth date**, which decides which
+  features a person gets. An account with no birth date is treated as a minor.
+- Training on another day than planned still counts, and a busy week moves the plan. *Not built:*
+  today `dayStreak` and the schedule count planned days (and the same week) only.
+- A short version for a short day; skipping a drill does not void the session.
+- A rest day never breaks a streak (built); no guilt-tripping copy.
+- Reminders: choose the time and days, pause them for a while.
+- A forgotten session can be logged afterwards (built: up to 6 days back, sql/63).
+- Goals can be changed at any time; training and compete mode switch both ways (built, SQL122).
+
+Flexibility applies to the experience, never to safety: minors' data and guardian consent (AGENTS.md
+rule 9), the pain check before training, and honest numbers (rule 8) stay as they are.
+
+### B. Training first (reading of decisions 1–3)
+
+- The main page is training with one big "เริ่มฝึก" (today `/today`); athlete card, teams, tournaments
+  and results sit behind the menu item "เตรียมออกไปแข่งขัน".
+- The plan comes from 3 answers (age, what to get better at, free days); the catalogue stays
+  reachable ("เปลี่ยนแผน").
+- Training is guided one drill at a time (timer, voice count, skip, pause), as the first try is, and
+  the app records it, instead of a tick list.
+- The first session happens before signing up (decision 3); its result is kept on the device only and
+  sent after sign-in. Nothing is sent before sign-up.
+- Apple Health / Health Connect wait for a store app (a web app cannot read them). The owner asked
+  and did not object to waiting.
+
+### C. Features by age (reading of decisions 4 and 7)
+
+"Child" is read as a minor under Thai law (under 20, `MINOR_UNDER` in `lib/profile-readiness.ts`).
+ADR-016 uses 18+ for the adult weight features; this ADR does not change that.
+
+| Age | Account | Features |
+|---|---|---|
+| Under 11 | Depends on Open, 1 | Training and own results only, if allowed at all |
+| 11–19 | Signs up alone | Training, results, a team a coach invites them to. A public profile, results others see, any feed or comments: only with recorded guardian consent (today's rule) |
+| 20+ | Signs up alone | Everything; their own privacy settings |
+
+Our limits for Strava-style features:
+
+| Feature | 20+ | Under 20 |
+|---|---|---|
+| Phone number and SMS check | Optional, skippable | Not asked |
+| News and promotion email | Only if they opt in (off by default) | Never sent |
+| Find friends from the phone's contacts | If they allow it | No |
+| Suggested people to follow | Yes | Their own coach and team only |
+| Feed, likes, comments | May be public | Team, coach and guardians only; no stranger can comment |
+| Use of their data in aggregate (e.g. a heat map) | If they agree, can stop | No |
+| Paid subscription | If one is ever offered | Paid by a guardian, or not sold |
+
+These limits are checked in the database (RLS or a security-definer function), not only by hiding a
+button. Limit: the birth date is what the person types, so a child who gives a false age is not
+caught; guardian consent and reports to an admin remain the safeguards.
+
+### D. Strava's patterns, in our design (reading of decision 6)
+
+Our colours and light glass (ADR-014); never Strava's logo, colours or screens.
+
+- Welcome slides: a real photo, the real app in a phone frame, one line, one button ("เริ่มฝึกฟรี"),
+  a small "เข้าสู่ระบบ". Photos follow rule 7: licensed, recorded in `docs/photo-credits.md`, no stock
+  photo of a child, and never `LOGIN_ART` or any generated picture of people.
+- Set-up: one question per screen, a line saying why it is asked, large option cards, the same
+  "ดำเนินการต่อ" at the bottom, "ข้าม" where allowed.
+- A privacy screen saying what is hidden by default (different for a minor).
+- A short screen before the system's notification prompt, so a "no" is not final.
+- A welcome screen with their name, then one action: "เริ่มฝึกครั้งแรก".
+
+Draft order: welcome slides → birth date → what to get better at → free days → plan ready → first
+session → result + sign up → privacy → reminders.
+
+## Open (owner to decide)
+
+1. **Under 11**: no account at all, or a guardian signs up or confirms for the child (ADR-011 phase 2,
+   not built)? The second makes a guardian a gate before a child can start, an exception to the
+   AGENTS.md rule that each role can use the app alone first, which the owner would have to approve.
+   Until decided, the safe reading is that nobody under 11 signs up alone.
+2. **Gender**: proposed, not asked at set-up; asked under "เตรียมออกไปแข่งขัน" only if a competition is split by gender.
+3. **Look**: proposed, keep the light glass over a real pitch photo (ADR-014) with Strava's screen structure.
+4. **What a session records**: proposed real minutes, drills done and how hard it felt. Pain is not
+   stored today (the answer never leaves the screen; `docs/training-flow-v1.md` rule 2); storing it
+   would be health data under PDPA and needs its own decision.
+5. **What sits under "เตรียมออกไปแข่งขัน"**.
+
+## Consequences
+
+- `MIN_ATHLETE_AGE` is 5 today and anyone may sign up alone. Signing up alone becomes 11+; the change
+  needs its own design and PR (and Open, 1).
+- Feeds, comments, contact search and marketing email do not exist today; when built, they ship with
+  their age checks in SQL from the first version.
+- Nothing here changes consent wording or weakens `sql/guardian-consent-enforcement-v1.sql`.
+
+## Nationwide (AGENTS.md five questions)
+
+Each part answers them in its own PR. Known now: confirming guardians for under-11s (if allowed) must
+not become a task an admin does by hand per child; phone reminders on an iPhone may need the web app
+added to the home screen (to be checked before building); the age checks are per row in RLS, so they
+do not grow with the number of users.
+
+## Sources
+
+- PDPA section 20, English translation (verify against the Royal Gazette Thai text, which says
+  "ไม่เกินสิบปี"): https://pdpathailand.com/pdpa/content_eng/article20_eng.php
+- Chulalongkorn law faculty, consent capacity of minors:
+  https://www.law.chula.ac.th/wp-content/uploads/2023/01/บทความวิจัย-เรื่อง-ความสามารถในการให้ความ.pdf
+- Chambers, Data Protection & Privacy 2026, Thailand:
+  https://chambers.com/practice-guides/guides/data-protection-privacy-2026/thailand
+- Google Play Families policy: https://support.google.com/googleplay/android-developer/answer/9893335
+- Strava minimum age (13 or higher by jurisdiction), eSafety guide: https://esafety.gov.au/key-topics/esafety-guide/strava
+- Apple HIG, Workouts: https://developer.apple.com/design/human-interface-guidelines/workouts
+- NN/g, mobile app onboarding: https://www.nngroup.com/articles/mobile-app-onboarding/
+- Milne-Ives et al. 2023, behaviour change techniques and engagement:
+  https://www.frontiersin.org/articles/10.3389/fpsyg.2023.1227443
+- Duolingo, streak flexibility (company source): https://blog.duolingo.com/how-duolingo-streak-builds-habit
