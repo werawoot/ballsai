@@ -30,7 +30,11 @@ were shared as an artifact ("DOENSAI user flow"); its sources are listed at the 
 7. **Minimum age 11.** Asked for the app's minimum age, the owner chose "11 ปีครับ" (the assistant had
    recommended 13, with 11 as the alternative just above PDPA's line; the owner gave no other reason).
 
-Not decided: whether a child under 11 can use the app at all, through a guardian (see Open, 1).
+8. **Under 11: through a guardian.** Asked whether under-11s cannot use the app at all, or may use it
+   once a guardian signs up or confirms for them, the owner chose the second (5 Dec 2026), knowing it
+   needs a guardian system and is an exception to the AGENTS.md rule that each role can use the app
+   alone first: "ข. เด็กต่ำกว่า 11 ใช้ได้ แต่ผู้ปกครองต้องสมัครหรือยืนยันให้ก่อน ... ซึ่งต้องให้คุณอนุมัติ".
+   This approves that exception for children under 11 only; every other role and age keeps the rule.
 
 ## Proposed (the assistant's reading; to confirm with the owner)
 
@@ -69,7 +73,7 @@ ADR-016 uses 18+ for the adult weight features; this ADR does not change that.
 
 | Age | Account | Features |
 |---|---|---|
-| Under 11 | Depends on Open, 1 | Training and own results only, if allowed at all |
+| Under 11 | A guardian signs up or confirms for the child first (decision 8) | Training and own results only. No feed, no comments, no public profile |
 | 11–19 | Signs up alone | Training, results, a team a coach invites them to. A public profile, results others see, any feed or comments: only with recorded guardian consent (today's rule) |
 | 20+ | Signs up alone | Everything; their own privacy settings |
 
@@ -107,10 +111,10 @@ session → result + sign up → privacy → reminders.
 
 ## Open (owner to decide)
 
-1. **Under 11**: no account at all, or a guardian signs up or confirms for the child (ADR-011 phase 2,
-   not built)? The second makes a guardian a gate before a child can start, an exception to the
-   AGENTS.md rule that each role can use the app alone first, which the owner would have to approve.
-   Until decided, the safe reading is that nobody under 11 signs up alone.
+1. **How the guardian step works for under-11s** (decided: decision 8): the guardian creates the
+   child's account, or the child signs up and waits for a guardian to confirm? This is ADR-011
+   phase 2 (a child without their own account), not built; it needs its own design, agreed first.
+   Until it exists, nobody under 11 signs up alone.
 2. **Gender**: proposed, not asked at set-up; asked under "เตรียมออกไปแข่งขัน" only if a competition is split by gender.
 3. **Look**: proposed, keep the light glass over a real pitch photo (ADR-014) with Strava's screen structure.
 4. **What a session records**: proposed real minutes, drills done and how hard it felt. Pain is not
@@ -120,16 +124,17 @@ session → result + sign up → privacy → reminders.
 
 ## Consequences
 
-- `MIN_ATHLETE_AGE` is 5 today and anyone may sign up alone. Signing up alone becomes 11+; the change
-  needs its own design and PR (and Open, 1).
+- `MIN_ATHLETE_AGE` is 5 today and anyone may sign up alone. Signing up alone becomes 11+, and under
+  11 goes through a guardian (decision 8); the change needs its own design and PR (Open, 1).
+- AGENTS.md's product rule notes the one exception (under 11, a guardian first).
 - Feeds, comments, contact search and marketing email do not exist today; when built, they ship with
   their age checks in SQL from the first version.
 - Nothing here changes consent wording or weakens `sql/guardian-consent-enforcement-v1.sql`.
 
 ## Nationwide (AGENTS.md five questions)
 
-Each part answers them in its own PR. Known now: confirming guardians for under-11s (if allowed) must
-not become a task an admin does by hand per child; phone reminders on an iPhone may need the web app
+Each part answers them in its own PR. Known now: the guardian step for under-11s must not become a task
+an admin does by hand per child (the guardian confirms in the app); phone reminders on an iPhone may need the web app
 added to the home screen (to be checked before building); the age checks are per row in RLS, so they
 do not grow with the number of users.
 
