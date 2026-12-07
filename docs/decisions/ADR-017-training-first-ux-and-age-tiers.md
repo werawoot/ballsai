@@ -1,6 +1,6 @@
 # ADR-017: Training-first UX, flexible by default, and features by age
 
-Status: the owner's decisions below are agreed (4–5 Dec 2026). Everything under "Proposed" is the
+Status: the owner's decisions below are agreed (4–7 Dec 2026). Everything under "Proposed" is the
 assistant's reading of them, not yet confirmed by the owner. Nothing here is built yet beyond what
 already exists (SQL122 app mode, `/today`, `/progress/wrapped`). It extends ADR-015 (athlete MVP:
 training first). Each part is built in its own PR, design first; the legal points are checked by a
@@ -16,7 +16,7 @@ programme and pick its weekdays (`/training/[id]`, `/training/[id]/start`), and 
 list (`/training/[id]/session`). The before/after flow and the research summary the owner reviewed
 were shared as an artifact ("DOENSAI user flow"); its sources are listed at the end.
 
-## The owner's decisions (their words, 4–5 Dec 2026)
+## The owner's decisions (their words, 4–7 Dec 2026)
 
 1. **Training first, competition later.** "เน้นไปที่เป็นแอพออกกำลังกายก่อนเลย แล้วค่อยปรับ ... อยากออกไปแข่งขันแล้วก็ค่อยเปลี่ยน uxui".
 2. **One main page, other functions behind a menu.** "โฟกัสฟังก์ชันนี้เป็นหลักให้เข้ามาและใช้งานหน้านี้ให้ง่ายที่สุด แล้วถ้าจะใช้ฟังก์ชันอื่นค่อยมีเมนูให้เลือกว่าเตรียมออกไปแข่งขัน".
@@ -35,6 +35,12 @@ were shared as an artifact ("DOENSAI user flow"); its sources are listed at the 
    needs a guardian system and is an exception to the AGENTS.md rule that each role can use the app
    alone first: "ข. เด็กต่ำกว่า 11 ใช้ได้ แต่ผู้ปกครองต้องสมัครหรือยืนยันให้ก่อน ... ซึ่งต้องให้คุณอนุมัติ".
    This approves that exception for children under 11 only; every other role and age keeps the rule.
+9. **Look, gender, what a session records** (owner, 7 Dec 2026, verbatim: "Uxui ตามธีมเรานะครีบที่เหลือทำตามที่แนะนำได้เลย"):
+   the UX/UI follows **our own theme** (ADR-014 light glass over a real pitch photo; the Strava screen
+   structure stays the assistant's proposal, D); gender is not asked at set-up, only under
+   "เตรียมออกไปแข่งขัน" when a competition is split by gender; a session records real minutes, drills
+   done and how hard it felt. Pain is not stored (as `docs/training-flow-v1.md` rule 2); storing it,
+   or treating "how hard it felt" as health data, would need its own PDPA decision.
 
 ## Proposed (the assistant's reading; to confirm with the owner)
 
@@ -115,12 +121,7 @@ session → result + sign up → privacy → reminders.
    child's account, or the child signs up and waits for a guardian to confirm? This is ADR-011
    phase 2 (a child without their own account), not built; it needs its own design, agreed first.
    Until it exists, nobody under 11 signs up alone.
-2. **Gender**: proposed, not asked at set-up; asked under "เตรียมออกไปแข่งขัน" only if a competition is split by gender.
-3. **Look**: proposed, keep the light glass over a real pitch photo (ADR-014) with Strava's screen structure.
-4. **What a session records**: proposed real minutes, drills done and how hard it felt. Pain is not
-   stored today (the answer never leaves the screen; `docs/training-flow-v1.md` rule 2); storing it
-   would be health data under PDPA and needs its own decision.
-5. **What sits under "เตรียมออกไปแข่งขัน"**.
+2. **What sits under "เตรียมออกไปแข่งขัน"**.
 
 ## Consequences
 
