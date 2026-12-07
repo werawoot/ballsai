@@ -35,6 +35,10 @@ were shared as an artifact ("DOENSAI user flow"); its sources are listed at the 
    needs a guardian system and is an exception to the AGENTS.md rule that each role can use the app
    alone first: "ข. เด็กต่ำกว่า 11 ใช้ได้ แต่ผู้ปกครองต้องสมัครหรือยืนยันให้ก่อน ... ซึ่งต้องให้คุณอนุมัติ".
    This approves that exception for children under 11 only; every other role and age keeps the rule.
+9. **Look, gender, what a session records** (owner, 7 Dec 2026: "Uxui ตามธีมเรานะครับ ที่เหลือทำตามที่แนะนำได้เลย"):
+   our own light glass design over a real pitch photo, with Strava's screen structure; gender is not
+   asked at set-up, only under "เตรียมออกไปแข่งขัน" when a competition is split by gender; a session
+   records real minutes, drills done and how hard it felt, and pain is still never stored.
 
 ## Proposed (the assistant's reading; to confirm with the owner)
 
@@ -115,12 +119,7 @@ session → result + sign up → privacy → reminders.
    child's account, or the child signs up and waits for a guardian to confirm? This is ADR-011
    phase 2 (a child without their own account), not built; it needs its own design, agreed first.
    Until it exists, nobody under 11 signs up alone.
-2. **Gender**: proposed, not asked at set-up; asked under "เตรียมออกไปแข่งขัน" only if a competition is split by gender.
-3. **Look**: proposed, keep the light glass over a real pitch photo (ADR-014) with Strava's screen structure.
-4. **What a session records**: proposed real minutes, drills done and how hard it felt. Pain is not
-   stored today (the answer never leaves the screen; `docs/training-flow-v1.md` rule 2); storing it
-   would be health data under PDPA and needs its own decision.
-5. **What sits under "เตรียมออกไปแข่งขัน"**.
+2. **What sits under "เตรียมออกไปแข่งขัน"**.
 
 ## Consequences
 
