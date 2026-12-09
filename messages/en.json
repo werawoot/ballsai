@@ -3814,15 +3814,15 @@
     "phoneStreak": "Streak",
     "phoneStreakDays": "6 days",
     "phoneWeek": "This week",
-    "phoneDays": "M|T|W|T|F|S|S",
+    "phoneDays": "Mo|Tu|We|Th|Fr|Sa|Su",
     "phoneStart": "Start training",
     "freeTitle": "All of this is free",
     "freePlanTitle": "Your training plan",
     "freePlanBody": "Answer 2 questions and the app picks a programme for your age and goal. Change it any time.",
     "freeGuideTitle": "Train with the screen",
-    "freeGuideBody": "A timer for every drill, a sound when it changes, skip or pause any time.",
+    "freeGuideBody": "One drill at a time, with how to do it and a timer for each.",
     "freeTrackTitle": "Track your progress",
-    "freeTrackBody": "Days in a row, minutes trained, a monthly summary and tests that measure progress.",
+    "freeTrackBody": "Days in a row, minutes trained and a monthly summary.",
     "aiBadge": "Add-on package · coming soon",
     "aiTitle": "Personal AI coach",
     "aiBody": "Adjusts your plan every week from your real training, and tells you what to work on after each session.",
@@ -3831,9 +3831,9 @@
     "step1": "Answer 2 questions",
     "step1Hint": "Your age and what to get better at",
     "step2": "Train with the screen",
-    "step2Hint": "It times and changes the drills for you",
-    "step3": "Sign up to keep your results",
-    "step3Hint": "Then watch yourself improve every week",
+    "step2Hint": "How to do each drill, with a timer",
+    "step3": "Sign up to record your training",
+    "step3Hint": "Your next sessions are recorded; watch yourself improve every week",
     "competeTitle": "Ready for the pitch?",
     "competeBody": "Tournaments, venues, teams, rankings and the athlete card are in Get ready to compete.",
     "competeCta": "Get ready to compete",
@@ -3841,7 +3841,14 @@
     "footName": "DOENSAI.com · football training for Thai athletes",
     "footPromise": "No adverts · no children's data shared with anyone outside",
     "privacy": "Privacy",
-    "terms": "Terms"
+    "terms": "Terms",
+    "mineHome": "My page",
+    "phoneDayState": {
+      "done": "trained",
+      "rest": "rest day",
+      "today": "today",
+      "plan": "training day"
+    }
   },
   "competePage": {
     "metaTitle": "Get ready to compete",
@@ -3928,6 +3935,10 @@
       "step3": "Step 3",
       "title3": "Build a record, reach the Hall of Fame",
       "body3": "Coaches assess skills, every match earns badges, then the ranking and the Hall of Fame."
-    }
+    },
+    "footPromise": "No adverts · no children's data shared with anyone outside",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "athletes": "See athletes"
   }
 }

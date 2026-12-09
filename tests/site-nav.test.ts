@@ -30,7 +30,7 @@ const walk = (dir: string): string[] =>
 
 // The nine destinations the old SiteNav carried. Collapsing the bar must not delete one.
 // Links on /compete, the general bar's competition tab (owner, 9 Dec 2026).
-const COMPETE_LINKS = ['/tournaments', '/ranking', '/venues', '/dashboard']
+const COMPETE_LINKS = ['/tournaments', '/ranking', '/athletes', '/venues', '/dashboard']
 
 const FORMER_DESTINATIONS = [
   '/', '/athletes', '/ranking', '/tournaments', '/venues',

@@ -240,6 +240,11 @@ export default async function CompetePage() {
           </div>)}
           <Link href={user ? '/profile' : '/login'} className="gl-btn gl-btn-primary hm-start">{t('start')}<ArrowRight size={18} aria-hidden="true" /></Link>
         </section>
+
+        <footer className="hm-foot">
+          <Link href="/athletes">{t('athletes')}</Link>
+          <span>{t('footPromise')} · <Link href="/privacy">{t('privacy')}</Link> · <Link href="/terms">{t('terms')}</Link></span>
+        </footer>
       </div>
     </main>
   )

@@ -13,7 +13,7 @@
 .hn-lead { color: rgba(255,255,255,.95); font-size: 17px; line-height: 1.6; margin: 0; max-width: 600px; text-shadow: 0 2px 12px rgba(0,0,0,.5); }
 .hn-ctas { align-items: center; display: flex; flex-wrap: wrap; gap: 10px 16px; }
 .hn-cta { font-size: 19px; gap: 10px; min-height: 58px; min-width: min(100%, 260px); }
-.hn-cta-note { color: rgba(255,255,255,.9); font-size: 14px; }
+.hn-cta-note { color: #fff; font-size: 14px; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
 .hn-signin { align-items: center; align-self: flex-start; color: #fff; display: inline-flex; font: 600 15px var(--gl-font); min-height: 44px; text-underline-offset: 4px; }
 .hn-signin:hover { color: var(--gl-green); }
 
@@ -29,7 +29,7 @@
 .hn-phone-streak small { color: rgba(255,255,255,.8); display: block; font-size: 12px; }
 .hn-phone-streak b { font: 700 18px var(--gl-font); }
 .hn-phone-week { display: grid; gap: 4px; grid-template-columns: repeat(7, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; text-align: center; }
-.hn-phone-week li { align-items: center; display: flex; flex-direction: column; font-size: 12px; gap: 4px; }
+.hn-phone-week li { align-items: center; display: flex; flex-direction: column; font-size: 13px; gap: 4px; }
 .hn-phone-week i { border: 2px solid #d0d5dd; border-radius: 50%; display: block; height: 18px; width: 18px; }
 .hn-phone-week .is-done i { background: var(--gl-green); border-color: var(--gl-green); }
 .hn-phone-week .is-today i { border-color: var(--gl-navy); box-shadow: 0 0 0 3px rgba(22,224,110,.45); }

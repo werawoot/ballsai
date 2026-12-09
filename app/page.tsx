@@ -67,7 +67,7 @@ export default async function Home() {
           <div className="hm-bar-end">
             {user ? <>
               <Link href="/notifications" className="hm-icon-btn" aria-label={t('bell')}><Bell size={22} aria-hidden="true" /></Link>
-              <Link href="/me" className="hm-login">{t('mine')}</Link>
+              <Link href="/profile" className="hm-login">{t('mine')}</Link>
             </> : <Link href="/login" className="hm-login">{t('login')}</Link>}
           </div>
         </header>
@@ -82,7 +82,11 @@ export default async function Home() {
             <p className="hn-lead">{t('lead')}</p>
             <div className="hn-ctas">
               {user
-                ? <Link href="/today" className="gl-btn gl-btn-primary hn-cta">{t('today')}<ArrowRight size={20} aria-hidden="true" /></Link>
+                ? <>
+                    <Link href="/today" className="gl-btn gl-btn-primary hn-cta">{t('today')}<ArrowRight size={20} aria-hidden="true" /></Link>
+                    {/* Every role keeps its own home one tap away (AGENTS.md: each role uses its own features first). */}
+                    <Link href="/profile" className="hn-signin">{t('mineHome')}</Link>
+                  </>
                 : <>
                     <Link href="/training/try" className="gl-btn gl-btn-primary hn-cta">{t('start')}<ArrowRight size={20} aria-hidden="true" /></Link>
                     <span className="hn-cta-note">{t('startNote')}</span>
@@ -101,7 +105,7 @@ export default async function Home() {
               <div className="hn-phone-streak"><Flame size={22} aria-hidden="true" /><span><small>{t('phoneStreak')}</small><b>{t('phoneStreakDays')}</b></span></div>
               <small className="hn-phone-kicker">{t('phoneWeek')}</small>
               <ol className="hn-phone-week">
-                {SAMPLE_WEEK.map((state, index) => <li key={index} className={`is-${state}`}><span>{days[index]}</span><i aria-hidden="true" /></li>)}
+                {SAMPLE_WEEK.map((state, index) => <li key={index} className={`is-${state}`}><span>{days[index]}</span><i aria-hidden="true" /><span className="hm-sr">{t(`phoneDayState.${state}`)}</span></li>)}
               </ol>
               <span className="hn-phone-btn" aria-hidden="true">{t('phoneStart')}</span>
             </div>
