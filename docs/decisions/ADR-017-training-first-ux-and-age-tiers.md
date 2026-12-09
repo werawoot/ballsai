@@ -1,6 +1,6 @@
 # ADR-017: Training-first UX, flexible by default, and features by age
 
-Status: the owner's decisions below are agreed (4–7 Dec 2026). Everything under "Proposed" is the
+Status: the owner's decisions below are agreed (4–9 Dec 2026). Everything under "Proposed" is the
 assistant's reading of them, not yet confirmed by the owner. Nothing here is built yet beyond what
 already exists (SQL122 app mode, `/today`, `/progress/wrapped`). It extends ADR-015 (athlete MVP:
 training first). Each part is built in its own PR, design first; the legal points are checked by a
@@ -16,7 +16,7 @@ programme and pick its weekdays (`/training/[id]`, `/training/[id]/start`), and 
 list (`/training/[id]/session`). The before/after flow and the research summary the owner reviewed
 were shared as an artifact ("DOENSAI user flow"); its sources are listed at the end.
 
-## The owner's decisions (their words, 4–7 Dec 2026)
+## The owner's decisions (their words, 4–9 Dec 2026)
 
 1. **Training first, competition later.** "เน้นไปที่เป็นแอพออกกำลังกายก่อนเลย แล้วค่อยปรับ ... อยากออกไปแข่งขันแล้วก็ค่อยเปลี่ยน uxui".
 2. **One main page, other functions behind a menu.** "โฟกัสฟังก์ชันนี้เป็นหลักให้เข้ามาและใช้งานหน้านี้ให้ง่ายที่สุด แล้วถ้าจะใช้ฟังก์ชันอื่นค่อยมีเมนูให้เลือกว่าเตรียมออกไปแข่งขัน".
@@ -41,6 +41,10 @@ were shared as an artifact ("DOENSAI user flow"); its sources are listed at the 
    "เตรียมออกไปแข่งขัน" when a competition is split by gender; a session records real minutes, drills
    done and how hard it felt. Pain is not stored (as `docs/training-flow-v1.md` rule 2); storing it,
    or treating "how hard it felt" as health data, would need its own PDPA decision.
+
+10. **Rebuild the first experience; two modes, not mixed** (owner, 9 Dec 2026): "ช่วงแรกให้เข้ามาเนี่ยผมอยากให้คนเข้าใจว่านี่คือแอปติดตามออกกำลังกายและเป็นโค้ด ai เดินสายส่วนตัวที่คอยทำให้นักกีฬาเก่งขึ้นในทุกวัน", and competition (tournaments, venues) is a separate mode, not mixed in. Asked what a first-time visitor sees, the owner chose "เข้าโหมดฝึกเลย": everyone lands on training; "เตรียมออกไปแข่งขัน" is the way to the competition side. Asked whether the home page may move the competition side behind that menu, the owner chose "ได้ ทำตามนี้".
+11. **The AI coach is a paid add-on, not free** (owner, 9 Dec 2026): "ตอนแรกเรายังไม่มีทุนยังไม่ให้ใช้ไอแต่ว่าถ้าเติมเป็นแพ็กเกจของเราแต่เราจะมีแพ็กเกจเสริมให้จ่ายแพ็คเกจไหนมีให้ใช้". Asked what its first version does, the owner chose "จัดแผน + คำแนะนำหลังฝึก" (a weekly plan from real training, and a short note after each session; no free chat). Free stays: tracking and the plan the app makes by its own rules.
+12. **Say the AI coach is coming, not that it exists** (owner, 9 Dec 2026): the home page names it as an add-on with "เร็ว ๆ นี้" until it is built. Nothing calls the rule-based plan "AI".
 
 ## Proposed (the assistant's reading; to confirm with the owner)
 
@@ -121,7 +125,14 @@ session → result + sign up → privacy → reminders.
    child's account, or the child signs up and waits for a guardian to confirm? This is ADR-011
    phase 2 (a child without their own account), not built; it needs its own design, agreed first.
    Until it exists, nobody under 11 signs up alone.
-2. **What sits under "เตรียมออกไปแข่งขัน"**.
+2. **What sits under "เตรียมออกไปแข่งขัน"**. First version (9 Dec 2026, `/compete`): what the home
+   page showed before (next tournament, open tournaments, ranking, venues, organizer entry, the
+   athlete card steps). The owner may change it.
+3. **The AI coach package** (decisions 11–12): price, who pays for a minor (section C says a
+   guardian, or not sold), the AI provider, what data leaves DOENSAI and the consent for it. Today
+   the home page promises "ไม่ส่งข้อมูลเด็กให้ใครภายนอก"; an AI provider would process training
+   data, so that line, the privacy notice and consent change first, with a lawyer's review, before
+   any data is sent. Nothing is built until these are agreed.
 
 ## Consequences
 

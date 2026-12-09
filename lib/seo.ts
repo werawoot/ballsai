@@ -28,7 +28,7 @@ export const isPrivatePath = (path: string) => PRIVATE_PATHS.some(base => under(
 export const isNoindexPath = (path: string) => NOINDEX_PATHS.some(base => under(path, base))
 
 // Public, adult-facing pages worth listing. Tournament pages follow from the database.
-const STATIC_PUBLIC = ['/', '/tournaments', '/venues', '/training', '/impact', '/privacy', '/terms']
+const STATIC_PUBLIC = ['/', '/compete', '/tournaments', '/venues', '/training', '/impact', '/privacy', '/terms']
 
 export type SitemapEntry = { url: string; changeFrequency?: 'daily' | 'weekly' | 'monthly'; priority?: number }
 

@@ -66,7 +66,6 @@
   "app/organization/OrganizationClient.tsx",
   "app/organization/invites/InviteClient.tsx",
   "app/organization/invites/page.tsx",
-  "app/page.tsx",
   "app/players/[id]/DisputeDataButton.tsx",
   "app/players/[id]/ReportHighlightButton.tsx",
   "app/privacy/page.tsx",

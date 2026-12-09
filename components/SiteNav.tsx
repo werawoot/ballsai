@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Bell, ChartColumnIncreasing, CircleUserRound, ClipboardCheck, ClipboardList, Dumbbell, House, IdCard, LayoutDashboard, Search, Shield, Trophy, User, Users, type LucideIcon } from 'lucide-react'
+import { Bell, ChartColumnIncreasing, CircleUserRound, ClipboardCheck, ClipboardList, Dumbbell, House, IdCard, LayoutDashboard, Shield, Trophy, User, Users, type LucideIcon } from 'lucide-react'
 import { createClient } from '@/lib/supabase'
 import { fetchUnreadNotificationCount } from '@/lib/notification-count'
 import { unreadBadge } from '@/lib/notification-unread'
@@ -35,7 +35,7 @@ import {
 
 const ICONS: Record<NavItemId, LucideIcon> = {
   home: House,
-  discover: Search,
+  compete: Trophy,
   tournaments: ClipboardList,
   notifications: Bell,
   profile: User,

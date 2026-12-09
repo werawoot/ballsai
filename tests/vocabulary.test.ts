@@ -62,8 +62,9 @@ describe('Thai: the same idea has the same word everywhere', () => {
   })
 
   it('names the bottom tabs after what they open', () => {
-    expect(TH['nav.items.discover']).toBe('นักกีฬา')
-    expect(EN['nav.items.discover']).toBe('Athletes')
+    // Competing is one tab, after training (owner, 9 Dec 2026).
+    expect(TH['nav.items.compete']).toBe('เตรียมแข่ง')
+    expect(EN['nav.items.compete']).toBe('Compete')
     // The fifth tab opens the person's own work, whoever they are (report 9, D1).
     expect(TH['nav.items.profile']).toBe('ของฉัน')
     expect(EN['nav.items.profile']).toBe('Me')

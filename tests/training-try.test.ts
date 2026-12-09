@@ -85,13 +85,29 @@ describe('the try page', () => {
   })
 })
 
-describe('the home page puts training first', () => {
+describe('the home page is the training app', () => {
   const home = readFileSync('app/page.tsx', 'utf8')
+  const th = JSON.parse(readFileSync('messages/th.json', 'utf8')).homePage
 
-  it('leads with the first session, tournaments as the second way in', () => {
-    const hero = home.slice(home.indexOf('hm-hero'), home.indexOf('hm-sports'))
+  // Owner, 9 Dec 2026: opening DOENSAI must read as a training app; competing is one way out.
+  it('leads with the first session, no sign-up, and keeps competition to /compete', () => {
+    const hero = home.slice(home.indexOf('hn-hero'), home.indexOf('hn-body'))
     expect(hero).toMatch(/href="\/training\/try"/)
-    expect(hero.indexOf('/training/try')).toBeLessThan(hero.indexOf('/tournaments'))
-    expect(hero).toMatch(/ไม่ต้องสมัคร/)
+    expect(hero).not.toMatch(/\/tournaments|\/ranking|\/athletes/)
+    expect(th.startNote).toMatch(/ไม่ต้องสมัคร/)
+    expect(home).toMatch(/href="\/compete"/)
+    expect(home).not.toMatch(/getPublicOpenTournaments|getPublicRankings/)
+  })
+
+  // Owner, 9 Dec 2026: the AI coach will be a paid add-on and is not built; the page says so.
+  it('names the AI coach only as a coming add-on', () => {
+    expect(th.aiBadge).toMatch(/แพ็กเกจเสริม/)
+    expect(th.aiBadge).toMatch(/เร็ว ๆ นี้/)
+    expect(th.aiNote).toMatch(/ยังไม่เปิดให้ใช้/)
+  })
+
+  it('labels the phone screen a sample', () => {
+    expect(home).toMatch(/hn-phone-sample">\{t\('phoneSample'\)\}/)
+    expect(th.phoneSample).toBe('ตัวอย่าง')
   })
 })

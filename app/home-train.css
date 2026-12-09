@@ -1,0 +1,81 @@
+/* The home page as the training app (owner, 9 Dec 2026). Scoped to .hn; the bar, logo,
+   stage photo and footer keep the .hm rules of home-glass.css (ADR-014). */
+
+.hn-stage { padding-bottom: 64px; }
+
+.hn-hero { align-items: center; display: grid; gap: 28px; margin: 28px auto 0; max-width: 1280px; position: relative; z-index: 1; }
+.hn-hero-text { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.hn-eyebrow { align-self: flex-start; background: rgba(22,224,110,.18); border: 1px solid rgba(22,224,110,.6); border-radius: 999px; color: #fff; font: 700 14px var(--gl-font); margin: 0; padding: 6px 14px; }
+.hn-hero h1 { font: 700 clamp(38px, 9vw, 68px)/1.08 var(--gl-font); letter-spacing: -.02em; margin: 0; text-shadow: 0 4px 24px rgba(0,0,0,.45); }
+.hn-line { display: block; }
+.hn-line-2 { font-size: .6em; font-weight: 600; margin-top: 8px; }
+.hn-big { color: var(--gl-green); display: inline-block; font-size: 1.6em; font-weight: 800; letter-spacing: -.04em; line-height: .9; }
+.hn-lead { color: rgba(255,255,255,.95); font-size: 17px; line-height: 1.6; margin: 0; max-width: 600px; text-shadow: 0 2px 12px rgba(0,0,0,.5); }
+.hn-ctas { align-items: center; display: flex; flex-wrap: wrap; gap: 10px 16px; }
+.hn-cta { font-size: 19px; gap: 10px; min-height: 58px; min-width: min(100%, 260px); }
+.hn-cta-note { color: rgba(255,255,255,.9); font-size: 14px; }
+.hn-signin { align-items: center; align-self: flex-start; color: #fff; display: inline-flex; font: 600 15px var(--gl-font); min-height: 44px; text-underline-offset: 4px; }
+.hn-signin:hover { color: var(--gl-green); }
+
+/* The sample phone: the real look of the training screen, drawn small. */
+.hn-phone { justify-self: center; margin: 0; width: min(100%, 300px); }
+.hn-phone-screen { background: var(--gl-glass-bg-strong, rgba(255,255,255,.94)); border: 8px solid var(--gl-navy); border-radius: 36px; box-shadow: 0 24px 60px rgba(0,0,0,.45); color: var(--gl-text); display: flex; flex-direction: column; gap: 8px; padding: 22px 18px 18px; position: relative; }
+.hn-phone-sample { position: absolute; right: 14px; top: 14px; }
+.hn-phone-kicker { color: var(--gl-text-2); font: 600 13px var(--gl-font); }
+.hn-phone-title { color: var(--gl-navy); font: 700 24px/1.2 var(--gl-font); }
+.hn-phone-meta { color: var(--gl-text-2); font-size: 14px; }
+.hn-phone-streak { align-items: center; background: var(--gl-navy); border-radius: 16px; color: #fff; display: flex; gap: 10px; margin: 6px 0; padding: 10px 12px; }
+.hn-phone-streak svg { color: var(--gl-green); flex: none; }
+.hn-phone-streak small { color: rgba(255,255,255,.8); display: block; font-size: 12px; }
+.hn-phone-streak b { font: 700 18px var(--gl-font); }
+.hn-phone-week { display: grid; gap: 4px; grid-template-columns: repeat(7, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; text-align: center; }
+.hn-phone-week li { align-items: center; display: flex; flex-direction: column; font-size: 12px; gap: 4px; }
+.hn-phone-week i { border: 2px solid #d0d5dd; border-radius: 50%; display: block; height: 18px; width: 18px; }
+.hn-phone-week .is-done i { background: var(--gl-green); border-color: var(--gl-green); }
+.hn-phone-week .is-today i { border-color: var(--gl-navy); box-shadow: 0 0 0 3px rgba(22,224,110,.45); }
+.hn-phone-week .is-today span { color: var(--gl-navy); font-weight: 700; }
+.hn-phone-week .is-rest i { border-style: dashed; }
+.hn-phone-btn { align-items: center; background: var(--gl-green); border-radius: 999px; color: var(--gl-navy); display: flex; font: 700 17px var(--gl-font); justify-content: center; margin-top: 8px; min-height: 50px; }
+
+/* Body: what is free, the AI coach to come, three steps, the way to competition. */
+.hn-body { display: grid; gap: 18px; margin: -36px auto 0; max-width: 1280px; padding: 0 12px calc(110px + env(safe-area-inset-bottom)); position: relative; }
+.hn-free h2, .hn-steps h2 { color: var(--gl-navy); font: 700 22px/1.3 var(--gl-font); margin: 0 0 12px; }
+.hn-free { background: var(--gl-glass-bg-strong, rgba(255,255,255,.94)); border-radius: 20px; box-shadow: 0 12px 32px rgba(11,18,32,.08); padding: 18px 16px; }
+.hn-free-list { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); list-style: none; margin: 0; padding: 0; }
+.hn-free-list li { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 16px; }
+.hn-free-list b { color: var(--gl-navy); font-size: 17px; }
+.hn-free-list li > span:last-child { color: var(--gl-text-2); font-size: 14.5px; line-height: 1.55; }
+.hn-free-icon { align-items: center; background: var(--gl-green-surface); border-radius: 50%; color: var(--gl-green-ink); display: flex; height: 52px; justify-content: center; margin-bottom: 4px; width: 52px; }
+
+.hn-ai { align-items: flex-start; border: 2px dashed rgba(11,18,32,.18); border-radius: 20px; display: flex; gap: 14px; padding: 18px 16px; }
+.hn-ai-icon { align-items: center; background: var(--gl-navy); border-radius: 16px; color: var(--gl-green); display: flex; flex: none; height: 56px; justify-content: center; width: 56px; }
+.hn-ai > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.hn-ai > div > .gl-status { align-self: flex-start; }
+.hn-ai h2 { color: var(--gl-navy); font: 700 22px/1.3 var(--gl-font); margin: 0; }
+.hn-ai p { color: var(--gl-text); font-size: 15.5px; line-height: 1.55; margin: 0; }
+.hn-ai small { color: var(--gl-text-2); font-size: 13.5px; }
+
+.hn-steps { border-radius: 20px; display: flex; flex-direction: column; gap: 14px; padding: 18px 16px; }
+.hn-steps h2 { margin: 0; }
+.hn-steps ol { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); list-style: none; margin: 0; padding: 0; }
+.hn-steps li { align-items: center; display: flex; gap: 14px; min-width: 0; }
+.hn-steps li > .gl-num { color: var(--gl-green-ink); flex: none; font-size: 34px; font-weight: 800; letter-spacing: -.04em; line-height: 1; text-align: center; width: 30px; }
+.hn-steps b { color: var(--gl-navy); display: block; font-size: 16px; }
+.hn-steps small { color: var(--gl-text-2); display: block; font-size: 13.5px; }
+.hn-steps .gl-btn { align-self: flex-start; gap: 8px; min-height: 52px; min-width: min(100%, 240px); }
+
+.hn-compete { align-items: center; background: var(--gl-navy); border-radius: 20px; color: #fff; display: grid; gap: 12px 16px; grid-template-columns: auto minmax(0, 1fr); padding: 20px 18px; }
+.hn-compete > svg { color: var(--gl-green); }
+.hn-compete h2 { font: 700 21px/1.3 var(--gl-font); margin: 0; }
+.hn-compete p { color: rgba(255,255,255,.85); font-size: 15px; line-height: 1.55; margin: 4px 0 0; }
+.hn-compete-cta { gap: 8px; grid-column: 1 / -1; min-height: 52px; }
+.hn-organizer { align-items: center; color: #fff; display: inline-flex; font-size: 14px; grid-column: 1 / -1; justify-self: start; min-height: 44px; text-underline-offset: 4px; }
+.hn-organizer:hover { color: var(--gl-green); }
+
+@media (min-width: 900px) {
+  .hn-hero { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); margin-top: 40px; }
+  .hn-body { padding-left: 16px; padding-right: 16px; }
+  .hn-compete { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .hn-compete-cta { grid-column: auto; }
+  .hn-organizer { grid-column: 2 / -1; }
+}
