@@ -1980,13 +1980,6 @@
       "weekOf": "Week {week} · session {done} of {total}",
       "heatTitle": "It's hot. Look after yourself",
       "heatText": "Drink water before and during training, and train in the morning or evening. If you feel dizzy, sick or get a headache, stop at once.",
-      "gateTitle": "Does anything hurt right now?",
-      "gateText": "Answer honestly, for your safety. We don't keep this answer.",
-      "noPain": "No pain, start",
-      "pain": "Something hurts",
-      "painTitle": "Rest today",
-      "painText": "If something hurts, stop training and tell your parent or coach.",
-      "painBack": "Back to training",
       "timer": "Timer {time}",
       "timerRunning": "{time} left",
       "tickLabel": "Done: {name}",
@@ -2200,7 +2193,9 @@
       "metaTitle": "Try a first session · DOENSAI",
       "oneSet": "This try runs one set of each drill. The full programme takes about {minutes} minutes a session.",
       "oneSetDose": "Try: 1 set · full programme {dose}",
-      "nowDrill": "Next drill: {name}"
+      "nowDrill": "Next drill: {name}",
+      "readyTitle": "Your plan is ready",
+      "readyGo": "Start training"
     }
   },
   "guardianSteps": {
@@ -3394,13 +3389,6 @@
     "self": "Entered by me",
     "notReady": "Self-tests are not available yet.",
     "needAthlete": "These tests are for athletes. Create an athlete profile first.",
-    "gateTitle": "Any pain right now?",
-    "gateText": "Answer honestly for your safety. This answer is not stored.",
-    "noPain": "No pain, start",
-    "pain": "Pain",
-    "painTitle": "Rest today",
-    "painText": "If you are in pain, do not test. Tell a parent or coach and come back another day.",
-    "painBack": "Back to progress",
     "stopRule": "Stop at once if anything hurts or you feel dizzy.",
     "latest": "Last {value} · {date}",
     "none": "Not tested yet",

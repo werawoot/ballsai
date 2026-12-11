@@ -70,9 +70,10 @@ describe('the try page', () => {
     expect(flow).not.toMatch(/createClient|supabase|fetch\(|localStorage|sessionStorage/)
   })
 
-  it('asks about pain before the timer starts, and never sends the answer', () => {
-    expect(flow).toMatch(/'gate'/)
-    expect(flow).toMatch(/'pain'/)
+  // Owner, 11 Dec 2026 (ADR-017 decision 13): two answers, then the plan and one start button.
+  it('goes from the two answers to a ready screen and the timer, with no pain question', () => {
+    expect(flow).toMatch(/setStage\('ready'\)/)
+    expect(flow).not.toMatch(/'gate'|'pain'/)
   })
 
   it('sends a finished guest to sign in with the programme to start next', () => {

@@ -1,19 +1,19 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { Check, CheckCircle2, Hand, Sun } from 'lucide-react'
+import { Check, CheckCircle2, Sun } from 'lucide-react'
 import { createClient } from '@/lib/supabase'
 
 type Drill = { id: string; image: string; name: string; dose: string; seconds: number }
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 
-// The session flow. "Any pain right now?" is asked first and its answer is never sent
-// anywhere: on "pain" the session simply does not start (docs/training-flow-v1.md, rule 2).
+// The session flow: the checklist opens at once. The "any pain right now?" question that
+// used to come first is gone (owner, 11 Dec 2026, ADR-017 decision 13).
 // "Done" writes one check-in; the database refuses a second one for the same day, so a
 // retry or a double tap changes nothing.
 export default function SessionRunner({ programId, enrollmentId, userId, today, drills, heading, plannedToday, alreadyDone, after }: {
@@ -23,17 +23,13 @@ export default function SessionRunner({ programId, enrollmentId, userId, today, 
 }) {
   const t = useTranslations('training')
   const router = useRouter()
-  const [stage, setStage] = useState<'gate' | 'pain' | 'run' | 'done'>(alreadyDone ? 'done' : 'gate')
+  const [stage, setStage] = useState<'run' | 'done'>(alreadyDone ? 'done' : 'run')
   const [ticked, setTicked] = useState<string[]>([])
   const [timer, setTimer] = useState<{ id: string; left: number } | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   // Set once "Done" saves here; the refreshed page then also reports today as done.
   const [finishedNow, setFinishedNow] = useState(false)
-  // Focus goes to the sheet, never to an answer: the pain question must not steer anyone to "no pain".
-  const gateSheet = useRef<HTMLDivElement>(null)
-
-  useEffect(() => { if (stage === 'gate') gateSheet.current?.focus() }, [stage])
   useEffect(() => {
     if (!timer || timer.left <= 0) return
     const id = setTimeout(() => setTimer(current => current && { ...current, left: current.left - 1 }), 1000)
@@ -55,13 +51,6 @@ export default function SessionRunner({ programId, enrollmentId, userId, today, 
     setStage('done')
     router.refresh()
   }
-
-  if (stage === 'pain') return <div className="tr-center" role="status">
-    <span className="tr-big is-rest"><Hand size={40} aria-hidden="true" /></span>
-    <h1 className="ui-h1">{t('session.painTitle')}</h1>
-    <p>{t('session.painText')}</p>
-    <Link className="ui-btn ui-btn-ghost" href={`/training/${programId}`} style={{ marginTop: 12, maxWidth: 320 }}>{t('session.painBack')}</Link>
-  </div>
 
   if (stage === 'done') return <div className="tr-center" role="status">
     <span className="tr-big"><CheckCircle2 size={44} aria-hidden="true" /></span>
@@ -100,21 +89,9 @@ export default function SessionRunner({ programId, enrollmentId, userId, today, 
     </ol>
     {error && <p className="tr-error" role="alert">{error}</p>}
     <div className="tr-dock"><div className="tr-dock-inner">
-      <button className="ui-btn ui-btn-primary" disabled={stage !== 'run' || left > 0 || saving} onClick={finish} type="button">
+      <button className="ui-btn ui-btn-primary" disabled={left > 0 || saving} onClick={finish} type="button">
         {saving ? t('session.saving') : left > 0 ? t('session.doneLeft', { count: left }) : t('session.done')}
       </button>
     </div></div>
-
-    {stage === 'gate' && <div aria-labelledby="tr-gate-title" aria-modal="true" className="tr-gate" role="dialog">
-      <div className="tr-gate-sheet" ref={gateSheet} tabIndex={-1}>
-        <h2 id="tr-gate-title">{t('session.gateTitle')}</h2>
-        <p>{t('session.gateText')}</p>
-        <div className="tr-gate-actions">
-          <button className="ui-btn ui-btn-ghost" onClick={() => setStage('run')} type="button">{t('session.noPain')}</button>
-          <button className="ui-btn ui-btn-ghost" onClick={() => setStage('pain')} type="button">{t('session.pain')}</button>
-        </div>
-        <p>{t('painStop')}</p>
-      </div>
-    </div>}
   </>
 }

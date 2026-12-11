@@ -1,6 +1,6 @@
 # ADR-017: Training-first UX, flexible by default, and features by age
 
-Status: the owner's decisions below are agreed (4–9 Dec 2026). Everything under "Proposed" is the
+Status: the owner's decisions below are agreed (4–11 Dec 2026). Everything under "Proposed" is the
 assistant's reading of them, not yet confirmed by the owner. Nothing here is built yet beyond what
 already exists (SQL122 app mode, `/today`, `/progress/wrapped`). It extends ADR-015 (athlete MVP:
 training first). Each part is built in its own PR, design first; the legal points are checked by a
@@ -16,7 +16,7 @@ programme and pick its weekdays (`/training/[id]`, `/training/[id]/start`), and 
 list (`/training/[id]/session`). The before/after flow and the research summary the owner reviewed
 were shared as an artifact ("DOENSAI user flow"); its sources are listed at the end.
 
-## The owner's decisions (their words, 4–9 Dec 2026)
+## The owner's decisions (their words, 4–11 Dec 2026)
 
 1. **Training first, competition later.** "เน้นไปที่เป็นแอพออกกำลังกายก่อนเลย แล้วค่อยปรับ ... อยากออกไปแข่งขันแล้วก็ค่อยเปลี่ยน uxui".
 2. **One main page, other functions behind a menu.** "โฟกัสฟังก์ชันนี้เป็นหลักให้เข้ามาและใช้งานหน้านี้ให้ง่ายที่สุด แล้วถ้าจะใช้ฟังก์ชันอื่นค่อยมีเมนูให้เลือกว่าเตรียมออกไปแข่งขัน".
@@ -46,6 +46,11 @@ were shared as an artifact ("DOENSAI user flow"); its sources are listed at the 
 11. **The AI coach is a paid add-on, not free** (owner, 9 Dec 2026): "ตอนแรกเรายังไม่มีทุนยังไม่ให้ใช้ไอแต่ว่าถ้าเติมเป็นแพ็กเกจของเราแต่เราจะมีแพ็กเกจเสริมให้จ่ายแพ็คเกจไหนมีให้ใช้". Asked what its first version does, the owner chose "จัดแผน + คำแนะนำหลังฝึก" (the option offered: a weekly plan from real training and a short note after each session, without free-text chat). *Assistant's reading, to confirm:* free stays tracking and the plan the app makes by its own rules.
 12. **Say the AI coach is coming, not that it exists** (owner, 9 Dec 2026): asked whether the home page should mention the AI coach now, the owner chose "บอกว่า "เร็ว ๆ นี้"": it is named as an add-on, coming soon, until it is built. *Assistant's reading, to confirm:* nothing calls the rule-based plan "AI" (AGENTS.md rule 8).
 
+13. **No pain question before training** (owner, 11 Dec 2026): "ไม่ต้องถามว่า เจ็บไหมผมว่า". Told that
+    it was the one point that stops an injured child from starting, and offered a one-line reminder
+    in its place, the owner chose "ตัดทิ้งเลย": no question and no reminder line, in sessions, the
+    first try and the self tests. This replaces `docs/training-flow-v1.md` rule 2.
+
 ## Proposed (the assistant's reading; to confirm with the owner)
 
 ### A. Flexible by default (reading of decision 5)
@@ -61,7 +66,8 @@ were shared as an artifact ("DOENSAI user flow"); its sources are listed at the 
 - Goals can be changed at any time; training and compete mode switch both ways (built, SQL122).
 
 Flexibility applies to the experience, never to safety: minors' data and guardian consent (AGENTS.md
-rule 9), the pain check before training, and honest numbers (rule 8) stay as they are.
+rule 9) and honest numbers (rule 8) stay as they are. (The pain check was in this list until the
+owner removed it, decision 13.)
 
 ### B. Training first (reading of decisions 1–3)
 
