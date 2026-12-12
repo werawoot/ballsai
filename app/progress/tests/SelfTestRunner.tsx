@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -8,49 +8,26 @@ import { createClient } from '@/lib/supabase'
 import { thaiDate } from '@/lib/athlete-private'
 import { parseSelfTestValue, removedSelfTestSummary, savedSelfTestSummary, selfTestHistoryPath, type SelfTestSpec, type SelfTestSummary } from '@/lib/training/self-tests'
 
-// The pain question first, as before a session (SQL63 rule): its answer is never sent anywhere,
-// and on "pain" no test opens. Then one card per test: how to do it, the last result against the
+// One card per test (the pain question that came first is gone, owner 11 Dec 2026, ADR-017
+// decision 13): how to do it, the last result against the
 // one before, and a number to enter through record_my_self_test (SQL96), which keeps one result
 // per test per day, so entering again the same day corrects it.
 
 export type SelfTestCard = { spec: SelfTestSpec; open: boolean } & SelfTestSummary
-type Stage = 'gate' | 'pain' | 'run'
 type SaveState = 'idle' | 'saving' | 'saved' | 'failed' | 'invalid'
 
 export default function SelfTestRunner({ cards, locale }: { cards: SelfTestCard[]; locale: string }) {
   const t = useTranslations('selfTests')
-  const [stage, setStage] = useState<Stage>('gate')
-  // Focus follows the stage, so a keyboard or screen-reader user is not left on a removed button.
-  // It lands on the heading, never on an answer: the pain question must not steer anyone.
-  const heading = useRef<HTMLHeadingElement>(null)
-  const moved = useRef(false)
-  useEffect(() => { if (moved.current) heading.current?.focus(); moved.current = true }, [stage])
   const date = new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
   const day = (value: string) => date.format(new Date(`${value}T00:00:00Z`))
 
-  if (stage === 'gate') return <section className="pf-card" aria-labelledby="st-gate">
-    <h2 id="st-gate" className="pf-card-title" ref={heading} tabIndex={-1}>{t('gateTitle')}</h2>
-    <p className="pf-card-desc">{t('gateText')}</p>
-    <div className="st-gate">
-      <button type="button" className="pf-btn pf-btn-ghost" onClick={() => setStage('run')}>{t('noPain')}</button>
-      <button type="button" className="pf-btn pf-btn-ghost" onClick={() => setStage('pain')}>{t('pain')}</button>
-    </div>
-    <p className="pf-note">{t('stopRule')}</p>
-  </section>
-
-  if (stage === 'pain') return <section className="pf-card" role="status">
-    <h2 className="pf-card-title" ref={heading} tabIndex={-1}>{t('painTitle')}</h2>
-    <p className="pf-card-desc">{t('painText')}</p>
-    <Link href="/progress" className="pf-btn pf-btn-ghost">{t('painBack')}</Link>
-  </section>
-
   return <>
-    <h2 className="sr-only" ref={heading} tabIndex={-1}>{t('title')}</h2>
+    <h2 className="sr-only">{t('title')}</h2>
     {cards.map(card => <TestCard key={card.spec.key} card={card} day={day} />)}
   </>
 }
 
-// Exported for its rendering test (the page reaches it only past the pain question).
+// Exported for its rendering test.
 export function TestCard({ card: serverCard, day }: { card: SelfTestCard; day: (value: string) => string }) {
   const t = useTranslations('selfTests')
   const router = useRouter()

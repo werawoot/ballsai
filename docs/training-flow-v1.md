@@ -10,7 +10,7 @@ Athlete (U10–U17) opens "Training" from the card on /profile or the signed-in 
 → sees the programmes for their age band (A, B for U10–U13; C, D for U14–U17)
 → opens one: weeks, sessions/week, minutes, drills, and "Source / evidence"
 → starts it and picks weekdays (the scheduler keeps the rest days)
-→ on a training day: heat level → "Any pain right now?" → drill checklist → "Done"
+→ on a training day: heat level → drill checklist → "Done"
 → check-in recorded; XP and badges are self-reported and never touch Power Rating
 ```
 
@@ -19,7 +19,7 @@ Every programme shows **"Draft — awaiting coach review"** until a licensed coa
 ## Built in V1 (SQL63 + app)
 
 - `/training` (band from the athlete's age), `/training/<programme>`, `/start` (weekdays),
-  `/session` (heat advice → pain gate → checklist with timers → "Done"),
+  `/session` (heat advice → checklist with timers → "Done"),
   `/training/drills/<drill>` (picture, how-to, full provenance), and the card on `/profile`.
 - Pictures: our own faceless 3D mannequin renders (`scripts/training-art/`, committed as
   WebP in `public/training/drills/`). Real photos or video can replace a picture later; they
@@ -42,13 +42,12 @@ Every programme shows **"Draft — awaiting coach review"** until a licensed coa
 - Illustrations are our own drawn characters, not photos of people (users are minors; photos
   carry image rights).
 
-### 2. "Any pain right now?" before every session
+### 2. "Any pain right now?" before every session (removed 11 Dec 2026)
 
-- Two answers: **No pain → start** / **Pain → do not start**.
-- On "Pain": show only *"If something hurts, stop training and tell your parent or coach."*
-  The app never interprets or names an injury.
-- **The answer is not stored** — not in the database, not in analytics. It is a gate only
-  (PDPA: a minor's health data).
+Removed by the owner (11 Dec 2026, ADR-017 decision 13): "ตัดทิ้งเลย". No session, first try or
+self test asks it any more, and no warning line replaces it. It was never stored, so nothing to
+delete. The fixed line on the programme and drill pages ("ถ้าเจ็บระหว่างซ้อม ให้หยุด…") is
+separate and stays. Still true: the app never asks about, interprets or stores an injury.
 
 ### 3. Access levels per drill and programme
 

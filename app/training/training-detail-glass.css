@@ -61,21 +61,11 @@
 .tr.gl .tr-check.is-done .tr-tick { background: var(--gl-green); border-color: var(--gl-green); color: var(--gl-navy); }
 .tr.gl .tr-timer { color: var(--gl-green-ink); }
 .tr.gl .tr-big { background: var(--gl-green-surface); color: var(--gl-green-ink); }
-.tr.gl .tr-gate-sheet { background: var(--gl-card-bg-solid); color: var(--gl-text); }
-.tr.gl .tr-gate-sheet h2 { color: var(--gl-navy); font-family: var(--gl-font); }
-.tr.gl .tr-gate-sheet p { color: #475569; }
 
 /* Notes and errors keep their meaning, in colours readable on white. */
 .tr.gl .tr-note, .tr.gl .tr-heat { background: #FEF3C7; color: #8A5A00; }
 .tr.gl .tr-error { background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; }
 
-/* Review, 29 Nov 2026. The "stop, it hurts" screen keeps its warning red, not the success green. */
-.tr.gl .tr-big.is-rest { background: #FEE2E2; color: #B91C1C; }
 /* Every link and button here takes the navy focus ring, not the old gold; the ghost hover is navy. */
 .tr.gl .tr-source a:focus-visible, .tr.gl .tr-check-text a:focus-visible, .tr.gl .tr-wrap a:focus-visible { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
 .tr.gl .ui-btn-ghost:hover:not(:disabled) { border-color: var(--gl-navy); }
-/* The glass page is its own stacking context (app/glass.css: isolation), so the pain question,
-   though z-index 120, can no longer rise above the bottom nav (z-index 100, outside the page): the
-   nav covered the sheet's last lines and stayed clickable under a modal. While the question is
-   open the nav steps aside, as it was covered before. */
-body:has(.tr.gl .tr-gate) .bds-nav { visibility: hidden; }

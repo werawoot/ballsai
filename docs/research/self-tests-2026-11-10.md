@@ -30,7 +30,7 @@ physiotherapist reviews the tests together with the programmes before children u
 4. Train regularly: sessions done ÷ sessions planned, shown already on `/progress`.
 
 All three are done after the programme's own warm-up, behind the same pain question as a
-session ("Any pain right now?" → stop), with a one-screen illustrated how-to. Results are the
+session ("Any pain right now?" → stop; removed by the owner 11 Dec 2026, ADR-017 decision 13), with a one-screen illustrated how-to. Results are the
 athlete's own numbers, compared only with their own last result, labelled as self-entered with the app's existing wording ("กรอกเอง", as in `tests/vocabulary.test.ts`), never
 ranked against other children, never on the card, and never feeding Power Rating (AGENTS.md
 rule 8, ADR-015).

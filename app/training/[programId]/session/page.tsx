@@ -13,7 +13,7 @@ import '../../training.css'
 import '../../../glass.css'
 import '../../training-detail-glass.css'
 
-// Today's session: heat advice, the pain gate, the checklist, "Done". Everything the
+// Today's session: heat advice, the checklist, "Done". Everything the
 // runner needs is worked out here, so the client only ticks and saves.
 export default async function SessionPage(props: { params: Promise<{ programId: string }> }) {
   const { programId } = await props.params

@@ -554,7 +554,6 @@ textarea.pf-input { min-height:110px; resize:vertical; }
 .pf.gl .pg-goal-now { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0; }
 .pf.gl .pg-goal-now a { color: var(--gl-green-ink, #0F7A3F); font-weight: 600; }
 /* /progress/tests: the three self-tests (sql/96). */
-.pf.gl .st-gate { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
 .pf.gl .st-how { margin: 8px 0; padding-left: 22px; display: grid; gap: 6px; }
 .pf.gl .st-result { border-top: 1px solid var(--gl-line); margin-top: 12px; padding-top: 10px; }
 .pf.gl .st-result p { margin: 4px 0; }

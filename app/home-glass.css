@@ -253,3 +253,9 @@
 .hm-train .gl-btn { gap: 8px; min-height: 50px; }
 .hm-next-row { display: grid; }
 .hm-next-row:empty { display: none; }
+
+/* The search on /compete, shown at every width (the home bar's own search stays desktop-only). */
+.hm-search.hm-search-wide { display: flex; max-width: 520px; width: 100%; }
+/* /compete: its top bar runs the full width of the stage photo. */
+.cp-stage { padding-top: 0; }
+.cp-stage > .bds-page-header { margin: 0 -16px; position: relative; width: calc(100% + 32px); z-index: 2; }

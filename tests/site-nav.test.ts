@@ -29,6 +29,9 @@ const walk = (dir: string): string[] =>
   })
 
 // The nine destinations the old SiteNav carried. Collapsing the bar must not delete one.
+// Links on /compete, the general bar's competition tab (owner, 9 Dec 2026).
+const COMPETE_LINKS = ['/tournaments', '/ranking', '/athletes', '/venues', '/dashboard']
+
 const FORMER_DESTINATIONS = [
   '/', '/athletes', '/ranking', '/tournaments', '/venues',
   '/sponsorships', '/profile', '/notifications', '/team-members',
@@ -50,13 +53,20 @@ describe('the bar itself', () => {
       ...NAV_ITEMS.map(item => item.href),
       ...DISCOVER_TABS.map(tab => tab.href),
       ...PROFILE_MENU.map(item => item.href),
+      // The compete tab's page links to tournaments (owner, 9 Dec 2026); checked below.
+      ...COMPETE_LINKS,
     ])
     expect(FORMER_DESTINATIONS.filter(href => !reachable.has(href))).toEqual([])
   })
 
+  it('reaches every competition page from the compete tab in one tap', () => {
+    const page = readFileSync('app/compete/page.tsx', 'utf8')
+    for (const href of COMPETE_LINKS) expect(page).toContain(`href="${href}"`)
+  })
+
   it('lights its own tab for every destination it moved elsewhere', () => {
-    // Moved into the Discover switch -> Discover stays lit; moved into Profile -> Profile.
-    for (const tab of DISCOVER_TABS) expect(activeNavItem(tab.href)).toBe('discover')
+    // The Discover switch sits under the compete tab (owner, 9 Dec 2026); Profile keeps its own.
+    for (const tab of DISCOVER_TABS) expect(activeNavItem(tab.href)).toBe('compete')
     for (const item of PROFILE_MENU) expect(activeNavItem(item.href)).toBe('profile')
   })
 })
@@ -64,14 +74,17 @@ describe('the bar itself', () => {
 describe('which tab is lit', () => {
   it.each([
     ['/', 'home'],
-    ['/athletes', 'discover'],
-    ['/ranking', 'discover'],
-    ['/hall-of-fame', 'discover'],
-    ['/players/7f6c', 'discover'],
-    ['/scout', 'discover'],
-    ['/tournaments', 'tournaments'],
-    ['/tournaments/abc', 'tournaments'],
-    ['/tournaments/abc/register', 'tournaments'],
+    ['/training', 'training'],
+    ['/today', 'training'],
+    ['/compete', 'compete'],
+    ['/athletes', 'compete'],
+    ['/ranking', 'compete'],
+    ['/hall-of-fame', 'compete'],
+    ['/players/7f6c', 'compete'],
+    ['/scout', 'compete'],
+    ['/tournaments', 'compete'],
+    ['/tournaments/abc', 'compete'],
+    ['/tournaments/abc/register', 'compete'],
     ['/notifications', 'notifications'],
     ['/profile', 'profile'],
     ['/career', 'profile'],

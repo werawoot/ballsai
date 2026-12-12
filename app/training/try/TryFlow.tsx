@@ -4,18 +4,18 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { Hand, Pause, Play, SkipForward, Sun, Volume2, VolumeX } from 'lucide-react'
+import { Pause, Play, SkipForward, Sun, Volume2, VolumeX } from 'lucide-react'
 import type { Band } from '@/lib/training/content'
 import { skipRun, startRun, tickRun, tryClock, type Run } from '@/lib/training/try'
 
 type TryDrill = { id: string; image: string; name: string; dose: string; how: string; seconds: number }
 export type TryProgram = { id: string; title: string; minutes: number; drills: TryDrill[] }
 export type TryBand = { key: Band; label: string; ages: string }
-type Stage = 'band' | 'goal' | 'gate' | 'pain' | 'run' | 'done'
+type Stage = 'band' | 'goal' | 'ready' | 'run' | 'done'
 
 // The guest's first session. Every answer stays in this component's memory: nothing is sent,
-// nothing is kept in the browser, and the pain answer only decides whether the timer starts
-// (docs/training-flow-v1.md, rule 2). The timer runs the drills one after another with a beep
+// nothing is kept in the browser. After two answers the plan is ready and one button starts it
+// (no pain question, owner 11 Dec 2026). The timer runs the drills one after another with a beep
 // for the last three seconds and for each new drill; the sound can be turned off.
 export default function TryFlow({ bands, goals, choice, programs }: {
   bands: TryBand[]
@@ -108,7 +108,7 @@ export default function TryFlow({ bands, goals, choice, programs }: {
     <p className="ty-eyebrow">{t('try.step', { step: 2 })}</p>
     <h1 id="ty-q" className="ty-h1" ref={heading} tabIndex={-1}>{t('try.goalQ')}</h1>
     <div className="ty-choices">
-      {goals.map((item, index) => <button className="ty-choice" key={item.key} onClick={() => { setGoal(item.key); setStage('gate') }} type="button">
+      {goals.map((item, index) => <button className="ty-choice" key={item.key} onClick={() => { setGoal(item.key); setStage('ready') }} type="button">
         <span><b>{item.label}</b><small>{item.hint}</small></span>
         <span className="ty-choice-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
       </button>)}
@@ -116,23 +116,13 @@ export default function TryFlow({ bands, goals, choice, programs }: {
     <button className="ty-link" onClick={() => setStage('band')} type="button">{t('try.back')}</button>
   </section>
 
-  if (stage === 'gate' && program) return <section className="ty-wrap ty-ask" aria-labelledby="ty-q">
+  // The plan, the heat advice, one button. No pain question first (owner, 11 Dec 2026, ADR-017 decision 13).
+  if (stage === 'ready' && program) return <section className="ty-wrap ty-ask" aria-labelledby="ty-q">
     <p className="ty-eyebrow">{t('try.programLine', { title: program.title, count: drills.length })}</p>
-    <h1 id="ty-q" className="ty-h1" ref={heading} tabIndex={-1}>{t('session.gateTitle')}</h1>
-    <p className="ty-sub">{t('session.gateText')}</p>
+    <h1 id="ty-q" className="ty-h1" ref={heading} tabIndex={-1}>{t('try.readyTitle')}</h1>
     <div className="ty-heat"><Sun size={18} aria-hidden="true" /><span><b>{t('session.heatTitle')}</b> {t('session.heatText')}</span></div>
-    <div className="ty-choices">
-      <button className="ty-choice" onClick={begin} type="button"><span><b>{t('session.noPain')}</b></span></button>
-      <button className="ty-choice" onClick={() => setStage('pain')} type="button"><span><b>{t('session.pain')}</b></span></button>
-    </div>
-    <p className="ty-note">{t('painStop')}</p>
-  </section>
-
-  if (stage === 'pain') return <section className="ty-wrap ty-center" role="status">
-    <span className="ty-badge" aria-hidden="true"><Hand size={36} /></span>
-    <h1 className="ty-h1" ref={heading} tabIndex={-1}>{t('session.painTitle')}</h1>
-    <p className="ty-sub">{t('session.painText')}</p>
-    <Link className="gl-btn gl-btn-secondary ty-wide" href="/training">{t('session.painBack')}</Link>
+    <button className="gl-btn gl-btn-primary ty-wide" onClick={begin} type="button">{t('try.readyGo')}</button>
+    <button className="ty-link" onClick={() => setStage('goal')} type="button">{t('try.back')}</button>
   </section>
 
   if (stage === 'done' && program && run) {

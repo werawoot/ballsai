@@ -15,7 +15,7 @@
 
 import { parseAppMode, type AppMode } from '@/lib/app-mode'
 
-export type NavItemId = 'home' | 'discover' | 'tournaments' | 'notifications' | 'profile'
+export type NavItemId = 'home' | 'compete' | 'tournaments' | 'notifications' | 'profile'
   // Role tabs (owner, 9 Oct 2026): the bar belongs to the person's role. See ROLE_NAV.
   | 'training' | 'card' | 'team' | 'kids' | 'plan' | 'manage' | 'results'
   // The athlete's own home (/profile) and profile (/me), owner 2 Nov 2026.
@@ -34,10 +34,14 @@ export type NavItem = {
   owns: readonly string[]
 }
 
+// The general bar, for someone signed out or without a role bar (owner, 9 Dec 2026): DOENSAI is a
+// training app first, so the bar is home, training, and one tab for everything about competing
+// ("เตรียมออกไปแข่งขัน", /compete), which owns tournaments and the athletes, ranking and Hall of
+// Fame views that used to be the "discover" tab.
 export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'home', href: '/', owns: [] },
-  { id: 'discover', href: '/athletes', owns: ['/athletes', '/ranking', '/hall-of-fame', '/players', '/scout'] },
-  { id: 'tournaments', href: '/tournaments', owns: ['/tournaments'] },
+  { id: 'training', href: '/training', owns: ['/training', '/today'] },
+  { id: 'compete', href: '/compete', owns: ['/compete', '/tournaments', '/athletes', '/ranking', '/hall-of-fame', '/players', '/scout'] },
   { id: 'notifications', href: '/notifications', owns: ['/notifications'] },
   {
     id: 'profile',
@@ -60,7 +64,8 @@ export type NavKind = 'athlete' | 'guardian' | 'coach' | 'organizer' | 'venue' |
 
 const GENERAL_PROFILE = NAV_ITEMS.find(item => item.id === 'profile')!
 const NOTIFICATIONS = NAV_ITEMS.find(item => item.id === 'notifications')!
-const TOURNAMENTS = NAV_ITEMS.find(item => item.id === 'tournaments')!
+// Role bars keep their own tournaments tab.
+const TOURNAMENTS: NavItem = { id: 'tournaments', href: '/tournaments', owns: ['/tournaments'] }
 
 function roleBar(first: NavItem[], middle: NavItem[] = []): readonly NavItem[] {
   const claimed = [...first, ...middle].flatMap(item => item.owns)

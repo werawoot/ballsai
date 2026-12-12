@@ -68,15 +68,14 @@ describe('/progress/tests', () => {
     await expect(render()).rejects.toThrow('redirect /login?next=/progress/tests')
   })
 
-  it('asks the pain question first, says the rules, and marks the tests as a draft', async () => {
+  // No pain question first (owner, 11 Dec 2026, ADR-017 decision 13): the tests open at once.
+  it('opens on the tests with no pain question, says the rules, and marks the tests as a draft', async () => {
     process.env.NEXT_PUBLIC_SELF_TESTS = 'true'
     const page = text(await render())
-    expect(page).toContain('ตอนนี้มีอาการเจ็บไหม?')
-    expect(page).toContain('คำตอบนี้ไม่ถูกเก็บไว้')
+    expect(page).not.toContain('เจ็บไหม')
     expect(page).toContain('ร่าง · รอโค้ชตรวจ')
     expect(page).toContain('ไม่แสดงบนการ์ด')
     expect(page).toContain('ไม่นับเป็นคะแนนฝีมือ')
-    expect(page).not.toContain('เดาะบอล</h2>')
   })
 
   it('reads two rows per test, never the whole history', async () => {
@@ -100,7 +99,7 @@ describe('/progress/tests', () => {
 describe('the self-test cards', () => {
   const card = (over: Record<string, unknown>) => ({ spec: SELF_TESTS.juggling, open: true, latest: null, previous: null, change: null, nextDue: '2026-11-11', due: true, testedToday: false, ...over })
   const show = (cards: unknown[]) => {
-    // The cards behind the pain gate ("no pain" is a client tap), rendered one by one.
+    // The test cards ("no pain" is a client tap), rendered one by one.
     const day = (value: string) => value
     const html = renderToStaticMarkup(createElement(NextIntlClientProvider as ComponentType<never>, { locale: 'th', messages: th, timeZone: 'Asia/Bangkok' } as never,
       ...cards.map((item, index) => createElement(TestCard as ComponentType<never>, { key: index, card: item, day } as never))))
