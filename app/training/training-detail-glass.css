@@ -66,7 +66,6 @@
 .tr.gl .tr-note, .tr.gl .tr-heat { background: #FEF3C7; color: #8A5A00; }
 .tr.gl .tr-error { background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; }
 
-/* Review, 29 Nov 2026. The "stop, it hurts" screen keeps its warning red, not the success green. */
 /* Every link and button here takes the navy focus ring, not the old gold; the ghost hover is navy. */
 .tr.gl .tr-source a:focus-visible, .tr.gl .tr-check-text a:focus-visible, .tr.gl .tr-wrap a:focus-visible { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
 .tr.gl .ui-btn-ghost:hover:not(:disabled) { border-color: var(--gl-navy); }

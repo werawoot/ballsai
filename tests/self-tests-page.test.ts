@@ -99,7 +99,7 @@ describe('/progress/tests', () => {
 describe('the self-test cards', () => {
   const card = (over: Record<string, unknown>) => ({ spec: SELF_TESTS.juggling, open: true, latest: null, previous: null, change: null, nextDue: '2026-11-11', due: true, testedToday: false, ...over })
   const show = (cards: unknown[]) => {
-    // The cards behind the pain gate ("no pain" is a client tap), rendered one by one.
+    // The test cards ("no pain" is a client tap), rendered one by one.
     const day = (value: string) => value
     const html = renderToStaticMarkup(createElement(NextIntlClientProvider as ComponentType<never>, { locale: 'th', messages: th, timeZone: 'Asia/Bangkok' } as never,
       ...cards.map((item, index) => createElement(TestCard as ComponentType<never>, { key: index, card: item, day } as never))))

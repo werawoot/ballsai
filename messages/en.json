@@ -851,7 +851,7 @@
       },
       "health": {
         "title": "No health data kept",
-        "copy": "Before a session we ask \"Does anything hurt right now?\" so a player stops if it does. The answer is never stored."
+        "copy": "The app does not ask about, interpret or record injuries or any health data. If something hurts during training, stop and tell a parent or coach."
       },
       "delete": {
         "title": "Delete it yourself",

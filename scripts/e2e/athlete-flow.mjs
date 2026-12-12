@@ -2,7 +2,7 @@
 // to a browser click test plus an accessibility audit). What the rendering tests cannot show: that
 // the buttons work. Against a production build of the app that talks to
 // scripts/e2e/mock-supabase.mjs, it signs in as one athlete and walks:
-//   choose a goal → open a programme → set the schedule → the pain question → tick the drills →
+//   choose a goal → open a programme → set the schedule → tick the drills (no pain question since 11 Dec 2026) →
 //   "done" (and the same session finished in a second tab) → /progress → a self-test result,
 //   corrected the same day → the history and a delete → the home reminder, first time and due
 //   again → the guardian's view of the child, and a not-found for a child who is not theirs.
@@ -57,24 +57,12 @@ await step('set the schedule with today in it', async () => {
   expect(state.tables.training_enrollments.filter(row => row.status === 'active').length === 1, 'enrollment not saved')
 })
 
-await step('answer the pain question, tick every drill, and finish', async () => {
+await step('tick every drill and finish (the session opens on its checklist)', async () => {
   // The same session open in a second tab before the first finishes it (finished in the next step).
   secondTab = h.watch(await page.context().newPage())
   h.expectLoad()
   await secondTab.goto(BASE + `${programPath}/session`, { waitUntil: 'networkidle' })
   h.focus(page)
-  await audit(`${programPath}/session (pain question)`)
-  // On the glass page the sheet sits in the page's stacking context; the bottom nav must not cover
-  // its last line (review, 29 Nov 2026): the nav steps aside while the question is open.
-  const covered = await page.evaluate(() => {
-    const sheet = document.querySelector('.tr-gate-sheet')
-    const last = sheet?.lastElementChild?.getBoundingClientRect()
-    const nav = document.querySelector('.bds-nav')
-    const top = last ? document.elementFromPoint(last.left + last.width / 2, last.bottom - 4) : null
-    return { navShown: nav ? getComputedStyle(nav).visibility !== 'hidden' : false, lastOnTop: Boolean(top && sheet?.contains(top)) }
-  })
-  if (covered.navShown || !covered.lastOnTop) throw new Error(`pain question covered by the nav: ${JSON.stringify(covered)}`)
-  await tap(page.getByRole('button', { name: 'ไม่เจ็บ เริ่มซ้อม' }))
   await audit(`${programPath}/session (drills)`)
   const ticks = page.locator('button.tr-tick')
   const count = await ticks.count()
@@ -88,7 +76,6 @@ await step('answer the pain question, tick every drill, and finish', async () =>
 
 await step('finishing the same session in the other tab keeps one check-in', async () => {
   h.focus(secondTab)
-  await tap(secondTab.getByRole('button', { name: 'ไม่เจ็บ เริ่มซ้อม' }))
   const ticks = secondTab.locator('button.tr-tick')
   for (let index = 0, count = await ticks.count(); index < count; index++) await tap(ticks.nth(index))
   await tap(secondTab.getByRole('button', { name: 'ซ้อมเสร็จ', exact: true }))
@@ -114,8 +101,6 @@ await step('/progress shows the session and the goal', async () => {
 
 await step('enter a self-test result, then correct it the same day', async () => {
   await go('/progress/tests')
-  await audit('/progress/tests (pain question)')
-  await tap(page.getByRole('button', { name: 'ไม่เจ็บ เริ่มทดสอบ' }))
   await audit('/progress/tests (cards)')
   const juggling = () => state.tables.athlete_self_tests.filter(row => row.test_key === 'juggling')
   await page.fill('#st-juggling-value', '12')

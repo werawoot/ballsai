@@ -12,7 +12,7 @@ What it walks, in order:
 1. `/training`: choose the goal "คุมบอลดีขึ้น"; one current goal row, `ball_control`.
 2. Open the first unlocked programme, "เริ่มโปรแกรมนี้", set a schedule that includes today;
    one active enrollment.
-3. Session: the pain question, tick every drill, "ซ้อมเสร็จ"; one check-in. The same session,
+3. Session: tick every drill (no pain question since 11 Dec 2026), "ซ้อมเสร็จ"; one check-in. The same session,
    opened in a second tab beforehand, is then finished there too: it reaches the unique key
    (23505), shows "done", and there is still one check-in.
 4. Open the session again the same day: "วันนี้ซ้อมแล้ว".
