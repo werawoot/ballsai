@@ -2218,7 +2218,8 @@
       "again": "Start again",
       "completeTitle": "Every drill done!",
       "stoppedTitle": "Session finished",
-      "pause": "Pause"
+      "pause": "Pause",
+      "setDone": "Done"
     }
   },
   "guardianSteps": {

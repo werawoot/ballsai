@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { TRAINING_PROGRAMS, sessionDrills } from '@/lib/training/content'
-import { buildSteps, doseShape, guidedSummary, skipDrill, startGuided, tickGuided, type GuidedRun, type Step } from '@/lib/training/guided-run'
+import { buildSteps, doseShape, finishStep, guidedSummary, skipDrill, startGuided, tickGuided, type GuidedRun, type Step } from '@/lib/training/guided-run'
 
 const run = (state: GuidedRun, steps: Step[], seconds: number) => {
   let next = state
@@ -9,9 +9,10 @@ const run = (state: GuidedRun, steps: Step[], seconds: number) => {
 }
 
 describe('reading the dose', () => {
-  it('takes sets only from a leading "N ×" and rest only from "N s rest"', () => {
+  it('takes sets only from a leading "N ×" (twice for each leg or side) and rest only from "N s rest"', () => {
     expect(doseShape('4 × 30 s, 30 s rest')).toEqual({ sets: 4, rest: 30 })
-    expect(doseShape('2 × 30 s each leg')).toEqual({ sets: 2, rest: 0 })
+    expect(doseShape('2 × 30 s each leg')).toEqual({ sets: 4, rest: 0 })
+    expect(doseShape('3 × 20–30 s each side')).toEqual({ sets: 6, rest: 0 })
     expect(doseShape('3 × 20–30 s')).toEqual({ sets: 3, rest: 0 })
     expect(doseShape('2 min')).toEqual({ sets: 1, rest: 0 })
     expect(doseShape('4 rounds')).toEqual({ sets: 1, rest: 0 })
@@ -69,6 +70,18 @@ describe('the guided run', () => {
     const one = buildSteps([{ seconds: 5, doseEn: '5 times' }])
     expect(skipDrill(startGuided(one), one).finished).toBe(true)
     expect(startGuided([]).finished).toBe(true)
+  })
+
+  // A drill counted in reps ("8 times"): the athlete taps done before the time is up.
+  it('counts a set done early, with only the time that ran', () => {
+    let state = startGuided(steps)
+    state = run(state, steps, 2)
+    state = finishStep(state, steps) // set 1 of drill 0, after 2 s
+    state = finishStep(state, steps) // its rest
+    state = finishStep(state, steps) // set 2
+    state = finishStep(state, steps) // drill 1, the last step
+    expect(state.finished).toBe(true)
+    expect(guidedSummary(state, steps, 2)).toEqual({ seconds: 2, drillsDone: 2 })
   })
 
   it('does nothing more once finished', () => {

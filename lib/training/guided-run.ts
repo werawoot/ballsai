@@ -13,9 +13,13 @@ export type GuidedRun = { step: number; left: number; elapsed: number; done: rea
 
 const MAX_SETS = 10
 
-/** Sets and rest from the English dose: "4 × 30 s, 30 s rest" is 4 sets with 30 s between them. */
+/**
+ * Sets and rest from the English dose: "4 × 30 s, 30 s rest" is 4 sets with 30 s between them, and
+ * "2 × 30 s each leg" is 2 sets on each leg, 4 in all.
+ */
 export function doseShape(doseEn: string): { sets: number; rest: number } {
-  const sets = Number(/^\s*(\d+)\s*×/.exec(doseEn)?.[1] ?? 1)
+  const perSide = /\beach (leg|side)\b/.test(doseEn) ? 2 : 1
+  const sets = Number(/^\s*(\d+)\s*×/.exec(doseEn)?.[1] ?? 1) * perSide
   const rest = Number(/(\d+)\s*s rest/.exec(doseEn)?.[1] ?? 0)
   return { sets: Math.min(MAX_SETS, Math.max(1, sets)), rest: Math.max(0, rest) }
 }
@@ -46,6 +50,18 @@ export function tickGuided(run: GuidedRun, steps: readonly Step[]): GuidedRun {
   const next = run.step + 1
   if (next >= steps.length) return { ...run, left: 0, elapsed, done, finished: true }
   return { step: next, left: steps[next].seconds, elapsed, done, finished: false }
+}
+
+/**
+ * The athlete says this set is done before its time is up (a drill counted in reps, "8 times"): the
+ * set counts as done, only the time that ran is counted, and the next step starts.
+ */
+export function finishStep(run: GuidedRun, steps: readonly Step[]): GuidedRun {
+  if (run.finished) return run
+  const done = [...run.done, run.step]
+  const next = run.step + 1
+  if (next >= steps.length) return { ...run, left: 0, done, finished: true }
+  return { ...run, step: next, left: steps[next].seconds, done }
 }
 
 /** Skip the rest of this drill (its remaining sets and rests); the skipped time is not counted. */

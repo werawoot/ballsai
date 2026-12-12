@@ -85,3 +85,4 @@
 .ty.gl .gd-effort button { background: var(--gl-card-bg-solid); border: 1.5px solid var(--gl-card-border); border-radius: 14px; color: var(--gl-navy); cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; min-height: 52px; padding: 6px; }
 .ty.gl .gd-effort button.is-on { background: var(--gl-navy); border-color: var(--gl-navy); color: #fff; }
 .ty.gl .gd-effort small { color: var(--gl-text-2); display: block; font-size: 13px; margin-top: 8px; }
+.ty.gl .gd-set-done { gap: 8px; margin-top: 12px; }
