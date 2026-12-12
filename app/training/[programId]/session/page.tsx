@@ -12,8 +12,9 @@ import SessionRunner from './SessionRunner'
 import '../../training.css'
 import '../../../glass.css'
 import '../../training-detail-glass.css'
+import '../../try/try.css'
 
-// Today's session: heat advice, the checklist, "Done". Everything the
+// Today's session, guided (app/training/[programId]/session/SessionRunner.tsx): the plan, then one drill at a time. Everything the
 // runner needs is worked out here, so the client only ticks and saves.
 export default async function SessionPage(props: { params: Promise<{ programId: string }> }) {
   const { programId } = await props.params
@@ -38,7 +39,7 @@ export default async function SessionPage(props: { params: Promise<{ programId: 
         <SessionRunner
           after={{ done: after.done, total: after.total, streak: after.streakWeeks, next: after.next ? tournamentDateRange(locale, after.next) : null }}
           alreadyDone={progress.doneToday}
-          drills={sessionDrills(program).map(drill => ({ id: drill.id, image: drillImage(drill.id), name: say(drill.name, locale), dose: say(drill.dose, locale), seconds: drill.seconds }))}
+          drills={sessionDrills(program).map(drill => ({ id: drill.id, image: drillImage(drill.id), name: say(drill.name, locale), dose: say(drill.dose, locale), doseEn: drill.dose.en, how: say(drill.how, locale), seconds: drill.seconds }))}
           enrollmentId={enrollment.id}
           heading={{ code: program.code, title: say(program.title, locale), week: t('session.weekOf', { week: progress.week, done: Math.min(progress.done + 1, progress.total), total: progress.total }) }}
           plannedToday={progress.today === today}

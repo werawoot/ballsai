@@ -67,3 +67,21 @@
 .ty.gl :focus-visible { outline: 3px solid var(--gl-green-ink); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .ty.gl .ty-ring, .ty.gl .ty-choice { transition: none; } }
 .ty.gl .ty-sr { clip: rect(0 0 0 0); height: 1px; margin: 0; overflow: hidden; position: absolute; width: 1px; }
+
+/* The guided session after sign-up (app/training/[programId]/session) uses these screens too: its
+   drill list on the ready screen, the rest step in the timer, and the effort answer at the end. */
+.ty.gl .gd-list-title { color: var(--gl-navy); font-size: 18px; font-weight: 700; margin: 26px 0 10px; }
+.ty.gl .gd-list { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.ty.gl .gd-list li { align-items: center; background: var(--gl-card-bg-solid); border: 1px solid var(--gl-card-border); border-radius: 16px; display: flex; gap: 12px; padding: 8px 12px 8px 8px; }
+.ty.gl .gd-list img { border-radius: 10px; flex: none; object-fit: cover; }
+.ty.gl .gd-list span { min-width: 0; }
+.ty.gl .gd-list b { color: var(--gl-navy); display: block; font-size: 15px; }
+.ty.gl .gd-list small { color: var(--gl-text-2); display: block; font-size: 13px; }
+.ty.gl .gd-list a { color: var(--gl-green-ink); display: inline-flex; min-height: 44px; align-items: center; }
+.ty.gl .ty-timer.is-rest .ty-ring { stroke: #F59E0B; }
+.ty.gl .gd-effort { border: 0; margin: 22px 0 0; padding: 0; width: 100%; }
+.ty.gl .gd-effort legend { color: var(--gl-navy); font-size: 18px; font-weight: 700; margin: 0 auto 10px; }
+.ty.gl .gd-effort > div { display: grid; gap: 8px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ty.gl .gd-effort button { background: var(--gl-card-bg-solid); border: 1.5px solid var(--gl-card-border); border-radius: 14px; color: var(--gl-navy); cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; min-height: 52px; padding: 6px; }
+.ty.gl .gd-effort button.is-on { background: var(--gl-navy); border-color: var(--gl-navy); color: #fff; }
+.ty.gl .gd-effort small { color: var(--gl-text-2); display: block; font-size: 13px; margin-top: 8px; }

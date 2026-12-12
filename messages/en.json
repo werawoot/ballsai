@@ -1976,16 +1976,10 @@
       "failed": "Could not save your schedule. Try again."
     },
     "session": {
-      "title": "Today's session",
       "weekOf": "Week {week} · session {done} of {total}",
       "heatTitle": "It's hot. Look after yourself",
       "heatText": "Drink water before and during training, and train in the morning or evening. If you feel dizzy, sick or get a headache, stop at once.",
-      "timer": "Timer {time}",
-      "timerRunning": "{time} left",
-      "tickLabel": "Done: {name}",
       "source": "Source",
-      "done": "Done",
-      "doneLeft": "Done ({count} left)",
       "saving": "Saving…",
       "failed": "Could not save. Press again.",
       "notToday": "Today isn't on your schedule. You can still train; it counts for this week.",
@@ -2196,6 +2190,35 @@
       "nowDrill": "Next drill: {name}",
       "readyTitle": "Your plan is ready",
       "readyGo": "Start training"
+    },
+    "guided": {
+      "plan": "{count, plural, one {# drill} other {# drills}} · {minutes} min timed",
+      "start": "Start training",
+      "listTitle": "Drills this session",
+      "set": "Set {set}/{sets}",
+      "rest": "Rest",
+      "restTitle": "Rest",
+      "nowSet": "Now: {name}, set {set}/{sets}",
+      "skip": "Skip this drill",
+      "finishNow": "Finish now",
+      "resume": "Keep training",
+      "trained": "You trained {time}",
+      "drillsDone": "Drills finished",
+      "timeLabel": "Time trained",
+      "effortQ": "How hard was it?",
+      "effort": {
+        "1": "Easy",
+        "2": "Just right",
+        "3": "Hard",
+        "4": "Very hard"
+      },
+      "effortHint": "You can skip this",
+      "save": "Save training",
+      "nothingDone": "No drill was finished, so this one is not saved",
+      "again": "Start again",
+      "completeTitle": "Every drill done!",
+      "stoppedTitle": "Session finished",
+      "pause": "Pause"
     }
   },
   "guardianSteps": {

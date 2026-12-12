@@ -2,7 +2,7 @@
 // to a browser click test plus an accessibility audit). What the rendering tests cannot show: that
 // the buttons work. Against a production build of the app that talks to
 // scripts/e2e/mock-supabase.mjs, it signs in as one athlete and walks:
-//   choose a goal → open a programme → set the schedule → tick the drills (no pain question since 11 Dec 2026) →
+//   choose a goal → open a programme → set the schedule → the guided session on a fake clock, effort, save (no pain question since 11 Dec 2026) →
 //   "done" (and the same session finished in a second tab) → /progress → a self-test result,
 //   corrected the same day → the history and a delete → the home reminder, first time and due
 //   again → the guardian's view of the child, and a not-found for a child who is not theirs.
@@ -57,29 +57,60 @@ await step('set the schedule with today in it', async () => {
   expect(state.tables.training_enrollments.filter(row => row.status === 'active').length === 1, 'enrollment not saved')
 })
 
-await step('tick every drill and finish (the session opens on its checklist)', async () => {
-  // The same session open in a second tab before the first finishes it (finished in the next step).
+// The guided session runs on a fake clock (Playwright's page.clock), so its timer runs in moments:
+// start, play, then a minute at a time until the finish screen shows. Only as far as needed: a
+// clock run far ahead makes the test session's token look old and the app asks to refresh it.
+async function runToFinish(tab) {
+  for (let minute = 0; minute < 45; minute++) {
+    if (await tab.getByText('ท่าที่ทำครบ').count()) return
+    await tab.clock.runFor(60 * 1000)
+  }
+  throw new Error('the guided session did not finish within 45 fake minutes')
+}
+
+async function trainThrough(tab, effort) {
+  await tap(tab.getByRole('button', { name: 'เริ่มฝึก', exact: true }))
+  await tap(tab.getByRole('button', { name: 'เริ่ม', exact: true }))
+  await runToFinish(tab)
+  await visible('ท่าที่ทำครบ', tab)
+  if (effort) await tap(tab.getByRole('button', { name: effort, exact: true }))
+  await tap(tab.getByRole('button', { name: 'บันทึกการฝึก', exact: true }))
+  await visible('ซ้อมเสร็จแล้ว!', tab)
+}
+
+await step('train the guided session to the end, say how hard it was, and save', async () => {
+  // Two tabs on a fake clock, opened on the same session before either finishes it; the main tab
+  // keeps the real clock for the steps after these two.
+  const sessionTab = h.watch(await page.context().newPage())
   secondTab = h.watch(await page.context().newPage())
-  h.expectLoad()
-  await secondTab.goto(BASE + `${programPath}/session`, { waitUntil: 'networkidle' })
+  for (const tab of [sessionTab, secondTab]) {
+    await tab.clock.install()
+    h.expectLoad()
+    await tab.goto(BASE + `${programPath}/session`, { waitUntil: 'networkidle' })
+  }
+  h.focus(sessionTab)
+  await audit(`${programPath}/session (plan)`, sessionTab)
+  await tap(sessionTab.getByRole('button', { name: 'เริ่มฝึก', exact: true }))
+  await audit(`${programPath}/session (timer)`, sessionTab)
+  await tap(sessionTab.getByRole('button', { name: 'เริ่ม', exact: true }))
+  await runToFinish(sessionTab)
+  await visible('ท่าที่ทำครบ', sessionTab)
+  await audit(`${programPath}/session (finish)`, sessionTab)
+  await tap(sessionTab.getByRole('button', { name: 'เหนื่อย', exact: true }))
+  await tap(sessionTab.getByRole('button', { name: 'บันทึกการฝึก', exact: true }))
+  await visible('ซ้อมเสร็จแล้ว!', sessionTab)
+  const rows = state.tables.training_checkins
+  expect(rows.length === 1, 'check-in not saved')
+  expect(rows[0].effort === 3, `effort not saved: ${rows[0].effort}`)
+  expect(rows[0].seconds_trained > 0 && rows[0].drills_done > 0, `minutes or drills not saved: ${JSON.stringify(rows[0])}`)
+  await audit(`${programPath}/session (done)`, sessionTab)
+  await sessionTab.close()
   h.focus(page)
-  await audit(`${programPath}/session (drills)`)
-  const ticks = page.locator('button.tr-tick')
-  const count = await ticks.count()
-  expect(count > 0, 'no drills to tick')
-  for (let index = 0; index < count; index++) await tap(ticks.nth(index))
-  await tap(page.getByRole('button', { name: 'ซ้อมเสร็จ', exact: true }))
-  await visible('ซ้อมเสร็จแล้ว!')
-  expect(state.tables.training_checkins.length === 1, 'check-in not saved')
-  await audit(`${programPath}/session (done)`)
 })
 
 await step('finishing the same session in the other tab keeps one check-in', async () => {
   h.focus(secondTab)
-  const ticks = secondTab.locator('button.tr-tick')
-  for (let index = 0, count = await ticks.count(); index < count; index++) await tap(ticks.nth(index))
-  await tap(secondTab.getByRole('button', { name: 'ซ้อมเสร็จ', exact: true }))
-  await visible('ซ้อมเสร็จแล้ว!', secondTab)
+  await trainThrough(secondTab, null)
   expect(state.writes.includes('conflict:training_checkins'), 'the second tab never reached the unique key')
   expect(state.tables.training_checkins.length === 1, 'a second check-in was written')
   await secondTab.close()

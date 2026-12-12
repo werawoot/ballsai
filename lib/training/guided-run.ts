@@ -1,0 +1,77 @@
+// The guided session after sign-up (owner, 12 Dec 2026: "เริ่มจอฝึกสด"; ADR-017 decision 9): one
+// drill at a time, each set timed, the next starting by itself, skip and pause. Kept free of React
+// so every rule here is tested directly.
+//
+// A drill's dose is free text written for people ("4 × 30 วินาที พัก 30 วินาที"). Its seconds are the
+// length of one set. The number of sets is read only from a leading "N ×" in the English dose,
+// and a rest only from an explicit "N s rest"; anything else is one set and no rest, so the app
+// never times more than the content says (AGENTS.md rule 8).
+
+export type GuidedDrill = { seconds: number; doseEn: string }
+export type Step = { drill: number; set: number; sets: number; seconds: number; rest: boolean }
+export type GuidedRun = { step: number; left: number; elapsed: number; done: readonly number[]; finished: boolean }
+
+const MAX_SETS = 10
+
+/** Sets and rest from the English dose: "4 × 30 s, 30 s rest" is 4 sets with 30 s between them. */
+export function doseShape(doseEn: string): { sets: number; rest: number } {
+  const sets = Number(/^\s*(\d+)\s*×/.exec(doseEn)?.[1] ?? 1)
+  const rest = Number(/(\d+)\s*s rest/.exec(doseEn)?.[1] ?? 0)
+  return { sets: Math.min(MAX_SETS, Math.max(1, sets)), rest: Math.max(0, rest) }
+}
+
+/** Every timed step of a session, in order: each set, with a rest between sets where the dose says so. */
+export function buildSteps(drills: readonly GuidedDrill[]): Step[] {
+  const steps: Step[] = []
+  drills.forEach((drill, index) => {
+    const { sets, rest } = doseShape(drill.doseEn)
+    for (let set = 1; set <= sets; set++) {
+      steps.push({ drill: index, set, sets, seconds: Math.max(1, drill.seconds), rest: false })
+      if (rest > 0 && set < sets) steps.push({ drill: index, set, sets, seconds: rest, rest: true })
+    }
+  })
+  return steps
+}
+
+export const startGuided = (steps: readonly Step[]): GuidedRun =>
+  ({ step: 0, left: steps[0]?.seconds ?? 0, elapsed: 0, done: [], finished: steps.length === 0 })
+
+/** One second: the step counts down, and at zero it is done and the next one starts by itself. */
+export function tickGuided(run: GuidedRun, steps: readonly Step[]): GuidedRun {
+  if (run.finished) return run
+  const left = run.left - 1
+  const elapsed = run.elapsed + 1
+  if (left > 0) return { ...run, left, elapsed }
+  const done = [...run.done, run.step]
+  const next = run.step + 1
+  if (next >= steps.length) return { ...run, left: 0, elapsed, done, finished: true }
+  return { step: next, left: steps[next].seconds, elapsed, done, finished: false }
+}
+
+/** Skip the rest of this drill (its remaining sets and rests); the skipped time is not counted. */
+export function skipDrill(run: GuidedRun, steps: readonly Step[]): GuidedRun {
+  if (run.finished) return run
+  const drill = steps[run.step]?.drill
+  let next = run.step + 1
+  while (next < steps.length && steps[next].drill === drill) next++
+  if (next >= steps.length) return { ...run, left: 0, finished: true }
+  return { ...run, step: next, left: steps[next].seconds }
+}
+
+/**
+ * What a session records: the seconds the timer ran, and the drills done. A drill is done when
+ * every one of its sets ran to the end; a skipped or unfinished set means it is not.
+ */
+export function guidedSummary(run: GuidedRun, steps: readonly Step[], drillCount: number) {
+  const done = new Set(run.done)
+  let drillsDone = 0
+  for (let drill = 0; drill < drillCount; drill++) {
+    const sets = steps.map((step, index) => ({ step, index })).filter(({ step }) => step.drill === drill && !step.rest)
+    if (sets.length > 0 && sets.every(({ index }) => done.has(index))) drillsDone++
+  }
+  return { seconds: run.elapsed, drillsDone }
+}
+
+/** The effort answers after a session (ADR-017 decision 9): how hard it felt, 1 to 4. Never pain. */
+export const EFFORT_LEVELS = [1, 2, 3, 4] as const
+export type Effort = (typeof EFFORT_LEVELS)[number]
