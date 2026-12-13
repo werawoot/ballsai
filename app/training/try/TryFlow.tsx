@@ -11,7 +11,7 @@ import { skipRun, startRun, tickRun, tryClock, type Run } from '@/lib/training/t
 
 type TryDrill = { id: string; image: string; name: string; dose: string; how: string; seconds: number }
 export type TryProgram = { id: string; title: string; minutes: number; drills: TryDrill[] }
-export type TryBand = { key: Band; label: string; ages: string }
+export type TryBand = { key: string; band: Band; ages: string; note: string }
 type Stage = 'band' | 'goal' | 'ready' | 'run' | 'done'
 
 // The guest's first session. Every answer stays in this component's memory: nothing is sent,
@@ -76,9 +76,8 @@ export default function TryFlow({ bands, goals, choice, programs }: {
     <h1 id="ty-q" className="ty-h1" ref={heading} tabIndex={-1}>{t('try.bandQ')}</h1>
     <p className="ty-sub">{t('try.bandHint')}</p>
     <div className="ty-choices">
-      {bands.map(item => <button className="ty-choice" key={item.key} onClick={() => { setBand(item.key); setStage('goal') }} type="button">
-        <span><b>{item.ages}</b><small>{item.label}</small></span>
-        <span className="ty-choice-num" aria-hidden="true">{item.label}</span>
+      {bands.map(item => <button className="ty-choice" key={item.key} onClick={() => { setBand(item.band); setStage('goal') }} type="button">
+        <span><b>{item.ages}</b><small>{item.note}</small></span>
       </button>)}
     </div>
     <p className="ty-note">{t('try.nothingSaved')}</p>

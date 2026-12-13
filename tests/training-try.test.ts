@@ -112,3 +112,24 @@ describe('the home page is the training app', () => {
     expect(th.phoneSample).toBe('ตัวอย่าง')
   })
 })
+
+// Owner, 9 Dec 2026 (every age) and 12 Dec 2026 (the age screen said "U10–U13" twice): four plain
+// answers, each saying which programme it gets; under 10 and 18+ use the bands that exist.
+describe('the age question of the first try', () => {
+  const page = readFileSync('app/training/try/page.tsx', 'utf8')
+  const th = JSON.parse(readFileSync('messages/th.json', 'utf8')).training.try
+
+  it('offers under 10, 10–13, 14–17 and 18+, mapped to the two bands', () => {
+    expect(page).toMatch(/key: 'under10', band: 'u10_u13'/)
+    expect(page).toMatch(/key: 'from10', band: 'u10_u13'/)
+    expect(page).toMatch(/key: 'from14', band: 'u14_u17'/)
+    expect(page).toMatch(/key: 'adult', band: 'u14_u17'/)
+    expect(Object.values(th.ageChoice)).toEqual(['ต่ำกว่า 10 ปี', '10–13 ปี', '14–17 ปี', '18 ปีขึ้นไป'])
+  })
+
+  it('says plainly when an age trains on another band, and never shows the band code twice', () => {
+    expect(th.ageNote.under10).toMatch(/ผู้ใหญ่/)
+    expect(th.ageNote.adult).toMatch(/ยังไม่มีโปรแกรมผู้ใหญ่/)
+    expect(readFileSync('app/training/try/TryFlow.tsx', 'utf8')).not.toMatch(/ty-choice-num" aria-hidden="true">\{item\.label\}/)
+  })
+})
