@@ -116,7 +116,7 @@ export default async function ProfilePage() {
   const inTeam = athleteHome && home.memberships.some(membership => membership.status === 'accepted')
   const rank = (athleteHome ? home.rank : null) as PlayerRank | null
   const athletePrivate = athlete ? home.private : null
-  const training = athlete ? await fetchMyTraining(supabase, user.id) : null
+  const training = athlete ? await fetchMyTraining(supabase, user.id, home.training) : null
   const reminder = selfTests?.ready ? selfTestReminder(selfTests.rows, athletePrivate?.birth_date ?? null, today) : null
   const highlightCount = athleteHome ? home.highlights : 0
   const videoCount = athleteHome ? home.videos : 0

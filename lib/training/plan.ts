@@ -2,17 +2,6 @@ import { getProgram } from './content'
 import type { HistoryCheckin, HistoryEnrollment } from './progress'
 import { sessionDates } from './schedule'
 
-export function ageGroup(age: number | null) {
-  if (age == null || age < 10) return 'under10'
-  return age < 14 ? 'from10' : age < 18 ? 'from14' : 'adult'
-}
-
-// Scale work intervals only. Keep the original rests and never exceed the catalogue.
-export function duration(seconds: number, age: string, level: number) {
-  const factor = age === 'adult' ? 1 : age === 'from14' ? .95 : age === 'from10' ? .85 : .7
-  return Math.max(1, Math.round(seconds * factor * ([.6, .8, 1][level] ?? .6)))
-}
-
 const day = 86400000
 export function calendar(today: string, enrollments: HistoryEnrollment[], checkins: HistoryCheckin[]) {
   const planned = new Set<string>()

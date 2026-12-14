@@ -1,0 +1,8 @@
+.tc-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); text-align:center; gap:5px; list-style:none; padding:0; margin:6px 0; }
+.tc-key { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+.pf-progress [data-day] { background:var(--gl-canvas); color:var(--gl-navy); border-radius:8px; padding:4px; }
+.pf-progress [data-day="done"] { background:var(--gl-green); }
+.pf-progress [data-day="planned"] { background:var(--gl-green-surface); }
+.pf-progress [data-day="missed"] { background:color-mix(in srgb,var(--gl-warning) 25%,white); }
+.pf-progress [data-day="rest"] { background:var(--gl-line); }
+.tc-grid [aria-current="date"] { outline:2px solid var(--gl-navy); }

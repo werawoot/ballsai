@@ -16,7 +16,7 @@ export default function ShareSession({ seconds, done, total }: { seconds: number
     setStatus('')
     try {
       const a = document.createElement('a')
-      a.href = await drawSession(seconds, done, total, portrait, t('drillsLabel'), c('source'))
+      a.href = await drawSession(seconds, done, total, portrait, t('drillsLabel'), c('source'), c('clock'))
       a.download = portrait ? 'doensai-story.png' : 'doensai-square.png'
       a.click()
     } catch { setStatus(c('error')) }

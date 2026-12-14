@@ -1,6 +1,6 @@
 import { tryClock } from '@/lib/training/try'
 
-export async function drawSession(seconds: number, done: number, total: number, portrait: boolean, label: string, source: string) {
+export async function drawSession(seconds: number, done: number, total: number, portrait: boolean, label: string, source: string, clock: string) {
   const canvas = document.createElement('canvas')
   canvas.width = 1080
   canvas.height = portrait ? 1920 : 1080
@@ -27,13 +27,13 @@ export async function drawSession(seconds: number, done: number, total: number, 
   }
   line('DOENSAI.COM',-380,58,'#16e06e')
   line(tryClock(seconds),-95,212)
-  line('MIN : SEC',-26,38)
+  line(clock,-26,38)
   line(label,90,52,'#16e06e')
   line(done + ' / ' + total,235,125)
   ctx.fillStyle='#ffffff33'
   ctx.fillRect(140,middle+285,800,16)
   ctx.fillStyle='#16e06e'
-  ctx.fillRect(140,middle+285,800*done/total,16)
+  ctx.fillRect(140,middle+285,total > 0 ? 800 * Math.min(done, total) / total : 0,16)
   line(source,402,40)
   return canvas.toDataURL('image/png')
 }

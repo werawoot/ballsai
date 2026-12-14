@@ -1,8 +1,6 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { duration } from '@/lib/training/plan'
-import LevelPicker from '@/app/training/LevelPicker'
 import ShareSession from '@/app/training/ShareSession'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -28,10 +26,7 @@ export default function TryFlow({ bands, goals, choice, programs }: {
   programs: Record<string, TryProgram>
 }) {
   const t = useTranslations('training')
-  const labels = useTranslations('challenge')
-  const [level, setLevel] = useState(0)
   const [stage, setStage] = useState<Stage>('band')
-  const [age, setAge] = useState('under10')
   const [band, setBand] = useState<Band | null>(null)
   const [goal, setGoal] = useState<string | null>(null)
   const [run, setRun] = useState<Run | null>(null)
@@ -40,7 +35,7 @@ export default function TryFlow({ bands, goals, choice, programs }: {
   const heading = useRef<HTMLHeadingElement>(null)
 
   const program = band ? programs[choice[`${band}:${goal ?? ''}`]] : null
-  const drills = useMemo(() => program?.drills.map(d => ({ ...d, seconds: duration(d.seconds, age, level) })) ?? [], [program, age, level])
+  const drills = useMemo(() => program?.drills ?? [], [program])
 
   // Focus follows a new screen, not the first load: the page header comes first for a keyboard.
   const shown = useRef(false)
@@ -82,7 +77,7 @@ export default function TryFlow({ bands, goals, choice, programs }: {
     <h1 id="ty-q" className="ty-h1" ref={heading} tabIndex={-1}>{t('try.bandQ')}</h1>
     <p className="ty-sub">{t('try.bandHint')}</p>
     <div className="ty-choices">
-      {bands.map(item => <button className="ty-choice" key={item.key} onClick={() => { setAge(item.key); setBand(item.band); setStage('goal') }} type="button">
+      {bands.map(item => <button className="ty-choice" key={item.key} onClick={() => { setBand(item.band); setStage('goal') }} type="button">
         <span><b>{item.ages}</b><small>{item.note}</small></span>
       </button>)}
     </div>
@@ -105,7 +100,6 @@ export default function TryFlow({ bands, goals, choice, programs }: {
   if (stage === 'ready' && program) return <section className="ty-wrap ty-ask" aria-labelledby="ty-q">
     <p className="ty-eyebrow">{t('try.programLine', { title: program.title, count: drills.length })}</p>
     <h1 id="ty-q" className="ty-h1" ref={heading} tabIndex={-1}>{t('try.readyTitle')}</h1>
-    <LevelPicker level={level} select={setLevel} />
     <p className="ty-sub">{t('try.trialTime', { time: tryClock(drills.reduce((sum, d) => sum + d.seconds, 0)) })}</p>
     <div className="ty-heat"><Sun size={18} aria-hidden="true" /><span><b>{t('session.heatTitle')}</b> {t('session.heatText')}</span></div>
     <button className="gl-btn gl-btn-primary ty-wide" onClick={begin} type="button">{t('try.readyGo')}</button>
@@ -149,7 +143,7 @@ export default function TryFlow({ bands, goals, choice, programs }: {
     </div>
     <h1 id="ty-drill" className="ty-h2" ref={heading} tabIndex={-1}>{drill.name}</h1>
     <p className="ty-sr" aria-live="polite">{run.index > 0 ? t('try.nowDrill', { name: drill.name }) : ''}</p>
-    <p className="ty-dose">{labels('dose', { time: tryClock(drill.seconds) })}</p>
+    <p className="ty-dose">{t('try.oneSetDose', { dose: drill.dose })}</p>
     <figure className="ty-demo">
       <span className="ty-demo-img"><Image alt="" fill sizes="(max-width: 560px) 100vw, 520px" src={drill.image} unoptimized /></span>
       <figcaption>{drill.how}</figcaption>

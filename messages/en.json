@@ -1,11 +1,6 @@
 {
   "challenge": {
-    "level": "Training level",
-    "easy": "Beginner",
-    "mid": "Intermediate",
-    "full": "Advanced",
-    "hint": "Set time varies with age and level. Pause whenever needed.",
-    "dose": "{time} per set (min:sec)",
+    "clock": "MIN / SEC",
     "calendar": "30-day training calendar",
     "done": "Trained",
     "rest": "Rest",
@@ -2221,11 +2216,11 @@
         "under10": "Uses the 10–13 programme; an adult should be there while you train",
         "from10": "Basics: ball control and movement",
         "from14": "Youth: game skills and strength",
-        "adult": "Shared drills with ages 14–17, timed for adults"
+        "adult": "Uses the 14–17 programme for now; there is no adult programme yet"
       }
     },
     "guided": {
-      "plan": "{count, plural, one {# drill} other {# drills}} · {time} timed (min:sec)",
+      "plan": "{count, plural, one {# drill} other {# drills}} · {minutes} min timed",
       "start": "Start training",
       "listTitle": "Drills this session",
       "set": "Set {set}/{sets}",
@@ -3780,7 +3775,7 @@
     "notReady": "Training isn't available right now. Try again later.",
     "minutesLeftUnit": "min left today",
     "dayPartial": "{done} of {planned} done",
-    "weekOf": "/ {planned} min",
+    "minuteUnit": "min",
     "weekCredit": "Minutes use the timer when available, otherwise the planned duration is an estimate.",
     "doneTodayUnit": "sessions done today",
     "programWeek": "Week {week}/{weeks}",

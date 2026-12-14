@@ -24,7 +24,7 @@ const db = vi.hoisted(() => ({
 function fakeClient() {
   const from = (table: string) => {
     const builder: Record<string, unknown> = {}
-    for (const name of ['select', 'eq', 'order', 'gte', 'is']) builder[name] = () => builder
+    for (const name of ['select', 'eq', 'order', 'gte', 'is', 'range', 'in']) builder[name] = () => builder
     builder.maybeSingle = async () => table === 'athlete_profiles'
       ? { data: db.athlete ? { user_id: 'me' } : null, error: null }
       : table === 'athlete_training_goals' && db.goal === 'missing'

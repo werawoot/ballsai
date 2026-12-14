@@ -65,7 +65,7 @@ export default async function ProgressPage() {
             : <><p className="pf-card-desc">{t('goal.none')}</p><Link href="/training?tab=programs" className="pf-btn pf-btn-ghost">{t('goal.set')}</Link></>}
         </section>}
 
-        {history.complete && history.available && <TrainingCalendar today={today} history={history} streak={streak} t={calendarLabels} />}
+        {history.complete && history.available && <TrainingCalendar locale={locale} today={today} history={history} streak={streak} t={calendarLabels} />}
         {/* The self-tests (owner, 10 Nov 2026), hidden until the coach sign-off. Their page says
             what to do when SQL96 is not applied yet or the person has no athlete profile. */}
         {showTests && <section className="pf-card" aria-labelledby="pg-tests">

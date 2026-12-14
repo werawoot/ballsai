@@ -103,8 +103,3 @@
   .ty.gl .ty-run .ty-timer { width: 104px; margin: 5px auto; }
   .ty.gl .ty-run .ty-controls { margin-top: 6px; }
 }
-.level-picker { margin:16px 0; border:0; padding:0; min-width:0; display:grid; grid-template-columns:repeat(3,1fr); gap:5px; }
-.level-picker legend { font-weight:700; margin-bottom:6px; }
-.level-picker button { min-height:46px; background:white; border:1px solid #a0b8ac; border-radius:14px; color:#0b1220; font:600 14px var(--gl-font); cursor:pointer; }
-.level-picker button[aria-pressed=true] { background:#16e06e; border:2px solid #095636; }
-.level-picker small { grid-column:1/-1; font-size:14px; }

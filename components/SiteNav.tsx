@@ -67,7 +67,8 @@ export default function SiteNav() {
   const visible = showsSiteNav(pathname)
   const [pending, setPending] = useState<NavPending>(null)
   const [unread, setUnread] = useState<number | null>(null)
-  const [guest, setGuest] = useState(true)
+  const [guest, setGuest] = useState<boolean | null>(null)
+  const home = useTranslations('homePage')
   const [kind, setKind] = useState<NavKind | null>(null)
   // Training or compete (sql/122); null until read, or before sql/122, which keeps today's bar.
   const [mode, setMode] = useState<AppMode | null>(null)
@@ -191,7 +192,7 @@ export default function SiteNav() {
     return () => window.removeEventListener(APP_MODE_EVENT, onMode)
   }, [])
 
-  if (!visible) return null
+  if (!visible || guest === null) return null
 
   const tabs = navItemsFor(kind, mode)
   const items = guest ? tabs.filter(item => item.id !== 'notifications' && item.id !== 'profile') : tabs
@@ -229,6 +230,10 @@ export default function SiteNav() {
           <span className="bds-nav-label">{t(`items.${item.id}`)}</span>
         </Link>
       })}
+      {guest && pathname !== '/' && <Link href="/login" className="bds-nav-item">
+        <span className="bds-nav-icon"><User size={21} aria-hidden="true" /></span>
+        <span className="bds-nav-label">{home('login')}</span>
+      </Link>}
     </nav>
     <span className="sr-only" role="status" aria-live="polite">{loading ? t('loading') : ''}</span>
   </>
