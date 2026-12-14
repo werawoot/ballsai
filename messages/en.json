@@ -16,6 +16,9 @@
     "source": "Self-recorded"
   },
   "journal": {
+    "consent": "I agree to DOENSAI storing my weight and waist measurements to show my personal trends. This is optional. The chart shows 30 days. Records are kept until deleted. Withdrawing deletes all entries.",
+    "withdraw": "Withdraw consent and delete all entries",
+    "confirmWithdraw": "Delete all entries including older records and withdraw consent? This cannot be undone.",
     "title": "My measurements · 30 days",
     "privacy": "Adults 18+ only. Self-recorded, visible only to you, separate from profile weight.",
     "open": "Open journal",

@@ -8,8 +8,9 @@ import { fetchAthleteAge } from '@/lib/athlete-private'
 type Entry = { measured_on: string; weight_kg: number; waist_cm: number }
 const day = 86400000
 
-export default function MeasurementJournal({ today, userId }: { today: string; userId: string }) {
+export default function MeasurementJournal({ today, userId, accepted }: { accepted: boolean; today: string; userId: string }) {
   const t = useTranslations('journal')
+  const [consented, setConsented] = useState(accepted)
   const [rows, setRows] = useState<Entry[] | null>(null)
   const [date, setDate] = useState(today)
   const [busy, setBusy] = useState(false)
@@ -17,15 +18,26 @@ export default function MeasurementJournal({ today, userId }: { today: string; u
   const start = new Date(Date.parse(today) - 29 * day).toISOString().slice(0, 10)
   const current = rows?.find(row => row.measured_on === date)
 
-  async function sync(action: 'open' | 'save' | 'remove', form?: FormData) {
+  async function sync(action: 'accept' | 'withdraw' | 'open' | 'save' | 'remove', form?: FormData) {
     if (busy) return
     setBusy(true)
     setStatus('')
     try {
       const client = createClient()
-      if (action === 'open' && ((await fetchAthleteAge(client, userId)) ?? 0) < 18) {
+      if (action === 'withdraw') {
+        await client.from('measurement_consent').delete().eq('user_id', userId).select('version').single().throwOnError()
+        setRows(null)
+        setConsented(false)
+        setStatus(t('removed'))
+        return
+      }
+      if ((action === 'open' || action === 'accept') && ((await fetchAthleteAge(client, userId)) ?? 0) < 18) {
         setStatus(t('adult'))
         return
+      }
+      if (action === 'accept') {
+        await client.from('measurement_consent').insert({ version: 'v1' }).throwOnError()
+        setConsented(true)
       }
       const table = () => client.from('training_measurements')
       if (action === 'save' && form) {
@@ -38,7 +50,7 @@ export default function MeasurementJournal({ today, userId }: { today: string; u
       const { data } = await table().select('measured_on,weight_kg,waist_cm')
         .eq('user_id', userId).gte('measured_on', start).lte('measured_on', today).order('measured_on').throwOnError()
       setRows(data)
-      if (action !== 'open') setStatus(t(action === 'save' ? 'saved' : 'removed'))
+      if (action === 'save' || action === 'remove') setStatus(t(action === 'save' ? 'saved' : 'removed'))
     } catch {
       setStatus(t('error'))
     } finally {
@@ -49,7 +61,13 @@ export default function MeasurementJournal({ today, userId }: { today: string; u
   return <section className="pf-card">
     <h2 className="pf-card-title">{t('title')}</h2>
     <p className="pf-card-desc">{t('privacy')}</p>
-    {!rows ? <button className="pf-btn pf-btn-ghost" disabled={busy} onClick={() => sync('open')}>{t('open')}</button> :
+    {!consented ? <form method="post" onSubmit={event => {
+      event.preventDefault()
+      void sync('accept')
+    }}>
+      <label><input type="checkbox" required disabled={busy} /> {t('consent')}</label>
+      <button type="submit" disabled={busy} className="pf-btn pf-btn-primary">{t('open')}</button>
+    </form> : !rows ? <button className="pf-btn pf-btn-ghost" disabled={busy} onClick={() => sync('open')}>{t('open')}</button> :
       <>
         <form method="post" key={date + Boolean(current)} onSubmit={event => {
           event.preventDefault()
@@ -82,6 +100,8 @@ export default function MeasurementJournal({ today, userId }: { today: string; u
           })}
         <button disabled={busy} className="pf-btn pf-btn-ghost" onClick={() => { setRows(null); setStatus('') }}>{t('hide')}</button>
       </>}
+    {consented && <button type="button" disabled={busy} className="pf-btn pf-btn-ghost"
+      onClick={() => { if (window.confirm(t('confirmWithdraw'))) void sync('withdraw') }}>{t('withdraw')}</button>}
     <p role="status">{busy ? t('busy') : status}</p>
   </section>
 }
