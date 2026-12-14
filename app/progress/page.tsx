@@ -1,5 +1,4 @@
 import { TrainingCalendar } from './TrainingCalendar'
-import MeasurementJournal from './MeasurementJournal'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
@@ -67,7 +66,6 @@ export default async function ProgressPage() {
         </section>}
 
         {history.complete && history.available && <TrainingCalendar today={today} history={history} streak={streak} t={calendarLabels} />}
-        <MeasurementJournal userId={user.id} today={today} />
         {/* The self-tests (owner, 10 Nov 2026), hidden until the coach sign-off. Their page says
             what to do when SQL96 is not applied yet or the person has no athlete profile. */}
         {showTests && <section className="pf-card" aria-labelledby="pg-tests">
