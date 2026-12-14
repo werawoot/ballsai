@@ -1,21 +1,26 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { Check, CheckCircle2, Sun } from 'lucide-react'
+import { Check, CheckCircle2, Pause, Play, SkipForward, Sun, Volume2, VolumeX } from 'lucide-react'
 import { createClient } from '@/lib/supabase'
+import { buildSteps, EFFORT_LEVELS, finishStep, guidedSummary, skipDrill, startGuided, tickGuided, type Effort, type GuidedRun } from '@/lib/training/guided-run'
+import { tryClock } from '@/lib/training/try'
+import { useBeep } from '../../use-beep'
 
-type Drill = { id: string; image: string; name: string; dose: string; seconds: number }
+type Drill = { id: string; image: string; name: string; dose: string; doseEn: string; how: string; seconds: number }
+type Stage = 'ready' | 'run' | 'finish' | 'done'
 
-const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
-
-// The session flow: the checklist opens at once. The "any pain right now?" question that
-// used to come first is gone (owner, 11 Dec 2026, ADR-017 decision 13).
-// "Done" writes one check-in; the database refuses a second one for the same day, so a
-// retry or a double tap changes nothing.
+// The guided session (owner, 12 Dec 2026: "เริ่มจอฝึกสด"; ADR-017 decision 9): the plan and one
+// start button, then one drill at a time with a big timer, every set timed and the next starting by
+// itself, a beep for the last three seconds and for each new step, skip and pause; then what was
+// done, how hard it felt (optional), and one save. No pain question (ADR-017 decision 13).
+// The save is one insert: the database refuses a second check-in for the same day, so a retry or a
+// double tap changes nothing. Until SQL123 adds seconds_trained and effort, the insert is sent again
+// without them, so a session is never lost to a missing column.
 export default function SessionRunner({ programId, enrollmentId, userId, today, drills, heading, plannedToday, alreadyDone, after }: {
   programId: string; enrollmentId: string; userId: string; today: string; drills: Drill[]
   heading: { code: string; title: string; week: string }; plannedToday: boolean; alreadyDone: boolean
@@ -23,38 +28,99 @@ export default function SessionRunner({ programId, enrollmentId, userId, today, 
 }) {
   const t = useTranslations('training')
   const router = useRouter()
-  const [stage, setStage] = useState<'run' | 'done'>(alreadyDone ? 'done' : 'run')
-  const [ticked, setTicked] = useState<string[]>([])
-  const [timer, setTimer] = useState<{ id: string; left: number } | null>(null)
+  const steps = useMemo(() => buildSteps(drills.map(drill => ({ seconds: drill.seconds, doseEn: drill.doseEn }))), [drills])
+  const [stage, setStage] = useState<Stage>(alreadyDone ? 'done' : 'ready')
+  const [run, setRun] = useState<GuidedRun>(() => startGuided(steps))
+  const [playing, setPlaying] = useState(false)
+  const [effort, setEffort] = useState<Effort | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  // Set once "Done" saves here; the refreshed page then also reports today as done.
+  // Set once the save lands here; the refreshed page then also reports today as done.
   const [finishedNow, setFinishedNow] = useState(false)
+  const { sound, setSound, beep, wake } = useBeep()
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const timedMinutes = Math.ceil(steps.reduce((sum, step) => sum + step.seconds, 0) / 60)
+  const summary = guidedSummary(run, steps, drills.length)
+
+  // Focus follows a new screen, not the first load: the page header comes first for a keyboard.
+  const shown = useRef(false)
   useEffect(() => {
-    if (!timer || timer.left <= 0) return
-    const id = setTimeout(() => setTimer(current => current && { ...current, left: current.left - 1 }), 1000)
-    return () => clearTimeout(id)
-  }, [timer])
+    if (shown.current) headingRef.current?.focus()
+    shown.current = true
+  }, [stage])
 
-  const toggle = (id: string) => setTicked(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id])
-  const left = drills.length - ticked.length
+  // The timer follows the wall clock, not the count of interval ticks: a phone that throttles a
+  // background tab, or wakes from a locked screen, catches up to the seconds that really passed.
+  const ticking = stage === 'run' && !run.finished
+  useEffect(() => {
+    if (!playing || !ticking) return
+    let last = Date.now()
+    const id = setInterval(() => {
+      const seconds = Math.floor((Date.now() - last) / 1000)
+      if (seconds < 1) return
+      last += seconds * 1000
+      setRun(current => {
+        let next = current
+        for (let i = 0; i < seconds && !next.finished; i++) next = tickGuided(next, steps)
+        return next
+      })
+    }, 250)
+    return () => clearInterval(id)
+  }, [playing, ticking, steps])
 
-  const finish = async () => {
-    if (left > 0 || saving) return
+  // Keep the screen on while the timer runs, where the browser allows it (Screen Wake Lock API).
+  useEffect(() => {
+    if (!playing || !ticking || typeof navigator === 'undefined' || !('wakeLock' in navigator)) return
+    let lock: { release: () => Promise<void> } | null = null
+    let cancelled = false
+    void navigator.wakeLock.request('screen').then(value => { if (cancelled) void value.release(); else lock = value }).catch(() => {})
+    return () => { cancelled = true; void lock?.release().catch(() => {}) }
+  }, [playing, ticking])
+
+  // Sounds and the end follow the timer's state, so a skipped drill and a counted one sound the same.
+  const last = useRef<GuidedRun>(run)
+  useEffect(() => {
+    const before = last.current
+    last.current = run
+    if (stage !== 'run') return
+    if (run.finished && !before.finished) { beep(1320, 400); setPlaying(false); setStage('finish'); return }
+    if (run.step !== before.step) beep(1320, 250)
+    else if (playing && run.left <= 3 && run.left > 0 && run.left !== before.left) beep(880, 120)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [run])
+
+  const togglePlay = () => {
+    if (!playing) wake()
+    setPlaying(on => !on)
+  }
+  const begin = () => { setRun(startGuided(steps)); setPlaying(false); setStage('run') }
+  const stop = () => { setPlaying(false); setStage('finish') }
+
+  const save = async () => {
+    if (saving || summary.drillsDone === 0) return
     setSaving(true)
     setError('')
-    const { error: insertError } = await createClient().from('training_checkins')
-      .insert({ enrollment_id: enrollmentId, athlete_id: userId, session_date: today, drills_done: ticked.length })
-    // 23505: already checked in today (another tab, a retry). The session is done either way.
+    const base = { enrollment_id: enrollmentId, athlete_id: userId, session_date: today, drills_done: summary.drillsDone }
+    const table = () => createClient().from('training_checkins')
+    const first = await table().insert({ ...base, seconds_trained: summary.seconds, effort })
+    let insertError = first.error
+    // Before SQL123 the two columns do not exist (PostgREST PGRST204, Postgres 42703): save what we can.
+    if (insertError && (insertError.code === 'PGRST204' || insertError.code === '42703')) {
+      const retry = await table().insert(base)
+      insertError = retry.error
+    }
+    // 23505: already checked in today (another tab, a retry). The session is done either way, but
+    // this tab's minutes were not the ones saved, so the done screen does not claim them.
     if (insertError && insertError.code !== '23505') { setError(t('session.failed')); setSaving(false); return }
-    setFinishedNow(true)
+    setFinishedNow(!insertError)
     setStage('done')
     router.refresh()
   }
 
   if (stage === 'done') return <div className="tr-center" role="status">
     <span className="tr-big"><CheckCircle2 size={44} aria-hidden="true" /></span>
-    <h1 className="ui-h1">{alreadyDone && !finishedNow ? t('session.alreadyDone') : t('done.title')}</h1>
+    <h1 className="ui-h1" ref={headingRef} tabIndex={-1}>{alreadyDone && !finishedNow ? t('session.alreadyDone') : t('done.title')}</h1>
+    {finishedNow && <p className="tr-done-time">{t('guided.trained', { time: tryClock(summary.seconds) })}</p>}
     <p>{t('done.text', { done: after.done, total: after.total })}{after.next ? ` · ${t('done.next', { date: after.next })}` : ''}</p>
     <div className="tr-stats"><div><b>{after.done}</b><small>{t('done.sessions')}</small></div><div><b>{after.streak}</b><small>{t('done.streak')}</small></div></div>
     <span className="ui-chip is-self" style={{ marginTop: 10 }}>{t('done.self')}</span>
@@ -64,34 +130,86 @@ export default function SessionRunner({ programId, enrollmentId, userId, today, 
     <Link className="ui-btn ui-btn-ghost" href={`/training/${programId}`} style={{ marginTop: 10, maxWidth: 320 }}>{t('done.backToProgram')}</Link>
   </div>
 
-  return <>
-    <p className="ui-eyebrow" style={{ marginTop: 4 }}>{heading.week}</p>
-    <h1 className="ui-h1" style={{ marginTop: 4 }}>{heading.title}</h1>
-    <div className="tr-heat"><Sun size={18} aria-hidden="true" /><span><b>{t('session.heatTitle')}</b>{t('session.heatText')}</span></div>
-    {!plannedToday && <p className="tr-note">{t('session.notToday')}</p>}
-    <div className="tr-progress" role="progressbar" aria-valuemin={0} aria-valuemax={drills.length} aria-valuenow={ticked.length} aria-label={t('session.title')}><i style={{ width: `${(ticked.length / Math.max(1, drills.length)) * 100}%` }} /></div>
-    <ol className="tr-checks">
-      {drills.map(drill => {
-        const done = ticked.includes(drill.id)
-        const running = timer?.id === drill.id
-        return <li className={`tr-check${done ? ' is-done' : ''}`} key={drill.id}>
-          <Image alt="" height={56} src={drill.image} unoptimized width={74} />
-          <div className="tr-check-text">
-            <b>{drill.name}</b>
-            <small>{drill.dose}<Link href={`/training/drills/${drill.id}`}>{t('session.source')}</Link></small>
-            <button className="tr-timer" onClick={() => setTimer({ id: drill.id, left: drill.seconds })} type="button">
-              {running && timer.left > 0 ? t('session.timerRunning', { time: clock(timer.left) }) : t('session.timer', { time: clock(drill.seconds) })}
-            </button>
-          </div>
-          <button aria-label={t('session.tickLabel', { name: drill.name })} aria-pressed={done} className="tr-tick" onClick={() => toggle(drill.id)} type="button">{done && <Check size={22} strokeWidth={3} />}</button>
-        </li>
-      })}
+  if (stage === 'ready') return <div className="ty gl"><section className="ty-wrap ty-ask" aria-labelledby="gd-ready">
+    <p className="ty-eyebrow">{heading.week}</p>
+    <h1 id="gd-ready" className="ty-h1" ref={headingRef} tabIndex={-1}>{heading.title}</h1>
+    <p className="ty-sub">{t('guided.plan', { count: drills.length, minutes: timedMinutes })}</p>
+    {!plannedToday && <p className="ty-note">{t('session.notToday')}</p>}
+    <div className="ty-heat"><Sun size={18} aria-hidden="true" /><span><b>{t('session.heatTitle')}</b> {t('session.heatText')}</span></div>
+    <button className="gl-btn gl-btn-primary ty-wide" disabled={steps.length === 0} onClick={begin} type="button">{t('guided.start')}</button>
+    <h2 className="gd-list-title">{t('guided.listTitle')}</h2>
+    <ol className="gd-list">
+      {drills.map(drill => <li key={drill.id}>
+        <Image alt="" height={48} src={drill.image} unoptimized width={64} />
+        <span><b>{drill.name}</b><small>{drill.dose} · <Link href={`/training/drills/${drill.id}`}>{t('session.source')}</Link></small></span>
+      </li>)}
     </ol>
-    {error && <p className="tr-error" role="alert">{error}</p>}
-    <div className="tr-dock"><div className="tr-dock-inner">
-      <button className="ui-btn ui-btn-primary" disabled={left > 0 || saving} onClick={finish} type="button">
-        {saving ? t('session.saving') : left > 0 ? t('session.doneLeft', { count: left }) : t('session.done')}
+  </section></div>
+
+  if (stage === 'finish') {
+    const complete = run.finished && summary.drillsDone === drills.length
+    return <div className="ty gl"><section className="ty-wrap ty-center" aria-labelledby="gd-finish">
+      <h1 id="gd-finish" className="ty-h1" ref={headingRef} tabIndex={-1}>{complete ? t('guided.completeTitle') : t('guided.stoppedTitle')}</h1>
+      <p className="ty-mega" aria-label={t('guided.trained', { time: tryClock(summary.seconds) })}>{tryClock(summary.seconds)}</p>
+      <dl className="ty-stats">
+        <div><dt>{t('guided.timeLabel')}</dt><dd>{tryClock(summary.seconds)}</dd></div>
+        <div><dt>{t('guided.drillsDone')}</dt><dd>{summary.drillsDone}/{drills.length}</dd></div>
+      </dl>
+      {summary.drillsDone === 0
+        ? <>
+            <p className="ty-sub">{t('guided.nothingDone')}</p>
+            <button className="gl-btn gl-btn-primary ty-wide" onClick={begin} type="button">{t('guided.again')}</button>
+          </>
+        : <>
+            <fieldset className="gd-effort">
+              <legend>{t('guided.effortQ')}</legend>
+              <div>{EFFORT_LEVELS.map(level => <button aria-pressed={effort === level} className={effort === level ? 'is-on' : undefined} key={level} onClick={() => setEffort(current => current === level ? null : level)} type="button">{t(`guided.effort.${level}`)}</button>)}</div>
+              <small>{t('guided.effortHint')}</small>
+            </fieldset>
+            {error && <p className="tr-error" role="alert">{error}</p>}
+            <button className="gl-btn gl-btn-primary ty-wide" disabled={saving} onClick={save} type="button">{saving ? t('session.saving') : t('guided.save')}</button>
+          </>}
+      {!run.finished && <button className="ty-link" onClick={() => setStage('run')} type="button">{t('guided.resume')}</button>}
+      <Link className="ty-link" href={`/training/${programId}`}>{t('done.backToProgram')}</Link>
+    </section></div>
+  }
+
+  const step = steps[run.step]
+  const drill = step ? drills[step.drill] : null
+  if (!step || !drill) return null
+  const nextDrill = drills[step.drill + 1]
+  const ring = 100 - (100 * run.left) / Math.max(1, step.seconds)
+  return <div className="ty gl"><section className="ty-wrap ty-run" aria-labelledby="gd-drill">
+    <div className="ty-run-top">
+      <span className="ty-chip">{t('try.drillOf', { step: step.drill + 1, total: drills.length })}{step.sets > 1 ? ` · ${step.rest ? t('guided.rest') : t('guided.set', { set: step.set, sets: step.sets })}` : ''}</span>
+      <button aria-label={sound ? t('try.soundOff') : t('try.soundOn')} aria-pressed={!sound} className="ty-round" onClick={() => setSound(on => !on)} type="button">
+        {sound ? <Volume2 size={20} aria-hidden="true" /> : <VolumeX size={20} aria-hidden="true" />}
       </button>
-    </div></div>
-  </>
+    </div>
+    <h1 id="gd-drill" className="ty-h2" ref={headingRef} tabIndex={-1}>{step.rest ? t('guided.restTitle') : drill.name}</h1>
+    <p className="ty-sr" aria-live="polite">{run.step > 0 ? (step.rest ? t('guided.restTitle') : t('guided.nowSet', { name: drill.name, set: step.set, sets: step.sets })) : ''}</p>
+    <p className="ty-dose">{drill.dose}</p>
+    <div className={`ty-timer${step.rest ? ' is-rest' : ''}`}>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="45" className="ty-ring-bg" />
+        <circle cx="50" cy="50" r="45" className="ty-ring" pathLength={100} strokeDasharray="100" strokeDashoffset={ring} />
+      </svg>
+      <p role="timer" aria-label={t('try.secondsLeft', { count: run.left })}><span className="ty-mega">{run.left}</span><small>{t('try.seconds')}</small></p>
+    </div>
+    <ol className="ty-dots" aria-hidden="true">{drills.map((item, index) => <li key={item.id} className={index < step.drill ? 'is-done' : index === step.drill ? 'is-on' : undefined} />)}</ol>
+    <div className="ty-controls">
+      <button className="gl-btn gl-btn-primary ty-play" onClick={togglePlay} type="button">
+        {playing ? <><Pause size={20} aria-hidden="true" />{t('guided.pause')}</> : <><Play size={20} aria-hidden="true" />{run.elapsed > 0 || run.step > 0 ? t('try.resume') : t('try.start')}</>}
+      </button>
+      <button aria-label={t('guided.skip')} className="ty-round is-big" onClick={() => setRun(current => skipDrill(current, steps))} type="button"><SkipForward size={22} aria-hidden="true" /></button>
+    </div>
+    {/* A set counted in reps ("8 times") can end before its time: it counts as done, with the time that ran. */}
+    {!step.rest && <button className="gl-btn gl-btn-secondary ty-wide gd-set-done" onClick={() => setRun(current => finishStep(current, steps))} type="button"><Check size={20} aria-hidden="true" />{t('guided.setDone')}</button>}
+    <p className="ty-next">{nextDrill ? t('try.next', { name: nextDrill.name }) : t('try.last')}</p>
+    <figure className="ty-demo">
+      <span className="ty-demo-img"><Image alt="" fill sizes="(max-width: 560px) 100vw, 520px" src={drill.image} unoptimized /></span>
+      <figcaption>{drill.how}</figcaption>
+    </figure>
+    <button className="ty-link" onClick={stop} type="button">{t('guided.finishNow')}</button>
+  </section></div>
 }

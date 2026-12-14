@@ -1976,16 +1976,10 @@
       "failed": "Could not save your schedule. Try again."
     },
     "session": {
-      "title": "Today's session",
       "weekOf": "Week {week} · session {done} of {total}",
       "heatTitle": "It's hot. Look after yourself",
       "heatText": "Drink water before and during training, and train in the morning or evening. If you feel dizzy, sick or get a headache, stop at once.",
-      "timer": "Timer {time}",
-      "timerRunning": "{time} left",
-      "tickLabel": "Done: {name}",
       "source": "Source",
-      "done": "Done",
-      "doneLeft": "Done ({count} left)",
       "saving": "Saving…",
       "failed": "Could not save. Press again.",
       "notToday": "Today isn't on your schedule. You can still train; it counts for this week.",
@@ -2162,10 +2156,6 @@
       "step": "Question {step} of 2",
       "bandQ": "How old are you?",
       "bandHint": "Used to pick a programme for your age. We do not ask for your birth date.",
-      "bandAges": {
-        "u10_u13": "10–13 years",
-        "u14_u17": "14–17 years"
-      },
       "goalQ": "What do you want to get better at first?",
       "back": "Back",
       "nothingSaved": "Try it without an account. Your answers and this session are not saved.",
@@ -2195,7 +2185,49 @@
       "oneSetDose": "Try: 1 set · full programme {dose}",
       "nowDrill": "Next drill: {name}",
       "readyTitle": "Your plan is ready",
-      "readyGo": "Start training"
+      "readyGo": "Start training",
+      "ageChoice": {
+        "under10": "Under 10",
+        "from10": "10–13",
+        "from14": "14–17",
+        "adult": "18 or over"
+      },
+      "ageNote": {
+        "under10": "Uses the 10–13 programme; an adult should be there while you train",
+        "from10": "Basics: ball control and movement",
+        "from14": "Youth: game skills and strength",
+        "adult": "Uses the 14–17 programme for now; there is no adult programme yet"
+      }
+    },
+    "guided": {
+      "plan": "{count, plural, one {# drill} other {# drills}} · {minutes} min timed",
+      "start": "Start training",
+      "listTitle": "Drills this session",
+      "set": "Set {set}/{sets}",
+      "rest": "Rest",
+      "restTitle": "Rest",
+      "nowSet": "Now: {name}, set {set}/{sets}",
+      "skip": "Skip this drill",
+      "finishNow": "Finish now",
+      "resume": "Keep training",
+      "trained": "You trained {time}",
+      "drillsDone": "Drills finished",
+      "timeLabel": "Time trained",
+      "effortQ": "How hard was it?",
+      "effort": {
+        "1": "Easy",
+        "2": "Just right",
+        "3": "Hard",
+        "4": "Very hard"
+      },
+      "effortHint": "You can skip this",
+      "save": "Save training",
+      "nothingDone": "No drill was finished, so this one is not saved",
+      "again": "Start again",
+      "completeTitle": "Every drill done!",
+      "stoppedTitle": "Session finished",
+      "pause": "Pause",
+      "setDone": "Done"
     }
   },
   "guardianSteps": {

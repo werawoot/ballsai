@@ -6,11 +6,12 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { Pause, Play, SkipForward, Sun, Volume2, VolumeX } from 'lucide-react'
 import type { Band } from '@/lib/training/content'
+import { useBeep } from '../use-beep'
 import { skipRun, startRun, tickRun, tryClock, type Run } from '@/lib/training/try'
 
 type TryDrill = { id: string; image: string; name: string; dose: string; how: string; seconds: number }
 export type TryProgram = { id: string; title: string; minutes: number; drills: TryDrill[] }
-export type TryBand = { key: Band; label: string; ages: string }
+export type TryBand = { key: string; band: Band; ages: string; note: string }
 type Stage = 'band' | 'goal' | 'ready' | 'run' | 'done'
 
 // The guest's first session. Every answer stays in this component's memory: nothing is sent,
@@ -29,8 +30,7 @@ export default function TryFlow({ bands, goals, choice, programs }: {
   const [goal, setGoal] = useState<string | null>(null)
   const [run, setRun] = useState<Run | null>(null)
   const [playing, setPlaying] = useState(false)
-  const [sound, setSound] = useState(true)
-  const audio = useRef<AudioContext | null>(null)
+  const { sound, setSound, beep, wake } = useBeep()
   const heading = useRef<HTMLHeadingElement>(null)
 
   const program = band ? programs[choice[`${band}:${goal ?? ''}`]] : null
@@ -42,21 +42,6 @@ export default function TryFlow({ bands, goals, choice, programs }: {
     if (shown.current) heading.current?.focus()
     shown.current = true
   }, [stage])
-  useEffect(() => () => { void audio.current?.close() }, [])
-
-  const beep = (frequency: number, ms: number) => {
-    if (!sound) return
-    try {
-      if (!audio.current || audio.current.state !== 'running') return
-      const osc = audio.current.createOscillator()
-      const gain = audio.current.createGain()
-      osc.frequency.value = frequency
-      gain.gain.value = 0.08
-      osc.connect(gain).connect(audio.current.destination)
-      osc.start()
-      osc.stop(audio.current.currentTime + ms / 1000)
-    } catch { /* no audio on this device: the timer still runs */ }
-  }
 
   const ticking = Boolean(run && !run.finished)
   useEffect(() => {
@@ -79,12 +64,7 @@ export default function TryFlow({ bands, goals, choice, programs }: {
 
   // Browsers start sound only from a tap, so the context is made (or woken) by Play itself.
   const togglePlay = () => {
-    if (!playing) {
-      try {
-        audio.current ??= new AudioContext()
-        void audio.current.resume()
-      } catch { /* no audio on this device: the timer still runs */ }
-    }
+    if (!playing) wake()
     setPlaying(on => !on)
   }
 
@@ -96,9 +76,8 @@ export default function TryFlow({ bands, goals, choice, programs }: {
     <h1 id="ty-q" className="ty-h1" ref={heading} tabIndex={-1}>{t('try.bandQ')}</h1>
     <p className="ty-sub">{t('try.bandHint')}</p>
     <div className="ty-choices">
-      {bands.map(item => <button className="ty-choice" key={item.key} onClick={() => { setBand(item.key); setStage('goal') }} type="button">
-        <span><b>{item.ages}</b><small>{item.label}</small></span>
-        <span className="ty-choice-num" aria-hidden="true">{item.label}</span>
+      {bands.map(item => <button className="ty-choice" key={item.key} onClick={() => { setBand(item.band); setStage('goal') }} type="button">
+        <span><b>{item.ages}</b><small>{item.note}</small></span>
       </button>)}
     </div>
     <p className="ty-note">{t('try.nothingSaved')}</p>

@@ -21,6 +21,16 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const BANDS: Band[] = ['u10_u13', 'u14_u17']
 
+// Four plain answers (owner, 9 Dec 2026: every age, said simply). Content exists for two bands
+// only, so under 10 trains on the younger band and 18+ on the older, the same as bandForAge in
+// lib/training/content.ts; each answer says which programme it gets and why.
+const AGE_CHOICES: { key: 'under10' | 'from10' | 'from14' | 'adult'; band: Band }[] = [
+  { key: 'under10', band: 'u10_u13' },
+  { key: 'from10', band: 'u10_u13' },
+  { key: 'from14', band: 'u14_u17' },
+  { key: 'adult', band: 'u14_u17' },
+]
+
 export default async function TryPage() {
   const [t, locale] = await Promise.all([getTranslations('training'), getLocale()])
   const programs: Record<string, TryProgram> = {}
@@ -40,7 +50,7 @@ export default async function TryPage() {
     <main className="bds-page ty gl gl-scene" style={glassSceneStyle(PAGE_PHOTOS.training)}>
       <PageHeader back={{ href: '/training', label: t('title') }} />
       <TryFlow
-        bands={BANDS.map(band => ({ key: band, label: t(`bands.${band}`), ages: t(`try.bandAges.${band}`) }))}
+        bands={AGE_CHOICES.map(choice => ({ key: choice.key, band: choice.band, ages: t(`try.ageChoice.${choice.key}`), note: t(`try.ageNote.${choice.key}`) }))}
         choice={choice}
         goals={TRAINING_GOALS.map(goal => ({ key: goal, label: t(`goals.options.${goal}.label`), hint: t(`goals.options.${goal}.hint`) }))}
         programs={programs}

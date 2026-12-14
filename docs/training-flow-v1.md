@@ -10,7 +10,7 @@ Athlete (U10–U17) opens "Training" from the card on /profile or the signed-in 
 → sees the programmes for their age band (A, B for U10–U13; C, D for U14–U17)
 → opens one: weeks, sessions/week, minutes, drills, and "Source / evidence"
 → starts it and picks weekdays (the scheduler keeps the rest days)
-→ on a training day: heat level → drill checklist → "Done"
+→ on a training day: the plan → the guided session (a timer per set, the next by itself, skip, pause) → how hard it felt → "Save"
 → check-in recorded; XP and badges are self-reported and never touch Power Rating
 ```
 
@@ -19,7 +19,7 @@ Every programme shows **"Draft — awaiting coach review"** until a licensed coa
 ## Built in V1 (SQL63 + app)
 
 - `/training` (band from the athlete's age), `/training/<programme>`, `/start` (weekdays),
-  `/session` (heat advice → checklist with timers → "Done"),
+  `/session` (plan and heat advice → guided timer → effort → save; since 12 Dec 2026, sql/123),
   `/training/drills/<drill>` (picture, how-to, full provenance), and the card on `/profile`.
 - Pictures: our own faceless 3D mannequin renders (`scripts/training-art/`, committed as
   WebP in `public/training/drills/`). Real photos or video can replace a picture later; they
