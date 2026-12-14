@@ -48,3 +48,19 @@ describe('data fixes already applied by hand on Production', () => {
     }
   })
 })
+
+describe('three-digit migrations', () => {
+  it.each(['123-session-record', '124-private-measurements'])('pairs %s with its checks and preserves target restrictions', name => {
+    const file = `sql/${name}-v1.sql`
+    const precheck = `sql/${name}-precheck.sql`
+    const postcheck = `sql/${name}-postcheck.sql`
+    const base = { file, target: 'staging', dbUrl: STAGING_URL, confirm: '', exists: (path: string) => [file, precheck, postcheck].includes(path) }
+    expect(planSqlApply(base)).toEqual({ ok: true, migration: file, precheck, postcheck })
+    expect(planSqlApply({ ...base, dbUrl: PRODUCTION_URL })).toMatchObject({ ok: false, reason: 'wrong_project' })
+    expect(planSqlApply({ ...base, target: 'production', dbUrl: PRODUCTION_URL })).toMatchObject({ ok: false, reason: 'confirm_mismatch' })
+  })
+
+  it.each(['sql/123-session-record-down.sql', 'sql/123-session-record-precheck.sql', 'sql/066-production-sample-data-cleanup-v1.sql'])('refuses %s', file => {
+    expect(planSqlApply({ file, target: 'staging', dbUrl: STAGING_URL, confirm: '', exists: () => true })).toMatchObject({ ok: false, reason: 'not_a_migration' })
+  })
+})

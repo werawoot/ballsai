@@ -14,7 +14,7 @@ const NEVER = new Set([
 ])
 
 // Only numbered migrations, by their plain path: no checks, bundles or unnumbered files.
-const MIGRATION = /^sql\/(\d{2}-[a-z0-9-]+)-v\d+\.sql$/
+const MIGRATION = /^sql\/((?:\d{2}|[1-9]\d{2})-[a-z0-9-]+)-v\d+\.sql$/
 
 export function planSqlApply({ file, target, dbUrl, confirm, exists }) {
   if (!Object.hasOwn(PROJECT_REFS, target)) return { ok: false, reason: 'unknown_target' }
