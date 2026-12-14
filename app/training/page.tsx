@@ -86,9 +86,10 @@ export default async function TrainingPage(props: { searchParams: Promise<{ band
             {tab !== 'mine' && tab !== 'run' && <p className="tg-lead">{t('heroLead')}</p>}
             {tab !== 'run' && <nav className="tg-bands" aria-label={t('bandLabel')}>
               {BANDS.map(item => <Link aria-current={item === band ? 'page' : undefined} className={item === band ? 'is-on' : undefined} href={href({ band: item, skill: null })} key={item}>
-                {item === ownBand ? t('yourBand', { band: t(`bands.${item}`) }) : t(`bands.${item}`)}
+                {item === ownBand && (age ?? 0) < 18 ? t('yourBand', { band: t(`bands.${item}`) }) : t(`bands.${item}`)}
               </Link>)}
             </nav>}
+            {(age ?? 0) >= 18 && tab !== 'run' && <p className="tg-lead">{t('try.adultGuide')}</p>}
           </div>
           {/* My schedule opens straight on the week (second reference); the pitch for the programmes stays on the other tabs. */}
           {tab !== 'mine' && tab !== 'run' && <ul className="tg-features" aria-label={t('featuresLabel')}>

@@ -1,6 +1,8 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSessionClock } from '@/app/training/use-session-clock'
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import ShareSession from '@/app/training/ShareSession'
 import Image from 'next/image'
@@ -37,6 +39,7 @@ export default function SessionRunner({ programId, enrollmentId, userId, today, 
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   // Set once the save lands here; the refreshed page then also reports today as done.
+  const [unverified, setUnverified] = useState(false)
   const [finishedNow, setFinishedNow] = useState(false)
   const { sound, setSound, beep, wake } = useBeep()
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -53,21 +56,15 @@ export default function SessionRunner({ programId, enrollmentId, userId, today, 
   // The timer follows the wall clock, not the count of interval ticks: a phone that throttles a
   // background tab, or wakes from a locked screen, catches up to the seconds that really passed.
   const ticking = stage === 'run' && !run.finished
-  useEffect(() => {
-    if (!playing || !ticking) return
-    let last = Date.now()
-    const id = setInterval(() => {
-      const seconds = Math.floor((Date.now() - last) / 1000)
-      if (seconds < 1) return
-      last += seconds * 1000
-      setRun(current => {
-        let next = current
-        for (let i = 0; i < seconds && !next.finished; i++) next = tickGuided(next, steps)
-        return next
-      })
-    }, 250)
-    return () => clearInterval(id)
-  }, [playing, ticking, steps])
+  const advance = useCallback((seconds: number) => {
+    setRun(current => {
+      if (!current) return current
+      let next = current
+      for (let i = 0; i < seconds && !next.finished; i++) next = tickGuided(next, steps)
+      return next
+    })
+  }, [steps])
+  const clock = useSessionClock(playing && ticking, advance)
 
   // Keep the screen on while the timer runs, where the browser allows it (Screen Wake Lock API).
   useEffect(() => {
@@ -92,10 +89,11 @@ export default function SessionRunner({ programId, enrollmentId, userId, today, 
 
   const togglePlay = () => {
     if (!playing) wake()
+    else clock.flush()
     setPlaying(on => !on)
   }
-  const begin = () => { setRun(startGuided(steps)); setPlaying(false); setStage('run') }
-  const stop = () => { setPlaying(false); setStage('finish') }
+  const begin = () => { clock.reset(); setRun(startGuided(steps)); setPlaying(false); setStage('run') }
+  const stop = () => { clock.flush(); setPlaying(false); setStage('finish') }
 
   const save = async () => {
     if (saving || summary.drillsDone === 0) return
@@ -104,6 +102,7 @@ export default function SessionRunner({ programId, enrollmentId, userId, today, 
     const base = { enrollment_id: enrollmentId, athlete_id: userId, session_date: today, drills_done: summary.drillsDone }
     const table = () => createClient().from('training_checkins')
     const first = await table().insert({ ...base, seconds_trained: summary.seconds, effort })
+      .select('seconds_trained, effort').single()
     let insertError = first.error
     // Before SQL123 the two columns do not exist (PostgREST PGRST204, Postgres 42703): save what we can.
     if (insertError && (insertError.code === 'PGRST204' || insertError.code === '42703')) {
@@ -113,14 +112,17 @@ export default function SessionRunner({ programId, enrollmentId, userId, today, 
     // 23505: already checked in today (another tab, a retry). The session is done either way, but
     // this tab's minutes were not the ones saved, so the done screen does not claim them.
     if (insertError && insertError.code !== '23505') { setError(t('session.failed')); setSaving(false); return }
-    setFinishedNow(!insertError)
+    const verified = !insertError && first.data?.seconds_trained === summary.seconds && first.data?.effort === effort
+    setUnverified(!insertError && !verified)
+    setFinishedNow(verified)
     setStage('done')
     router.refresh()
   }
 
   if (stage === 'done') return <div className="tr-center" role="status">
     <span className="tr-big"><CheckCircle2 size={44} aria-hidden="true" /></span>
-    <h1 className="ui-h1" ref={headingRef} tabIndex={-1}>{alreadyDone && !finishedNow ? t('session.alreadyDone') : t('done.title')}</h1>
+    <h1 className="ui-h1" ref={headingRef} tabIndex={-1}>{alreadyDone && !finishedNow && !unverified ? t('session.alreadyDone') : t('done.title')}</h1>
+    {unverified && <p role="alert" className="tr-error">{t('guided.unverified')}</p>}
     {finishedNow && <p className="tr-done-time">{t('guided.trained', { time: tryClock(summary.seconds) })}</p>}
     <p>{t('done.text', { done: after.done, total: after.total })}{after.next ? ` · ${t('done.next', { date: after.next })}` : ''}</p>
     {finishedNow && <ShareSession seconds={summary.seconds} done={summary.drillsDone} total={drills.length} />}
@@ -207,10 +209,10 @@ export default function SessionRunner({ programId, enrollmentId, userId, today, 
       <button className="gl-btn gl-btn-primary ty-play" onClick={togglePlay} type="button">
         {playing ? <><Pause size={20} aria-hidden="true" />{t('guided.pause')}</> : <><Play size={20} aria-hidden="true" />{run.elapsed > 0 || run.step > 0 ? t('try.resume') : t('try.start')}</>}
       </button>
-      <button aria-label={t('guided.skip')} className="ty-round is-big" onClick={() => setRun(current => skipDrill(current, steps))} type="button"><SkipForward size={22} aria-hidden="true" /></button>
+      <button aria-label={t('guided.skip')} className="ty-round is-big" onClick={() => { clock.flush(); setRun(current => current.step === run.step ? skipDrill(current, steps) : current) }} type="button"><SkipForward size={22} aria-hidden="true" /></button>
     </div>
     {/* A set counted in reps ("8 times") can end before its time: it counts as done, with the time that ran. */}
-    {!step.rest && <button className="gl-btn gl-btn-secondary ty-wide gd-set-done" onClick={() => setRun(current => finishStep(current, steps))} type="button"><Check size={20} aria-hidden="true" />{t('guided.setDone')}</button>}
+    {!step.rest && <button className="gl-btn gl-btn-secondary ty-wide gd-set-done" onClick={() => { clock.flush(); setRun(current => current.step === run.step ? finishStep(current, steps) : current) }} type="button"><Check size={20} aria-hidden="true" />{t('guided.setDone')}</button>}
     <p className="ty-next">{nextDrill ? t('try.next', { name: nextDrill.name }) : t('try.last')}</p>
     <button className="ty-link" onClick={stop} type="button">{t('guided.finishNow')}</button>
   </section></div>

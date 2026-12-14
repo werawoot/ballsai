@@ -336,3 +336,15 @@ Open:
 - **Not-found pages are real 404s now.** Under the root skeleton `notFound()` streamed a 200 with
   a noindex meta; without it, a guardian on another child's id and an unknown self-test get 404.
   The e2e check now requires 404.
+
+### Adult guest trial on mobile
+
+With the same local production build, E2E_BASE_URL and Playwright setup as above, run
+`node scripts/e2e/trial-flow.mjs` separately. It checks the 18+ warm-up and ball skills
+switch, the finish button at four viewport sizes, a delayed timer callback, pausing,
+skipping and sharing actual PNG bytes in both aspect ratios. A stub receives the files
+instead of launching a native share sheet. Check the native sheet on a real phone before filming.
+
+The athlete flow also simulates a missing SQL123 column on an isolated tab. The legacy
+check-in must display a warning. The normal save must return the exact seconds displayed
+on the finish screen and the selected effort before the app confirms the time.
