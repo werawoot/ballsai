@@ -67,6 +67,7 @@ export default function SiteNav() {
   const visible = showsSiteNav(pathname)
   const [pending, setPending] = useState<NavPending>(null)
   const [unread, setUnread] = useState<number | null>(null)
+  const [guest, setGuest] = useState(true)
   const [kind, setKind] = useState<NavKind | null>(null)
   // Training or compete (sql/122); null until read, or before sql/122, which keeps today's bar.
   const [mode, setMode] = useState<AppMode | null>(null)
@@ -162,6 +163,7 @@ export default function SiteNav() {
         : [null, null, null] as const
       if (cancelled) return
       setUnread(count)
+      setGuest(!userId)
       setKind(role)
       setMode(appMode)
       try {
@@ -191,7 +193,8 @@ export default function SiteNav() {
 
   if (!visible) return null
 
-  const items = navItemsFor(kind, mode)
+  const tabs = navItemsFor(kind, mode)
+  const items = guest ? tabs.filter(item => item.id !== 'notifications' && item.id !== 'profile') : tabs
   const active = activeNavItem(pathname, items)
   const badge = unreadBadge(unread)
   const loading = phase === 'loading'

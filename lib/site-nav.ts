@@ -193,6 +193,7 @@ export function isWithin(pathname: string, prefix: string): boolean {
 }
 
 export function showsSiteNav(pathname: string): boolean {
+  if (isWithin(pathname, '/training/try') || /^\/training\/[^/]+\/session\/?$/.test(pathname)) return false
   return !HIDDEN_ON.some(prefix => isWithin(pathname, prefix))
 }
 

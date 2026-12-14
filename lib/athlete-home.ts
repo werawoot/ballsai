@@ -15,13 +15,15 @@ export type WeeklyGoal = { done: number; planned: number; percent: number; minut
 /**
  * Sessions done this week against sessions planned this week. A session made up on another day
  * of the same week counts (the rule of lib/training/schedule.ts); extra days never go past the plan.
- * Minutes are the programme's planned minutes for each session done: self-reported, not timed.
+ * Use the timer where recorded, otherwise the programme estimate.
  */
 export function weeklyGoal(progress: Progress, minutesPerSession = 0): WeeklyGoal | null {
   const planned = progress.thisWeek.filter(day => day.planned).length
   if (planned === 0) return null
   const done = Math.min(planned, progress.thisWeek.filter(day => day.done).length)
-  return { done, planned, percent: Math.round((done / planned) * 100), minutes: done * minutesPerSession }
+  const seconds = progress.thisWeek.filter(day => day.done).slice(0, done)
+    .reduce((sum, day) => sum + (progress.seconds?.[day.date] ?? minutesPerSession * 60), 0)
+  return { done, planned, percent: Math.round((done / planned) * 100), minutes: seconds / 60 }
 }
 
 /** The Power Rating change of the last verified match; a void sets it back to 0 (sql/65). */
@@ -81,7 +83,7 @@ export function weekTotals(view: TrainingTodayView): WeekTotals | null {
   if (planned === 0) return null
   const done = goals.reduce((sum, item) => sum + (item.goal?.done ?? 0), 0)
   const minutes = goals.reduce((sum, item) => sum + (item.goal?.minutes ?? 0), 0)
-  return { done, planned, percent: Math.round((done / planned) * 100), minutes }
+  return { done, planned, percent: Math.round((done / planned) * 100), minutes: Math.round(minutes) }
 }
 
 // --- The home of the third reference (owner, 3 Nov 2026) ----------------------------------
@@ -114,7 +116,10 @@ export function effortSummary(view: TrainingTodayView): EffortSummary {
 
 /** Minutes of every session done on the active programmes, at each programme's planned length. */
 export function totalMinutes(view: TrainingTodayView): number {
-  return view.programs.reduce((sum, item) => sum + item.progress.done * item.program.minutes, 0)
+  return Math.round(view.programs.reduce((sum, { progress, program }) => {
+    const timed = Object.values(progress.seconds ?? {})
+    return sum + (progress.done - timed.length) * program.minutes * 60 + timed.reduce((a, b) => a + b, 0)
+  }, 0) / 60)
 }
 
 export type NextSession = { date: string; programId: string; program: Program }

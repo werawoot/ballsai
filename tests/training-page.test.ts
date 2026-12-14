@@ -37,7 +37,6 @@ function fakeClient() {
 }
 vi.mock('@/lib/supabase-server', () => ({ createServerSupabaseClient: async () => fakeClient() }))
 vi.mock('@/lib/supabase', () => ({ createClient: () => fakeClient() }))
-vi.mock('next/font/google', () => ({ Kaushan_Script: () => ({ className: 'font-script' }) }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: () => {}, push: () => {} }), usePathname: () => '/training', useSearchParams: () => new URLSearchParams() }))
 const messagesFor = (locale: Locale) => locale === 'th' ? th : withFallback(en, th)
 vi.mock('next-intl/server', () => ({
@@ -141,7 +140,7 @@ describe('/training goal step (ADR-015)', () => {
     const html = await render({ tab: 'programs' })
     const page = text(html)
     expect(page).toContain('เป้าหมายของคุณคืออะไร')
-    for (const label of ['คุมบอลดีขึ้น', 'แข็งแรงขึ้น ลดการบาดเจ็บ', 'เร็วและคล่องตัวขึ้น', 'ซ้อมให้สม่ำเสมอ']) expect(page).toContain(label)
+    for (const label of ['คุมบอลดีขึ้น', 'ฟิตขึ้นและแข็งแรงขึ้น', 'เร็วและคล่องตัวขึ้น', 'ซ้อมให้สม่ำเสมอ']) expect(page).toContain(label)
     expect(html.indexOf('tg-goal-pick')).toBeLessThan(html.indexOf('tg-programs'))
   })
 
@@ -149,7 +148,7 @@ describe('/training goal step (ADR-015)', () => {
     db.user = { id: 'me' }; db.enrollments = []; db.checkins = []; db.goal = 'strength'
     const html = await render({ tab: 'programs', band: 'u14_u17' })
     const page = text(html)
-    expect(page).toContain('เป้าหมาย: แข็งแรงขึ้น ลดการบาดเจ็บ')
+    expect(page).toContain('เป้าหมาย: ฟิตขึ้นและแข็งแรงขึ้น')
     expect(html).not.toContain('tg-goal-pick')
     const programs = html.slice(html.indexOf('tg-programs'))
     expect(programs.indexOf('/training/u14-prevention-01')).toBeLessThan(programs.indexOf('/training/u14-game-skills-01'))

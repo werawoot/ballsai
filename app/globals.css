@@ -12,9 +12,10 @@
   --dark: #111111;
   --gray: #888888;
   --gray2: #555555;
-  --font-sarabun: var(--font-sarabun);
-  --font-oswald: var(--font-oswald);
-  --font-barlow: var(--font-barlow);
+  --font-sarabun: 'Sarabun';
+  --font-oswald: 'Oswald';
+  --font-plex: 'IBM Plex Sans Thai';
+  --font-barlow: 'Barlow Condensed';
 }
 
 /* BallDoenSai.com — Thai Youth Football Showcase */

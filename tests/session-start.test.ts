@@ -16,7 +16,7 @@ import SessionRunner from '@/app/training/[programId]/session/SessionRunner'
 const render = (messages: typeof th, locale: string) => renderToStaticMarkup(createElement(NextIntlClientProvider as ComponentType<never>,
   { locale, messages, timeZone: 'Asia/Bangkok' } as never,
   createElement(SessionRunner as ComponentType<never>, {
-    programId: 'u10-foundation-01', enrollmentId: 'e1', userId: 'me', today: '2026-10-06', plannedToday: true, alreadyDone: false,
+    age: 'from10', programId: 'u10-foundation-01', enrollmentId: 'e1', userId: 'me', today: '2026-10-06', plannedToday: true, alreadyDone: false,
     drills: [{ id: 'a1-react-jog', name: 'Jog', dose: '2 min', doseEn: '2 min', how: 'Jog', seconds: 120, image: '/training/drills/a1-react-jog.webp' }, { id: 'a2-skip', name: 'Skip', dose: '2 × 30 s', doseEn: '2 × 30 s', how: 'Skip', seconds: 30, image: '/training/drills/a2-skip.webp' }],
     heading: { code: 'X', title: 'Warm-up', week: 'Week 1' }, after: { done: 0, total: 16, streak: 0, next: null },
   } as never)))
@@ -27,8 +27,8 @@ describe('a session starts without a pain question', () => {
     expect(html).not.toContain('tr-gate')
     expect(html).not.toContain('เจ็บไหม')
     expect(html.match(/<button[^>]*gl-btn-primary[^>]*>เริ่มฝึก<\/button>/g)).toHaveLength(1)
-    // 2 min + 2 × 30 s: three timed steps, 3 minutes.
-    expect(html).toContain('2 ท่า · จับเวลารวม 3 นาที')
+    // Beginner, age 10–13: 61 seconds plus two sets of 15 seconds.
+    expect(html).toContain('2 ท่า · จับเวลารวม 1:31')
     expect(html).toContain('Jog')
     expect(html).toContain('href="/training/drills/a2-skip"')
   })

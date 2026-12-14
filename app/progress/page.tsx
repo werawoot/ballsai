@@ -1,3 +1,5 @@
+import { TrainingCalendar } from './TrainingCalendar'
+import MeasurementJournal from './MeasurementJournal'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
@@ -33,7 +35,7 @@ export default async function ProgressPage() {
   if (!user) redirect('/login?next=/progress')
 
   const showTests = selfTestsEnabled()
-  const [t, tr, ts, tw, locale, history, myGoal, tests] = await Promise.all([getTranslations('progressPage'), getTranslations('training'), getTranslations('selfTests'), getTranslations('wrappedPage'), getLocale(), fetchTrainingHistory(supabase, user.id), fetchMyGoal(supabase, user.id),
+  const [calendarLabels, t, tr, ts, tw, locale, history, myGoal, tests] = await Promise.all([getTranslations('challenge'), getTranslations('progressPage'), getTranslations('training'), getTranslations('selfTests'), getTranslations('wrappedPage'), getLocale(), fetchTrainingHistory(supabase, user.id), fetchMyGoal(supabase, user.id),
     showTests ? fetchSelfTestResults(supabase, user.id) : Promise.resolve({ ready: false, rows: [] })])
   const today = thaiDate(new Date())
   const view = progressView({ enrollments: history.enrollments, checkins: history.checkins, today })
@@ -64,6 +66,8 @@ export default async function ProgressPage() {
             : <><p className="pf-card-desc">{t('goal.none')}</p><Link href="/training?tab=programs" className="pf-btn pf-btn-ghost">{t('goal.set')}</Link></>}
         </section>}
 
+        {history.complete && history.available && <TrainingCalendar today={today} history={history} streak={streak} t={calendarLabels} />}
+        <MeasurementJournal userId={user.id} today={today} />
         {/* The self-tests (owner, 10 Nov 2026), hidden until the coach sign-off. Their page says
             what to do when SQL96 is not applied yet or the person has no athlete profile. */}
         {showTests && <section className="pf-card" aria-labelledby="pg-tests">

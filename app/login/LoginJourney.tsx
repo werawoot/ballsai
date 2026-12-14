@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { Kaushan_Script } from "next/font/google";
+import "@fontsource/kaushan-script/latin-400.css";
 import { BadgeCheck, CirclePlus, ChartColumn, CircleDot, Feather, Flag, Footprints, Gift, Goal, HandFist, IdCard, MapPin, Medal, Target, TrendingUp, Trophy, UserRound, Users, Volleyball, Waves, type LucideIcon } from "lucide-react";
 import { LOGIN_ART, SPORT_TILES } from "@/lib/stock-photos";
 import { OPEN_SPORTS, type LoginStat } from "@/lib/home-stats";
@@ -22,8 +22,6 @@ const SPORTS: [Sport, LucideIcon][] = [
 ];
 const isOpen = (sport: Sport) => (OPEN_SPORTS as readonly string[]).includes(sport);
 const tilePhoto = (sport: Sport) => (sport in SPORT_TILES ? SPORT_TILES[sport as PhotoSport].src : null);
-// The handwritten "More Than a Game" of the design; loaded on /login only.
-const script = Kaushan_Script({ weight: "400", subsets: ["latin"], display: "swap" });
 const STAT_ICONS: Record<LoginStat["key"], LucideIcon> = { athletes: Users, tournaments: Trophy, results: ChartColumn, sports: Medal, roles: UserRound, fee: Gift, provinces: MapPin };
 
 export function LoginJourney({ stats }: { stats: LoginStat[] }) {
@@ -34,7 +32,7 @@ export function LoginJourney({ stats }: { stats: LoginStat[] }) {
     <div className="lg-story">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="lg-art" src={LOGIN_ART.src} alt="" width={1400} height={1120} decoding="async" />
-      <p className={`lg-tagline ${script.className}`} lang="en">More Than a Game</p>
+      <p className="lg-tagline" lang="en">More Than a Game</p>
       <ol className="lg-journey" aria-label={t("label")}>
         {STEPS.map(([key, Icon], index) => (
           <li key={key} style={{ "--i": index } as React.CSSProperties}>

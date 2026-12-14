@@ -59,8 +59,8 @@ export function todaySummary(view: TrainingTodayView | null, streak: number): To
   const plannedMinutes = goals.reduce((sum, item) => sum + (item.goal?.planned ?? 0) * item.minutes, 0)
   const minutes = goals.reduce((sum, item) => sum + (item.goal?.minutes ?? 0), 0)
   const week = planned === 0 ? null : {
-    done: goals.reduce((sum, item) => sum + (item.goal?.done ?? 0), 0), planned, minutes, plannedMinutes,
-    percent: plannedMinutes === 0 ? 0 : Math.round((minutes / plannedMinutes) * 100),
+    done: goals.reduce((sum, item) => sum + (item.goal?.done ?? 0), 0), planned, minutes: Math.round(minutes), plannedMinutes,
+    percent: plannedMinutes === 0 ? 0 : Math.min(100, Math.round((minutes / plannedMinutes) * 100)),
   }
   return {
     state, sessions, streak, week, days,

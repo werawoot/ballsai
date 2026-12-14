@@ -1,3 +1,5 @@
+import { ageGroup } from '@/lib/training/plan'
+import { fetchAthleteAge } from '@/lib/athlete-private'
 import { notFound, redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import PageHeader from '@/components/PageHeader'
@@ -23,7 +25,7 @@ export default async function SessionPage(props: { params: Promise<{ programId: 
   const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect(`/login?next=${encodeURIComponent(`/training/${program.id}/session`)}`)
-  const [t, locale, mine] = await Promise.all([getTranslations('training'), getLocale(), fetchMyTraining(supabase, user.id)])
+  const [t, locale, mine, age] = await Promise.all([getTranslations('training'), getLocale(), fetchMyTraining(supabase, user.id), fetchAthleteAge(supabase, user.id)])
   const enrollment = mine.enrollments.find(item => item.program_id === program.id)
   if (!enrollment) redirect(`/training/${program.id}`)
   const today = bangkokToday()
@@ -37,6 +39,7 @@ export default async function SessionPage(props: { params: Promise<{ programId: 
       <PageHeader back={{ href: `/training/${program.id}`, label: say(program.title, locale) }} />
       <div className="tr-wrap tr-session">
         <SessionRunner
+          age={ageGroup(age)}
           after={{ done: after.done, total: after.total, streak: after.streakWeeks, next: after.next ? tournamentDateRange(locale, after.next) : null }}
           alreadyDone={progress.doneToday}
           drills={sessionDrills(program).map(drill => ({ id: drill.id, image: drillImage(drill.id), name: say(drill.name, locale), dose: say(drill.dose, locale), doseEn: drill.dose.en, how: say(drill.how, locale), seconds: drill.seconds }))}

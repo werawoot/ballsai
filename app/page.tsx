@@ -92,7 +92,6 @@ export default async function Home() {
                     <span className="hn-cta-note">{t('startNote')}</span>
                   </>}
             </div>
-            {!user && <Link href="/login" className="hn-signin">{t('haveAccount')}</Link>}
           </div>
 
           {/* A sample of the training screen, drawn here, labelled a sample: no real athlete. */}

@@ -142,7 +142,7 @@ body:has(.lg) { background: var(--gl-pitch); }
    Without motion every step is simply lit and nothing moves. */
 .lg-story { margin: 14px auto 0; max-width: 460px; }
 .lg-art, .lg-stats, .lg-sports { display: none; }
-.lg-tagline { color: #fff; font-size: 26px; margin: 4px 0 0; text-align: center; text-shadow: 0 4px 18px rgba(0,0,0,.5); transform: rotate(-4deg); }
+.lg-tagline { font-family: 'Kaushan Script', cursive; color: #fff; font-size: 26px; margin: 4px 0 0; text-align: center; text-shadow: 0 4px 18px rgba(0,0,0,.5); transform: rotate(-4deg); }
 .lg-tagline::after { background: linear-gradient(90deg, var(--gl-green), rgba(22,224,110,0)); border-radius: 2px; content: ''; display: block; height: 3px; margin: 2px auto 0; width: 150px; }
 .lg-journey { display: grid; gap: 4px; grid-template-columns: repeat(5, minmax(0, 1fr)); list-style: none; margin: 14px 0 0; padding: 0; }
 .lg-journey li { align-items: center; display: flex; flex-direction: column; gap: 6px; position: relative; text-align: center; }

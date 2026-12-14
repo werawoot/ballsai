@@ -60,8 +60,8 @@ export function wrappedSummary({ period, today, enrollments, checkins, runs }: {
     trained.add(row.session_date)
     const programId = byId.get(row.enrollment_id)?.program_id
     const program = programId ? getProgram(programId) : null
-    if (!program) { unknownLength += 1; continue }
-    minutes += program.minutes
+    minutes += row.seconds_trained ?? (program?.minutes ?? 0) * 60
+    if (!program) { if (row.seconds_trained == null) unknownLength += 1; continue }
     perProgram.set(program.id, (perProgram.get(program.id) ?? 0) + 1)
   }
   // On a tie, the programme trained first in the period (check-ins come oldest first).
@@ -71,7 +71,7 @@ export function wrappedSummary({ period, today, enrollments, checkins, runs }: {
   const periodRuns = runs.filter(run => inside(run.run_date))
   const sessions = unique.size
   return {
-    period, from, to, days, sessions, minutes, unknownLength,
+    period, from, to, days, sessions, minutes: Math.round(minutes / 60), unknownLength,
     trainedDays: [...trained].sort(),
     top,
     runs: {

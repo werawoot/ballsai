@@ -79,3 +79,10 @@
   .hn-compete-cta { grid-column: auto; }
   .hn-organizer { grid-column: 2 / -1; }
 }
+
+@media (max-width: 480px) {
+  .hn .hm-logo { font-size: 18px; gap: 5px; }
+  .hn .hm-logo .bw-roll { display: none; }
+  .hn .hm-bar { gap: 6px; }
+  .hn .hn-cta { width: 100%; }
+}

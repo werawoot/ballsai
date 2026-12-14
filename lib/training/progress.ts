@@ -9,7 +9,7 @@ import { EFFORT_PER_SESSION } from '@/lib/athlete-home'
 export const PROGRESS_WEEKS = 8
 
 export type HistoryEnrollment = { id: string; program_id: string; weekdays: number[]; start_date: string; status: string }
-export type HistoryCheckin = { enrollment_id: string; session_date: string }
+export type HistoryCheckin = { enrollment_id: string; session_date: string; seconds_trained?: number | null }
 export type ProgressView = {
   sessions: number
   minutes: number
@@ -36,9 +36,10 @@ export function progressView({ enrollments, checkins, today }: { enrollments: Hi
   for (const row of sessions) {
     const enrollment = byId.get(row.enrollment_id)
     const program = enrollment ? getProgram(enrollment.program_id) : null
-    if (program) minutes += program.minutes
+    minutes += row.seconds_trained ?? (program?.minutes ?? 0) * 60
   }
 
+  minutes = Math.round(minutes / 60)
   const thisMonday = mondayOf(today)
   const weeks = Array.from({ length: PROGRESS_WEEKS }, (_, index) => ({ monday: shift(thisMonday, -7 * (PROGRESS_WEEKS - 1 - index)), sessions: 0 }))
   const weekIndex = new Map(weeks.map((week, index) => [week.monday, index]))

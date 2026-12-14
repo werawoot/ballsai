@@ -129,7 +129,7 @@ describe('the age question of the first try', () => {
 
   it('says plainly when an age trains on another band, and never shows the band code twice', () => {
     expect(th.ageNote.under10).toMatch(/ผู้ใหญ่/)
-    expect(th.ageNote.adult).toMatch(/ยังไม่มีโปรแกรมผู้ใหญ่/)
+    expect(th.ageNote.adult).toMatch(/ปรับเวลาสำหรับผู้ใหญ่/)
     expect(readFileSync('app/training/try/TryFlow.tsx', 'utf8')).not.toMatch(/ty-choice-num" aria-hidden="true">\{item\.label\}/)
   })
 })

@@ -122,7 +122,7 @@ describe('which tab is lit', () => {
 
 describe('where the bar appears', () => {
   it('stays out of sign-in, onboarding and the admin workspace', () => {
-    for (const pathname of ['/login', '/welcome', '/admin', '/admin/moderation', '/admin/venue-photos']) {
+    for (const pathname of ['/training/try', '/training/sample/session', '/login', '/welcome', '/admin', '/admin/moderation', '/admin/venue-photos']) {
       expect(showsSiteNav(pathname)).toBe(false)
     }
   })

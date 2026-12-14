@@ -5,7 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 // then say training is not switched on, instead of failing.
 
 export type Enrollment = { id: string; program_id: string; weekdays: number[]; start_date: string; status: string }
-export type MyTraining = { available: boolean; enrollments: Enrollment[]; checkins: Record<string, string[]> }
+export type MyTraining = { seconds?: Record<string, Record<string, number>>; available: boolean; enrollments: Enrollment[]; checkins: Record<string, string[]> }
 
 // PostgREST answers PGRST205 for a table it does not know; Postgres itself 42P01.
 export const isMissingTable = (error: { code?: string } | null) => error?.code === 'PGRST205' || error?.code === '42P01'
@@ -22,10 +22,17 @@ export async function fetchMyTraining(client: SupabaseClient, userId: string): P
   const enrollments = (data ?? []) as Enrollment[]
   if (enrollments.length === 0) return { available: true, enrollments, checkins: {} }
   const since = enrollments.map(item => item.start_date).sort()[0]
-  const result = await client.from('training_checkins')
-    .select('enrollment_id, session_date')
+  const load = (timed: boolean) => client.from('training_checkins')
+    .select(timed ? 'enrollment_id, session_date, seconds_trained' : 'enrollment_id, session_date')
     .eq('athlete_id', userId).gte('session_date', since)
+  let result = await load(true)
+  if (['42703', 'PGRST204'].includes(result.error?.code ?? '')) result = await load(false)
+  if (result.error) return { available: false, enrollments: [], checkins: {} }
+  const seconds: NonNullable<MyTraining['seconds']> = {}
   const checkins: Record<string, string[]> = {}
-  for (const row of (result.data ?? []) as { enrollment_id: string; session_date: string }[]) (checkins[row.enrollment_id] ??= []).push(row.session_date)
-  return { available: true, enrollments, checkins }
+  for (const row of (result.data ?? []) as unknown as { enrollment_id: string; session_date: string; seconds_trained?: number | null }[]) {
+    (checkins[row.enrollment_id] ??= []).push(row.session_date)
+    if (row.seconds_trained != null) (seconds[row.enrollment_id] ??= {})[row.session_date] = row.seconds_trained
+  }
+  return { available: true, enrollments, checkins, ...(Object.keys(seconds).length ? { seconds } : {}) }
 }

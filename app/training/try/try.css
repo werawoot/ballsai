@@ -86,3 +86,25 @@
 .ty.gl .gd-effort button.is-on { background: var(--gl-navy); border-color: var(--gl-navy); color: #fff; }
 .ty.gl .gd-effort small { color: var(--gl-text-2); display: block; font-size: 13px; margin-top: 8px; }
 .ty.gl .gd-set-done { gap: 8px; margin-top: 12px; }
+
+.ty.gl .ty-run { padding-top: 10px; }
+.ty.gl .ty-run .ty-h2 { margin-top: 6px; }
+.ty.gl .ty-run .ty-demo { margin-top: 10px; }
+.ty.gl .ty-run .ty-demo-img { height: clamp(100px, 20svh, 210px); width: 100%; }
+.ty.gl .ty-run .ty-demo figcaption { padding: 8px 12px; line-height: 1.4; }
+.ty.gl .ty-run .ty-timer { width: clamp(118px, 21svh, 190px); margin-top: 10px; }
+.ty.gl .ty-run .ty-timer .ty-mega { font-size: clamp(44px, 8svh, 76px); }
+.ty.gl .ty-run .ty-controls { margin-top: 10px; }
+
+@media (max-height: 640px) {
+  .ty.gl .ty-run { padding-top: 4px; }
+  .ty.gl .ty-run .ty-demo-img { height: 96px; }
+  .ty.gl .ty-run .ty-demo figcaption { padding: 5px 10px; }
+  .ty.gl .ty-run .ty-timer { width: 104px; margin: 5px auto; }
+  .ty.gl .ty-run .ty-controls { margin-top: 6px; }
+}
+.level-picker { margin:16px 0; border:0; padding:0; min-width:0; display:grid; grid-template-columns:repeat(3,1fr); gap:5px; }
+.level-picker legend { font-weight:700; margin-bottom:6px; }
+.level-picker button { min-height:46px; background:white; border:1px solid #a0b8ac; border-radius:14px; color:#0b1220; font:600 14px var(--gl-font); cursor:pointer; }
+.level-picker button[aria-pressed=true] { background:#16e06e; border:2px solid #095636; }
+.level-picker small { grid-column:1/-1; font-size:14px; }

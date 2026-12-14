@@ -132,7 +132,7 @@ export default async function TodayPage() {
               <span className="td-muted">{t('weekLine', { done: summary.week.done, planned: summary.week.planned })}</span>
             </div>
             <p className="td-figure"><b className="td-n td-huge">{summary.week.minutes}</b><span>{t('weekOf', { planned: summary.week.plannedMinutes })}</span></p>
-            <div className="td-meter" role="progressbar" aria-valuemin={0} aria-valuemax={summary.week.plannedMinutes} aria-valuenow={summary.week.minutes} aria-label={t('weekTitle')}>
+            <div className="td-meter" role="progressbar" aria-valuemin={0} aria-valuemax={summary.week.plannedMinutes} aria-valuenow={Math.min(summary.week.minutes, summary.week.plannedMinutes)} aria-label={t('weekTitle')}>
               <i style={{ width: `${Math.min(100, summary.week.percent)}%` }} />
             </div>
             <p className="td-credit">{t('weekCredit')}</p>
