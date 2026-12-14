@@ -1,7 +1,23 @@
 import type { Metadata, Viewport } from 'next'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getTranslations } from 'next-intl/server'
-import { Sarabun, Oswald, Barlow_Condensed, IBM_Plex_Sans_Thai } from 'next/font/google'
+import '@fontsource/sarabun/300.css'
+import '@fontsource/sarabun/400.css'
+import '@fontsource/sarabun/600.css'
+import '@fontsource/sarabun/700.css'
+import '@fontsource/sarabun/800.css'
+import '@fontsource/oswald/400.css'
+import '@fontsource/oswald/500.css'
+import '@fontsource/oswald/600.css'
+import '@fontsource/oswald/700.css'
+import '@fontsource/barlow-condensed/600.css'
+import '@fontsource/barlow-condensed/700.css'
+import '@fontsource/barlow-condensed/800.css'
+import '@fontsource/barlow-condensed/900.css'
+import '@fontsource/ibm-plex-sans-thai/400.css'
+import '@fontsource/ibm-plex-sans-thai/500.css'
+import '@fontsource/ibm-plex-sans-thai/600.css'
+import '@fontsource/ibm-plex-sans-thai/700.css'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import SiteNav from '@/components/SiteNav'
@@ -11,33 +27,6 @@ import './ui.css'
 // ones. Loaded here for every route, as the root route skeleton did until it was removed (owner,
 // 15 Nov 2026; docs/e2e.md).
 import './glass.css'
-
-const sarabun = Sarabun({
-  subsets: ['thai', 'latin'],
-  weight: ['300', '400', '600', '700', '800'],
-  variable: '--font-sarabun',
-})
-
-const oswald = Oswald({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-oswald',
-})
-
-const barlowCondensed = Barlow_Condensed({
-  subsets: ['latin'],
-  weight: ['600', '700', '800', '900'],
-  variable: '--font-barlow',
-})
-
-// The light glass design (ADR-014, app/glass.css). Not preloaded: only pages that opt in
-// with the `gl` class use it, so the rest of the site does not download it.
-const plexThai = IBM_Plex_Sans_Thai({
-  subsets: ['thai', 'latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-plex',
-  preload: false,
-})
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('meta')
@@ -58,7 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const locale = await getLocale()
   return (
     <html lang={locale}>
-      <body className={`${sarabun.variable} ${oswald.variable} ${barlowCondensed.variable} ${plexThai.variable}`}>
+      <body>
         <NextIntlClientProvider>
           {children}
           <SiteNav />

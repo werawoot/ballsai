@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { Kaushan_Script } from 'next/font/google'
+import '@fontsource/kaushan-script/latin-400.css'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { ArrowRightLeft, BookOpenCheck, CalendarDays, ChartColumn, Check, ChevronRight, CircleDot, Dumbbell, Footprints, Goal, Lock, MapPinned, Plus, Repeat, Route, Shapes, ShieldPlus, TriangleAlert, type LucideIcon } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
@@ -29,7 +29,6 @@ import './training-glass.css'
 const BANDS: Band[] = ['u10_u13', 'u14_u17']
 const SKILL_ICONS: Record<Skill | 'all', LucideIcon> = { all: Shapes, control: CircleDot, dribble: Route, shoot: Goal, pass: ArrowRightLeft, movement: Footprints, fitness: Dumbbell, injury: ShieldPlus }
 const FEATURES = [['age', ChartColumn], ['source', BookOpenCheck], ['anywhere', MapPinned]] as const
-const script = Kaushan_Script({ weight: '400', subsets: ['latin'], display: 'swap' })
 // The range an athlete can start alone; a coach-guided programme is not counted.
 const sessionMinutes = TRAINING_PROGRAMS.filter(program => program.access === 'solo').map(program => program.minutes)
 
@@ -82,7 +81,7 @@ export default async function TrainingPage(props: { searchParams: Promise<{ band
       <section className={`tg-hero gl-on-photo${tab === 'mine' || tab === 'run' ? ' is-compact' : ''}`}>
         <div className="tg-hero-inner">
           <div className="tg-hero-copy">
-            <p className={`tg-tagline ${script.className}`} lang="en">{t('tagline')}</p>
+            <p className="tg-tagline" lang="en">{t('tagline')}</p>
             <h1>{t('title')}</h1>
             {tab !== 'mine' && tab !== 'run' && <p className="tg-lead">{t('heroLead')}</p>}
             {tab !== 'run' && <nav className="tg-bands" aria-label={t('bandLabel')}>

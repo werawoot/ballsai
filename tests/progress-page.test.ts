@@ -63,7 +63,7 @@ describe('/progress', () => {
     expect(page).toContain('1 ครั้ง')
     expect(page).toContain('20 นาที')
     expect(page).toContain('50 แต้มขยัน')
-    expect(page).toContain('บันทึกเอง')
+    expect(page).toContain(th.progressPage.selfNote)
     // The training level from effort points (ADR-015), with how far the next one is.
     expect(page).toContain('ระดับฝึกซ้อม 1')
     expect(page).toContain('อีก 9 ครั้งถึงระดับ 2')

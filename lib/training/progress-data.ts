@@ -37,12 +37,14 @@ export async function fetchTrainingHistory(client: SupabaseClient, userId: strin
     return { available: !isMissingTable(enrollments.error), complete: isMissingTable(enrollments.error), enrollments: [], checkins: [] }
   }
   if (enrollments.rows.length === 0) return { available: true, complete: true, enrollments: [], checkins: [] }
-  const checkins = await readAll<HistoryCheckin>((from, to) => client.from('training_checkins')
-    .select('enrollment_id, session_date')
+  const readSessions = (timed: boolean) => readAll<HistoryCheckin>((from, to) => client.from('training_checkins')
+    .select(timed ? 'enrollment_id, session_date, seconds_trained' : 'enrollment_id, session_date')
     .eq('athlete_id', userId)
     .order('session_date', { ascending: true })
     .order('id')
     .range(from, to) as unknown as PromiseLike<Page<HistoryCheckin>>)
+  let checkins = await readSessions(true)
+  if (['42703', 'PGRST204'].includes(checkins.error?.code ?? '')) checkins = await readSessions(false)
   if (checkins.error) console.error(JSON.stringify({ level: 'error', event: 'training_history_failed', code: checkins.error.code ?? null }))
   return { available: true, complete: !checkins.error, enrollments: enrollments.rows, checkins: checkins.rows }
 }

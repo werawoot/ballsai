@@ -48,6 +48,7 @@ export function sessionDates(start: string, weekdays: number[], weeks: number): 
 }
 
 export type Progress = {
+  seconds?: Record<string, number>
   done: number; total: number; week: number; weeks: number
   today: string | null; next: string | null; doneToday: boolean; streakWeeks: number; finished: boolean
   thisWeek: { date: string; weekday: number; planned: boolean; done: boolean; isToday: boolean }[]
@@ -60,7 +61,7 @@ export type Progress = {
  * of that week is done. The streak is the run of kept weeks ending with the last full week
  * (or this week, once it is kept).
  */
-export function trainingProgress({ start, weekdays, weeks, checkins, today }: { start: string; weekdays: number[]; weeks: number; checkins: string[]; today: string }): Progress {
+export function trainingProgress({ start, weekdays, weeks, checkins, today, seconds }: { seconds?: Record<string, number>; start: string; weekdays: number[]; weeks: number; checkins: string[]; today: string }): Progress {
   const dates = sessionDates(start, weekdays, weeks)
   const startMonday = addDays(start, -weekdayOf(start))
   const weekIndex = (day: string) => Math.floor((asDate(day).getTime() - asDate(startMonday).getTime()) / (7 * 86400000))
@@ -71,6 +72,18 @@ export function trainingProgress({ start, weekdays, weeks, checkins, today }: { 
   const lastWeek = Math.max(...plannedByWeek.keys())
   let done = 0
   for (const [w, planned] of plannedByWeek) done += Math.min(planned, doneByWeek.get(w) ?? 0)
+  // Use the same weekly cap for measured and untimed sessions, in chronological order.
+  const credited: Record<string, number> = {}
+  if (seconds) {
+    const slots = new Map(plannedByWeek)
+    for (const date of [...new Set(checkins)].sort()) {
+      const w = weekIndex(date)
+      const left = slots.get(w) ?? 0
+      if (!left) continue
+      slots.set(w, left - 1)
+      if (seconds[date] != null) credited[date] = seconds[date]
+    }
+  }
   const currentWeek = weekIndex(today)
   const kept = (w: number) => (doneByWeek.get(w) ?? 0) >= (plannedByWeek.get(w) ?? Infinity)
   let streakWeeks = 0
@@ -79,6 +92,7 @@ export function trainingProgress({ start, weekdays, weeks, checkins, today }: { 
   const remaining = dates.filter(day => day >= today && !(day === today && doneToday))
   const thisMonday = addDays(today, -weekdayOf(today))
   return {
+    ...(seconds ? { seconds: credited } : {}),
     done, total: dates.length, weeks, week: Math.min(Math.max(currentWeek + 1, 1), lastWeek + 1),
     today: dates.includes(today) ? today : null,
     next: remaining.find(day => day > today || (day === today && !doneToday)) ?? null,

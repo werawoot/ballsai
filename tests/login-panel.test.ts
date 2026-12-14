@@ -8,7 +8,6 @@ import en from '@/messages/en.json'
 vi.mock('@/lib/supabase', () => ({ createClient: () => ({}) }))
 // The language switch on the photo half (owner's design, 23 Oct 2026) uses the app router.
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: () => {}, refresh: () => {} }), usePathname: () => '/login' }))
-vi.mock('next/font/google', () => ({ Kaushan_Script: () => ({ className: 'font-script' }) }))
 import LoginPanel from '@/app/login/LoginPanel'
 import { LoginConsent } from '@/app/login/LoginConsent'
 import { readFileSync } from 'node:fs'

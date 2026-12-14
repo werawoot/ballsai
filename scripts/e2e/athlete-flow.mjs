@@ -210,7 +210,7 @@ await step('on a slow connection the goal change waits for the page, with no ear
   try {
     clickedAt = Date.now()
     await tap(page.getByRole('button', { name: /แข็งแรงขึ้น/ }))
-    await page.getByText('เป้าหมาย: แข็งแรงขึ้น ลดการบาดเจ็บ').first().waitFor({ timeout: 20000 }).catch(async () => {
+    await page.getByText('เป้าหมาย: ฟิตขึ้นและแข็งแรงขึ้น').first().waitFor({ timeout: 20000 }).catch(async () => {
       const busy = await page.locator('.tg-goal-pick').getAttribute('aria-busy').catch(() => 'no picker')
       throw new Error(`no new goal after 20 s; url ${new URL(page.url()).search}, picker aria-busy ${busy}, full loads at ${loads.join(', ') || 'none'} ms`)
     })

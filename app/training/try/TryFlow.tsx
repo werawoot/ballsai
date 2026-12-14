@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import ShareSession from '@/app/training/ShareSession'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
@@ -99,8 +100,14 @@ export default function TryFlow({ bands, goals, choice, programs }: {
   if (stage === 'ready' && program) return <section className="ty-wrap ty-ask" aria-labelledby="ty-q">
     <p className="ty-eyebrow">{t('try.programLine', { title: program.title, count: drills.length })}</p>
     <h1 id="ty-q" className="ty-h1" ref={heading} tabIndex={-1}>{t('try.readyTitle')}</h1>
+    <p className="ty-sub">{t('try.trialTime', { time: tryClock(drills.reduce((sum, d) => sum + d.seconds, 0)) })}</p>
     <div className="ty-heat"><Sun size={18} aria-hidden="true" /><span><b>{t('session.heatTitle')}</b> {t('session.heatText')}</span></div>
     <button className="gl-btn gl-btn-primary ty-wide" onClick={begin} type="button">{t('try.readyGo')}</button>
+    <h2 className="gd-list-title">{t('guided.listTitle')}</h2>
+    <ol className="gd-list">{drills.map(d => <li key={d.id}>
+      <Image alt="" height={48} src={d.image} unoptimized width={64} />
+      <span><b>{d.name}</b><small>{tryClock(d.seconds)}</small></span>
+    </li>)}</ol>
     <button className="ty-link" onClick={() => setStage('goal')} type="button">{t('try.back')}</button>
   </section>
 
@@ -115,6 +122,7 @@ export default function TryFlow({ bands, goals, choice, programs }: {
         <div><dt>{t('try.drillsLabel')}</dt><dd>{run.completed}/{drills.length}</dd></div>
         <div><dt>{t('try.programLabel')}</dt><dd>{program.title}</dd></div>
       </dl>
+      {run.elapsed > 0 && <ShareSession seconds={run.elapsed} done={run.completed} total={drills.length} />}
       <p className="ty-note">{t('try.oneSet', { minutes: program.minutes })}</p>
       <p className="ty-sub">{t('try.notSaved')}</p>
       <Link className="gl-btn gl-btn-primary ty-wide" href={`/login?next=${encodeURIComponent(`/training/${program.id}`)}`}>{t('try.signUp')}</Link>
@@ -136,6 +144,10 @@ export default function TryFlow({ bands, goals, choice, programs }: {
     <h1 id="ty-drill" className="ty-h2" ref={heading} tabIndex={-1}>{drill.name}</h1>
     <p className="ty-sr" aria-live="polite">{run.index > 0 ? t('try.nowDrill', { name: drill.name }) : ''}</p>
     <p className="ty-dose">{t('try.oneSetDose', { dose: drill.dose })}</p>
+    <figure className="ty-demo">
+      <span className="ty-demo-img"><Image alt="" fill sizes="(max-width: 560px) 100vw, 520px" src={drill.image} unoptimized /></span>
+      <figcaption>{drill.how}</figcaption>
+    </figure>
     <div className="ty-timer">
       <svg viewBox="0 0 100 100" aria-hidden="true">
         <circle cx="50" cy="50" r="45" className="ty-ring-bg" />
@@ -151,10 +163,6 @@ export default function TryFlow({ bands, goals, choice, programs }: {
       <button aria-label={t('try.skip')} className="ty-round is-big" onClick={() => setRun(current => current && skipRun(current, drills))} type="button"><SkipForward size={22} aria-hidden="true" /></button>
     </div>
     <p className="ty-next">{next ? t('try.next', { name: next.name }) : t('try.last')}</p>
-    <figure className="ty-demo">
-      <span className="ty-demo-img"><Image alt="" fill sizes="(max-width: 560px) 100vw, 520px" src={drill.image} unoptimized /></span>
-      <figcaption>{drill.how}</figcaption>
-    </figure>
     <button className="ty-link" onClick={() => { setPlaying(false); setStage('done') }} type="button">{t('try.finishEarly')}</button>
   </section>
 }

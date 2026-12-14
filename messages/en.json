@@ -1,4 +1,20 @@
 {
+  "challenge": {
+    "clock": "MIN / SEC",
+    "calendar": "30-day training calendar",
+    "done": "Trained",
+    "rest": "Rest",
+    "missed": "Not logged",
+    "planned": "Planned",
+    "off": "No plan",
+    "stats": "{count} days trained in this period · current streak {streak} training days",
+    "portrait": "Portrait 9:16",
+    "square": "Square 1:1",
+    "download": "Download card",
+    "saving": "Creating card…",
+    "error": "Unable to create image. Try again.",
+    "source": "Self-recorded"
+  },
   "meta": {
     "title": "DOENSAI.com — Thailand's youth sports platform",
     "description": "Rankings for Thai youth athletes"
@@ -1449,7 +1465,7 @@
       "minutesValue": "{count} min",
       "streak": "Training days kept",
       "streakValue": "{count, plural, one {# day} other {# days}}",
-      "note": "Power Rating from matches an organizer confirmed · minutes use your current programmes' planned length and rest days never break the run; both count what you log yourself"
+      "note": "Power Rating from verified matches · Minutes use the timer when available, otherwise the planned duration is an estimate."
     },
     "missions": {
       "title": "Today's missions",
@@ -2100,7 +2116,7 @@
           "hint": "First touch, dribbling, passing and receiving"
         },
         "strength": {
-          "label": "Stronger, fewer injuries",
+          "label": "Get fitter and stronger",
           "hint": "Warm-up, balance and the muscles that help prevent injuries"
         },
         "speed": {
@@ -2184,6 +2200,10 @@
       "oneSet": "This try runs one set of each drill. The full programme takes about {minutes} minutes a session.",
       "oneSetDose": "Try: 1 set · full programme {dose}",
       "nowDrill": "Next drill: {name}",
+      "trialTime": "Trial · {time} (min:sec)",
+      "share": "Share my session",
+      "shareText": "I trained for {time} (min:sec) and completed {done}/{total} drills. Join me on DOENSAI!",
+      "copied": "Session copied",
       "readyTitle": "Your plan is ready",
       "readyGo": "Start training",
       "ageChoice": {
@@ -3377,7 +3397,7 @@
       "none": "No goal yet. Pick one and we suggest the programme that fits.",
       "set": "Set a goal"
     },
-    "selfNote": "Self-recorded: counted from your check-ins, not confirmed by a coach or an organizer · time is each checked-in session at its programme length",
+    "selfNote": "Self-recorded · Minutes use the timer when available, otherwise the planned duration is an estimate.",
     "level": {
       "title": "Training level {level}",
       "points": "{points} / {target} effort points",
@@ -3735,7 +3755,7 @@
     "noProgrammeBody": "Pick a programme for your age, and this page will tell you what to train each day.",
     "pickProgramme": "Choose a programme",
     "tryFirst": "Try one session first",
-    "selfNote": "Every number counts the times you tapped \"Done\" yourself, once per programme per day. Minutes are each programme's planned length.",
+    "selfNote": "Self-recorded · Minutes use the timer when available, otherwise the planned duration is an estimate.",
     "days": {
       "d0": "M",
       "d1": "T",
@@ -3755,8 +3775,8 @@
     "notReady": "Training isn't available right now. Try again later.",
     "minutesLeftUnit": "min left today",
     "dayPartial": "{done} of {planned} done",
-    "weekOf": "/ {planned} min",
-    "weekCredit": "Minutes are each programme's planned length, for each session you marked done.",
+    "minuteUnit": "min",
+    "weekCredit": "Minutes use the timer when available, otherwise the planned duration is an estimate.",
     "doneTodayUnit": "sessions done today",
     "programWeek": "Week {week}/{weeks}",
     "recap": "See your recap"
@@ -3786,7 +3806,7 @@
     "emptyTitle": "No training {period} yet",
     "emptyBody": "Mark one session done and your recap starts here.",
     "toToday": "Train today",
-    "source": "Every number is what you recorded yourself: sessions you marked done (minutes are each programme's planned length) and the runs you logged.",
+    "source": "Self-recorded · Minutes use the timer when available, otherwise the planned duration is an estimate.",
     "incomplete": "Your history didn't load completely, so these numbers may be low. Try again.",
     "notReady": "Training isn't available right now. Try again later.",
     "unknownLength": "{count, plural, one {# session was} other {# sessions were}} in programmes that no longer exist, so their minutes aren't counted.",
@@ -3821,7 +3841,7 @@
     "titleLine1": "Better every day",
     "titleLine2Before": "Train",
     "titleLine2After": "minutes a day",
-    "lead": "The app plans your training for your age and what you want to get better at, guides you drill by drill with a timer, and records every session so you can see yourself improve.",
+    "lead": "Pick a goal and follow each drill with a timer.",
     "start": "Start training free",
     "startNote": "Try it now, no sign-up",
     "haveAccount": "Have an account? Sign in",

@@ -71,7 +71,6 @@ describe('what today holds', () => {
 
   it('adds up the week from check-ins only', () => {
     const summary = todaySummary(trainingToday(training([0, 2, 4], ['2026-11-30']), TODAY), 0)
-    // Minutes against planned minutes, so the number and its meter count the same thing.
     expect(summary.week).toEqual({ done: 1, planned: 3, minutes: solo.minutes, plannedMinutes: 3 * solo.minutes, percent: 33 })
     expect(summary.days.map(day => [day.done, day.planned])).toEqual([[1, 1], [0, 0], [0, 1], [0, 0], [0, 1], [0, 0], [0, 0]])
   })
@@ -113,5 +112,12 @@ describe('where it sits', () => {
       expect(th.todayPage, key).toHaveProperty(key)
       expect(en.todayPage, key).toHaveProperty(key)
     }
+  })
+})
+
+it('credits a completed session independently of the measured time', () => {
+  const timed = { ...training([4], [TODAY]), seconds: { e1: { [TODAY]: 406 } } }
+  expect(todaySummary(trainingToday(timed, TODAY), 0).week).toMatchObject({
+    done: 1, planned: 1, minutes: 7, percent: 100,
   })
 })

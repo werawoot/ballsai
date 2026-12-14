@@ -21,6 +21,11 @@
     "test:e2e": "node scripts/e2e/athlete-flow.mjs && node scripts/e2e/coach-flow.mjs && node scripts/e2e/registration-flow.mjs"
   },
   "dependencies": {
+    "@fontsource/barlow-condensed": "5.3.1",
+    "@fontsource/ibm-plex-sans-thai": "5.3.1",
+    "@fontsource/kaushan-script": "5.3.1",
+    "@fontsource/oswald": "5.3.1",
+    "@fontsource/sarabun": "5.3.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.117.2",
     "@vercel/analytics": "^2.0.1",

@@ -54,7 +54,7 @@ function fakeClient() {
     let head = false
     let missingColumn = false
     const builder: Record<string, unknown> = {}
-    for (const name of ['eq', 'order', 'limit', 'in', 'gte', 'is']) builder[name] = () => builder
+    for (const name of ['eq', 'order', 'limit', 'in', 'gte', 'is', 'range']) builder[name] = () => builder
     builder.select = (columns: string, options?: { head?: boolean }) => {
       head = Boolean(options?.head)
       missingColumn = db.noKindColumn && table === 'teams' && /(^|[ ,])kind([ ,]|$)/.test(columns)

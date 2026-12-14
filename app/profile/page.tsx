@@ -30,6 +30,7 @@ import { loadRoleHome } from '@/lib/role-home-data'
 import { EFFORT_PER_SESSION, bangkokWeekStart, dayStreak, effortSummary, lastMatchChange, nextSession, openTournamentsAhead, todayMissionList, totalMinutes, weekTotals } from '@/lib/athlete-home'
 import { getPublicOpenTournaments } from '@/lib/public-data'
 import { ACTIVE_SPORT } from '@/lib/season'
+import { fetchMyTraining } from '@/lib/training/data'
 import { trainingToday } from '@/lib/training/today'
 import { fetchUnreadNotificationCount } from '@/lib/notification-count'
 import { fetchAthleteHomeExtras } from '@/lib/athlete-home-data'
@@ -115,7 +116,7 @@ export default async function ProfilePage() {
   const inTeam = athleteHome && home.memberships.some(membership => membership.status === 'accepted')
   const rank = (athleteHome ? home.rank : null) as PlayerRank | null
   const athletePrivate = athlete ? home.private : null
-  const training = athlete ? home.training : null
+  const training = athlete ? await fetchMyTraining(supabase, user.id, home.training) : null
   const reminder = selfTests?.ready ? selfTestReminder(selfTests.rows, athletePrivate?.birth_date ?? null, today) : null
   const highlightCount = athleteHome ? home.highlights : 0
   const videoCount = athleteHome ? home.videos : 0

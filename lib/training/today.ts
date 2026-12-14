@@ -31,7 +31,7 @@ export function trainingToday(training: MyTraining, today: string): TrainingToda
   const programs = training.enrollments.flatMap(enrollment => {
     const program = getProgram(enrollment.program_id)
     if (!program) return []
-    const progress = trainingProgress({ start: enrollment.start_date, weekdays: enrollment.weekdays, weeks: program.weeks, checkins: training.checkins[enrollment.id] ?? [], today })
+    const progress = trainingProgress({ start: enrollment.start_date, weekdays: enrollment.weekdays, weeks: program.weeks, checkins: training.checkins[enrollment.id] ?? [], today, seconds: training.seconds?.[enrollment.id] })
     return [{ enrollment, program, progress }]
   })
   const monday = new Date(`${today}T00:00:00Z`)

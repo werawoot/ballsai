@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
+import ShareSession from '@/app/training/ShareSession'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -39,7 +40,7 @@ export default function SessionRunner({ programId, enrollmentId, userId, today, 
   const [finishedNow, setFinishedNow] = useState(false)
   const { sound, setSound, beep, wake } = useBeep()
   const headingRef = useRef<HTMLHeadingElement>(null)
-  const timedMinutes = Math.ceil(steps.reduce((sum, step) => sum + step.seconds, 0) / 60)
+  const timedSeconds = steps.reduce((sum, step) => sum + step.seconds, 0)
   const summary = guidedSummary(run, steps, drills.length)
 
   // Focus follows a new screen, not the first load: the page header comes first for a keyboard.
@@ -122,6 +123,7 @@ export default function SessionRunner({ programId, enrollmentId, userId, today, 
     <h1 className="ui-h1" ref={headingRef} tabIndex={-1}>{alreadyDone && !finishedNow ? t('session.alreadyDone') : t('done.title')}</h1>
     {finishedNow && <p className="tr-done-time">{t('guided.trained', { time: tryClock(summary.seconds) })}</p>}
     <p>{t('done.text', { done: after.done, total: after.total })}{after.next ? ` · ${t('done.next', { date: after.next })}` : ''}</p>
+    {finishedNow && <ShareSession seconds={summary.seconds} done={summary.drillsDone} total={drills.length} />}
     <div className="tr-stats"><div><b>{after.done}</b><small>{t('done.sessions')}</small></div><div><b>{after.streak}</b><small>{t('done.streak')}</small></div></div>
     <span className="ui-chip is-self" style={{ marginTop: 10 }}>{t('done.self')}</span>
     <p className="tr-self">{t('done.selfNote')}</p>
@@ -133,7 +135,7 @@ export default function SessionRunner({ programId, enrollmentId, userId, today, 
   if (stage === 'ready') return <div className="ty gl"><section className="ty-wrap ty-ask" aria-labelledby="gd-ready">
     <p className="ty-eyebrow">{heading.week}</p>
     <h1 id="gd-ready" className="ty-h1" ref={headingRef} tabIndex={-1}>{heading.title}</h1>
-    <p className="ty-sub">{t('guided.plan', { count: drills.length, minutes: timedMinutes })}</p>
+    <p className="ty-sub">{t('guided.plan', { count: drills.length, minutes: Math.ceil(timedSeconds / 60) })}</p>
     {!plannedToday && <p className="ty-note">{t('session.notToday')}</p>}
     <div className="ty-heat"><Sun size={18} aria-hidden="true" /><span><b>{t('session.heatTitle')}</b> {t('session.heatText')}</span></div>
     <button className="gl-btn gl-btn-primary ty-wide" disabled={steps.length === 0} onClick={begin} type="button">{t('guided.start')}</button>
@@ -189,6 +191,10 @@ export default function SessionRunner({ programId, enrollmentId, userId, today, 
     <h1 id="gd-drill" className="ty-h2" ref={headingRef} tabIndex={-1}>{step.rest ? t('guided.restTitle') : drill.name}</h1>
     <p className="ty-sr" aria-live="polite">{run.step > 0 ? (step.rest ? t('guided.restTitle') : t('guided.nowSet', { name: drill.name, set: step.set, sets: step.sets })) : ''}</p>
     <p className="ty-dose">{drill.dose}</p>
+    <figure className="ty-demo">
+      <span className="ty-demo-img"><Image alt="" fill sizes="(max-width: 560px) 100vw, 520px" src={drill.image} unoptimized /></span>
+      <figcaption>{drill.how}</figcaption>
+    </figure>
     <div className={`ty-timer${step.rest ? ' is-rest' : ''}`}>
       <svg viewBox="0 0 100 100" aria-hidden="true">
         <circle cx="50" cy="50" r="45" className="ty-ring-bg" />
@@ -206,10 +212,6 @@ export default function SessionRunner({ programId, enrollmentId, userId, today, 
     {/* A set counted in reps ("8 times") can end before its time: it counts as done, with the time that ran. */}
     {!step.rest && <button className="gl-btn gl-btn-secondary ty-wide gd-set-done" onClick={() => setRun(current => finishStep(current, steps))} type="button"><Check size={20} aria-hidden="true" />{t('guided.setDone')}</button>}
     <p className="ty-next">{nextDrill ? t('try.next', { name: nextDrill.name }) : t('try.last')}</p>
-    <figure className="ty-demo">
-      <span className="ty-demo-img"><Image alt="" fill sizes="(max-width: 560px) 100vw, 520px" src={drill.image} unoptimized /></span>
-      <figcaption>{drill.how}</figcaption>
-    </figure>
     <button className="ty-link" onClick={stop} type="button">{t('guided.finishNow')}</button>
   </section></div>
 }
