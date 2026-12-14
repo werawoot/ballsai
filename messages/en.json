@@ -15,6 +15,25 @@
     "error": "Unable to create image. Try again.",
     "source": "Self-recorded"
   },
+  "journal": {
+    "title": "My measurements · 30 days",
+    "privacy": "Adults 18+ only. Self-recorded, visible only to you, separate from profile weight.",
+    "open": "Open journal",
+    "adult": "An athlete profile with a birth date showing age 18+ is required.",
+    "date": "Measurement date",
+    "weight_kg": "Weight (kg)",
+    "waist_cm": "Waist (cm)",
+    "save": "Save",
+    "update": "Update selected date",
+    "remove": "Delete selected date",
+    "confirm": "Delete this measurement?",
+    "saved": "Saved",
+    "removed": "Deleted",
+    "error": "Could not verify your records. Please retry.",
+    "need": "Record two different days to compare measurements.",
+    "hide": "Hide measurements",
+    "busy": "Working…"
+  },
   "meta": {
     "title": "DOENSAI.com — Thailand's youth sports platform",
     "description": "Rankings for Thai youth athletes"
