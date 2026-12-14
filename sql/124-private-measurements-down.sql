@@ -9,4 +9,5 @@ drop trigger if exists clear_ineligible_journal on public.athlete_profiles;
 drop function if exists public.clear_ineligible_journal();
 drop table public.training_measurements;
 drop table public.measurement_consent;
+drop table public.measurement_access;
 commit;

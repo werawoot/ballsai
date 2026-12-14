@@ -35,10 +35,15 @@ export default async function ProgressPage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login?next=/progress')
 
-  // Keep the journal absent until legal review, SQL124 and a verified adult profile.
-  const adult = process.env.PRIVATE_MEASUREMENTS === 'true' && (await fetchAthleteAge(supabase, user.id) ?? 0) >= 18
-  const consent = adult ? await supabase.from('measurement_consent').select('version')
-    .eq('user_id', user.id).maybeSingle() : null
+  // Consent remains discoverable for withdrawal even when new collection is paused.
+  const enabled = process.env.PRIVATE_MEASUREMENTS === 'true'
+  const [consent, admission] = await Promise.all([
+    supabase.from('measurement_consent').select('version').eq('user_id', user.id).maybeSingle(),
+    enabled ? supabase.from('measurement_access').select('user_id').eq('user_id', user.id).maybeSingle() : null,
+  ])
+  const accepted = !consent.error && consent.data?.version === 'v1'
+  const canCollect = !consent.error && !admission?.error && admission?.data?.user_id === user.id
+  const showJournal = (accepted || canCollect) && (await fetchAthleteAge(supabase, user.id) ?? 0) >= 18
   const showTests = selfTestsEnabled()
   const [calendarLabels, t, tr, ts, tw, locale, history, myGoal, tests] = await Promise.all([getTranslations('challenge'), getTranslations('progressPage'), getTranslations('training'), getTranslations('selfTests'), getTranslations('wrappedPage'), getLocale(), fetchTrainingHistory(supabase, user.id), fetchMyGoal(supabase, user.id),
     showTests ? fetchSelfTestResults(supabase, user.id) : Promise.resolve({ ready: false, rows: [] })])
@@ -72,7 +77,7 @@ export default async function ProgressPage() {
         </section>}
 
         {history.complete && history.available && <TrainingCalendar locale={locale} today={today} history={history} streak={streak} t={calendarLabels} />}
-        {consent && !consent.error && <MeasurementJournal key={user.id} userId={user.id} today={today} accepted={consent.data?.version === 'v1'} />}
+        {showJournal && <MeasurementJournal key={user.id + String(accepted) + String(canCollect)} userId={user.id} today={today} accepted={accepted} canCollect={canCollect} />}
         {/* The self-tests (owner, 10 Nov 2026), hidden until the coach sign-off. Their page says
             what to do when SQL96 is not applied yet or the person has no athlete profile. */}
         {showTests && <section className="pf-card" aria-labelledby="pg-tests">

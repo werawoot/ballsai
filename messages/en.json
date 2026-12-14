@@ -16,11 +16,12 @@
     "source": "Self-recorded"
   },
   "journal": {
-    "consent": "I agree to DOENSAI storing my weight and waist measurements to show my personal trends. This is optional. The chart shows 30 days. Records are kept until deleted. Withdrawing deletes all entries.",
+    "adultConfirm": "I confirm I am 18 or over",
+    "consent": "I explicitly consent to DOENSAI storing and using my weight and waist measurements for my personal trend charts.",
     "withdraw": "Withdraw consent and delete all entries",
     "confirmWithdraw": "Delete all entries including older records and withdraw consent? This cannot be undone.",
     "title": "My measurements · 30 days",
-    "privacy": "Adults 18+ only. Self-recorded, visible only to you, separate from profile weight.",
+    "privacy": "Optional for invited users aged 18+. DOENSAI uses your account ID, dates, weight and waist to display your own trends. These entries are separate from profile weight and excluded from share cards. Training works without consent.",
     "open": "Open journal",
     "adult": "An athlete profile with a birth date showing age 18+ is required.",
     "date": "Measurement date",
@@ -35,7 +36,11 @@
     "error": "Could not verify your records. Please retry.",
     "need": "Record two different days to compare measurements.",
     "hide": "Hide measurements",
-    "busy": "Working…"
+    "busy": "Working…",
+    "retention": "The chart shows 30 days. Older records remain until deletion. We record the consent version and date. Withdrawal deletes the consent and all journal entries, including older ones, from the active database. Deleting your athlete profile or changing your birth date to unknown or under 18 also clears them.",
+    "notice": "Privacy, rights and contact details",
+    "paused": "New entries are paused. You can still withdraw consent below.",
+    "accept": "Agree and open journal"
   },
   "meta": {
     "title": "DOENSAI.com — Thailand's youth sports platform",

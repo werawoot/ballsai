@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import Link from 'next/link'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase'
 import { fetchAthleteAge } from '@/lib/athlete-private'
@@ -8,7 +9,7 @@ import { fetchAthleteAge } from '@/lib/athlete-private'
 type Entry = { measured_on: string; weight_kg: number; waist_cm: number }
 const day = 86400000
 
-export default function MeasurementJournal({ today, userId, accepted }: { accepted: boolean; today: string; userId: string }) {
+export default function MeasurementJournal({ today, userId, accepted, canCollect }: { canCollect: boolean; accepted: boolean; today: string; userId: string }) {
   const t = useTranslations('journal')
   const [consented, setConsented] = useState(accepted)
   const [rows, setRows] = useState<Entry[] | null>(null)
@@ -18,8 +19,35 @@ export default function MeasurementJournal({ today, userId, accepted }: { accept
   const start = new Date(Date.parse(today) - 29 * day).toISOString().slice(0, 10)
   const current = rows?.find(row => row.measured_on === date)
 
+  const generation = useRef(0)
+  const [accountChanged, setAccountChanged] = useState(false)
+  useEffect(() => {
+    function conceal() {
+      generation.current++
+      setRows(null)
+      setStatus('')
+    }
+    function visibility() {
+      if (document.hidden) conceal()
+    }
+    const { data } = createClient().auth.onAuthStateChange((_event, session) => {
+      if (session?.user.id !== userId) {
+        conceal()
+        setAccountChanged(true)
+      }
+    })
+    document.addEventListener('visibilitychange', visibility)
+    window.addEventListener('pagehide', conceal)
+    return () => {
+      data.subscription.unsubscribe()
+      document.removeEventListener('visibilitychange', visibility)
+      window.removeEventListener('pagehide', conceal)
+    }
+  }, [userId])
+
   async function sync(action: 'accept' | 'withdraw' | 'open' | 'save' | 'remove', form?: FormData) {
-    if (busy) return
+    if (busy || accountChanged || (!canCollect && action !== 'withdraw')) return
+    const request = generation.current
     setBusy(true)
     setStatus('')
     try {
@@ -36,7 +64,7 @@ export default function MeasurementJournal({ today, userId, accepted }: { accept
         return
       }
       if (action === 'accept') {
-        await client.from('measurement_consent').insert({ version: 'v1' }).throwOnError()
+        await client.from('measurement_consent').insert({ user_id: userId, version: 'v1', adult_confirmed: true }).throwOnError()
         setConsented(true)
       }
       const table = () => client.from('training_measurements')
@@ -49,27 +77,34 @@ export default function MeasurementJournal({ today, userId, accepted }: { accept
       }
       const { data } = await table().select('measured_on,weight_kg,waist_cm')
         .eq('user_id', userId).gte('measured_on', start).lte('measured_on', today).order('measured_on').throwOnError()
+      if (generation.current !== request || document.hidden) return
       setRows(data)
       if (action === 'save' || action === 'remove') setStatus(t(action === 'save' ? 'saved' : 'removed'))
     } catch {
+      setRows(null)
       setStatus(t('error'))
     } finally {
       setBusy(false)
     }
   }
 
+  if (accountChanged) return null
+  if (!canCollect && !consented) return <p role="status">{status}</p>
   return <section className="pf-card">
     <h2 className="pf-card-title">{t('title')}</h2>
     <p className="pf-card-desc">{t('privacy')}</p>
-    {!consented ? <form method="post" onSubmit={event => {
+    <p className="pf-card-desc">{t('retention')}</p>
+    <p><Link href="/privacy">{t('notice')}</Link></p>
+    {!canCollect ? <p>{t('paused')}</p> : !consented ? <form method="post" onSubmit={event => {
       event.preventDefault()
       void sync('accept')
     }}>
-      <label><input type="checkbox" required disabled={busy} /> {t('consent')}</label>
-      <button type="submit" disabled={busy} className="pf-btn pf-btn-primary">{t('open')}</button>
+      <p><label><input type="checkbox" required disabled={busy} /> {t('adultConfirm')}</label></p>
+      <p><label><input type="checkbox" required disabled={busy} /> {t('consent')}</label></p>
+      <button type="submit" disabled={busy} className="pf-btn pf-btn-primary">{t('accept')}</button>
     </form> : !rows ? <button className="pf-btn pf-btn-ghost" disabled={busy} onClick={() => sync('open')}>{t('open')}</button> :
       <>
-        <form method="post" key={date + Boolean(current)} onSubmit={event => {
+        <form method="post" autoComplete="off" key={date + Boolean(current)} onSubmit={event => {
           event.preventDefault()
           void sync('save', new FormData(event.currentTarget))
         }}>
