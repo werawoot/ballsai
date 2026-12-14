@@ -78,6 +78,31 @@ async function trainThrough(tab, effort) {
   await visible('ซ้อมเสร็จแล้ว!', tab)
 }
 
+await step('a legacy check-in warns that time and effort were not confirmed', async () => {
+  const tab = h.watch(await page.context().newPage())
+  h.focus(tab)
+  await tab.clock.install()
+  h.expectLoad()
+  await tab.goto(BASE + `${programPath}/session`, { waitUntil: 'networkidle' })
+  let writes = 0
+  await tab.route('**/rest/v1/training_checkins*', route => {
+    if (route.request().method() !== 'POST') return route.continue()
+    writes++
+    return writes === 1
+      ? route.fulfill({ status: 400, json: { code: 'PGRST204', message: 'column missing' } })
+      : route.fulfill({ status: 201, body: '' })
+  })
+  await tap(tab.getByRole('button', { name: 'เริ่มฝึก', exact: true }))
+  await tap(tab.getByRole('button', { name: 'เริ่ม', exact: true }))
+  await tab.clock.fastForward(45 * 60 * 1000)
+  await visible('ท่าที่ทำครบ', tab)
+  await tap(tab.getByRole('button', { name: 'บันทึกการฝึก', exact: true }))
+  await visible('เช็กอินแล้ว แต่ยืนยันเวลา', tab)
+  expect(writes === 2 && await tab.locator('.tr-done-time').count() === 0, 'unverified time shown as saved')
+  await tab.close()
+  h.focus(page)
+})
+
 await step('train the guided session to the end, say how hard it was, and save', async () => {
   // Two tabs on a fake clock, opened on the same session before either finishes it; the main tab
   // keeps the real clock for the steps after these two.
@@ -95,13 +120,16 @@ await step('train the guided session to the end, say how hard it was, and save',
   await tap(sessionTab.getByRole('button', { name: 'เริ่ม', exact: true }))
   await runToFinish(sessionTab)
   await visible('ท่าที่ทำครบ', sessionTab)
+  const [minutes, seconds] = (await sessionTab.locator('.ty-mega').innerText()).split(':').map(Number)
   await audit(`${programPath}/session (finish)`, sessionTab)
   await tap(sessionTab.getByRole('button', { name: 'เหนื่อย', exact: true }))
   await tap(sessionTab.getByRole('button', { name: 'บันทึกการฝึก', exact: true }))
   await visible('ซ้อมเสร็จแล้ว!', sessionTab)
+  await sessionTab.locator('.tr-done-time').waitFor({ state: 'visible' })
   const rows = state.tables.training_checkins
   expect(rows.length === 1, 'check-in not saved')
   expect(rows[0].effort === 3, `effort not saved: ${rows[0].effort}`)
+  expect(rows[0].seconds_trained === minutes * 60 + seconds, 'saved seconds differ from the finish screen')
   expect(rows[0].seconds_trained > 0 && rows[0].drills_done > 0, `minutes or drills not saved: ${JSON.stringify(rows[0])}`)
   await audit(`${programPath}/session (done)`, sessionTab)
   await sessionTab.close()

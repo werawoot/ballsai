@@ -103,3 +103,19 @@
   .ty.gl .ty-run .ty-timer { width: 104px; margin: 5px auto; }
   .ty.gl .ty-run .ty-controls { margin-top: 6px; }
 }
+
+.ty.gl .ty-adult { background: var(--gl-green-surface); color: var(--gl-text); border-radius: 16px; padding: 12px 16px; margin: 12px 0; }
+.ty.gl .ty-adult p { margin: 0; line-height: 1.5; }
+.ty.gl .ty-adult .ty-link { margin: 0; padding: 0; }
+
+/* Keep the illustrated cue alongside the clock on short portrait displays. */
+@media (max-height: 760px) and (min-width: 300px) {
+  .ty.gl .ty-run { display: grid; grid-template-columns: minmax(0, 1fr) 108px; column-gap: 10px; align-items: center; }
+  .ty.gl .ty-run > * { grid-column: 1 / -1; min-width: 0; }
+  .ty.gl .ty-run .ty-demo { grid-column: 1; margin: 6px 0; border-radius: 14px; }
+  .ty.gl .ty-run .ty-demo-img { height: clamp(70px, 14svh, 106px); }
+  .ty.gl .ty-run .ty-demo figcaption { padding: 5px 8px; font-size: 14px; }
+  .ty.gl .ty-run .ty-timer { grid-column: 2; width: 108px; margin: 0; }
+  .ty.gl .ty-run .ty-timer .ty-mega { font-size: 44px; }
+  .ty.gl .ty-run .ty-next, .ty.gl .ty-run .ty-link, .ty.gl .ty-run .ty-dots, .ty.gl .ty-run .gd-set-done { margin-top: 4px; }
+}

@@ -1,6 +1,8 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSessionClock } from '@/app/training/use-session-clock'
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import ShareSession from '@/app/training/ShareSession'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -27,6 +29,7 @@ export default function TryFlow({ bands, goals, choice, programs }: {
 }) {
   const t = useTranslations('training')
   const [stage, setStage] = useState<Stage>('band')
+  const [adult, setAdult] = useState(false)
   const [band, setBand] = useState<Band | null>(null)
   const [goal, setGoal] = useState<string | null>(null)
   const [run, setRun] = useState<Run | null>(null)
@@ -45,11 +48,15 @@ export default function TryFlow({ bands, goals, choice, programs }: {
   }, [stage])
 
   const ticking = Boolean(run && !run.finished)
-  useEffect(() => {
-    if (!playing || !ticking) return
-    const id = setInterval(() => setRun(current => current && tickRun(current, drills)), 1000)
-    return () => clearInterval(id)
-  }, [playing, ticking, drills])
+  const advance = useCallback((seconds: number) => {
+    setRun(current => {
+      if (!current) return current
+      let next = current
+      for (let i = 0; i < seconds && !next.finished; i++) next = tickRun(next, drills)
+      return next
+    })
+  }, [drills])
+  const clock = useSessionClock(playing && ticking, advance)
 
   // Sounds and the end follow the timer's state, so a skipped drill and a counted one sound the same.
   const last = useRef<Run | null>(null)
@@ -66,10 +73,11 @@ export default function TryFlow({ bands, goals, choice, programs }: {
   // Browsers start sound only from a tap, so the context is made (or woken) by Play itself.
   const togglePlay = () => {
     if (!playing) wake()
+    else clock.flush()
     setPlaying(on => !on)
   }
 
-  const begin = () => { setRun(startRun(drills)); setPlaying(false); setStage('run') }
+  const begin = () => { clock.reset(); setRun(startRun(drills)); setPlaying(false); setStage('run') }
   const restart = () => { setRun(null); setPlaying(false); setBand(null); setGoal(null); setStage('band') }
 
   if (stage === 'band') return <section className="ty-wrap ty-ask" aria-labelledby="ty-q">
@@ -77,7 +85,7 @@ export default function TryFlow({ bands, goals, choice, programs }: {
     <h1 id="ty-q" className="ty-h1" ref={heading} tabIndex={-1}>{t('try.bandQ')}</h1>
     <p className="ty-sub">{t('try.bandHint')}</p>
     <div className="ty-choices">
-      {bands.map(item => <button className="ty-choice" key={item.key} onClick={() => { setBand(item.band); setStage('goal') }} type="button">
+      {bands.map(item => <button className="ty-choice" key={item.key} onClick={() => { setAdult(item.key === 'adult'); setBand(item.band); setStage('goal') }} type="button">
         <span><b>{item.ages}</b><small>{item.note}</small></span>
       </button>)}
     </div>
@@ -101,6 +109,13 @@ export default function TryFlow({ bands, goals, choice, programs }: {
     <p className="ty-eyebrow">{t('try.programLine', { title: program.title, count: drills.length })}</p>
     <h1 id="ty-q" className="ty-h1" ref={heading} tabIndex={-1}>{t('try.readyTitle')}</h1>
     <p className="ty-sub">{t('try.trialTime', { time: tryClock(drills.reduce((sum, d) => sum + d.seconds, 0)) })}</p>
+    {adult && <div className="ty-adult">
+      <p>{t('try.adultGuide')}</p>
+      {(goal === 'strength' || goal === 'ball_control') && <button type="button" className="ty-link"
+        onClick={() => setGoal(goal === 'strength' ? 'ball_control' : 'strength')}>
+        {t(goal === 'strength' ? 'try.withBall' : 'try.warmup')}
+      </button>}
+    </div>}
     <div className="ty-heat"><Sun size={18} aria-hidden="true" /><span><b>{t('session.heatTitle')}</b> {t('session.heatText')}</span></div>
     <button className="gl-btn gl-btn-primary ty-wide" onClick={begin} type="button">{t('try.readyGo')}</button>
     <h2 className="gd-list-title">{t('guided.listTitle')}</h2>
@@ -160,9 +175,9 @@ export default function TryFlow({ bands, goals, choice, programs }: {
       <button className="gl-btn gl-btn-primary ty-play" onClick={togglePlay} type="button">
         {playing ? <><Pause size={20} aria-hidden="true" />{t('try.pause')}</> : <><Play size={20} aria-hidden="true" />{run.elapsed > 0 || run.index > 0 ? t('try.resume') : t('try.start')}</>}
       </button>
-      <button aria-label={t('try.skip')} className="ty-round is-big" onClick={() => setRun(current => current && skipRun(current, drills))} type="button"><SkipForward size={22} aria-hidden="true" /></button>
+      <button aria-label={t('try.skip')} className="ty-round is-big" onClick={() => { clock.flush(); setRun(current => current && current.index === run.index ? skipRun(current, drills) : current) }} type="button"><SkipForward size={22} aria-hidden="true" /></button>
     </div>
     <p className="ty-next">{next ? t('try.next', { name: next.name }) : t('try.last')}</p>
-    <button className="ty-link" onClick={() => { setPlaying(false); setStage('done') }} type="button">{t('try.finishEarly')}</button>
+    <button className="ty-link" onClick={() => { clock.flush(); setPlaying(false); setStage('done') }} type="button">{t('try.finishEarly')}</button>
   </section>
 }
