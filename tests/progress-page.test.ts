@@ -9,12 +9,14 @@ import en from '@/messages/en.json'
 
 // /progress, the athlete's Progress tab (ADR-015, owner 8 Nov 2026): only what was recorded.
 
-const db = vi.hoisted(() => ({ locale: 'th' as 'th' | 'en', lists: {} as Record<string, unknown[]>, missing: false, user: 'me' as string | null, goal: null as string | null, failCheckinPage: -1 }))
+const db = vi.hoisted(() => ({ invited: false, consented: false, age: null as number | null, locale: 'th' as 'th' | 'en', lists: {} as Record<string, unknown[]>, missing: false, user: 'me' as string | null, goal: null as string | null, failCheckinPage: -1 }))
 function fakeClient() {
   const from = (table: string) => {
     const builder: Record<string, unknown> = {}
     for (const name of ['select', 'eq', 'order', 'gte', 'is', 'limit']) builder[name] = () => builder
-    builder.maybeSingle = async () => ({ data: table === 'athlete_profiles' ? { user_id: 'me' } : table === 'athlete_training_goals' && db.goal ? { goal_key: db.goal } : null, error: null })
+    builder.maybeSingle = async () => ({ data: table === 'measurement_access' ? (db.invited ? { user_id: 'me' } : null)
+      : table === 'measurement_consent' ? (db.consented ? { version: 'v1' } : null)
+      : table === 'athlete_profiles' ? { user_id: 'me' } : table === 'athlete_training_goals' && db.goal ? { goal_key: db.goal } : null, error: null })
     builder.range = (start: number) => { (builder as { start?: number }).start = start; return builder }
     builder.then = (resolve: (value: unknown) => unknown) => {
       if (db.missing) return Promise.resolve({ data: null, error: { code: 'PGRST205' } }).then(resolve)
@@ -24,7 +26,7 @@ function fakeClient() {
     }
     return builder
   }
-  return { from, auth: { getUser: async () => ({ data: { user: db.user ? { id: db.user } : null } }) } }
+  return { from, rpc: async () => ({ data: db.age, error: null }), auth: { getUser: async () => ({ data: { user: db.user ? { id: db.user } : null } }) } }
 }
 vi.mock('@supabase/ssr', () => ({ createServerClient: () => fakeClient() }))
 vi.mock('next/headers', () => ({ cookies: () => ({ getAll: () => [], set: () => {} }) }))
@@ -129,4 +131,41 @@ describe('/progress', () => {
       expect(page).toContain('ฉันกรอกเอง')
     } finally { delete process.env.NEXT_PUBLIC_SELF_TESTS }
   })
+})
+
+it('requires a verified adult and explicit opt-in before journal fields appear', async () => {
+  db.missing = false
+  db.lists = { training_enrollments: [], training_checkins: [] }
+  try {
+    db.age = 18
+    vi.stubEnv('PRIVATE_MEASUREMENTS', 'false')
+    expect(await render()).not.toContain(th.journal.title)
+    vi.stubEnv('PRIVATE_MEASUREMENTS', 'true')
+    expect(await render()).not.toContain(th.journal.title)
+    db.invited = true
+    for (const age of [null, 14, 17]) {
+      db.age = age
+      expect(await render()).not.toContain(th.journal.title)
+    }
+    db.age = 18
+    const html = await render()
+    expect(html).toContain(th.journal.adultConfirm)
+    expect(html).toContain(th.journal.consent)
+    expect(html.match(/type="checkbox" required=""/g)).toHaveLength(2)
+    expect(html).not.toContain('name="weight_kg"')
+    expect(html).toContain('href="/privacy"')
+    expect(html).toContain(th.journal.retention)
+    db.consented = true
+    db.invited = false
+    const paused = await render()
+    expect(paused).toContain(th.journal.withdraw)
+    expect(paused).not.toContain(th.journal.open)
+    vi.stubEnv('PRIVATE_MEASUREMENTS', 'false')
+    expect(await render()).toContain(th.journal.withdraw)
+  } finally {
+    db.consented = false
+    db.invited = false
+    vi.unstubAllEnvs()
+    db.age = null
+  }
 })
