@@ -1,3 +1,5 @@
+> Historical v1 review only. For v2 (20+, daily expiry, separate exports) see [operations](journal-v2-operations.md). T25 remains open.
+
 # สมุดน้ำหนักและรอบเอว — บันทึกตรวจ PR #227 สำหรับ T25
 
 14 ธันวาคม 2569 · ร่างสำหรับเจ้าของและนักกฎหมาย · **ยังไม่อนุมัติให้เก็บข้อมูลจริง**

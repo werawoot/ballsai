@@ -15,7 +15,7 @@ function fakeClient() {
     const builder: Record<string, unknown> = {}
     for (const name of ['select', 'eq', 'order', 'gte', 'is', 'limit']) builder[name] = () => builder
     builder.maybeSingle = async () => ({ data: table === 'measurement_access' ? (db.invited ? { user_id: 'me' } : null)
-      : table === 'measurement_consent' ? (db.consented ? { version: 'v1' } : null)
+      : table === 'measurement_consent' ? (db.consented ? { version: 'v2' } : null)
       : table === 'athlete_profiles' ? { user_id: 'me' } : table === 'athlete_training_goals' && db.goal ? { goal_key: db.goal } : null, error: null })
     builder.range = (start: number) => { (builder as { start?: number }).start = start; return builder }
     builder.then = (resolve: (value: unknown) => unknown) => {
@@ -137,17 +137,17 @@ it('requires a verified adult and explicit opt-in before journal fields appear',
   db.missing = false
   db.lists = { training_enrollments: [], training_checkins: [] }
   try {
-    db.age = 18
+    db.age = 20
     vi.stubEnv('PRIVATE_MEASUREMENTS', 'false')
     expect(await render()).not.toContain(th.journal.title)
     vi.stubEnv('PRIVATE_MEASUREMENTS', 'true')
     expect(await render()).not.toContain(th.journal.title)
     db.invited = true
-    for (const age of [null, 14, 17]) {
+    for (const age of [null, 14, 17, 18, 19]) {
       db.age = age
       expect(await render()).not.toContain(th.journal.title)
     }
-    db.age = 18
+    db.age = 20
     const html = await render()
     expect(html).toContain(th.journal.adultConfirm)
     expect(html).toContain(th.journal.consent)
@@ -155,10 +155,12 @@ it('requires a verified adult and explicit opt-in before journal fields appear',
     expect(html).not.toContain('name="weight_kg"')
     expect(html).toContain('href="/privacy"')
     expect(html).toContain(th.journal.retention)
+    expect(html).not.toContain(th.dataRights.exportJournal)
     db.consented = true
     db.invited = false
     const paused = await render()
     expect(paused).toContain(th.journal.withdraw)
+    expect(paused).toContain(th.dataRights.exportJournal)
     expect(paused).not.toContain(th.journal.open)
     vi.stubEnv('PRIVATE_MEASUREMENTS', 'false')
     expect(await render()).toContain(th.journal.withdraw)

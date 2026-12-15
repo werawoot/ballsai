@@ -68,7 +68,6 @@
   "app/organization/invites/page.tsx",
   "app/players/[id]/DisputeDataButton.tsx",
   "app/players/[id]/ReportHighlightButton.tsx",
-  "app/privacy/page.tsx",
   "app/profile/DeleteMyDataSection.tsx",
   "app/scout/ScoutClient.tsx",
   "app/scout/page.tsx",

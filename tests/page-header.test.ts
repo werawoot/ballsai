@@ -73,7 +73,6 @@ describe('back navigation', () => {
   // Thai written straight into a back label reads as Thai under an English header. These
   // pages still do it, each for a reason; the list may only shrink.
   const THAI_LABEL_WAITING = new Set([
-    'app/privacy/page.tsx', // legal pages: professional, legally reviewed translation only
     'app/terms/page.tsx',
   ])
 
