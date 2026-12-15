@@ -1,5 +1,8 @@
+import { NextIntlClientProvider } from 'next-intl'
+import th from '@/messages/th.json'
+import en from '@/messages/en.json'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { createElement } from 'react'
+import { createElement, type ComponentType } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/components/PageHeader', () => ({ default: () => null }))
@@ -13,7 +16,13 @@ const text = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '
 // say what the system really does (checked against the code) and say plainly that no lawyer has
 // reviewed them yet.
 describe('/privacy says what the system really does', () => {
-  const page = text(renderToStaticMarkup(createElement(PrivacyPage)))
+  function notice(locale: 'th' | 'en') {
+    return text(renderToStaticMarkup(createElement(NextIntlClientProvider as ComponentType<never>, { locale, messages: locale === 'th' ? th : en, timeZone: 'Asia/Bangkok' } as never, createElement(PrivacyPage))))
+  }
+  const page = notice('th')
+  it('explains the journal limits in English', () => {
+    expect(notice('en')).toMatch(/20\+.*365 days.*withdraw/i)
+  })
   it('is labelled as a closed beta version not yet reviewed by a lawyer', () => {
     expect(page).toContain('ยังไม่ผ่านการตรวจของนักกฎหมาย')
   })

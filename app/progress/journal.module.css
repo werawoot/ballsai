@@ -1,0 +1,6 @@
+.unavailable:not(:target) {
+  display: none;
+}
+.unavailable:target {
+  scroll-margin-top: 6rem;
+}

@@ -1,3 +1,4 @@
+import DataRightsMenu from '@/components/DataRightsMenu'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
@@ -225,7 +226,8 @@ export default async function MePage() {
             </div>
           </section>
 
-          <DeleteMyDataSection />
+          <DataRightsMenu userId={user.id} />
+          <div id="delete-data"><DeleteMyDataSection /></div>
         </div>
       </div>
     </main>

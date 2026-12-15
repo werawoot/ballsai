@@ -839,6 +839,9 @@ describe('/me, the athlete\'s profile tab (owner, 2 Nov 2026)', () => {
   it('holds the account, sign-out and PDPA data deletion', async () => {
     publicAthlete()
     const html = await render(MePage as never)
+    expect(html).toContain('id="my-data"')
+    expect(html).toContain('href="/privacy#rights"')
+    expect(html).toContain('href="/progress#journal"')
     expect(text(html)).toContain('athlete@example.com')
     expect(html).toContain('action="/auth/signout"')
     expect(text(html)).toContain('ลบข้อมูลของฉัน')
