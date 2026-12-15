@@ -1,0 +1,61 @@
+.pitch {
+  width: 100%;
+  aspect-ratio: 1;
+  background: url('/training/stadium.webp') left center / 300% auto no-repeat;
+  mask-image: linear-gradient(black 88%, transparent);
+  pointer-events: none;
+}
+.today { background-position: left center }
+.run { background-position: center; }
+.win { border-radius:22px; background-position: right center; max-width: min(100%, 34svh); margin: auto; }
+.clock { width: min(100%, 390px); margin: 10px auto; container-type: inline-size; }
+.tiles { display:flex; align-items:center; gap:1.4%; font: 900 24cqw/1 Arial,sans-serif; color:#111820; justify-content:center; }
+.tiles > span { font-size:.6em; }
+.tiles b {
+  overflow:hidden; flex:1; text-align:center; color:white; position:relative; border-radius:3cqw;
+  padding:2.4cqw 0; background:linear-gradient(#32363d,#16171b 50%,#292c31 51%,#17181c);
+  box-shadow:inset 0 1px 1px #ffffff75, 0 5px 9px #0b122032;
+}
+.tiles b::after { content:''; position:absolute; inset:50% 0 auto; height:2px; background:#06080ac4 }
+.tiles b span { display:block; }
+.track { height:6px; margin:14px auto 0; background:#d8dee6; border-radius:6px; overflow:hidden }
+.track div { height:100%; background:#06bc59; }
+@media(prefers-reduced-motion:no-preference) {
+  .tiles b span { animation: turn .22s ease-out }
+  .track div { transition: width .22s ease-out }
+}
+@keyframes turn { from { transform:perspective(240px) rotateX(-72deg); opacity:.45 } }
+.week { margin:6px auto; padding:14px 8px; width:100%; box-sizing:border-box; background:white; color:#101820; border-radius:22px; box-shadow:0 5px 18px #0b122014; }
+.week figcaption { font-weight:800 }
+.week ol { display:grid; grid-template-columns:repeat(7,1fr); align-items:end; margin:14px 0 0; padding:0; list-style:none; }
+.week li { font-size:12px; font-weight:700; min-width:0; }
+.week li div { background:linear-gradient(#565e68,#16191f); border-radius:6px; margin:4px auto; width:68%; min-height:1px }
+.week li:last-child div { background:#11d969 }
+:global(.ty-run) .run {
+  height:clamp(140px,26svh,320px);
+  aspect-ratio:1;
+  width:auto;
+  max-width:100%;
+  margin:0 auto;
+  mask-image:radial-gradient(ellipse 56% 65%, black 72%,transparent 100%);
+}
+@media(max-height:720px) { :global(.ty-run) .run { display:none; } }
+@media(min-height:721px) {
+  :global(.ty-run) .run {
+    position:relative;
+    width:calc(100% + 32px);
+    max-width:none;
+    margin-inline:-16px;
+    background:none;
+    overflow:hidden;
+    mask-image:linear-gradient(transparent,black 12%,black 88%,transparent);
+  }
+  :global(.ty-run) .run::before, :global(.ty-run) .run::after {
+    content:'';
+    position:absolute;
+    inset:0;
+    background:url('/training/stadium.webp') center / 300% auto no-repeat;
+  }
+  :global(.ty-run) .run::before { filter:blur(10px); transform:scale(1.12); background-size:300% 100%; }
+  :global(.ty-run) .run::after { aspect-ratio:1; height:100%; margin:auto; mask-image:linear-gradient(90deg,transparent,black 10%,black 90%,transparent); }
+}

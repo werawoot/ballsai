@@ -1,3 +1,4 @@
+import { lastSeven } from '@/lib/training/stadium'
 import { notFound, redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import PageHeader from '@/components/PageHeader'
@@ -37,6 +38,7 @@ export default async function SessionPage(props: { params: Promise<{ programId: 
       <PageHeader back={{ href: `/training/${program.id}`, label: say(program.title, locale) }} />
       <div className="tr-wrap tr-session">
         <SessionRunner
+          weekTimes={lastSeven(mine, today)}
           after={{ done: after.done, total: after.total, streak: after.streakWeeks, next: after.next ? tournamentDateRange(locale, after.next) : null }}
           alreadyDone={progress.doneToday}
           drills={sessionDrills(program).map(drill => ({ id: drill.id, image: drillImage(drill.id), name: say(drill.name, locale), dose: say(drill.dose, locale), doseEn: drill.dose.en, how: say(drill.how, locale), seconds: drill.seconds }))}
