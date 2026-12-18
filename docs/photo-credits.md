@@ -60,3 +60,7 @@ GPS data.
 The photographer of photo-1556056504 is not recorded because the Unsplash photo page could
 not be opened from the build machine. The Unsplash Licence does not require credit; to add
 the name later, find the image on unsplash.com and fill in the row.
+
+## Stadium V2 · 2026-12-15
+
+`public/training/stadium.webp` is a generated three-panel illustration for the owner-approved DOENSAI stadium concept (OpenAI ImageGen). The fictional adult player is decorative. Actual drill instructions retain their own illustrations.

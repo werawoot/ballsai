@@ -1,5 +1,7 @@
 'use client'
 
+import { Pitch, FlipClock } from '@/app/training/Stadium'
+
 import { useSessionClock } from '@/app/training/use-session-clock'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -130,9 +132,10 @@ export default function TryFlow({ bands, goals, choice, programs }: {
     // "Complete" only when every drill's time ran out; skipped drills are not counted as done.
     const finished = run.finished && run.completed === drills.length
     return <section className="ty-wrap ty-center" aria-labelledby="ty-done">
-      <p className="ty-eyebrow">{finished ? t('try.doneEyebrow') : t('try.stoppedEyebrow')}</p>
-      <p className="ty-mega" aria-hidden="true">{tryClock(run.elapsed)}</p>
-      <h1 id="ty-done" className="ty-h1" ref={heading} tabIndex={-1}>{t('try.doneTitle', { time: tryClock(run.elapsed) })}</h1>
+      <p className="ty-h1">{finished ? t('try.doneEyebrow') : t('try.stoppedEyebrow')}</p>
+      {finished && <Pitch pose="win" />}
+      <p className="ty-mega" aria-hidden="true">{tryClock(run.elapsed).padStart(5, '0')}</p>
+      <h1 id="ty-done" className="ty-sr" ref={heading} tabIndex={-1}>{t('try.doneTitle', { time: tryClock(run.elapsed) })}</h1>
       <dl className="ty-stats">
         <div><dt>{t('try.drillsLabel')}</dt><dd>{run.completed}/{drills.length}</dd></div>
         <div><dt>{t('try.programLabel')}</dt><dd>{program.title}</dd></div>
@@ -159,17 +162,12 @@ export default function TryFlow({ bands, goals, choice, programs }: {
     <h1 id="ty-drill" className="ty-h2" ref={heading} tabIndex={-1}>{drill.name}</h1>
     <p className="ty-sr" aria-live="polite">{run.index > 0 ? t('try.nowDrill', { name: drill.name }) : ''}</p>
     <p className="ty-dose">{t('try.oneSetDose', { dose: drill.dose })}</p>
+    <Pitch pose="run" />
     <figure className="ty-demo">
       <span className="ty-demo-img"><Image alt="" fill sizes="(max-width: 560px) 100vw, 520px" src={drill.image} unoptimized /></span>
       <figcaption>{drill.how}</figcaption>
     </figure>
-    <div className="ty-timer">
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <circle cx="50" cy="50" r="45" className="ty-ring-bg" />
-        <circle cx="50" cy="50" r="45" className="ty-ring" pathLength={100} strokeDasharray="100" strokeDashoffset={ring} />
-      </svg>
-      <p role="timer" aria-label={t('try.secondsLeft', { count: run.left })}><span className="ty-mega">{run.left}</span><small>{t('try.seconds')}</small></p>
-    </div>
+    <FlipClock left={run.left} label={t('try.secondsLeft', { count: run.left })} remaining={100 - ring} />
     <ol className="ty-dots" aria-hidden="true">{drills.map((item, index) => <li key={item.id} className={index < run.index ? 'is-done' : index === run.index ? 'is-on' : undefined} />)}</ol>
     <div className="ty-controls">
       <button className="gl-btn gl-btn-primary ty-play" onClick={togglePlay} type="button">
