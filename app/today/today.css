@@ -89,3 +89,29 @@ body:has(.td.gl-scene) { background: var(--gl-pitch, #14532D); }
   .td-start:active, .td-go:active { transform: scale(.97); }
 }
 .td-credit a { color: var(--gl-green-ink); display: inline-flex; font-size: 15px; font-weight: 700; min-height: 44px; align-items: center; }
+
+/* Stadium V2: keep the greeting and the recorded time on separate clear surfaces. */
+.td.gl.gl-scene::before { background:linear-gradient(#c7e6ff,#eff3f8 65%); }
+.td .td-shell { max-width:760px; }
+.td-field, .td .td-hello { grid-column:1/-1; grid-row:1; position:relative; }
+.td-field { margin:0 auto; width:min(100%, 46svh, 440px); border-radius:28px; overflow:hidden; align-self:end; }
+.td-field::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at bottom left,#eff3f8 9%,transparent 54%); }
+.td .td-hello { align-self:start; padding:12px; color:#101820; text-shadow:0 1px 5px white; pointer-events:none; }
+.td .td-hello > div { max-width:53%; }
+.td .td-hello h1 { font-size:clamp(21px,5vw,30px); line-height:1.22; }
+.td .td-hello p { font-weight:700; color:#101820; background:#ffffffdb; padding:3px 9px; border-radius:14px; font-size:13px; width:fit-content; }
+.td .td-hello .td-streak * { color:#101820 }
+.td-arc { position:absolute; width:92%; top:9%; left:1%; fill:none; stroke-width:1.7; stroke-linecap:round; filter:drop-shadow(0 1px 3px #10361740); }
+.td-meter { position:absolute; left:5%; bottom:6%; color:#12171e; font-weight:800; font-size:22px; z-index:1; text-shadow:0 2px 6px white; }
+.td-meter strong { font:italic 900 clamp(42px,12vw,64px)/1 Arial,sans-serif; letter-spacing:-.05em; }
+.td-meter small { display:block; font-size:15px }
+.td .td-card { box-shadow:0 6px 18px #17283e16; border-radius:22px; }
+.td .td-start.is-primary, .td .td-go:not(.is-line) { background:#16e06e; color:#071a12; box-shadow:0 5px 12px #09aa472b; }
+.td .td-links a, .td .td-self { background:#202a36; }
+@media(max-width:759px) {
+  .td .td-plan { grid-row:2; }
+  .td .td-plan .td-figure { font-size:15px; margin:8px 0; }
+  .td .td-plan .td-huge { font-size:28px; }
+  .td .td-sessions li:has(.is-primary) { flex-wrap:wrap; }
+  .td .td-start.is-primary { width:100%; justify-content:center; min-height:48px; border-radius:16px; }
+}

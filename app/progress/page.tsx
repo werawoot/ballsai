@@ -1,3 +1,5 @@
+import { historyWeek } from '@/lib/training/stadium'
+import { Pitch, RecordedWeek } from '@/app/training/Stadium'
 import journalStyles from './journal.module.css'
 import { fetchAthleteAge } from '@/lib/athlete-private'
 import { TrainingCalendar } from './TrainingCalendar'
@@ -64,6 +66,10 @@ export default async function ProgressPage() {
         <section className="pf-card" aria-labelledby="pg-title">
           <h1 id="pg-title" className="pf-card-title">{t('title')}</h1>
           <p className="pf-card-desc">{t('lead')}</p>
+          {hasHistory && history.complete && history.available && <>
+            <Pitch pose="win" />
+            <RecordedWeek days={historyWeek(history.checkins, today)} />
+          </>}
           {!history.available && <p className="pf-note" role="status">{tr('notReady')}</p>}
           {history.available && !history.complete && <p className="pf-note" role="alert">{t('incomplete')}</p>}
           {/* The recap of this week or month in big numbers (/progress/wrapped). */}

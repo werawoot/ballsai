@@ -3801,6 +3801,10 @@
     "reviewNotReady": "The waiting slips could not be loaded, so they cannot be decided here yet; reload the page"
   },
   "todayPage": {
+    "trainedToday": "Minutes trained today",
+    "recordedWeek": "Time trained · last 7 days",
+    "missingTime": "— Incomplete time data",
+    "timeLabel": "Time trained",
     "metaTitle": "Today",
     "greeting": {
       "morning": "Good morning",
