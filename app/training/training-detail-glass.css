@@ -62,4 +62,3 @@
 /* Every link and button here takes the navy focus ring, not the old gold; the ghost hover is navy. */
 .tr.gl .tr-source a:focus-visible, .tr.gl .tr-wrap a:focus-visible { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
 .tr.gl .ui-btn-ghost:hover:not(:disabled) { border-color: var(--gl-navy); }
-.tr.gl .tr-done-time { color: var(--gl-navy); font-size: 22px; font-weight: 700; margin: 6px 0 0; }

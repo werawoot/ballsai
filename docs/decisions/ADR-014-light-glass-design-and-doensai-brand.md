@@ -58,6 +58,13 @@ copyright we may not use.**
   Athlete photos come only from the athlete's own upload under the consent rules (rule 6, 9).
 - Until a photo is added, a head is a plain pitch green (`--gl-stadium-photo: none`). No
   drawn stadium ships in the app.
+- Generated pictures of people: two exceptions only, each the owner's own decision.
+  `LOGIN_ART` on `/login` (23 Oct 2026), and the training illustration
+  `public/training/stadium.webp` (owner, 20 Dec 2026, "ทำตามร่าง ติดป้ายด้วย") on `/`,
+  `/today`, `/progress`, `/training/try` and the guided session. The training one always shows
+  the label "ภาพประกอบ" / "Illustration" on the picture and is never presented as a real
+  athlete (no name, stats, Player Card, profile, tournament or Hall of Fame). Any other
+  generated picture of people needs the owner's approval first, one image at a time.
 
 ### Honest data (unchanged rules, restated for this design)
 

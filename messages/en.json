@@ -2320,7 +2320,8 @@
       "stoppedTitle": "Session finished",
       "pause": "Pause",
       "setDone": "Done"
-    }
+    },
+    "illustration": "Illustration"
   },
   "guardianSteps": {
     "title": "Link with your child in 3 steps",
@@ -3801,6 +3802,11 @@
     "reviewNotReady": "The waiting slips could not be loaded, so they cannot be decided here yet; reload the page"
   },
   "todayPage": {
+    "trainedToday": "Minutes trained today",
+    "illustration": "Illustration",
+    "recordedWeek": "Time trained · last 7 days",
+    "missingTime": "— Incomplete time data",
+    "timeLabel": "Time trained",
     "metaTitle": "Today",
     "greeting": {
       "morning": "Good morning",
@@ -3960,7 +3966,8 @@
       "rest": "rest day",
       "today": "today",
       "plan": "training day"
-    }
+    },
+    "illustration": "Illustration"
   },
   "competePage": {
     "metaTitle": "Get ready to compete",

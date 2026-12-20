@@ -37,13 +37,6 @@
 .ty.gl .ty-round { align-items: center; background: var(--gl-card-bg-solid); border: 1px solid var(--gl-card-border); border-radius: 50%; box-shadow: 0 6px 18px rgba(11,18,32,.08); color: var(--gl-navy); cursor: pointer; display: flex; flex: none; height: 48px; justify-content: center; width: 48px; }
 .ty.gl .ty-round.is-big { height: 56px; width: 56px; }
 .ty.gl .ty-dose { color: var(--gl-text); font-size: 15px; margin: 4px 0 0; }
-.ty.gl .ty-timer { aspect-ratio: 1; display: grid; margin: 18px auto 6px; max-width: 300px; place-items: center; position: relative; width: 78%; }
-.ty.gl .ty-timer svg { inset: 0; position: absolute; transform: rotate(-90deg); }
-.ty.gl .ty-ring-bg { fill: rgba(255,255,255,.7); stroke: rgba(11,18,32,.08); stroke-width: 6; }
-.ty.gl .ty-ring { fill: none; stroke: var(--gl-green); stroke-linecap: round; stroke-width: 6; transition: stroke-dashoffset .9s linear; }
-.ty.gl .ty-timer p { margin: 0; position: relative; text-align: center; }
-.ty.gl .ty-timer .ty-mega { display: block; font-size: clamp(80px, 24vw, 112px); }
-.ty.gl .ty-timer small { color: var(--gl-text-2); display: block; font-size: 14px; margin-top: 6px; }
 .ty.gl .ty-dots { display: flex; gap: 6px; justify-content: center; list-style: none; margin: 8px 0 0; padding: 0; }
 .ty.gl .ty-dots li { background: rgba(11,18,32,.12); border-radius: 9px; height: 6px; width: 20px; }
 .ty.gl .ty-dots li.is-done { background: var(--gl-green-ink); }
@@ -65,7 +58,6 @@
 .ty.gl .ty-stats dd { color: var(--gl-navy); font-size: 18px; font-weight: 700; margin: 4px 0 0; }
 
 .ty.gl :focus-visible { outline: 3px solid var(--gl-green-ink); outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { .ty.gl .ty-ring, .ty.gl .ty-choice { transition: none; } }
 .ty.gl .ty-sr { clip: rect(0 0 0 0); height: 1px; margin: 0; overflow: hidden; position: absolute; width: 1px; }
 
 /* The guided session after sign-up (app/training/[programId]/session) uses these screens too: its
@@ -78,7 +70,6 @@
 .ty.gl .gd-list b { color: var(--gl-navy); display: block; font-size: 15px; }
 .ty.gl .gd-list small { color: var(--gl-text-2); display: block; font-size: 13px; }
 .ty.gl .gd-list a { color: var(--gl-green-ink); display: inline-flex; min-height: 44px; align-items: center; }
-.ty.gl .ty-timer.is-rest .ty-ring { stroke: #F59E0B; }
 .ty.gl .gd-effort { border: 0; margin: 22px 0 0; padding: 0; width: 100%; }
 .ty.gl .gd-effort legend { color: var(--gl-navy); font-size: 18px; font-weight: 700; margin: 0 auto 10px; }
 .ty.gl .gd-effort > div { display: grid; gap: 8px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -92,15 +83,12 @@
 .ty.gl .ty-run .ty-demo { margin-top: 10px; }
 .ty.gl .ty-run .ty-demo-img { height: clamp(100px, 20svh, 210px); width: 100%; }
 .ty.gl .ty-run .ty-demo figcaption { padding: 8px 12px; line-height: 1.4; }
-.ty.gl .ty-run .ty-timer { width: clamp(118px, 21svh, 190px); margin-top: 10px; }
-.ty.gl .ty-run .ty-timer .ty-mega { font-size: clamp(44px, 8svh, 76px); }
 .ty.gl .ty-run .ty-controls { margin-top: 10px; }
 
 @media (max-height: 640px) {
   .ty.gl .ty-run { padding-top: 4px; }
   .ty.gl .ty-run .ty-demo-img { height: 96px; }
   .ty.gl .ty-run .ty-demo figcaption { padding: 5px 10px; }
-  .ty.gl .ty-run .ty-timer { width: 104px; margin: 5px auto; }
   .ty.gl .ty-run .ty-controls { margin-top: 6px; }
 }
 
@@ -108,14 +96,36 @@
 .ty.gl .ty-adult p { margin: 0; line-height: 1.5; }
 .ty.gl .ty-adult .ty-link { margin: 0; padding: 0; }
 
-/* Keep the illustrated cue alongside the clock on short portrait displays. */
 @media (max-height: 760px) and (min-width: 300px) {
-  .ty.gl .ty-run { display: grid; grid-template-columns: minmax(0, 1fr) 108px; column-gap: 10px; align-items: center; }
-  .ty.gl .ty-run > * { grid-column: 1 / -1; min-width: 0; }
   .ty.gl .ty-run .ty-demo { grid-column: 1; margin: 6px 0; border-radius: 14px; }
   .ty.gl .ty-run .ty-demo-img { height: clamp(70px, 14svh, 106px); }
   .ty.gl .ty-run .ty-demo figcaption { padding: 5px 8px; font-size: 14px; }
-  .ty.gl .ty-run .ty-timer { grid-column: 2; width: 108px; margin: 0; }
-  .ty.gl .ty-run .ty-timer .ty-mega { font-size: 44px; }
   .ty.gl .ty-run .ty-next, .ty.gl .ty-run .ty-link, .ty.gl .ty-run .ty-dots, .ty.gl .ty-run .gd-set-done { margin-top: 4px; }
 }
+
+.ty.gl .ty-run, .ty.gl .ty-center, .tr.gl .tr-center {
+  background:linear-gradient(#d2ecff,#f3f6fa 54%,#eef2f6);
+  border-radius:26px;
+  color:#101820;
+  box-sizing:border-box;
+  box-shadow:0 12px 28px #07182824;
+}
+.ty.gl .ty-run { display:block; text-align:center; }
+.ty.gl .ty-run .ty-demo {
+  display:flex; align-items:center; text-align:start; background:white;
+  border-radius:16px; box-shadow:0 4px 12px #0b122011; margin:6px 0;
+}
+.ty.gl .ty-run .ty-demo-img { flex:0 0 27%; height:clamp(64px,9svh,100px); }
+.ty.gl .ty-run .ty-demo figcaption { font-size:14px; padding:7px 10px; }
+.ty.gl .ty-controls .ty-play { background:#16e06e; color:#08180d; border-radius:40px; box-shadow:0 5px 12px #0e903440; }
+.ty.gl .ty-controls .ty-round { box-shadow:0 5px 12px #10182022; }
+.ty.gl .ty-center .ty-mega, .tr.gl .tr-result b { display:block; font:900 clamp(52px,15vw,84px)/1 Arial,sans-serif; color:#12171e; letter-spacing:-.05em; }
+.tr.gl .tr-result { font-weight:700; color:#394653; }
+.tr.gl .tr-center { max-width:520px; margin:auto; padding:16px; }
+.ty.gl .ty-center .ty-stats { background:white; border-radius:20px; padding:12px; box-sizing:border-box; }
+.ty.gl .ty-center .ui-btn-primary, .tr.gl .tr-center .ui-btn-primary {
+  background:#15191e; color:white; border:0; box-shadow:0 5px 12px #10182026;
+}
+.ty.gl .ty-center .ui-btn-ghost, .tr.gl .tr-center .ui-btn-ghost { color:#111820; background:white; }
+.ty.gl .ty-center .ty-h1 { margin:0 0 8px; }
+.ty.gl .ty-run .ty-chip { background:white; }

@@ -1,5 +1,7 @@
 'use client'
 
+import { Pitch, FlipClock, RecordedWeek } from '@/app/training/Stadium'
+
 import { useSessionClock } from '@/app/training/use-session-clock'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -24,11 +26,13 @@ type Stage = 'ready' | 'run' | 'finish' | 'done'
 // The save is one insert: the database refuses a second check-in for the same day, so a retry or a
 // double tap changes nothing. Until SQL123 adds seconds_trained and effort, the insert is sent again
 // without them, so a session is never lost to a missing column.
-export default function SessionRunner({ programId, enrollmentId, userId, today, drills, heading, plannedToday, alreadyDone, after }: {
+export default function SessionRunner({ weekTimes, programId, enrollmentId, userId, today, drills, heading, plannedToday, alreadyDone, after }: {
   programId: string; enrollmentId: string; userId: string; today: string; drills: Drill[]
   heading: { code: string; title: string; week: string }; plannedToday: boolean; alreadyDone: boolean
+  weekTimes?: ReturnType<typeof import('@/lib/training/stadium').lastSeven>
   after: { done: number; total: number; streak: number; next: string | null }
 }) {
+  const labels = useTranslations('todayPage')
   const t = useTranslations('training')
   const router = useRouter()
   const steps = useMemo(() => buildSteps(drills.map(drill => ({ seconds: drill.seconds, doseEn: drill.doseEn }))), [drills])
@@ -120,11 +124,12 @@ export default function SessionRunner({ programId, enrollmentId, userId, today, 
   }
 
   if (stage === 'done') return <div className="tr-center" role="status">
-    <span className="tr-big"><CheckCircle2 size={44} aria-hidden="true" /></span>
+    {finishedNow ? <Pitch pose="win" label={t('illustration')} /> : <span className="tr-big"><CheckCircle2 size={44} aria-hidden="true" /></span>}
     <h1 className="ui-h1" ref={headingRef} tabIndex={-1}>{alreadyDone && !finishedNow && !unverified ? t('session.alreadyDone') : t('done.title')}</h1>
     {unverified && <p role="alert" className="tr-error">{t('guided.unverified')}</p>}
-    {finishedNow && <p className="tr-done-time">{t('guided.trained', { time: tryClock(summary.seconds) })}</p>}
+    {finishedNow && <div className="tr-result"><b>{tryClock(summary.seconds).padStart(5, '0')}</b>{labels('timeLabel')}</div>}
     <p>{t('done.text', { done: after.done, total: after.total })}{after.next ? ` · ${t('done.next', { date: after.next })}` : ''}</p>
+    {weekTimes && alreadyDone && <RecordedWeek days={weekTimes} />}
     {finishedNow && <ShareSession seconds={summary.seconds} done={summary.drillsDone} total={drills.length} />}
     <div className="tr-stats"><div><b>{after.done}</b><small>{t('done.sessions')}</small></div><div><b>{after.streak}</b><small>{t('done.streak')}</small></div></div>
     <span className="ui-chip is-self" style={{ marginTop: 10 }}>{t('done.self')}</span>
@@ -193,17 +198,12 @@ export default function SessionRunner({ programId, enrollmentId, userId, today, 
     <h1 id="gd-drill" className="ty-h2" ref={headingRef} tabIndex={-1}>{step.rest ? t('guided.restTitle') : drill.name}</h1>
     <p className="ty-sr" aria-live="polite">{run.step > 0 ? (step.rest ? t('guided.restTitle') : t('guided.nowSet', { name: drill.name, set: step.set, sets: step.sets })) : ''}</p>
     <p className="ty-dose">{drill.dose}</p>
+    <Pitch pose="run" label={t('illustration')} />
     <figure className="ty-demo">
       <span className="ty-demo-img"><Image alt="" fill sizes="(max-width: 560px) 100vw, 520px" src={drill.image} unoptimized /></span>
       <figcaption>{drill.how}</figcaption>
     </figure>
-    <div className={`ty-timer${step.rest ? ' is-rest' : ''}`}>
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <circle cx="50" cy="50" r="45" className="ty-ring-bg" />
-        <circle cx="50" cy="50" r="45" className="ty-ring" pathLength={100} strokeDasharray="100" strokeDashoffset={ring} />
-      </svg>
-      <p role="timer" aria-label={t('try.secondsLeft', { count: run.left })}><span className="ty-mega">{run.left}</span><small>{t('try.seconds')}</small></p>
-    </div>
+    <FlipClock left={run.left} label={t('try.secondsLeft', { count: run.left })} remaining={100 - ring} rest={step.rest} />
     <ol className="ty-dots" aria-hidden="true">{drills.map((item, index) => <li key={item.id} className={index < step.drill ? 'is-done' : index === step.drill ? 'is-on' : undefined} />)}</ol>
     <div className="ty-controls">
       <button className="gl-btn gl-btn-primary ty-play" onClick={togglePlay} type="button">

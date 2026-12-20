@@ -1,3 +1,5 @@
+import { Pitch } from '@/app/training/Stadium'
+import { timedDay } from '@/lib/training/stadium'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
@@ -44,6 +46,8 @@ export default async function TodayPage() {
   const greeting = t(`greeting.${dayPart(bangkokHour(new Date()))}`)
   const name = athlete?.display_name?.trim().split(/\s+/)[0] ?? ''
   const dateFormat = (options: Intl.DateTimeFormatOptions, day: string) => new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-GB', { ...options, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`))
+  const recorded = timedDay(training, today)
+  const target = summary.sessions.reduce((sum, item) => sum + item.minutes, 0)
   const firstOpen = summary.sessions.find(item => !item.done)
 
   const helloLine = summary.state === 'train' ? t('minutesLeft', { count: summary.minutesLeft })
@@ -59,6 +63,19 @@ export default async function TodayPage() {
     <main className="td gl gl-scene" style={glassSceneStyle(PAGE_PHOTOS.training)}>
       <PageHeader />
       <div className="td-shell">
+        <div className="td-field">
+          <Pitch pose="today" label={t('illustration')} />
+          {target > 0 && recorded != null && <>
+            <svg className="td-arc" viewBox="0 0 100 100" aria-hidden="true">
+              <path d="M12 81 A46 46 0 0 1 88 81" pathLength="100" strokeDasharray=".2 2" stroke="white" />
+              <path d="M12 81 A46 46 0 0 1 88 81" pathLength="100" strokeDasharray={Math.min(100, recorded / (60 * target) * 100) + ' 100'} stroke="#00d960" />
+            </svg>
+            <div className="td-meter">
+              <strong>{new Intl.NumberFormat(locale, {maximumFractionDigits: 1}).format(recorded / 60)}</strong> / {target}
+              <small>{t('trainedToday')}</small>
+            </div>
+          </>}
+        </div>
         <section className="td-hello" aria-labelledby="td-hello">
           <div>
             <h1 id="td-hello">{name ? t('hello', { greeting, name }) : t('helloNoName', { greeting })}</h1>
