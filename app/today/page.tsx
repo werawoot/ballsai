@@ -64,7 +64,7 @@ export default async function TodayPage() {
       <PageHeader />
       <div className="td-shell">
         <div className="td-field">
-          <Pitch pose="today" />
+          <Pitch pose="today" label={t('illustration')} />
           {target > 0 && recorded != null && <>
             <svg className="td-arc" viewBox="0 0 100 100" aria-hidden="true">
               <path d="M12 81 A46 46 0 0 1 88 81" pathLength="100" strokeDasharray=".2 2" stroke="white" />

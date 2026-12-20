@@ -124,7 +124,7 @@ export default function SessionRunner({ weekTimes, programId, enrollmentId, user
   }
 
   if (stage === 'done') return <div className="tr-center" role="status">
-    {finishedNow ? <Pitch pose="win" /> : <span className="tr-big"><CheckCircle2 size={44} aria-hidden="true" /></span>}
+    {finishedNow ? <Pitch pose="win" label={t('illustration')} /> : <span className="tr-big"><CheckCircle2 size={44} aria-hidden="true" /></span>}
     <h1 className="ui-h1" ref={headingRef} tabIndex={-1}>{alreadyDone && !finishedNow && !unverified ? t('session.alreadyDone') : t('done.title')}</h1>
     {unverified && <p role="alert" className="tr-error">{t('guided.unverified')}</p>}
     {finishedNow && <div className="tr-result"><b>{tryClock(summary.seconds).padStart(5, '0')}</b>{labels('timeLabel')}</div>}
@@ -198,7 +198,7 @@ export default function SessionRunner({ weekTimes, programId, enrollmentId, user
     <h1 id="gd-drill" className="ty-h2" ref={headingRef} tabIndex={-1}>{step.rest ? t('guided.restTitle') : drill.name}</h1>
     <p className="ty-sr" aria-live="polite">{run.step > 0 ? (step.rest ? t('guided.restTitle') : t('guided.nowSet', { name: drill.name, set: step.set, sets: step.sets })) : ''}</p>
     <p className="ty-dose">{drill.dose}</p>
-    <Pitch pose="run" />
+    <Pitch pose="run" label={t('illustration')} />
     <figure className="ty-demo">
       <span className="ty-demo-img"><Image alt="" fill sizes="(max-width: 560px) 100vw, 520px" src={drill.image} unoptimized /></span>
       <figcaption>{drill.how}</figcaption>

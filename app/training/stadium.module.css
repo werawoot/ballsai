@@ -4,7 +4,9 @@
   background: url('/training/stadium.webp') left center / 300% auto no-repeat;
   mask-image: linear-gradient(black 88%, transparent);
   pointer-events: none;
+  position: relative;
 }
+.tag { position:absolute; top:8px; left:8px; padding:2px 8px; border-radius:999px; background:rgba(255,255,255,.88); color:#0B1220; font-size:12px; font-weight:600; line-height:1.5; }
 .today { background-position: left center }
 .run { background-position: center; }
 .win { border-radius:22px; background-position: right center; max-width: min(100%, 34svh); margin: auto; }

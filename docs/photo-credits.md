@@ -5,7 +5,8 @@ Only licences that allow commercial use without payment (Unsplash Licence, Pexel
 or photos the owner took. No identifiable person, no child, no club crest or brand logo.
 One exception, the owner's decision of 23 Oct 2026 (AGENTS.md rule 7): the athletes image
 the owner made with an AI tool, beside the line on /login only (`LOGIN_ART`). It shows no
-real person and no brand mark, and is used nowhere else.
+real person and no brand mark, and is used nowhere else. A second exception, the owner's
+decision of 20 Dec 2026: the training illustration `public/training/stadium.webp`, below.
 
 `lib/stock-photos.ts` lists the files; `tests/stock-photos.test.ts` checks that every file
 listed there exists in `public/photos/` and has a row here.
@@ -64,3 +65,5 @@ the name later, find the image on unsplash.com and fill in the row.
 ## Stadium V2 · 2026-12-15
 
 `public/training/stadium.webp` is a generated three-panel illustration for the owner-approved DOENSAI stadium concept (OpenAI ImageGen). The fictional adult player is decorative. Actual drill instructions retain their own illustrations.
+
+Approved by the owner on 20 Dec 2026 as the second exception to AGENTS.md rule 7: shown only on `/`, `/today`, `/progress`, `/training/try` and the guided session, always with the visible label "ภาพประกอบ" / "Illustration" (`Pitch` in `app/training/Stadium.tsx`), and never as a real athlete. No real person.

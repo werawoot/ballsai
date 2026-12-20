@@ -2320,7 +2320,8 @@
       "stoppedTitle": "Session finished",
       "pause": "Pause",
       "setDone": "Done"
-    }
+    },
+    "illustration": "Illustration"
   },
   "guardianSteps": {
     "title": "Link with your child in 3 steps",
@@ -3802,6 +3803,7 @@
   },
   "todayPage": {
     "trainedToday": "Minutes trained today",
+    "illustration": "Illustration",
     "recordedWeek": "Time trained · last 7 days",
     "missingTime": "— Incomplete time data",
     "timeLabel": "Time trained",
@@ -3964,7 +3966,8 @@
       "rest": "rest day",
       "today": "today",
       "plan": "training day"
-    }
+    },
+    "illustration": "Illustration"
   },
   "competePage": {
     "metaTitle": "Get ready to compete",

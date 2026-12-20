@@ -98,7 +98,7 @@ export default async function Home() {
           {/* A sample of the training screen, drawn here, labelled a sample: no real athlete. */}
           <figure className="hn-phone" aria-label={t('phoneLabel')}>
             <div className="hn-phone-screen">
-              <Pitch pose="today" />
+              <Pitch pose="today" label={t('illustration')} />
               <span className="gl-status is-warn hn-phone-sample">{t('phoneSample')}</span>
               <small className="hn-phone-kicker">{t('phoneToday')}</small>
               <b className="hn-phone-title">{t('phoneSession')}</b>

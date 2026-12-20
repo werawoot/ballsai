@@ -67,7 +67,7 @@ export default async function ProgressPage() {
           <h1 id="pg-title" className="pf-card-title">{t('title')}</h1>
           <p className="pf-card-desc">{t('lead')}</p>
           {hasHistory && history.complete && history.available && <>
-            <Pitch pose="win" />
+            <Pitch pose="win" label={tr('illustration')} />
             <RecordedWeek days={historyWeek(history.checkins, today)} />
           </>}
           {!history.available && <p className="pf-note" role="status">{tr('notReady')}</p>}

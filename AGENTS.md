@@ -43,7 +43,13 @@ Fame. Users are minors, their guardians, coaches and tournament organizers.
    drawn stand-in. One exception (owner, 23 Oct 2026): the athletes image the owner made with
    an AI tool, with no brand mark, beside the line on `/login` only (`LOGIN_ART`), and its
    blurred light corners, with no person, in that page's background. Do not use
-   it, or any other generated picture of people, anywhere else.
+   it anywhere else. A second exception (owner, 20 Dec 2026): the generated football
+   player `public/training/stadium.webp` (component `Pitch` in `app/training/Stadium.tsx`)
+   as a training illustration on `/`, `/today`, `/progress`, `/training/try` and the guided
+   session only. It always carries the visible label "ภาพประกอบ" / "Illustration", and is
+   never shown as a real athlete: no name, stats, Player Card, profile, tournament or Hall
+   of Fame. Any other generated picture of people needs the owner's approval first, one
+   image at a time.
 8. For any athlete-facing data, answer "where does this come from and how verified is
    it": `self` / `coach_verified` / `performance_verified`. Never present a default value
    as performance. A card without a `player_ranks` row is a STARTER card and says so.

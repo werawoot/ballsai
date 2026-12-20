@@ -2320,7 +2320,8 @@
       "stoppedTitle": "จบการฝึกครั้งนี้",
       "pause": "หยุดชั่วคราว",
       "setDone": "ทำเสร็จแล้ว"
-    }
+    },
+    "illustration": "ภาพประกอบ"
   },
   "guardianSteps": {
     "title": "เชื่อมกับน้องใน 3 ขั้น",
@@ -3802,6 +3803,7 @@
   },
   "todayPage": {
     "trainedToday": "นาทีที่ฝึกวันนี้",
+    "illustration": "ภาพประกอบ",
     "recordedWeek": "เวลาฝึก 7 วันล่าสุด",
     "missingTime": "— ไม่มีเวลาบันทึกครบ",
     "timeLabel": "เวลาฝึกจริง",
@@ -3964,7 +3966,8 @@
       "rest": "วันพัก",
       "today": "วันนี้",
       "plan": "วันฝึก"
-    }
+    },
+    "illustration": "ภาพประกอบ"
   },
   "competePage": {
     "metaTitle": "เตรียมออกไปแข่งขัน",

@@ -133,7 +133,7 @@ export default function TryFlow({ bands, goals, choice, programs }: {
     const finished = run.finished && run.completed === drills.length
     return <section className="ty-wrap ty-center" aria-labelledby="ty-done">
       <p className="ty-h1">{finished ? t('try.doneEyebrow') : t('try.stoppedEyebrow')}</p>
-      {finished && <Pitch pose="win" />}
+      {finished && <Pitch pose="win" label={t('illustration')} />}
       <p className="ty-mega" aria-hidden="true">{tryClock(run.elapsed).padStart(5, '0')}</p>
       <h1 id="ty-done" className="ty-sr" ref={heading} tabIndex={-1}>{t('try.doneTitle', { time: tryClock(run.elapsed) })}</h1>
       <dl className="ty-stats">
@@ -162,7 +162,7 @@ export default function TryFlow({ bands, goals, choice, programs }: {
     <h1 id="ty-drill" className="ty-h2" ref={heading} tabIndex={-1}>{drill.name}</h1>
     <p className="ty-sr" aria-live="polite">{run.index > 0 ? t('try.nowDrill', { name: drill.name }) : ''}</p>
     <p className="ty-dose">{t('try.oneSetDose', { dose: drill.dose })}</p>
-    <Pitch pose="run" />
+    <Pitch pose="run" label={t('illustration')} />
     <figure className="ty-demo">
       <span className="ty-demo-img"><Image alt="" fill sizes="(max-width: 560px) 100vw, 520px" src={drill.image} unoptimized /></span>
       <figcaption>{drill.how}</figcaption>
