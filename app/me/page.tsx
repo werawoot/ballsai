@@ -1,5 +1,5 @@
 import DataRightsMenu from '@/components/DataRightsMenu'
-import { journalAge, journalSwitchedOn } from '@/lib/measurement-journal'
+import { offerJournalLink } from '@/lib/measurement-journal'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
@@ -227,7 +227,7 @@ export default async function MePage() {
             </div>
           </section>
 
-          <DataRightsMenu userId={user.id} journal={journalAge(age) && journalSwitchedOn()} />
+          <DataRightsMenu userId={user.id} journal={offerJournalLink(age)} />
           <div id="delete-data"><DeleteMyDataSection /></div>
         </div>
       </div>

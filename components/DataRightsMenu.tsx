@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import ExportData from './ExportData'
 
-// `journal`: only for an adult while the journal is switched on (lib/measurement-journal.ts).
+// `journal`: only for an adult (offerJournalLink in lib/measurement-journal.ts).
 export default function DataRightsMenu({ userId, journal }: { userId: string; journal: boolean }) {
   const privacy = useTranslations('dataRights')
   return (

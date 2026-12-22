@@ -190,7 +190,7 @@ it('says nothing about the journal to a child or while it is switched off', asyn
       expect(db.tables).not.toContain('measurement_consent')
       expect(db.tables).not.toContain('measurement_access')
     }
-    db.age = 30
+    db.age = 20
     expect(await render()).toContain(th.dataRights.unavailable)
     vi.stubEnv('PRIVATE_MEASUREMENTS', 'false')
     expect(await render()).not.toContain(th.dataRights.unavailable)

@@ -4,7 +4,7 @@ import journalStyles from './journal.module.css'
 import { fetchAthleteAge } from '@/lib/athlete-private'
 import { TrainingCalendar } from './TrainingCalendar'
 import MeasurementJournal from './MeasurementJournal'
-import { journalAge, journalSwitchedOn } from '@/lib/measurement-journal'
+import { isJournalAge, journalSwitchedOn } from '@/lib/measurement-journal'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
@@ -43,7 +43,7 @@ export default async function ProgressPage() {
   // ADR-016: no weight features for children. The age comes first, so a child or an account with
   // no birth date never reads the journal tables and sees no word about the journal.
   const enabled = journalSwitchedOn()
-  const adult = journalAge(await fetchAthleteAge(supabase, user.id))
+  const adult = isJournalAge(await fetchAthleteAge(supabase, user.id))
   const [consent, admission] = adult ? await Promise.all([
     supabase.from('measurement_consent').select('version').eq('user_id', user.id).maybeSingle(),
     enabled ? supabase.from('measurement_access').select('user_id').eq('user_id', user.id).maybeSingle() : null,

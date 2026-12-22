@@ -5,4 +5,9 @@ export const JOURNAL_MIN_AGE = 20
 
 export const journalSwitchedOn = () => process.env.PRIVATE_MEASUREMENTS === 'true'
 
-export const journalAge = (age: number | null) => age !== null && age >= JOURNAL_MIN_AGE
+export const isJournalAge = (age: number | null) => age !== null && age >= JOURNAL_MIN_AGE
+
+// The data rights menu's link to the journal and its withdrawal: for every adult, also while the
+// journal is switched off, so an adult who consented can always find the way to withdraw.
+// Consent cannot outlive eligibility: sql/125 deletes it when the birth date goes or is under 20.
+export const offerJournalLink = (age: number | null) => isJournalAge(age)
