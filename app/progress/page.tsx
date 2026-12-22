@@ -4,6 +4,7 @@ import journalStyles from './journal.module.css'
 import { fetchAthleteAge } from '@/lib/athlete-private'
 import { TrainingCalendar } from './TrainingCalendar'
 import MeasurementJournal from './MeasurementJournal'
+import { journalAge, journalSwitchedOn } from '@/lib/measurement-journal'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
@@ -39,14 +40,19 @@ export default async function ProgressPage() {
   if (!user) redirect('/login?next=/progress')
 
   // Consent remains discoverable for withdrawal even when new collection is paused.
-  const enabled = process.env.PRIVATE_MEASUREMENTS === 'true'
-  const [consent, admission] = await Promise.all([
+  // ADR-016: no weight features for children. The age comes first, so a child or an account with
+  // no birth date never reads the journal tables and sees no word about the journal.
+  const enabled = journalSwitchedOn()
+  const adult = journalAge(await fetchAthleteAge(supabase, user.id))
+  const [consent, admission] = adult ? await Promise.all([
     supabase.from('measurement_consent').select('version').eq('user_id', user.id).maybeSingle(),
     enabled ? supabase.from('measurement_access').select('user_id').eq('user_id', user.id).maybeSingle() : null,
-  ])
-  const accepted = !consent.error && consent.data?.version === 'v2'
-  const canCollect = !consent.error && !admission?.error && admission?.data?.user_id === user.id
-  const showJournal = (accepted || canCollect) && (await fetchAthleteAge(supabase, user.id) ?? 0) >= 20
+  ]) : [null, null]
+  const accepted = !!consent && !consent.error && consent.data?.version === 'v2'
+  const canCollect = !!consent && !consent.error && !admission?.error && admission?.data?.user_id === user.id
+  const showJournal = adult && (accepted || canCollect)
+  // The note on who the journal is for: only to an adult, and only while it is switched on.
+  const showJournalNote = adult && enabled && !showJournal
   const rights = await getTranslations('dataRights')
   const showTests = selfTestsEnabled()
   const [calendarLabels, t, tr, ts, tw, locale, history, myGoal, tests] = await Promise.all([getTranslations('challenge'), getTranslations('progressPage'), getTranslations('training'), getTranslations('selfTests'), getTranslations('wrappedPage'), getLocale(), fetchTrainingHistory(supabase, user.id), fetchMyGoal(supabase, user.id),
@@ -85,7 +91,7 @@ export default async function ProgressPage() {
         </section>}
 
         {history.complete && history.available && <TrainingCalendar locale={locale} today={today} history={history} streak={streak} t={calendarLabels} />}
-        {!showJournal && <section className={journalStyles.unavailable} id="journal">
+        {showJournalNote && <section className={journalStyles.unavailable} id="journal">
           <p>{rights('unavailable')}</p>
           <Link href="/privacy#rights">{rights('rights')}</Link>
         </section>}
