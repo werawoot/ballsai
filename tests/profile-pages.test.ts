@@ -453,6 +453,23 @@ describe('/profile for an athlete: training first, then the card (owner, report 
     expect(anchor(me, '/profile/edit')).not.toContain('pf-btn-primary')
   })
 
+  // ADR-016: no weight features for children. The menu's journal link is for an adult, also while
+  // the journal is switched off, so an adult who consented can always find the way to withdraw.
+  it('offers the journal and its withdrawal only to an adult, also while the journal is switched off', async () => {
+    try {
+      vi.stubEnv('PRIVATE_MEASUREMENTS', 'true')
+      athlete([])
+      for (const page of [ProfilePage, MePage]) expect(await render(page as never)).not.toContain('/progress#journal')
+      // An athlete's menu is on /me (/profile shows it to the other roles, who have no athlete age).
+      db.private = { birth_date: '1990-06-01', guardian_consent_at: null }
+      expect(await render(MePage as never)).toContain('/progress#journal')
+      vi.stubEnv('PRIVATE_MEASUREMENTS', 'false')
+      expect(await render(MePage as never)).toContain('/progress#journal')
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
   it('keeps the card a link, never a primary button', async () => {
     athlete([])
     const html = await render(ProfilePage as never)
@@ -841,7 +858,8 @@ describe('/me, the athlete\'s profile tab (owner, 2 Nov 2026)', () => {
     const html = await render(MePage as never)
     expect(html).toContain('id="my-data"')
     expect(html).toContain('href="/privacy#rights"')
-    expect(html).toContain('href="/progress#journal"')
+    // The journal link only for an adult (its own test below).
+    expect(html).not.toContain('href="/progress#journal"')
     expect(text(html)).toContain('athlete@example.com')
     expect(html).toContain('action="/auth/signout"')
     expect(text(html)).toContain('ลบข้อมูลของฉัน')

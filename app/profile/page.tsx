@@ -1,4 +1,5 @@
 import DataRightsMenu from '@/components/DataRightsMenu'
+import { offerJournalLink } from '@/lib/measurement-journal'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
@@ -307,7 +308,7 @@ export default async function ProfilePage() {
             </div>
           </section>
 
-          <DataRightsMenu userId={user.id} />
+          <DataRightsMenu userId={user.id} journal={offerJournalLink(age)} />
           <div id="delete-data"><DeleteMyDataSection /></div>
           </>}
         </div>

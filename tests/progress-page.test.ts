@@ -9,9 +9,10 @@ import en from '@/messages/en.json'
 
 // /progress, the athlete's Progress tab (ADR-015, owner 8 Nov 2026): only what was recorded.
 
-const db = vi.hoisted(() => ({ invited: false, consented: false, age: null as number | null, locale: 'th' as 'th' | 'en', lists: {} as Record<string, unknown[]>, missing: false, user: 'me' as string | null, goal: null as string | null, failCheckinPage: -1 }))
+const db = vi.hoisted(() => ({ invited: false, consented: false, age: null as number | null, locale: 'th' as 'th' | 'en', lists: {} as Record<string, unknown[]>, missing: false, user: 'me' as string | null, goal: null as string | null, failCheckinPage: -1, tables: [] as string[] }))
 function fakeClient() {
   const from = (table: string) => {
+    db.tables.push(table)
     const builder: Record<string, unknown> = {}
     for (const name of ['select', 'eq', 'order', 'gte', 'is', 'limit']) builder[name] = () => builder
     builder.maybeSingle = async () => ({ data: table === 'measurement_access' ? (db.invited ? { user_id: 'me' } : null)
@@ -167,6 +168,33 @@ it('requires a verified adult and explicit opt-in before journal fields appear',
   } finally {
     db.consented = false
     db.invited = false
+    vi.unstubAllEnvs()
+    db.age = null
+  }
+})
+
+// ADR-016: no weight features for children. A child, or an account with no birth date, sees no
+// word about the journal and the page never reads its tables; while the journal is switched
+// off nobody is told about it.
+it('says nothing about the journal to a child or while it is switched off', async () => {
+  db.missing = false
+  db.lists = { training_enrollments: [], training_checkins: [] }
+  try {
+    vi.stubEnv('PRIVATE_MEASUREMENTS', 'true')
+    for (const age of [null, 9, 14, 19]) {
+      db.age = age
+      db.tables = []
+      const html = await render()
+      expect(html).not.toContain(th.dataRights.unavailable)
+      expect(html).not.toContain(th.journal.title)
+      expect(db.tables).not.toContain('measurement_consent')
+      expect(db.tables).not.toContain('measurement_access')
+    }
+    db.age = 20
+    expect(await render()).toContain(th.dataRights.unavailable)
+    vi.stubEnv('PRIVATE_MEASUREMENTS', 'false')
+    expect(await render()).not.toContain(th.dataRights.unavailable)
+  } finally {
     vi.unstubAllEnvs()
     db.age = null
   }
