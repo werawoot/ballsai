@@ -51,6 +51,11 @@ were shared as an artifact ("DOENSAI user flow"); its sources are listed at the 
     in its place, the owner chose "ตัดทิ้งเลย": no question and no reminder line, in sessions, the
     first try and the self tests. This replaces `docs/training-flow-v1.md` rule 2.
 
+*Built 23 Dec 2026 (owner: "คุณทำให้ผมหมดเลย"):* the first try is kept on the device at the "sign up" tap
+and saved with the schedule if the person leaves it ticked (decision 3); "very hard" makes the next
+session one set less per drill, and the full one is one tap away (section A). The app never raises a
+session by itself: that rule waits for a coach (`docs/training/coach-review-pack.md`).
+
 ## Proposed (the assistant's reading; to confirm with the owner)
 
 ### A. Flexible by default (reading of decision 5)

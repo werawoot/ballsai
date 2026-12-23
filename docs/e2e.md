@@ -1,6 +1,7 @@
 # Browser end-to-end checks
 
-`npm run test:e2e` runs three flows in turn: the athlete's (`scripts/e2e/athlete-flow.mjs`, owner,
+`npm run test:e2e` runs four flows in turn (since 23 Dec 2026 also `scripts/e2e/first-try-flow.mjs`: a guest's
+first try saved as the first session after sign-up, then an easier session after "very hard"): the athlete's (`scripts/e2e/athlete-flow.mjs`, owner,
 13 Nov 2026, below), the coach's own team and entering a tournament (both further down). The
 athlete flow drives a real Chromium
 through the athlete's main path against a production build of the app. The app talks to

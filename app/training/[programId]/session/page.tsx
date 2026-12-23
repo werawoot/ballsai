@@ -29,6 +29,10 @@ export default async function SessionPage(props: { params: Promise<{ programId: 
   if (!enrollment) redirect(`/training/${program.id}`)
   const today = bangkokToday()
   const checkins = mine.checkins[enrollment.id] ?? []
+  // How hard the last session felt (SQL123), for an easier plan today. A failed read is no answer.
+  const { data: last } = await supabase.from('training_checkins').select('effort')
+    .eq('enrollment_id', enrollment.id).lt('session_date', today)
+    .order('session_date', { ascending: false }).limit(1).maybeSingle()
   const progress = trainingProgress({ start: enrollment.start_date, weekdays: enrollment.weekdays, weeks: program.weeks, checkins, today })
   // What "Done" will show: the same numbers once today's check-in is in.
   const after = trainingProgress({ start: enrollment.start_date, weekdays: enrollment.weekdays, weeks: program.weeks, checkins: [...checkins, today], today })
@@ -43,6 +47,7 @@ export default async function SessionPage(props: { params: Promise<{ programId: 
           alreadyDone={progress.doneToday}
           drills={sessionDrills(program).map(drill => ({ id: drill.id, image: drillImage(drill.id), name: say(drill.name, locale), dose: say(drill.dose, locale), doseEn: drill.dose.en, how: say(drill.how, locale), seconds: drill.seconds }))}
           enrollmentId={enrollment.id}
+          lastEffort={(last as { effort?: number | null } | null)?.effort ?? null}
           heading={{ code: program.code, title: say(program.title, locale), week: t('session.weekOf', { week: progress.week, done: Math.min(progress.done + 1, progress.total), total: progress.total }) }}
           plannedToday={progress.today === today}
           programId={program.id}

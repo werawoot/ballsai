@@ -32,7 +32,7 @@ try {
   await page.clock.install({ time: now })
   await page.clock.pauseAt(now + 1000)
   await button('เริ่ม').click()
-  const remaining = async () => Number(await page.locator('[role="timer"] .ty-mega').innerText())
+  const remaining = async () => Number((await page.getByRole('timer').getAttribute('aria-label')).match(/\d+/)[0])
   const initial = await remaining()
   await page.clock.fastForward(15000)
   await button('พัก').click()

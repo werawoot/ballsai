@@ -2057,7 +2057,10 @@
       "saving": "Saving…",
       "limit": "You can follow up to 3 programmes at once. Stop another one first.",
       "already": "You're already on this programme.",
-      "failed": "Could not save your schedule. Try again."
+      "failed": "Could not save your schedule. Try again.",
+      "tryCount": "Count the session you just tried ({time}) as today's training",
+      "tryHint": "One session a day is saved per programme. To do the full one today, untick this.",
+      "tryFailed": "Your schedule is set, but the try could not be saved. Press confirm again, or untick it and go on."
     },
     "session": {
       "weekOf": "Week {week} · session {done} of {total}",
@@ -2242,7 +2245,7 @@
       "bandHint": "Used to pick a programme for your age. We do not ask for your birth date.",
       "goalQ": "What do you want to get better at first?",
       "back": "Back",
-      "nothingSaved": "Try it without an account. Your answers and this session are not saved.",
+      "nothingSaved": "Try it without an account. Your result is kept only if you choose to sign up.",
       "programLine": "{title} · {count} drills",
       "drillOf": "Drill {step} of {total}",
       "seconds": "seconds",
@@ -2288,7 +2291,8 @@
         "from10": "Basics: ball control and movement",
         "from14": "Youth: game skills and strength",
         "adult": "Uses the 14–17 programme for now; there is no adult programme yet"
-      }
+      },
+      "keepBySignUp": "Not saved yet. Sign up today and you can count this as the first session of the programme."
     },
     "guided": {
       "plan": "{count, plural, one {# drill} other {# drills}} · {minutes} min timed",
@@ -2312,14 +2316,19 @@
         "3": "Hard",
         "4": "Very hard"
       },
-      "effortHint": "You can skip this",
+      "effortHint": "You can skip this. If you answer \"Very hard\", next time has one set less per drill.",
       "save": "Save training",
       "nothingDone": "No drill was finished, so this one is not saved",
       "again": "Start again",
       "completeTitle": "Every drill done!",
       "stoppedTitle": "Session finished",
       "pause": "Pause",
-      "setDone": "Done"
+      "setDone": "Done",
+      "easierNote": "Last time felt very hard, so today has one set less per drill.",
+      "fullNote": "Today has every set of the programme.",
+      "useFull": "Do the full programme",
+      "useEasier": "One set less per drill",
+      "setsToday": "{sets, plural, one {# set} other {# sets}} today"
     },
     "illustration": "Illustration"
   },
@@ -4059,5 +4068,24 @@
     "privacy": "Privacy",
     "terms": "Terms",
     "athletes": "See athletes"
+  },
+  "adminTraining": {
+    "eyebrow": "Training",
+    "title": "How far people get",
+    "intro": "Accounts created in the chosen period only. Totals, with no names or personal data.",
+    "days": "Last {count} days",
+    "range": "Signed up in",
+    "signedUp": "Signed up",
+    "athletes": "Made an athlete profile",
+    "started": "Started a programme",
+    "trained": "Saved at least 1 session",
+    "trained3": "Trained on 3 or more of the first 14 days",
+    "returned": "Trained again 7 or more days later",
+    "share": "{percent}% of the step before",
+    "shareTrained": "{percent}% of those who trained",
+    "recentNote": "People who signed up recently may not have had time for the last two steps.",
+    "empty": "Nobody signed up in this period",
+    "notReady": "Not available yet: SQL126 must be applied to the database first.",
+    "failed": "The numbers could not be loaded. Open the page again."
   }
 }

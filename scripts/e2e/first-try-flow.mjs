@@ -1,0 +1,66 @@
+// A first try that becomes the first session (owner, ADR-017 decision 3), then an easier session
+// after "very hard". Same set-up as athlete-flow.mjs; see docs/e2e.md. Writes only to the mock.
+import { bangkokToday, E2E_ATHLETE } from './mock-supabase.mjs'
+import { createHarness } from './harness.mjs'
+
+const h = await createHarness()
+const { state, step, expect, go, visible, tap, audit } = h
+const page = await h.signedIn(E2E_ATHLETE)
+const rows = () => state.tables.training_checkins
+let trained = 0
+let programPath = ''
+
+await step('try a session, and nothing is kept before "sign up"', async () => {
+  await go('/training/try')
+  await tap(page.getByRole('button', { name: /^10–13 ปี/ }))
+  await tap(page.getByRole('button', { name: /คุมบอลดีขึ้น/ }))
+  await tap(page.getByRole('button', { name: 'เริ่มฝึก', exact: true }))
+  await page.clock.install()
+  await tap(page.getByRole('button', { name: 'เริ่ม', exact: true }))
+  await page.clock.runFor(125 * 1000)
+  await tap(page.getByRole('button', { name: 'จบการฝึกวันนี้', exact: true }))
+  await visible('นับครั้งนี้เป็นครั้งแรก')
+  const [minutes, seconds] = (await page.locator('.ty-mega').innerText()).split(':').map(Number)
+  trained = minutes * 60 + seconds
+  expect(trained > 100, `trained ${trained}`)
+  expect(await page.evaluate(() => sessionStorage.length + localStorage.length) === 0, 'kept before sign-up')
+  await page.clock.resume()
+  await tap(page.getByRole('link', { name: 'สมัครแล้วเริ่มโปรแกรมนี้' }))
+  await page.waitForURL(/\/training\/u10-ball-mastery-01$/)
+  programPath = new URL(page.url()).pathname
+})
+
+await step('the schedule offers it as today\'s session and saves the real time once', async () => {
+  await tap(page.getByRole('link', { name: 'เริ่มโปรแกรมนี้' }))
+  await page.waitForURL('**/start')
+  await visible('นับครั้งที่เพิ่งลอง')
+  await audit(`${programPath}/start (first try)`)
+  await page.screenshot({ path: `${process.env.E2E_OUT || '.e2e-out'}/first-try.png`, fullPage: true })
+  for (const index of [0, 3]) await tap(page.locator('.tr-days button').nth(index))
+  await tap(page.locator('button.ui-btn-primary'))
+  await page.waitForURL('**/session')
+  await visible('วันนี้')
+  expect(rows().length === 1, `check-ins: ${rows().length}`)
+  expect(rows()[0].seconds_trained === trained && rows()[0].session_date === bangkokToday(), JSON.stringify(rows()[0]))
+  expect(rows()[0].drills_done > 0 && rows()[0].effort == null, JSON.stringify(rows()[0]))
+  expect(await page.evaluate(() => sessionStorage.getItem('doensai.first-try')) === null, 'still offered')
+})
+
+await step('after "very hard" the next session is easier, and the full one is one tap away', async () => {
+  rows()[0].session_date = new Date(Date.parse(`${bangkokToday()}T00:00:00Z`) - 864e5).toISOString().slice(0, 10)
+  rows()[0].effort = 4
+  await go(`${programPath}/session`)
+  await visible('ครั้งก่อนคุณตอบว่าเหนื่อยมาก')
+  await audit(`${programPath}/session (easier)`)
+  await page.screenshot({ path: `${process.env.E2E_OUT || '.e2e-out'}/easier.png` })
+  const eased = await page.getByText(/วันนี้ \d+ เซต/).count()
+  expect(eased > 0, 'no drill says its sets today')
+  await tap(page.getByRole('button', { name: 'ทำเต็มตามโปรแกรม' }))
+  await visible('ครบทุกเซตตามโปรแกรม')
+  expect(await page.getByText(/วันนี้ \d+ เซต/).count() === 0, 'still easier')
+  await tap(page.getByRole('button', { name: 'ลดท่าละ 1 เซต' }))
+  await tap(page.getByRole('button', { name: 'เริ่มฝึก', exact: true }))
+  await visible(/เซต 1\/3/)
+})
+
+await h.finish()

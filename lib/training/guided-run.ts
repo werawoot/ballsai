@@ -15,20 +15,22 @@ const MAX_SETS = 10
 
 /**
  * Sets and rest from the English dose: "4 × 30 s, 30 s rest" is 4 sets with 30 s between them, and
- * "2 × 30 s each leg" is 2 sets on each leg, 4 in all.
+ * "2 × 30 s each leg" is 2 sets on each leg, 4 in all. An easier session has one set less on each
+ * side, never fewer than one.
  */
-export function doseShape(doseEn: string): { sets: number; rest: number } {
+export function doseShape(doseEn: string, easier = false): { sets: number; rest: number } {
   const perSide = /\beach (leg|side)\b/.test(doseEn) ? 2 : 1
-  const sets = Number(/^\s*(\d+)\s*×/.exec(doseEn)?.[1] ?? 1) * perSide
+  const written = Number(/^\s*(\d+)\s*×/.exec(doseEn)?.[1] ?? 1)
+  const sets = (easier ? Math.max(1, written - 1) : written) * perSide
   const rest = Number(/(\d+)\s*s rest/.exec(doseEn)?.[1] ?? 0)
   return { sets: Math.min(MAX_SETS, Math.max(1, sets)), rest: Math.max(0, rest) }
 }
 
 /** Every timed step of a session, in order: each set, with a rest between sets where the dose says so. */
-export function buildSteps(drills: readonly GuidedDrill[]): Step[] {
+export function buildSteps(drills: readonly GuidedDrill[], easier = false): Step[] {
   const steps: Step[] = []
   drills.forEach((drill, index) => {
-    const { sets, rest } = doseShape(drill.doseEn)
+    const { sets, rest } = doseShape(drill.doseEn, easier)
     for (let set = 1; set <= sets; set++) {
       steps.push({ drill: index, set, sets, seconds: Math.max(1, drill.seconds), rest: false })
       if (rest > 0 && set < sets) steps.push({ drill: index, set, sets, seconds: rest, rest: true })
@@ -91,3 +93,9 @@ export function guidedSummary(run: GuidedRun, steps: readonly Step[], drillCount
 /** The effort answers after a session (ADR-017 decision 9): how hard it felt, 1 to 4. Never pain. */
 export const EFFORT_LEVELS = [1, 2, 3, 4] as const
 export type Effort = (typeof EFFORT_LEVELS)[number]
+
+/**
+ * "Very hard" last time offers an easier session: one set less per drill. The app only ever lowers a
+ * session by itself; doing more than the programme says waits for a coach's review.
+ */
+export const wantsEasier = (lastEffort: number | null | undefined) => lastEffort === 4

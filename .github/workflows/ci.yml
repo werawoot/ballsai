@@ -47,6 +47,7 @@ jobs:
           node --check scripts/sql-presence-query.mjs
           node --check scripts/e2e/mock-supabase.mjs
           node --check scripts/e2e/athlete-flow.mjs
+          node --check scripts/e2e/first-try-flow.mjs
           node --check scripts/e2e/coach-flow.mjs
           node --check scripts/e2e/registration-flow.mjs
           node --check scripts/e2e/request-count.mjs

@@ -12,7 +12,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Check, CheckCircle2, Pause, Play, SkipForward, Sun, Volume2, VolumeX } from 'lucide-react'
 import { createClient } from '@/lib/supabase'
-import { buildSteps, EFFORT_LEVELS, finishStep, guidedSummary, skipDrill, startGuided, tickGuided, type Effort, type GuidedRun } from '@/lib/training/guided-run'
+import { buildSteps, EFFORT_LEVELS, finishStep, guidedSummary, skipDrill, startGuided, tickGuided, wantsEasier, type Effort, type GuidedRun } from '@/lib/training/guided-run'
 import { tryClock } from '@/lib/training/try'
 import { useBeep } from '../../use-beep'
 
@@ -26,16 +26,25 @@ type Stage = 'ready' | 'run' | 'finish' | 'done'
 // The save is one insert: the database refuses a second check-in for the same day, so a retry or a
 // double tap changes nothing. Until SQL123 adds seconds_trained and effort, the insert is sent again
 // without them, so a session is never lost to a missing column.
-export default function SessionRunner({ weekTimes, programId, enrollmentId, userId, today, drills, heading, plannedToday, alreadyDone, after }: {
+// "Very hard" last time (lastEffort) opens an easier plan, one set less per drill, and the athlete can
+// switch back to the full one (ADR-017: flexible).
+export default function SessionRunner({ weekTimes, programId, enrollmentId, userId, today, drills, heading, plannedToday, alreadyDone, lastEffort, after }: {
   programId: string; enrollmentId: string; userId: string; today: string; drills: Drill[]
-  heading: { code: string; title: string; week: string }; plannedToday: boolean; alreadyDone: boolean
+  heading: { code: string; title: string; week: string }; plannedToday: boolean; alreadyDone: boolean; lastEffort?: number | null
   weekTimes?: ReturnType<typeof import('@/lib/training/stadium').lastSeven>
   after: { done: number; total: number; streak: number; next: string | null }
 }) {
   const labels = useTranslations('todayPage')
   const t = useTranslations('training')
   const router = useRouter()
-  const steps = useMemo(() => buildSteps(drills.map(drill => ({ seconds: drill.seconds, doseEn: drill.doseEn }))), [drills])
+  const plans = useMemo(() => {
+    const timed = drills.map(drill => ({ seconds: drill.seconds, doseEn: drill.doseEn }))
+    return { full: buildSteps(timed), easier: buildSteps(timed, true) }
+  }, [drills])
+  // Nothing to offer when every drill is one set already.
+  const canEase = wantsEasier(lastEffort) && plans.easier.length < plans.full.length
+  const [easier, setEasier] = useState(canEase)
+  const steps = easier ? plans.easier : plans.full
   const [stage, setStage] = useState<Stage>(alreadyDone ? 'done' : 'ready')
   const [run, setRun] = useState<GuidedRun>(() => startGuided(steps))
   const [playing, setPlaying] = useState(false)
@@ -96,6 +105,11 @@ export default function SessionRunner({ weekTimes, programId, enrollmentId, user
     else clock.flush()
     setPlaying(on => !on)
   }
+  // The written dose stays; where today has fewer sets than it says, the line says so.
+  const setsToday = (index: number) => {
+    const sets = (plan: typeof steps) => plan.find(step => step.drill === index)?.sets ?? 0
+    return sets(steps) < sets(plans.full) ? ` · ${t('guided.setsToday', { sets: sets(steps) })}` : ''
+  }
   const begin = () => { clock.reset(); setRun(startGuided(steps)); setPlaying(false); setStage('run') }
   const stop = () => { clock.flush(); setPlaying(false); setStage('finish') }
 
@@ -145,12 +159,16 @@ export default function SessionRunner({ weekTimes, programId, enrollmentId, user
     <p className="ty-sub">{t('guided.plan', { count: drills.length, minutes: Math.ceil(timedSeconds / 60) })}</p>
     {!plannedToday && <p className="ty-note">{t('session.notToday')}</p>}
     <div className="ty-heat"><Sun size={18} aria-hidden="true" /><span><b>{t('session.heatTitle')}</b> {t('session.heatText')}</span></div>
+    {canEase && <div className="gd-easier">
+      <p role="status">{easier ? t('guided.easierNote') : t('guided.fullNote')}</p>
+      <button className="ty-link" onClick={() => setEasier(on => !on)} type="button">{easier ? t('guided.useFull') : t('guided.useEasier')}</button>
+    </div>}
     <button className="gl-btn gl-btn-primary ty-wide" disabled={steps.length === 0} onClick={begin} type="button">{t('guided.start')}</button>
     <h2 className="gd-list-title">{t('guided.listTitle')}</h2>
     <ol className="gd-list">
-      {drills.map(drill => <li key={drill.id}>
+      {drills.map((drill, index) => <li key={drill.id}>
         <Image alt="" height={48} src={drill.image} unoptimized width={64} />
-        <span><b>{drill.name}</b><small>{drill.dose} · <Link href={`/training/drills/${drill.id}`}>{t('session.source')}</Link></small></span>
+        <span><b>{drill.name}</b><small>{drill.dose}{setsToday(index)} · <Link href={`/training/drills/${drill.id}`}>{t('session.source')}</Link></small></span>
       </li>)}
     </ol>
   </section></div>
@@ -197,7 +215,7 @@ export default function SessionRunner({ weekTimes, programId, enrollmentId, user
     </div>
     <h1 id="gd-drill" className="ty-h2" ref={headingRef} tabIndex={-1}>{step.rest ? t('guided.restTitle') : drill.name}</h1>
     <p className="ty-sr" aria-live="polite">{run.step > 0 ? (step.rest ? t('guided.restTitle') : t('guided.nowSet', { name: drill.name, set: step.set, sets: step.sets })) : ''}</p>
-    <p className="ty-dose">{drill.dose}</p>
+    <p className="ty-dose">{drill.dose}{setsToday(step.drill)}</p>
     <Pitch pose="run" label={t('illustration')} />
     <figure className="ty-demo">
       <span className="ty-demo-img"><Image alt="" fill sizes="(max-width: 560px) 100vw, 520px" src={drill.image} unoptimized /></span>
