@@ -6,15 +6,16 @@ import { useLocale, useTranslations } from 'next-intl'
 import { Bed } from 'lucide-react'
 import { createClient } from '@/lib/supabase'
 import { useFreshNavigation } from '@/lib/use-fresh-navigation'
-import { MIN_REST_DAYS, checkWeekdays, sessionDates } from '@/lib/training/schedule'
+import { MIN_REST_DAYS, checkWeekdays, countsThisWeek, sessionDates } from '@/lib/training/schedule'
 import { tournamentDateRange } from '@/lib/tournament-dates'
 import type { Band } from '@/lib/training/content'
-import { dropTry, readTry, type FirstTry } from '@/lib/training/first-try'
+import { dropTry, readTry, tabStore, type FirstTry } from '@/lib/training/first-try'
 import { tryClock } from '@/lib/training/try'
 
 // Pick the weekdays. The rest days are kept by the rules in lib/training/schedule.ts and
 // again by the database; a second press while saving does nothing. A first try kept at sign-up
-// (lib/training/first-try.ts) is offered here as today's session, and saved only if left ticked.
+// (lib/training/first-try.ts) is offered here as today's session, and saved only if the person ticks it: on a shared phone the
+// try may be someone else's.
 export default function ScheduleForm({ programId, band, perWeek, weeks, minutes, today, userId }: { programId: string; band: Band; perWeek: number; weeks: number; minutes: number; today: string; userId: string }) {
   const t = useTranslations('training')
   const locale = useLocale()
@@ -24,12 +25,17 @@ export default function ScheduleForm({ programId, band, perWeek, weeks, minutes,
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [tried, setTried] = useState<FirstTry | null>(null)
-  const [countTry, setCountTry] = useState(true)
+  // The schedule is saved but the try is not: the next press saves only the try, on the same days.
+  const [enrolled, setEnrolled] = useState(false)
+  const [countTry, setCountTry] = useState(false)
   // sessionStorage exists only in the browser, so the offer appears after the first render.
-  useEffect(() => { setTried(readTry(window.sessionStorage, programId, today)) }, [programId, today])
+  useEffect(() => { setTried(readTry(tabStore, programId, today)) }, [programId, today])
   const WEEK = [0, 1, 2, 3, 4, 5, 6] as const
   const check = checkWeekdays(days, { band, perWeek })
   const plan = useMemo(() => (check.ok ? sessionDates(today, days, weeks) : []), [check.ok, today, days, weeks])
+
+  // Starting after this week's last chosen day leaves no planned session for the try to count as.
+  const canCount = !check.ok || countsThisWeek(days, today)
 
   const toggle = (day: number) => setDays(current => current.includes(day) ? current.filter(item => item !== day) : current.length >= perWeek ? current : [...current, day].sort((a, b) => a - b))
 
@@ -38,24 +44,25 @@ export default function ScheduleForm({ programId, band, perWeek, weeks, minutes,
     setSaving(true)
     setError('')
     const db = createClient()
-    const { error: insertError } = await db.from('training_enrollments')
+    const { error: insertError } = enrolled ? { error: null } : await db.from('training_enrollments')
       .insert({ athlete_id: userId, program_id: programId, weekdays: days, start_date: today })
     if (insertError) {
       const message = insertError.message ?? ''
       setError(message.includes('TRAINING_ACTIVE_LIMIT') ? t('schedule.limit') : insertError.code === '23505' ? t('schedule.already') : t('schedule.failed'))
       if (insertError.code !== '23505') { setSaving(false); return }
     }
-    if (tried && countTry) {
-      // The id is read back, so a retry after a failed check-in finds the programme already started.
+    setEnrolled(true)
+    if (tried && countTry && canCount) {
+      // drills_done 0: a try runs one set of each drill, so it claims no finished drill, only its real time.
       const { data: started } = await db.from('training_enrollments').select('id')
         .eq('athlete_id', userId).eq('program_id', programId).eq('status', 'active').maybeSingle()
       const { error: tryError } = started
-        ? await db.from('training_checkins').insert({ enrollment_id: started.id, athlete_id: userId, session_date: tried.date, drills_done: tried.drills, seconds_trained: tried.seconds })
+        ? await db.from('training_checkins').insert({ enrollment_id: started.id, athlete_id: userId, session_date: tried.date, drills_done: 0, seconds_trained: tried.seconds })
         : { error: { code: 'not_found' } }
       // 23505: today is already checked in, so there is nothing left to save.
       if (tryError && tryError.code !== '23505') { setError(t('schedule.tryFailed')); setSaving(false); return }
     }
-    dropTry(window.sessionStorage)
+    dropTry(tabStore)
     go(`/training/${programId}/session`)
   }
 
@@ -63,7 +70,7 @@ export default function ScheduleForm({ programId, band, perWeek, weeks, minutes,
     <h1 className="ui-h1" style={{ marginTop: 6 }}>{t('schedule.title')}</h1>
     <p className="tr-intro">{t('schedule.intro', { count: perWeek })}</p>
     <div className="tr-days" role="group" aria-label={t('schedule.title')}>
-      {WEEK.map(day => <button aria-label={t(`schedule.daysLong.d${day}`)} aria-pressed={days.includes(day)} key={day} onClick={() => toggle(day)} type="button">{t(`schedule.days.d${day}`)}</button>)}
+      {WEEK.map(day => <button aria-label={t(`schedule.daysLong.d${day}`)} aria-pressed={days.includes(day)} disabled={enrolled} key={day} onClick={() => toggle(day)} type="button">{t(`schedule.days.d${day}`)}</button>)}
     </div>
     <p className="tr-rule"><Bed size={16} aria-hidden="true" /><span>{t('schedule.rest', { count: MIN_REST_DAYS[band] })}</span></p>
     {check.ok && <dl className="ui-card tr-kv" style={{ marginTop: 12 }}>
@@ -72,8 +79,8 @@ export default function ScheduleForm({ programId, band, perWeek, weeks, minutes,
       <dt>{t('schedule.total')}</dt><dd>{t('schedule.totalValue', { count: plan.length, minutes })}</dd>
     </dl>}
     {tried && <label className="tr-first-try">
-      <input checked={countTry} disabled={saving} onChange={event => setCountTry(event.target.checked)} type="checkbox" />
-      <span><b>{t('schedule.tryCount', { time: tryClock(tried.seconds) })}</b><small>{t('schedule.tryHint')}</small></span>
+      <input checked={countTry && canCount} disabled={saving || !canCount} onChange={event => setCountTry(event.target.checked)} type="checkbox" />
+      <span><b>{t('schedule.tryCount', { time: tryClock(tried.seconds) })}</b><small>{canCount ? t('schedule.tryHint') : t('schedule.tryNoDay')}</small></span>
     </label>}
     {error && <p className="tr-error" role="alert">{error}</p>}
     <div className="tr-dock"><div className="tr-dock-inner">

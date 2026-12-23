@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { TRAINING_PROGRAMS, sessionDrills } from '@/lib/training/content'
-import { buildSteps, doseShape, wantsEasier } from '@/lib/training/guided-run'
+import { buildSteps, doseShape, wantsEasier, writtenSets } from '@/lib/training/guided-run'
 
 // "Very hard" last time makes the next session one set shorter per drill. Only ever less than the
 // programme: doing more than it says waits for a coach (docs/training/coach-review-pack.md).
@@ -14,6 +14,11 @@ describe('an easier session after "very hard"', () => {
     expect(doseShape('2 × 30 s each leg', true)).toEqual({ sets: 2, rest: 0 })
     expect(doseShape('3 × 20–30 s each side', true)).toEqual({ sets: 4, rest: 0 })
     expect(doseShape('2 min', true)).toEqual({ sets: 1, rest: 0 })
+  })
+
+  it('names the sets as the dose does, per side where it says each leg', () => {
+    expect(writtenSets('3 × 30 s each leg', true)).toEqual({ sets: 2, eachSide: true })
+    expect(writtenSets('4 rounds', true)).toEqual({ sets: 1, eachSide: false })
   })
 
   it.each(TRAINING_PROGRAMS.filter(program => sessionDrills(program).length > 0).map(program => [program.id, program]))('%s: keeps every drill and is never longer', (_id, program) => {

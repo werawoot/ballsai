@@ -13,15 +13,20 @@ export type GuidedRun = { step: number; left: number; elapsed: number; done: rea
 
 const MAX_SETS = 10
 
+/** The sets as the dose writes them, before "each leg" doubles them; an easier session has one less. */
+export function writtenSets(doseEn: string, easier = false): { sets: number; eachSide: boolean } {
+  const sets = Number(/^\s*(\d+)\s*×/.exec(doseEn)?.[1] ?? 1)
+  return { sets: easier ? Math.max(1, sets - 1) : sets, eachSide: /\beach (leg|side)\b/.test(doseEn) }
+}
+
 /**
  * Sets and rest from the English dose: "4 × 30 s, 30 s rest" is 4 sets with 30 s between them, and
  * "2 × 30 s each leg" is 2 sets on each leg, 4 in all. An easier session has one set less on each
  * side, never fewer than one.
  */
 export function doseShape(doseEn: string, easier = false): { sets: number; rest: number } {
-  const perSide = /\beach (leg|side)\b/.test(doseEn) ? 2 : 1
-  const written = Number(/^\s*(\d+)\s*×/.exec(doseEn)?.[1] ?? 1)
-  const sets = (easier ? Math.max(1, written - 1) : written) * perSide
+  const written = writtenSets(doseEn, easier)
+  const sets = written.sets * (written.eachSide ? 2 : 1)
   const rest = Number(/(\d+)\s*s rest/.exec(doseEn)?.[1] ?? 0)
   return { sets: Math.min(MAX_SETS, Math.max(1, sets)), rest: Math.max(0, rest) }
 }

@@ -12,7 +12,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Check, CheckCircle2, Pause, Play, SkipForward, Sun, Volume2, VolumeX } from 'lucide-react'
 import { createClient } from '@/lib/supabase'
-import { buildSteps, EFFORT_LEVELS, finishStep, guidedSummary, skipDrill, startGuided, tickGuided, wantsEasier, type Effort, type GuidedRun } from '@/lib/training/guided-run'
+import { buildSteps, EFFORT_LEVELS, finishStep, guidedSummary, skipDrill, startGuided, tickGuided, wantsEasier, writtenSets, type Effort, type GuidedRun } from '@/lib/training/guided-run'
 import { tryClock } from '@/lib/training/try'
 import { useBeep } from '../../use-beep'
 
@@ -107,8 +107,10 @@ export default function SessionRunner({ weekTimes, programId, enrollmentId, user
   }
   // The written dose stays; where today has fewer sets than it says, the line says so.
   const setsToday = (index: number) => {
-    const sets = (plan: typeof steps) => plan.find(step => step.drill === index)?.sets ?? 0
-    return sets(steps) < sets(plans.full) ? ` · ${t('guided.setsToday', { sets: sets(steps) })}` : ''
+    const dose = drills[index].doseEn
+    const { sets, eachSide } = writtenSets(dose, easier)
+    if (sets === writtenSets(dose).sets) return ''
+    return ` · ${t(eachSide ? 'guided.setsTodaySide' : 'guided.setsToday', { sets })}`
   }
   const begin = () => { clock.reset(); setRun(startGuided(steps)); setPlaying(false); setStage('run') }
   const stop = () => { clock.flush(); setPlaying(false); setStage('finish') }

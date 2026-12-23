@@ -13,7 +13,7 @@ import { Pause, Play, SkipForward, Sun, Volume2, VolumeX } from 'lucide-react'
 import type { Band } from '@/lib/training/content'
 import { useBeep } from '../use-beep'
 import { thaiDate } from '@/lib/athlete-private'
-import { keepTry } from '@/lib/training/first-try'
+import { keepTry, tabStore } from '@/lib/training/first-try'
 import { skipRun, startRun, tickRun, tryClock, type Run } from '@/lib/training/try'
 
 type TryDrill = { id: string; image: string; name: string; dose: string; how: string; seconds: number }
@@ -145,7 +145,7 @@ export default function TryFlow({ bands, goals, choice, programs }: {
       {run.elapsed > 0 && <ShareSession seconds={run.elapsed} done={run.completed} total={drills.length} />}
       <p className="ty-note">{t('try.oneSet', { minutes: program.minutes })}</p>
       <p className="ty-sub">{run.completed > 0 ? t('try.keepBySignUp') : t('try.notSaved')}</p>
-      <Link className="gl-btn gl-btn-primary ty-wide" onClick={() => keepTry(window.sessionStorage, { programId: program.id, date: thaiDate(new Date()), seconds: run.elapsed, drills: run.completed })} href={`/login?next=${encodeURIComponent(`/training/${program.id}`)}`}>{t('try.signUp')}</Link>
+      <Link className="gl-btn gl-btn-primary ty-wide" onClick={() => keepTry(tabStore, { programId: program.id, date: thaiDate(new Date()), seconds: run.elapsed, drills: run.completed })} href={`/login?next=${encodeURIComponent(`/training/${program.id}`)}`}>{t('try.signUp')}</Link>
       <button className="ty-link" onClick={restart} type="button">{t('try.again')}</button>
     </section>
   }
