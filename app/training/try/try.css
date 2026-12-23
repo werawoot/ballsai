@@ -129,3 +129,5 @@
 .ty.gl .ty-center .ui-btn-ghost, .tr.gl .tr-center .ui-btn-ghost { color:#111820; background:white; }
 .ty.gl .ty-center .ty-h1 { margin:0 0 8px; }
 .ty.gl .ty-run .ty-chip { background:white; }
+.ty.gl .gd-easier { background: var(--gl-card-bg-solid); border: 1px solid var(--gl-card-border); border-radius: 14px; margin: 14px 0 0; padding: 12px 14px; text-align: left; }
+.ty.gl .gd-easier p { color: var(--gl-navy); font-size: 15px; margin: 0; }

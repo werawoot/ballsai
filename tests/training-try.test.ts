@@ -6,7 +6,7 @@ import { startRun, tickRun, skipRun, tryClock, tryProgram } from '@/lib/training
 
 // The first session without an account (owner, 3 Dec 2026: "ลองเซสชันแรกได้เลย"): two
 // answers pick a programme, the timer runs the drills one after another, and nothing is
-// stored anywhere until the person signs up.
+// sent anywhere until the person signs up.
 
 describe('the programme a first try runs', () => {
   it('follows the goal inside the age band', () => {
@@ -64,10 +64,11 @@ describe('the try page', () => {
   const page = readFileSync('app/training/try/page.tsx', 'utf8')
   const flow = readFileSync('app/training/try/TryFlow.tsx', 'utf8')
 
-  it('needs no account and stores nothing', () => {
+  // Since 23 Dec 2026 the "sign up" tap keeps the result on the device (tests/first-try-save.test.ts).
+  it('needs no account and sends nothing', () => {
     expect(page).not.toMatch(/redirect\(/)
     expect(page).not.toMatch(/auth\.getUser/)
-    expect(flow).not.toMatch(/createClient|supabase|fetch\(|localStorage|sessionStorage/)
+    expect(flow).not.toMatch(/createClient|supabase|fetch\(|localStorage/)
   })
 
   // Owner, 11 Dec 2026 (ADR-017 decision 13): two answers, then the plan and one start button.

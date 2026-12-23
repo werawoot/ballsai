@@ -37,6 +37,7 @@ const primary: NavItem[] = [
   { href: '/admin/deletions', label: 'PDPA Deletions', detail: 'คำขอลบข้อมูลและบัญชี', icon: <UserX size={18} /> },
   { href: '/admin/moderation', label: 'Moderation', detail: 'รายงาน Highlight', icon: <Gavel size={18} /> },
   { href: '/admin/venue-photos', label: 'Venue Photos', detail: 'ตรวจรูปสนาม', icon: <ImageIcon size={18} /> },
+  { href: '/admin/training', label: 'Training', detail: 'คนฝึกถึงขั้นไหน', icon: <Activity size={18} /> },
   { href: '/admin/audit', label: 'Audit Trail', detail: 'ใครทำอะไร เมื่อไร', icon: <History size={18} /> },
 ]
 

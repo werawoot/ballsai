@@ -3,7 +3,7 @@ import { orderForGoal, type TrainingGoal } from './goals'
 
 // The first session without an account (owner, 3 Dec 2026: a first session anyone can try). Two answers,
 // the age band and the goal, pick the programme; the timer then runs its solo drills one
-// after another. Nothing here is stored: the page has no account to store it for.
+// after another. Nothing here is stored; lib/training/first-try.ts keeps the result at sign-up.
 
 /** The programme a first try runs: the band's solo programmes anyone may start, the ones
  * that fit the goal first. */

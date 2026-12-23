@@ -1,0 +1,9 @@
+/* /admin/training: how far new accounts get (sql/126). */
+.at-range { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.at-steps { display: grid; gap: 10px; list-style: none; margin: 16px 0; padding: 0; }
+.at-steps li { background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px; }
+.at-steps p { align-items: baseline; display: flex; font-size: 15px; gap: 12px; justify-content: space-between; margin: 0 0 8px; }
+.at-steps b { font-size: 24px; font-variant-numeric: tabular-nums; }
+.at-steps i { background: #E2E8F0; border-radius: 99px; display: block; height: 8px; overflow: hidden; }
+.at-steps i span { background: #16E06E; border-radius: 99px; display: block; height: 100%; }
+.at-steps small { color: #475569; display: block; font-size: 13px; margin-top: 6px; }

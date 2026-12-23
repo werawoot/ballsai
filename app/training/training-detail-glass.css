@@ -62,3 +62,7 @@
 /* Every link and button here takes the navy focus ring, not the old gold; the ghost hover is navy. */
 .tr.gl .tr-source a:focus-visible, .tr.gl .tr-wrap a:focus-visible { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
 .tr.gl .ui-btn-ghost:hover:not(:disabled) { border-color: var(--gl-navy); }
+/* The first try, offered as today's session on the schedule page. */
+.tr.gl .tr-first-try { align-items: flex-start; background: var(--gl-card-bg-solid); border: 1px solid var(--gl-card-border); border-radius: 14px; color: var(--gl-navy); cursor: pointer; display: flex; gap: 12px; margin-top: 12px; padding: 14px; }
+.tr.gl .tr-first-try input { accent-color: var(--gl-navy); flex: none; height: 24px; margin: 0; width: 24px; }
+.tr.gl .tr-first-try small { color: var(--gl-text-2); display: block; font-size: 13px; line-height: 1.5; margin-top: 2px; }

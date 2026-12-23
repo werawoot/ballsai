@@ -29,6 +29,10 @@ export function firstSessionOnOrAfter(from: string, weekdays: number[]) {
   return from
 }
 
+/** Whether a session done today counts in the plan: only a week that still has a planned day from
+ * today on has a place for it (trainingProgress caps each week by its planned days). */
+export const countsThisWeek = (weekdays: number[], today: string) => weekdays.some(day => day >= weekdayOf(today))
+
 /** Every planned session date: `weeks` weeks from the start date's week. */
 export function sessionDates(start: string, weekdays: number[], weeks: number): string[] {
   const monday = addDays(start, -weekdayOf(start))
