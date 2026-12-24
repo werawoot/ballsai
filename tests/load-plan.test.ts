@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  DEFAULTS, assertLoadTarget, classify, findSupabaseRefs, judge, percentile, pickScenario, summarize,
+  DEFAULTS, assertLoadTarget, classify, errorName, findPublicKey, findSupabaseRefs, judge, percentile, pickScenario, readAccounts, saveSlots, summarize,
 } from '../scripts/load-plan.mjs'
 
 // T39: a load test against the web app, 200 simultaneous users by default, passing when
@@ -106,5 +106,65 @@ describe('counting and judging', () => {
     const erroring = summarize([...Array.from({ length: 97 }, () => ({ route: '/', ms: 100, status: 200 })), ...Array.from({ length: 3 }, () => ({ route: '/', ms: 100, status: 500 }))])
     expect(judge(erroring, DEFAULTS, []).verdict).toBe('FAIL')
     expect(judge(summarize([]), DEFAULTS, []).verdict).toBe('FAIL')
+  })
+})
+
+describe('athletes who train', () => {
+  const later = Date.now() + 600_000
+  const session = (over = {}) => ({ access_token: 'token-1', expires_at: Math.floor(later / 1000) + 60, user: { id: 'user-1' }, ...over })
+  const cookie = (ref: string, value: object) => `sb-${ref}-auth-token=base64-${Buffer.from(JSON.stringify(value)).toString('base64url')}`
+  const jwt = (claims: object) => `eyJhbGciOiJIUzI1NiJ9.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.c2ln`
+
+  it('reads a Staging session, in one cookie or in parts, one account a line', () => {
+    const whole = cookie(STAGING, session())
+    const value = whole.split('=')[1]
+    const parts = `sb-${STAGING}-auth-token.1=${value.slice(20)}; NEXT_LOCALE=th; sb-${STAGING}-auth-token.0=${value.slice(0, 20)}`
+    const { accounts, problems } = readAccounts(`${whole}\n\n${parts}`, STAGING, later)
+    expect(problems).toEqual([])
+    expect(accounts.map(account => [account.token, account.userId])).toEqual([['token-1', 'user-1'], ['token-1', 'user-1']])
+  })
+
+  it('refuses a Production session, one that ends too soon, and junk, without printing any value', () => {
+    const text = [cookie(PRODUCTION, session()), cookie(STAGING, session({ expires_at: 1 })), `sb-${STAGING}-auth-token=base64-secretjunk`, 'a=b'].join('\n')
+    const { accounts, problems } = readAccounts(text, STAGING, later)
+    expect(accounts).toEqual([])
+    expect(problems).toHaveLength(4)
+    expect(problems.join()).not.toMatch(/token-1|secretjunk/)
+    expect(readAccounts(undefined, STAGING, later)).toEqual({ accounts: [], problems: [] })
+  })
+
+  it('takes only the public key of the project', () => {
+    const anon = jwt({ ref: STAGING, role: 'anon' })
+    expect(findPublicKey(`k="${jwt({ ref: STAGING, role: 'service_role' })}",p="${jwt({ ref: PRODUCTION, role: 'anon' })}",a="${anon}"`, STAGING)).toBe(anon)
+    expect(findPublicKey('k="sb_publishable_abc-1"', STAGING)).toBe('sb_publishable_abc-1')
+    expect(findPublicKey('nothing', STAGING)).toBeNull()
+  })
+
+  it('saves on the 7 days the database accepts, less the ones already trained', () => {
+    const slots = saveSlots([{ id: 'e' }, { id: 'f' }], [{ enrollment_id: 'e', session_date: '2027-01-02' }], '2027-01-02')
+    expect(slots).toHaveLength(13)
+    expect(slots[0]).toEqual({ enrollmentId: 'e', date: '2027-01-01' })
+    expect(slots.at(-1)).toEqual({ enrollmentId: 'f', date: '2026-12-27' })
+  })
+
+  it('does not pass when nothing was saved or rows were left behind', () => {
+    const good = summarize(Array.from({ length: 200 }, () => ({ route: '/today', ms: 400, status: 200 })))
+    expect(judge(good, DEFAULTS, [], { saved: 9, already: 3, left: 0 }).verdict).toBe('PASS')
+    expect(judge(good, DEFAULTS, [], { saved: 0, already: 12, left: 0 }).verdict).toBe('FAIL')
+    expect(judge(good, DEFAULTS, [], { saved: 9, already: 0, left: 1 }).reasons.join()).toMatch(/could not be deleted/)
+  })
+
+  it('never puts a cookie in an error name', () => {
+    let caught: unknown
+    try { new Headers({ cookie: 'secret-cookie\nx' }) } catch (error) { caught = error }
+    expect(errorName(caught)).toBe('TypeError')
+    expect(errorName(Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNRESET' } }))).toBe('ECONNRESET')
+  })
+
+  it('counts a training page that sends the person elsewhere as an error, and a repeated save as saved', () => {
+    expect(classify({ status: 307, location: '/training', stays: true })).toBe('error')
+    expect(classify({ status: 409, repeatOk: true })).toBe('ok')
+    expect(classify({ status: 409 })).toBe('error')
+    expect(classify({ status: 403, repeatOk: true })).toBe('error')
   })
 })
