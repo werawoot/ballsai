@@ -6,6 +6,7 @@ import { ChevronRight, Lock, ShieldCheck, Users } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
 import { glassSceneStyle, PAGE_PHOTOS, PROGRAM_PHOTOS } from '@/lib/stock-photos'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
+import { becomesAthlete } from '@/lib/onboarding'
 import { fetchAthleteAge } from '@/lib/athlete-private'
 import { CONTENT_REVIEW, TRAINING_SOURCES, canSelfStart, coachDrills, drillImage, getProgram, partnerDrills, say, sessionDrills } from '@/lib/training/content'
 import { fetchMyTraining } from '@/lib/training/data'
@@ -22,14 +23,16 @@ export default async function ProgramPage(props: { params: Promise<{ programId: 
   if (!program) notFound()
   const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
-  const [t, locale, athlete, age, mine] = await Promise.all([
+  const [t, locale, athlete, profile, age, mine] = await Promise.all([
     getTranslations('training'),
     getLocale(),
     user ? supabase.from('athlete_profiles').select('user_id').eq('user_id', user.id).maybeSingle() : null,
+    user ? supabase.from('profiles').select('onboarding_persona').eq('id', user.id).maybeSingle() : null,
     user ? fetchAthleteAge(supabase, user.id) : null,
     user ? fetchMyTraining(supabase, user.id) : null,
   ])
-  const isAthlete = Boolean(athlete?.data)
+  // No athlete profile yet: confirming the schedule makes one, unless the account has another role.
+  const isAthlete = Boolean(athlete?.data) || becomesAthlete(profile?.data?.onboarding_persona)
   const enrollment = mine?.enrollments.find(item => item.program_id === program.id)
   const solo = sessionDrills(program), partner = partnerDrills(program), coach = coachDrills(program)
   const locked = !canSelfStart(program, age)
@@ -98,7 +101,7 @@ export default async function ProgramPage(props: { params: Promise<{ programId: 
 
       {!locked && <div className="tr-dock"><div className="tr-dock-inner">
         {!user
-          ? <Link className="ui-btn ui-btn-primary" href={`/login?next=${encodeURIComponent(`/training/${program.id}`)}`}>{t('signInToStart')}</Link>
+          ? <Link className="ui-btn ui-btn-primary" href={`/login?next=${encodeURIComponent(`/training/${program.id}/start`)}`}>{t('signInToStart')}</Link>
           : !isAthlete
             ? <><p className="tr-dock-hint">{t('needAthlete')}</p><Link className="ui-btn ui-btn-ghost" href="/profile">{t('needAthleteCta')}</Link></>
             : enrollment

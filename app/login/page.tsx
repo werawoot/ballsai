@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import LoginPanel from "./LoginPanel";
 import { safeNextPath } from "@/lib/safe-next";
+import { startsTraining } from "@/lib/training/start-path";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
 import { getPublicPlatformCounts } from "@/lib/public-data";
 import { loginStats } from "@/lib/home-stats";
@@ -26,7 +27,7 @@ export default async function LoginPage(
   const supabase = await createServerSupabaseClient()
   const [{ data: { user } }, stats] = await Promise.all([supabase.auth.getUser(), readLoginStats()])
   if (user) redirect(nextPath)
-  return <LoginPanel adminEntry={adminEntry} nextPath={nextPath} stats={stats} />;
+  return <LoginPanel adminEntry={adminEntry} nextPath={nextPath} stats={stats} toTraining={startsTraining(nextPath)} />;
 }
 
 const STATS_WAIT_MS = 800

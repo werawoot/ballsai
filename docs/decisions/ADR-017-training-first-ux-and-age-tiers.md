@@ -63,6 +63,12 @@ session by itself: that rule waits for a coach (`docs/training/coach-review-pack
     week, with its real time and no claim of drills done in full. No new points, levels or streaks on
     the training side, and effort points are not added to the Player Card.
 
+15. **From sign-up straight to the training days** (owner, 24 Dec 2026: "แก้ทางเดินหลังสมัครให้ไปเลือกวันซ้อมได้เลยครับ"):
+    someone who signs in to start a programme is not asked a role or a sport. Confirming the schedule makes
+    a private athlete profile; only looking makes nothing. Accounts with another role are told instead. The
+    "under 10" answer of the first try gets no shortcut: decision 8 (under 11 through a guardian) is still
+    not built, and nothing yet stops a child under 11 from signing up.
+
 ## Proposed (the assistant's reading; to confirm with the owner)
 
 ### A. Flexible by default (reading of decision 5)

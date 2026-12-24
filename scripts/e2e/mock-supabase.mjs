@@ -19,6 +19,8 @@
 import http from 'node:http'
 
 export const E2E_ATHLETE = '11111111-1111-4111-8111-111111111111'
+// Signed up a moment ago: no role, no athlete profile.
+export const E2E_NEW = '88888888-8888-4888-8888-888888888888'
 export const E2E_GUARDIAN = '22222222-2222-4222-8222-222222222222'
 export const E2E_COACH = '44444444-4444-4444-8444-444444444444'
 // The organizer of the tournaments registration-flow.mjs seeds (profiles.role 'organizer').
@@ -37,6 +39,7 @@ const EMPTY_BY_DESIGN = new Set(['coach_attestations', 'coach_skill_assessments'
 export function createState({ athleteBirthDate = '2012-03-04', tournaments = [] } = {}) {
   const users = {
     [E2E_ATHLETE]: { id: E2E_ATHLETE, email: 'e2e-athlete@example.com', aud: 'authenticated', role: 'authenticated' },
+    [E2E_NEW]: { id: E2E_NEW, email: 'e2e-new@example.com', aud: 'authenticated', role: 'authenticated' },
     [E2E_GUARDIAN]: { id: E2E_GUARDIAN, email: 'e2e-guardian@example.com', aud: 'authenticated', role: 'authenticated' },
     [E2E_COACH]: { id: E2E_COACH, email: 'e2e-coach@example.com', aud: 'authenticated', role: 'authenticated' },
     [E2E_ORGANIZER]: { id: E2E_ORGANIZER, email: 'e2e-organizer@example.com', aud: 'authenticated', role: 'authenticated' },
@@ -47,6 +50,7 @@ export function createState({ athleteBirthDate = '2012-03-04', tournaments = [] 
     tables: {
       profiles: [
         { id: E2E_ATHLETE, full_name: 'ทดสอบ อัตโนมัติ', role: 'player', onboarding_persona: 'athlete' },
+        { id: E2E_NEW, full_name: null, role: 'player', onboarding_persona: null, onboarding_completed_at: null },
         { id: E2E_GUARDIAN, full_name: 'ผู้ปกครอง ทดสอบ', role: 'player', onboarding_persona: 'guardian' },
         { id: E2E_COACH, full_name: 'โค้ช ทดสอบ', role: 'player', onboarding_persona: 'coach_organizer', province: 'เชียงใหม่' },
         { id: E2E_ORGANIZER, full_name: 'ผู้จัด ทดสอบ', role: 'organizer', onboarding_persona: 'coach_organizer' },
@@ -88,6 +92,7 @@ export function createState({ athleteBirthDate = '2012-03-04', tournaments = [] 
 
 // A row conflicts when every key matches and, for a partial index, the row is inside it.
 const UNIQUE = {
+  athlete_profiles: { keys: ['user_id'] },
   training_enrollments: { keys: ['athlete_id', 'program_id'], where: row => row.status === 'active' },
   training_checkins: { keys: ['enrollment_id', 'session_date'] },
   athlete_self_tests: { keys: ['athlete_id', 'test_key', 'test_date'] },

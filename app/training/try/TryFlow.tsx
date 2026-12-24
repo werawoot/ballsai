@@ -34,6 +34,9 @@ export default function TryFlow({ bands, goals, choice, programs }: {
   const t = useTranslations('training')
   const [stage, setStage] = useState<Stage>('band')
   const [adult, setAdult] = useState(false)
+  // Under 11 signs up only with a guardian (ADR-017 decision 8, not built yet), so this answer gets no
+  // shortcut past the role question.
+  const [under10, setUnder10] = useState(false)
   const [band, setBand] = useState<Band | null>(null)
   const [goal, setGoal] = useState<string | null>(null)
   const [run, setRun] = useState<Run | null>(null)
@@ -89,7 +92,7 @@ export default function TryFlow({ bands, goals, choice, programs }: {
     <h1 id="ty-q" className="ty-h1" ref={heading} tabIndex={-1}>{t('try.bandQ')}</h1>
     <p className="ty-sub">{t('try.bandHint')}</p>
     <div className="ty-choices">
-      {bands.map(item => <button className="ty-choice" key={item.key} onClick={() => { setAdult(item.key === 'adult'); setBand(item.band); setStage('goal') }} type="button">
+      {bands.map(item => <button className="ty-choice" key={item.key} onClick={() => { setAdult(item.key === 'adult'); setUnder10(item.key === 'under10'); setBand(item.band); setStage('goal') }} type="button">
         <span><b>{item.ages}</b><small>{item.note}</small></span>
       </button>)}
     </div>
@@ -145,7 +148,7 @@ export default function TryFlow({ bands, goals, choice, programs }: {
       {run.elapsed > 0 && <ShareSession seconds={run.elapsed} done={run.completed} total={drills.length} oneSet />}
       <p className="ty-note">{t('try.oneSet', { minutes: program.minutes })}</p>
       <p className="ty-sub">{run.completed > 0 ? t('try.keepBySignUp') : t('try.notSaved')}</p>
-      <Link className="gl-btn gl-btn-primary ty-wide" onClick={() => keepTry(tabStore, { programId: program.id, date: thaiDate(new Date()), seconds: run.elapsed, drills: run.completed })} href={`/login?next=${encodeURIComponent(`/training/${program.id}`)}`}>{t('try.signUp')}</Link>
+      <Link className="gl-btn gl-btn-primary ty-wide" onClick={() => keepTry(tabStore, { programId: program.id, date: thaiDate(new Date()), seconds: run.elapsed, drills: run.completed })} href={`/login?next=${encodeURIComponent(`/training/${program.id}${under10 ? '' : '/start'}`)}`}>{t('try.signUp')}</Link>
       <button className="ty-link" onClick={restart} type="button">{t('try.again')}</button>
     </section>
   }

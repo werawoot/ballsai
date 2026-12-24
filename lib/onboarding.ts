@@ -41,6 +41,11 @@ const DESTINATIONS: Record<Choice, string> = {
 }
 export const destinationFor = (choice: Choice): string => DESTINATIONS[choice]
 
+/** Who may become an athlete by starting a programme: someone with no role yet, or an athlete whose
+ * profile is missing. A guardian, coach or other role is told instead, so nobody turns their own
+ * account into an athlete's while meaning to start for a child. */
+export const becomesAthlete = (persona: string | null | undefined) => !persona || persona === 'athlete'
+
 /** Where /welcome goes next. A team join link (ADR-011) always brings the person back to send
  * their request; an athlete who came from a training page (the first try, owner 3 Dec 2026)
  * goes back to that programme; otherwise the role's own home. */

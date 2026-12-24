@@ -2581,7 +2581,8 @@
       "roles": "Roles to sign up as",
       "fee": "Sign-up fee",
       "free": "Free"
-    }
+    },
+    "nextTraining": "Next: choose your training days and start."
   },
   "guardianPage": {
     "title": "Link to your child’s account",
