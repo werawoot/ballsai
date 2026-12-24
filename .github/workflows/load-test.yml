@@ -47,8 +47,8 @@ jobs:
         with:
           node-version: 22
 
-      # The script needs no dependencies. Optional secrets add the signed-in (25%) and
-      # organizer (5%) users; without them those groups are skipped and the verdict is
+      # The script needs no dependencies. Optional secrets add the athletes who train (40%), the
+      # other signed-in pages (10%) and the organizers (5%); without them those groups are skipped and the verdict is
       # PARTIAL. The script never prints cookies or writes them to the report.
       - name: Run load test
         env:

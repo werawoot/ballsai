@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  DEFAULTS, assertLoadTarget, classify, findSupabaseRefs, judge, percentile, pickScenario, summarize,
+  DEFAULTS, assertLoadTarget, classify, findPublicKey, findSupabaseRefs, judge, percentile, pickScenario, readAccounts, saveSlots, summarize,
 } from '../scripts/load-plan.mjs'
 
 // T39: a load test against the web app, 200 simultaneous users by default, passing when
@@ -106,5 +106,49 @@ describe('counting and judging', () => {
     const erroring = summarize([...Array.from({ length: 97 }, () => ({ route: '/', ms: 100, status: 200 })), ...Array.from({ length: 3 }, () => ({ route: '/', ms: 100, status: 500 }))])
     expect(judge(erroring, DEFAULTS, []).verdict).toBe('FAIL')
     expect(judge(summarize([]), DEFAULTS, []).verdict).toBe('FAIL')
+  })
+})
+
+describe('athletes who train', () => {
+  const later = Date.now() + 600_000
+  const session = (over = {}) => ({ access_token: 'token-1', expires_at: Math.floor(later / 1000) + 60, user: { id: 'user-1' }, ...over })
+  const cookie = (ref: string, value: object) => `sb-${ref}-auth-token=base64-${Buffer.from(JSON.stringify(value)).toString('base64url')}`
+  const jwt = (claims: object) => `eyJhbGciOiJIUzI1NiJ9.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.c2ln`
+
+  it('reads a Staging session, in one cookie or in parts, one account a line', () => {
+    const whole = cookie(STAGING, session())
+    const value = whole.split('=')[1]
+    const parts = `sb-${STAGING}-auth-token.1=${value.slice(20)}; NEXT_LOCALE=th; sb-${STAGING}-auth-token.0=${value.slice(0, 20)}`
+    const { accounts, problems } = readAccounts(`${whole}\n\n${parts}`, STAGING, later)
+    expect(problems).toEqual([])
+    expect(accounts.map(account => [account.token, account.userId])).toEqual([['token-1', 'user-1'], ['token-1', 'user-1']])
+  })
+
+  it('refuses a Production session, one that ends too soon, and junk, without printing any value', () => {
+    const text = [cookie(PRODUCTION, session()), cookie(STAGING, session({ expires_at: 1 })), `sb-${STAGING}-auth-token=base64-secretjunk`, 'a=b'].join('\n')
+    const { accounts, problems } = readAccounts(text, STAGING, later)
+    expect(accounts).toEqual([])
+    expect(problems).toHaveLength(4)
+    expect(problems.join()).not.toMatch(/token-1|secretjunk/)
+    expect(readAccounts(undefined, STAGING, later)).toEqual({ accounts: [], problems: [] })
+  })
+
+  it('takes only the public key of the project', () => {
+    const anon = jwt({ ref: STAGING, role: 'anon' })
+    expect(findPublicKey(`k="${jwt({ ref: STAGING, role: 'service_role' })}",p="${jwt({ ref: PRODUCTION, role: 'anon' })}",a="${anon}"`, STAGING)).toBe(anon)
+    expect(findPublicKey('k="sb_publishable_abc-1"', STAGING)).toBe('sb_publishable_abc-1')
+    expect(findPublicKey('nothing', STAGING)).toBeNull()
+  })
+
+  it('saves only on days the database accepts', () => {
+    expect(saveSlots([{ id: 'e', start_date: '2026-12-23' }], '2026-12-24').map(slot => slot.date)).toEqual(['2026-12-24', '2026-12-23'])
+    expect(saveSlots([{ id: 'e', start_date: '2026-01-01' }], '2027-01-02')).toHaveLength(7)
+  })
+
+  it('counts a training page that sends the person elsewhere as an error, and a repeated save as saved', () => {
+    expect(classify({ status: 307, location: '/training', stays: true })).toBe('error')
+    expect(classify({ status: 409, repeatOk: true })).toBe('ok')
+    expect(classify({ status: 409 })).toBe('error')
+    expect(classify({ status: 403, repeatOk: true })).toBe('error')
   })
 })

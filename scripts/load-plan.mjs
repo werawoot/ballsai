@@ -43,6 +43,55 @@ export function assertLoadTarget({ targetUrl, refs, allow }) {
   return null
 }
 
+// The public key this site's JavaScript sends to `ref`: a publishable key, or the older anon JWT
+// that names the project. Never a service key: only role "anon" is accepted.
+export function findPublicKey(text, ref) {
+  for (const [jwt] of String(text).matchAll(/\beyJ[\w-]+\.[\w-]+\.[\w-]+/g)) {
+    const claims = jwtClaims(jwt)
+    if (claims?.ref === ref && claims.role === 'anon') return jwt
+  }
+  return String(text).match(/\bsb_publishable_[\w-]+/)?.[0] ?? null
+}
+
+function jwtClaims(jwt) {
+  try { return JSON.parse(Buffer.from(jwt.split('.')[1], 'base64url').toString('utf8')) } catch { return null }
+}
+
+/**
+ * The test accounts in SIGNED_IN_COOKIE: one Cookie header a line. Each must be a session of `ref`
+ * (its cookie is named after the project, so a Production session is never used) that outlives the
+ * run: an expired one would be refreshed by many requests at once. Messages never contain a value.
+ */
+export function readAccounts(text, ref, neededUntilMs) {
+  const accounts = [], problems = []
+  const lines = String(text ?? '').split('\n').map(line => line.trim()).filter(Boolean)
+  lines.forEach((cookie, index) => {
+    const refuse = why => problems.push(`account ${index + 1}: ${why}`)
+    const parts = cookie.split(/;\s*/).flatMap(pair => {
+      const [, name, value] = pair.match(/^([^=]+)=(.*)$/) ?? []
+      const chunk = name?.match(/^sb-(.+)-auth-token(?:\.(\d+))?$/)
+      return chunk ? [{ ref: chunk[1], at: Number(chunk[2] ?? 0), value }] : []
+    })
+    if (!parts.length) return refuse('no sb-…-auth-token cookie')
+    if (parts.some(part => part.ref !== ref)) return refuse(`not a session of ${ref}`)
+    let session
+    try {
+      const joined = decodeURIComponent(parts.sort((a, b) => a.at - b.at).map(part => part.value).join(''))
+      session = JSON.parse(joined.startsWith('base64-') ? Buffer.from(joined.slice(7), 'base64url').toString('utf8') : joined)
+    } catch { return refuse('the cookie could not be read; copy it again') }
+    if (!session?.access_token || !session.user?.id) return refuse('the cookie holds no session')
+    if ((session.expires_at ?? 0) * 1000 < neededUntilMs) return refuse('the session ends before the test does; sign in again and copy a new cookie')
+    accounts.push({ cookie, token: session.access_token, userId: session.user.id })
+  })
+  return { accounts, problems }
+}
+
+// The sessions one account can save: each active programme on today and the 6 days before (sql/63).
+export function saveSlots(enrollments, today) {
+  const day = back => new Date(Date.parse(`${today}T00:00:00Z`) - back * 86400000).toISOString().slice(0, 10)
+  return enrollments.flatMap(item => [0, 1, 2, 3, 4, 5, 6].map(back => ({ enrollmentId: item.id, date: day(back) })).filter(slot => slot.date >= item.start_date))
+}
+
 // Picks a scenario by weight; random is a number in [0, 1).
 export function pickScenario(scenarios, random) {
   const total = scenarios.reduce((sum, item) => sum + item.weight, 0)
@@ -54,13 +103,16 @@ export function pickScenario(scenarios, random) {
   return scenarios[scenarios.length - 1]
 }
 
-// A sample is { route, ms, status, location?, signedIn?, error? }. A signed-in page that
+// A sample is { route, ms, status, location?, signedIn?, stays?, repeatOk?, error? }. A signed-in page that
 // sends the user to /login means the session was not accepted, which is a failure, not a
-// fast success.
+// fast success. A training page (stays) must answer itself: any redirect means the account has no
+// programme to show. Saving a session twice answers 409, which the app counts as saved (repeatOk).
 export function classify(sample) {
   if (sample.status === 429) return 'rate_limited'
   if (sample.error || !sample.status) return 'error'
   if (sample.signedIn && sample.status >= 300 && sample.status < 400 && /^\/login/.test(sample.location ?? '')) return 'error'
+  if (sample.stays && sample.status >= 300 && sample.status < 400) return 'error'
+  if (sample.repeatOk && sample.status === 409) return 'ok'
   return sample.status < 400 ? 'ok' : 'error'
 }
 
