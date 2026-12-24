@@ -6,7 +6,9 @@
 --
 -- Why (ADR-017 decisions 7 and 8): 11 and over sign up alone; under 11 starts only after a guardian
 -- confirms. Until now that was one tick box on a page. This makes the database refuse it:
---   * starting (or restarting) a programme needs a birth date on the athlete profile;
+--   * starting (or restarting) a programme, a self-test and an athlete's run need a birth date on the
+--     athlete profile, so leaving it empty is not a way round the next rule. An account with no athlete
+--     profile (a coach who runs) is not asked. Sessions of a programme already running are not either;
 --   * under 11, starting a programme, saving a session, a run, a weekly run goal, a self-test or a
 --     training goal needs an accepted guardian link with its consent time, the same proof SQL21 asks
 --     before a minor's profile can be public. When the guardian ends the link, saving stops.
@@ -46,6 +48,7 @@ begin
     if to_jsonb(new) ->> 'status' <> 'active' or to_jsonb(old) ->> 'status' = 'active' then return new; end if;
   end if;
   select p.birth_date into v_born from public.athlete_profiles p where p.user_id = v_person;
+  if not found then return new; end if;
   if v_born is null then
     if tg_nargs > 1 and tg_argv[1] = 'birth_date' then
       raise exception 'TRAINING_BIRTH_DATE_REQUIRED' using errcode = 'P0001';
@@ -77,11 +80,11 @@ for each row execute function public.training_guardian_gate('athlete_id');
 
 drop trigger if exists athlete_self_tests_guardian_gate on public.athlete_self_tests;
 create trigger athlete_self_tests_guardian_gate before insert on public.athlete_self_tests
-for each row execute function public.training_guardian_gate('athlete_id');
+for each row execute function public.training_guardian_gate('athlete_id', 'birth_date');
 
 drop trigger if exists run_logs_guardian_gate on public.run_logs;
 create trigger run_logs_guardian_gate before insert on public.run_logs
-for each row execute function public.training_guardian_gate('user_id');
+for each row execute function public.training_guardian_gate('user_id', 'birth_date');
 
 drop trigger if exists run_goals_guardian_gate on public.run_goals;
 create trigger run_goals_guardian_gate before insert on public.run_goals

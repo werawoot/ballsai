@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { gateRefusal, needsGuardian, startGate } from '@/lib/training/age-gate'
+import { SELF_START_AGE, gateRefusal, needsGuardian, startGate } from '@/lib/training/age-gate'
 
 const today = '2026-12-24'
 
@@ -36,6 +36,10 @@ describe('SQL127', () => {
     for (const table of ['training_enrollments', 'training_checkins', 'athlete_training_goals', 'athlete_self_tests', 'run_logs', 'run_goals']) {
       expect(code).toMatch(new RegExp(`create trigger ${table}_guardian_gate before insert[^;]*on public\\.${table}\\s+for each row`))
     }
+  })
+
+  it('uses the same age as the page', () => {
+    expect(code).toContain(`interval '${SELF_START_AGE} years'`)
   })
 
   it('speaks only about the caller, takes only an accepted link, and cannot be called', () => {

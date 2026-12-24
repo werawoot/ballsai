@@ -41,7 +41,9 @@ insert into result select 'under_11_run_refused', pg_temp.try_as('3', 'select pu
 insert into result select 'under_11_run_goal_refused', pg_temp.try_as('3', 'select public.set_my_run_goal(''runs'', 2)') = 'TRAINING_GUARDIAN_REQUIRED';
 insert into result select 'under_11_self_test_refused', pg_temp.try_as('3', 'select public.record_my_self_test(''plank'', 30)') = 'TRAINING_GUARDIAN_REQUIRED';
 insert into result select 'under_11_goal_refused', pg_temp.try_as('3', 'select public.set_my_training_goal(''speed'')') = 'TRAINING_GUARDIAN_REQUIRED';
-insert into result select 'no_birth_date_run_still_saved', pg_temp.try_as('1', 'select public.add_my_run(gen_random_uuid(), public.training_today(), 1000, 600)') = 'ok';
+insert into result select 'no_birth_date_run_refused', pg_temp.try_as('1', 'select public.add_my_run(gen_random_uuid(), public.training_today(), 1000, 600)') = 'TRAINING_BIRTH_DATE_REQUIRED';
+insert into result select 'no_birth_date_self_test_refused', pg_temp.try_as('1', 'select public.record_my_self_test(''plank'', 30)') = 'TRAINING_BIRTH_DATE_REQUIRED';
+insert into result select 'not_an_athlete_run_ok', pg_temp.try_as('8', 'select public.add_my_run(gen_random_uuid(), public.training_today(), 1000, 600)') = 'ok';
 insert into result select 'guardian_run_ok', pg_temp.try_as('4', 'select public.add_my_run(gen_random_uuid(), public.training_today(), 1000, 600)') = 'ok';
 insert into result select 'other_person_learns_nothing',
   pg_temp.try_as('5', 'insert into public.training_enrollments (athlete_id, program_id, weekdays, start_date) values (''00000000-0000-4000-8000-0000000127a3'', ''u10-ball-mastery-01'', array[0,2]::smallint[], public.training_today())')

@@ -107,6 +107,10 @@ await step('under 11 waits for a guardian, and starts once the link is accepted'
   await tap(page.locator('button.ui-btn-primary'))
   await page.waitForURL('**/session')
   expect(mine('training_enrollments').length === 1, 'not started')
+  // The guardian ends the link: said before the next session, not after it.
+  link.status = 'revoked'
+  await go('/training/u10-foundation-01/session')
+  await visible('ให้ผู้ปกครองยืนยันก่อน')
 })
 
 await h.finish()

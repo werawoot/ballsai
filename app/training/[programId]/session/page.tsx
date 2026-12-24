@@ -8,6 +8,7 @@ import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { bangkokToday } from '@/lib/public-tournaments'
 import { drillImage, getProgram, say, sessionDrills } from '@/lib/training/content'
 import { fetchMyTraining, lastEffort } from '@/lib/training/data'
+import { fetchStartGate } from '@/lib/training/age-gate-data'
 import { trainingProgress } from '@/lib/training/schedule'
 import { tournamentDateRange } from '@/lib/tournament-dates'
 import SessionRunner from './SessionRunner'
@@ -25,9 +26,11 @@ export default async function SessionPage(props: { params: Promise<{ programId: 
   const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect(`/login?next=${encodeURIComponent(`/training/${program.id}/session${short === '1' ? '?short=1' : ''}`)}`)
-  const [t, locale, mine] = await Promise.all([getTranslations('training'), getLocale(), fetchMyTraining(supabase, user.id)])
+  const [t, locale, mine, start] = await Promise.all([getTranslations('training'), getLocale(), fetchMyTraining(supabase, user.id), fetchStartGate(supabase, user.id)])
   const enrollment = mine.enrollments.find(item => item.program_id === program.id)
   if (!enrollment) redirect(`/training/${program.id}`)
+  // Under 11 with no guardian (the link was ended): said before the session, not after it (sql/127).
+  if (start.gate === 'waitGuardian') redirect(`/training/${program.id}/start`)
   const today = bangkokToday()
   const checkins = mine.checkins[enrollment.id] ?? []
   const progress = trainingProgress({ start: enrollment.start_date, weekdays: enrollment.weekdays, weeks: program.weeks, checkins, today })

@@ -15,7 +15,7 @@ import { parseSelfTestValue, removedSelfTestSummary, savedSelfTestSummary, selfT
 // per test per day, so entering again the same day corrects it.
 
 export type SelfTestCard = { spec: SelfTestSpec; open: boolean } & SelfTestSummary
-type SaveState = 'idle' | 'saving' | 'saved' | 'failed' | 'invalid' | 'guardian'
+type SaveState = 'idle' | 'saving' | 'saved' | 'failed' | 'invalid' | 'guardian' | 'birthDate'
 
 export default function SelfTestRunner({ cards, locale }: { cards: SelfTestCard[]; locale: string }) {
   const t = useTranslations('selfTests')
@@ -50,7 +50,7 @@ export function TestCard({ card: serverCard, day }: { card: SelfTestCard; day: (
     if (number === null) { setState('invalid'); return }
     setState('saving')
     const { data, error } = await createClient().rpc('record_my_self_test', { p_test: spec.key, p_value: number })
-    if (error) { setState(gateRefusal(error) === 'guardian' ? 'guardian' : 'failed'); return }
+    if (error) { setState(gateRefusal(error) ?? 'failed'); return }
     // record_my_self_test returns the day it saved under (Bangkok).
     if (typeof data === 'string') setLocal({ basis: serverCard, summary: savedSelfTestSummary(card, spec.key, number, data) })
     setState('saved')
@@ -71,7 +71,7 @@ export function TestCard({ card: serverCard, day }: { card: SelfTestCard; day: (
   }
 
   const message: Record<SaveState, string> = {
-    idle: '', saving: t('saving'), saved: t('saved'), failed: t('failed'), guardian: gate('guardian'), invalid: t('invalid', { min: spec.min, max: spec.max }),
+    idle: '', saving: t('saving'), saved: t('saved'), failed: t('failed'), guardian: gate('guardian'), birthDate: gate('birthDate'), invalid: t('invalid', { min: spec.min, max: spec.max }),
   }
   const change = card.change
   const changeText = change === null ? null

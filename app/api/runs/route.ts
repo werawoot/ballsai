@@ -51,7 +51,8 @@ export async function POST(request: Request) {
 
   if (error) {
     if (MISSING_CODES.includes(error.code ?? '')) return apiError('featureNotReady', 503)
-    if (gateRefusal(error) === 'guardian') return apiError('guardianFirst', 403)
+    const refused = gateRefusal(error)
+    if (refused) return apiError(refused === 'guardian' ? 'guardianFirst' : 'birthDateFirst', 403)
     if (error.message.includes('RUN_DAY_LIMIT')) return apiError('runDayLimit', 409)
     if (error.message.includes('RUN_DATE_INVALID')) return apiError('runDate', 400)
     if (error.message.includes('RUN_GOAL_INVALID')) return apiError('runGoalInvalid', 400)

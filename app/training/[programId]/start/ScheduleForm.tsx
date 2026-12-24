@@ -25,7 +25,7 @@ import { tryClock } from '@/lib/training/try'
 // confirming: the same private profile /welcome makes. The page says so, with the way to another role.
 // Whoever has no birth date yet gives one: 11 and over go on alone; under 11 only the private profile is
 // saved, and the page then waits for a guardian (lib/training/age-gate.ts, sql/127).
-export default function ScheduleForm({ programId, band, perWeek, weeks, minutes, today, userId, isAthlete, asksBirthDate }: { programId: string; band: Band; perWeek: number; weeks: number; minutes: number; today: string; userId: string; isAthlete: boolean; asksBirthDate: boolean }) {
+export default function ScheduleForm({ programId, band, perWeek, weeks, minutes, today, userId, isAthlete, asksBirthDate, guardianAccepted }: { programId: string; band: Band; perWeek: number; weeks: number; minutes: number; today: string; userId: string; isAthlete: boolean; asksBirthDate: boolean; guardianAccepted: boolean }) {
   const t = useTranslations('training')
   const locale = useLocale()
   const router = useRouter()
@@ -40,7 +40,7 @@ export default function ScheduleForm({ programId, band, perWeek, weeks, minutes,
   const [birthDate, setBirthDate] = useState('')
   const birthDateWrong = birthDate !== '' && birthDateIssue(birthDate, today) !== null
   const ready = !asksBirthDate || (birthDate !== '' && !birthDateWrong)
-  const guardianFirst = asksBirthDate && ready && needsGuardian(birthDate, today)
+  const guardianFirst = asksBirthDate && ready && !guardianAccepted && needsGuardian(birthDate, today)
   // sessionStorage exists only in the browser, so the offer appears after the first render.
   useEffect(() => { setTried(readTry(tabStore, programId, today)) }, [programId, today])
   const WEEK = [0, 1, 2, 3, 4, 5, 6] as const
@@ -59,16 +59,20 @@ export default function ScheduleForm({ programId, band, perWeek, weeks, minutes,
     const db = createClient()
     if (asksBirthDate || !isAthlete) {
       const born = asksBirthDate ? { birth_date: birthDate } : {}
-      const made = isAthlete ? null : (await db.from('athlete_profiles').insert({ user_id: userId, display_name: '', sport: ACTIVE_SPORT, ...born })).error
-      // 23505: made a moment ago, by another tab or the press before this one; its other fields are kept.
-      const profileError = isAthlete || made?.code === '23505' ? (asksBirthDate ? (await db.from('athlete_profiles').update(born).eq('user_id', userId)).error : null) : made
+      const saveBirthDate = async () => asksBirthDate ? (await db.from('athlete_profiles').update(born).eq('user_id', userId)).error : null
+      const makeProfile = async () => {
+        const { error: made } = await db.from('athlete_profiles').insert({ user_id: userId, display_name: '', sport: ACTIVE_SPORT, ...born })
+        // 23505: made a moment ago, by another tab or the press before this one; its other fields are kept.
+        return made?.code === '23505' ? saveBirthDate() : made
+      }
+      const profileError = await (isAthlete ? saveBirthDate() : makeProfile())
       if (profileError) { setError(t('schedule.failed')); setSaving(false); return }
       // The answers /welcome would have saved, only where no role was chosen. If this fails the profile
       // is still saved, and /welcome simply asks at the next sign-in.
       if (!isAthlete) await db.from('profiles').update({ onboarding_completed_at: new Date().toISOString(), ...savedAnswers('athlete', ACTIVE_SPORT, false) }).eq('id', userId).is('onboarding_persona', null)
     }
     // Under 11: nothing is started. The page, read again, says how a guardian confirms.
-    if (guardianFirst) { dropTry(tabStore); router.refresh(); return }
+    if (guardianFirst) { dropTry(tabStore); setSaving(false); router.refresh(); return }
     const { error: insertError } = enrolled ? { error: null } : await db.from('training_enrollments')
       .insert({ athlete_id: userId, program_id: programId, weekdays: days, start_date: today })
     if (insertError) {

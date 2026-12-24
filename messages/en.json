@@ -851,7 +851,8 @@
     "slipNotWaiting": "This slip is no longer waiting: the organizer or another admin has decided it",
     "slipUseAdminPage": "An admin decides another organizer’s slip only on the admin Tournaments & Slips page (with a reason, recorded in the Audit Trail)",
     "deletionOwnAccount": "You cannot close your own deletion request; another admin closes it",
-    "guardianFirst": "Under 11, a guardian must confirm first. The guardian page shows how."
+    "guardianFirst": "Under 11, a guardian must confirm first. Go to Training, choose a programme and press start to see how.",
+    "birthDateFirst": "Add your birth date to your profile first, then save again."
   },
   "impact": {
     "back": "Home",
@@ -2350,8 +2351,9 @@
     },
     "illustration": "Illustration",
     "gate": {
-      "guardian": "Under 11, a guardian must confirm first. The guardian page shows how.",
-      "birthDate": "Add your birth date to your profile before starting a programme."
+      "guardian": "Under 11, a guardian must confirm first. Go to Training, choose a programme and press start to see how.",
+      "birthDate": "Add your birth date to your profile first, then save again.",
+      "failed": "Could not load your details. Reload this page."
     },
     "wait": {
       "title": "A guardian confirms first",
