@@ -2061,7 +2061,12 @@
       "tryCount": "Count the session I just tried ({time}) as today's training",
       "tryHint": "The try was one set of each drill; only the real time is saved. One session a day is saved per programme. To do the full one today, leave this unticked.",
       "tryFailed": "Your schedule is set, but the try could not be saved. Press confirm again, or untick it and go on.",
-      "tryNoDay": "This schedule has no training day left this week, so the try cannot be counted. To count it, choose today or a day left this week."
+      "tryNoDay": "This schedule has no training day left this week, so the try cannot be counted. To count it, choose today or a day left this week.",
+      "oldEnough": "I am 11 or older, or a guardian is doing this for me",
+      "oldEnoughHint": "For a child under 11, a guardian signs up and confirms.",
+      "confirmAge": "Tick the age line first",
+      "becomesAthlete": "Confirming makes this an athlete account. Its profile starts private.",
+      "otherRole": "Not an athlete? Choose another role"
     },
     "session": {
       "weekOf": "Week {week} · session {done} of {total}",
@@ -2581,7 +2586,8 @@
       "roles": "Roles to sign up as",
       "fee": "Sign-up fee",
       "free": "Free"
-    }
+    },
+    "nextTraining": "Next: choose your training days and start."
   },
   "guardianPage": {
     "title": "Link to your child’s account",

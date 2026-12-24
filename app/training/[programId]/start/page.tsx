@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import PageHeader from '@/components/PageHeader'
 import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
+import { mayBecomeAthlete } from '@/lib/onboarding'
 import { fetchAthleteAge } from '@/lib/athlete-private'
 import { bangkokToday } from '@/lib/public-tournaments'
 import { canSelfStart, getProgram, say } from '@/lib/training/content'
@@ -12,7 +13,8 @@ import '../../training.css'
 import '../../../glass.css'
 import '../../training-detail-glass.css'
 
-// Choosing weekdays for a programme. Only a signed-in athlete, only a programme they may
+// Choosing weekdays for a programme. A signed-in athlete, or someone with no role yet (they become one
+// on confirming), only a programme they may
 // start alone; the database checks the same (sql/63).
 export default async function StartPage(props: { params: Promise<{ programId: string }> }) {
   const { programId } = await props.params
@@ -21,7 +23,11 @@ export default async function StartPage(props: { params: Promise<{ programId: st
   const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect(`/login?next=${encodeURIComponent(`/training/${program.id}/start`)}`)
-  const [t, locale, age, mine] = await Promise.all([getTranslations('training'), getLocale(), fetchAthleteAge(supabase, user.id), fetchMyTraining(supabase, user.id)])
+  const [t, locale, age, mine, athlete, profile] = await Promise.all([getTranslations('training'), getLocale(), fetchAthleteAge(supabase, user.id), fetchMyTraining(supabase, user.id),
+    supabase.from('athlete_profiles').select('user_id').eq('user_id', user.id).maybeSingle(),
+    supabase.from('profiles').select('onboarding_persona, role').eq('id', user.id).maybeSingle()])
+  const isAthlete = Boolean(athlete.data)
+  if (!isAthlete && !mayBecomeAthlete(profile)) redirect(`/training/${program.id}`)
   if (!canSelfStart(program, age)) redirect(`/training/${program.id}`)
   if (mine.enrollments.some(item => item.program_id === program.id)) redirect(`/training/${program.id}/session`)
 
@@ -31,7 +37,7 @@ export default async function StartPage(props: { params: Promise<{ programId: st
       <div className="tr-wrap tr-session">
         {!mine.available
           ? <p className="tr-note" role="status">{t('notReady')}</p>
-          : <ScheduleForm band={program.band} minutes={program.minutes} perWeek={program.perWeek} programId={program.id} today={bangkokToday()} userId={user.id} weeks={program.weeks} />}
+          : <ScheduleForm isAthlete={isAthlete} band={program.band} minutes={program.minutes} perWeek={program.perWeek} programId={program.id} today={bangkokToday()} userId={user.id} weeks={program.weeks} />}
       </div>
     </main>
   )

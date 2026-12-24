@@ -1,6 +1,7 @@
 # Browser end-to-end checks
 
-`npm run test:e2e` runs five flows in turn (`today-flow.mjs`, 24 Dec 2026: every state of /today fits one phone screen, and the
+`npm run test:e2e` runs six flows in turn (`signup-flow.mjs`, 24 Dec 2026: a new account to its first schedule;
+`today-flow.mjs`, 24 Dec 2026: every state of /today fits one phone screen, and the
 short session; since 23 Dec 2026 also `scripts/e2e/first-try-flow.mjs`: a guest's
 first try saved as the first session after sign-up, then an easier session after "very hard"): the athlete's (`scripts/e2e/athlete-flow.mjs`, owner,
 13 Nov 2026, below), the coach's own team and entering a tournament (both further down). The

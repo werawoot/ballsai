@@ -68,3 +68,4 @@
 .tr.gl .tr-first-try small { color: var(--gl-text-2); display: block; font-size: 13px; line-height: 1.5; margin-top: 2px; }
 /* The week's ring after a session. */
 .tr.gl .done-ring { background: var(--gl-card-bg-solid); border: 1px solid var(--gl-card-border); border-radius: 20px; margin: 14px auto; max-width: 360px; padding: 14px 18px; width: 100%; }
+.tr.gl .tr-intro a { color: var(--gl-green-ink-on-tint); font-weight: 700; }

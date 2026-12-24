@@ -26,13 +26,12 @@ await step('try a session, and nothing is kept before "sign up"', async () => {
   expect(await page.evaluate(() => sessionStorage.length + localStorage.length) === 0, 'kept before sign-up')
   await page.clock.resume()
   await tap(page.getByRole('link', { name: 'สมัครแล้วเริ่มโปรแกรมนี้' }))
-  await page.waitForURL(/\/training\/u10-ball-mastery-01$/)
-  programPath = new URL(page.url()).pathname
+  // Straight to the schedule (24 Dec 2026), with no programme page in between.
+  await page.waitForURL(/\/training\/u10-ball-mastery-01\/start$/)
+  programPath = new URL(page.url()).pathname.replace('/start', '')
 })
 
 await step('the schedule offers it as today\'s session and saves the real time once', async () => {
-  await tap(page.getByRole('link', { name: 'เริ่มโปรแกรมนี้' }))
-  await page.waitForURL('**/start')
   await visible('นับครั้งที่ฉันเพิ่งลอง')
   await audit(`${programPath}/start (first try)`)
   await page.screenshot({ path: `${process.env.E2E_OUT || '.e2e-out'}/first-try.png`, fullPage: true })

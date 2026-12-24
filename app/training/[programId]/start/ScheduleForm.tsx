@@ -1,10 +1,13 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { Bed } from 'lucide-react'
 import { createClient } from '@/lib/supabase'
+import { savedAnswers } from '@/lib/onboarding'
+import { ACTIVE_SPORT } from '@/lib/season'
 import { useFreshNavigation } from '@/lib/use-fresh-navigation'
 import { MIN_REST_DAYS, checkWeekdays, countsThisWeek, sessionDates } from '@/lib/training/schedule'
 import { tournamentDateRange } from '@/lib/tournament-dates'
@@ -16,7 +19,11 @@ import { tryClock } from '@/lib/training/try'
 // again by the database; a second press while saving does nothing. A first try kept at sign-up
 // (lib/training/first-try.ts) is offered here as today's session, and saved only if the person ticks it: on a shared phone the
 // try may be someone else's.
-export default function ScheduleForm({ programId, band, perWeek, weeks, minutes, today, userId }: { programId: string; band: Band; perWeek: number; weeks: number; minutes: number; today: string; userId: string }) {
+// Someone who came straight from signing up (lib/training/start-path.ts) becomes an athlete here, on
+// confirming: the same private profile /welcome makes, with nothing filled in for them. The page says so, with the way to another role. On the children's
+// programmes they first say they are 11 or older, or that a guardian is doing this (ADR-017 decisions 7 and
+// 8); the answer is not stored.
+export default function ScheduleForm({ programId, band, perWeek, weeks, minutes, today, userId, isAthlete }: { programId: string; band: Band; perWeek: number; weeks: number; minutes: number; today: string; userId: string; isAthlete: boolean }) {
   const t = useTranslations('training')
   const locale = useLocale()
   const router = useRouter()
@@ -28,6 +35,9 @@ export default function ScheduleForm({ programId, band, perWeek, weeks, minutes,
   // The schedule is saved but the try is not: the next press saves only the try, on the same days.
   const [enrolled, setEnrolled] = useState(false)
   const [countTry, setCountTry] = useState(false)
+  const asksAge = !isAthlete && band === 'u10_u13'
+  const [oldEnough, setOldEnough] = useState(false)
+  const ready = !asksAge || oldEnough
   // sessionStorage exists only in the browser, so the offer appears after the first render.
   useEffect(() => { setTried(readTry(tabStore, programId, today)) }, [programId, today])
   const WEEK = [0, 1, 2, 3, 4, 5, 6] as const
@@ -40,10 +50,15 @@ export default function ScheduleForm({ programId, band, perWeek, weeks, minutes,
   const toggle = (day: number) => setDays(current => current.includes(day) ? current.filter(item => item !== day) : current.length >= perWeek ? current : [...current, day].sort((a, b) => a - b))
 
   const save = async () => {
-    if (!check.ok || saving) return
+    if (!check.ok || !ready || saving) return
     setSaving(true)
     setError('')
     const db = createClient()
+    if (!isAthlete) {
+      const { error: athleteError } = await db.from('athlete_profiles').insert({ user_id: userId, display_name: '', sport: ACTIVE_SPORT })
+      // 23505: made a moment ago, by another tab or the press before this one.
+      if (athleteError && athleteError.code !== '23505') { setError(t('schedule.failed')); setSaving(false); return }
+    }
     const { error: insertError } = enrolled ? { error: null } : await db.from('training_enrollments')
       .insert({ athlete_id: userId, program_id: programId, weekdays: days, start_date: today })
     if (insertError) {
@@ -52,6 +67,9 @@ export default function ScheduleForm({ programId, band, perWeek, weeks, minutes,
       if (insertError.code !== '23505') { setSaving(false); return }
     }
     setEnrolled(true)
+    // The answers /welcome would have saved, only where no role was chosen. If this fails the training is
+    // still saved, and /welcome simply asks at the next sign-in.
+    if (!isAthlete) await db.from('profiles').update({ onboarding_completed_at: new Date().toISOString(), ...savedAnswers('athlete', ACTIVE_SPORT, false) }).eq('id', userId).is('onboarding_persona', null)
     if (tried && countTry && canCount) {
       // drills_done 0: a try runs one set of each drill, so it claims no finished drill, only its real time.
       const { data: started } = await db.from('training_enrollments').select('id')
@@ -82,10 +100,15 @@ export default function ScheduleForm({ programId, band, perWeek, weeks, minutes,
       <input checked={countTry && canCount} disabled={saving || !canCount} onChange={event => setCountTry(event.target.checked)} type="checkbox" />
       <span><b>{t('schedule.tryCount', { time: tryClock(tried.seconds) })}</b><small>{canCount ? t('schedule.tryHint') : t('schedule.tryNoDay')}</small></span>
     </label>}
+    {asksAge && <label className="tr-first-try">
+      <input checked={oldEnough} disabled={saving} onChange={event => setOldEnough(event.target.checked)} type="checkbox" />
+      <span><b>{t('schedule.oldEnough')}</b><small>{t('schedule.oldEnoughHint')}</small></span>
+    </label>}
+    {!isAthlete && <p className="tr-intro">{t('schedule.becomesAthlete')} <Link href="/welcome?again=1">{t('schedule.otherRole')}</Link></p>}
     {error && <p className="tr-error" role="alert">{error}</p>}
     <div className="tr-dock"><div className="tr-dock-inner">
-      <button className="ui-btn ui-btn-primary" disabled={!check.ok || saving} onClick={save} type="button">
-        {saving ? t('schedule.saving') : check.ok ? t('schedule.confirm') : t('schedule.pickMore', { count: perWeek - days.length })}
+      <button className="ui-btn ui-btn-primary" disabled={!check.ok || !ready || saving} onClick={save} type="button">
+        {saving ? t('schedule.saving') : check.ok ? t(ready ? 'schedule.confirm' : 'schedule.confirmAge') : t('schedule.pickMore', { count: perWeek - days.length })}
       </button>
     </div></div>
   </>

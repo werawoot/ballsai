@@ -27,7 +27,7 @@ type LoginStep = "start" | "otp" | "admin";
 
 const consentText = <>ฉันยอมรับ <Link href="/terms">ข้อกำหนดการใช้งาน</Link> และ <Link href="/privacy">นโยบายความเป็นส่วนตัว (PDPA)</Link></>;
 
-export default function LoginPanel({ adminEntry, nextPath, stats = [] }: { adminEntry: boolean; nextPath: string; stats?: LoginStat[] }) {
+export default function LoginPanel({ adminEntry, nextPath, stats = [], toTraining = false }: { adminEntry: boolean; nextPath: string; toTraining?: boolean; stats?: LoginStat[] }) {
   const [step, setStep] = useState<LoginStep>(adminEntry ? "admin" : "start");
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
@@ -228,7 +228,7 @@ export default function LoginPanel({ adminEntry, nextPath, stats = [] }: { admin
                 <Facebook size={18} fill="currentColor" aria-hidden="true" /> {loading ? tp("facebookLoading") : tp("facebook")}
               </button>
               </div>
-              <p className="lg-next">{tp("next")}</p>
+              <p className="lg-next">{tp(toTraining ? "nextTraining" : "next")}</p>
               <p className="lg-trust"><Shield size={15} /> ข้อมูลเด็กเปิดเผยได้เมื่อผู้ปกครองยินยอมเท่านั้น · ไม่ต้องตั้งรหัสผ่าน</p>
             </>
           )}
