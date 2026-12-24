@@ -84,8 +84,8 @@
     "b9": "Privately message the DOENSAI.com beta LINE group administrator. Never post health details in the group. Request access, copies, portability, correction, deletion, restriction or objection subject to law. You may complain to the Thai PDPC. Accepting sign-in terms does not consent to the journal."
   },
   "meta": {
-    "title": "DOENSAI.com — Thailand's youth sports platform",
-    "description": "Rankings for Thai youth athletes"
+    "title": "DOENSAI.com · Football training app",
+    "description": "Train drill by drill with a timer, follow your own progress, and compete when you are ready."
   },
   "language": {
     "switchShort": "ไทย",
@@ -2535,7 +2535,7 @@
     "facebook": "Continue with Facebook",
     "facebookLoading": "Taking you to Facebook...",
     "next": "Next: tell us whether you are an athlete, a parent, a coach or an organizer, and start right away.",
-    "lead": "A youth sports data platform to develop athletes, build a record and open the way ahead",
+    "lead": "Keep your training, follow your own progress, and compete when you are ready",
     "adminEyebrow": "Admins only",
     "consentNeeded": "Tick the box above first, then press the button again.",
     "tabSignIn": "Sign in",
@@ -2545,17 +2545,16 @@
     "emailPlaceholder": "Your email",
     "sending": "Sending...",
     "orWith": "or continue with",
-    "slogan1": "Every match",
-    "slogan2": "opens a door",
-    "slogan3": "for Thai youth",
+    "slogan1": "Better every day",
+    "slogan2": "starting today",
     "orSignUpWith": "or sign up with",
     "journey": {
-      "label": "Where every match can take you",
-      "play": "Play",
-      "verified": "Result verified",
-      "card": "Athlete card",
-      "rank": "National ranking",
-      "hall": "Hall of Fame"
+      "label": "Where training can take you",
+      "train": "Train to a plan",
+      "progress": "See your progress",
+      "card": "Your own card",
+      "compete": "Compete when ready",
+      "rank": "Get ranked"
     },
     "sports": {
       "label": "Sports",
