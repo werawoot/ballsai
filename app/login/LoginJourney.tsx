@@ -1,19 +1,20 @@
 import { useTranslations } from "next-intl";
 import "@fontsource/kaushan-script/latin-400.css";
-import { BadgeCheck, CirclePlus, ChartColumn, CircleDot, Feather, Flag, Footprints, Gift, Goal, HandFist, IdCard, MapPin, Medal, Target, TrendingUp, Trophy, UserRound, Users, Volleyball, Waves, type LucideIcon } from "lucide-react";
+import { CirclePlus, ChartColumn, CircleDot, Dumbbell, Feather, Flag, Footprints, Gift, Goal, HandFist, IdCard, MapPin, Medal, Target, TrendingUp, Trophy, UserRound, Users, Volleyball, Waves, type LucideIcon } from "lucide-react";
 import { LOGIN_ART, SPORT_TILES } from "@/lib/stock-photos";
 import { OPEN_SPORTS, type LoginStat } from "@/lib/home-stats";
 
-// The photo half of /login says what the site does with a match (owner, 23 Oct 2026). On a
+// The photo half of /login says what the app does for the person signing up: training first, a
+// match when they are ready (owner, 23 Oct 2026; training first since 24 Dec 2026, ADR-017). On a
 // wide screen, as in the owner's design: the owner's athletes picture beside the line, the
-// real-count stats bar and the sport tiles. On a phone: five steps from playing to the Hall
-// of Fame, lit one after another. Every number is a real count (lib/home-stats loginStats);
+// real-count stats bar and the sport tiles. On a phone: five steps from training to the
+// ranking, lit one after another. Every number is a real count (lib/home-stats loginStats);
 // only football and futsal can be played on the site today, so they are marked open, the rest
 // "soon", with a line that says so (AGENTS.md rules 7 and 8).
-type Step = "play" | "verified" | "card" | "rank" | "hall";
+type Step = "train" | "progress" | "card" | "compete" | "rank";
 type Sport = "football" | "futsal" | "basketball" | "volleyball" | "tennis" | "badminton" | "athletics" | "swimming" | "boxing";
 type PhotoSport = keyof typeof SPORT_TILES;
-const STEPS: [Step, LucideIcon][] = [["play", Flag], ["verified", BadgeCheck], ["card", IdCard], ["rank", TrendingUp], ["hall", Trophy]];
+const STEPS: [Step, LucideIcon][] = [["train", Dumbbell], ["progress", TrendingUp], ["card", IdCard], ["compete", Flag], ["rank", Trophy]];
 // As in the owner's design: the first row shows each ball on its own surface (SPORT_TILES,
 // licensed, no brand), the second row line icons. Futsal leads the second row: it is open.
 const SPORTS: [Sport, LucideIcon][] = [

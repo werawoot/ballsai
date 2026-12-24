@@ -195,7 +195,7 @@ export default function LoginPanel({ adminEntry, nextPath, stats = [] }: { admin
           <Link className="ui-brand lg-brand" href="/" aria-label="DOENSAI.com"><BrandMark size={30} /><BrandWordmark /></Link>
           {/* No example card: it carried numbers that belong to no one (AGENTS.md rule 8). */}
           <div className="lg-hero-copy">
-            <p className="ui-hero">{tp("slogan1")}<br /><em>{tp("slogan2")}</em><br />{tp("slogan3")}</p>
+            <p className="ui-hero">{tp("slogan1")}<br /><em>{tp("slogan2")}</em></p>
             <p className="lg-lead">{tp("lead")}</p>
             <LoginJourney stats={stats} />
           </div>
