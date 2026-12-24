@@ -75,4 +75,13 @@ await step('after "very hard" the next session is easier, and the full one is on
   await visible(/เซต 1\/3/)
 })
 
+await step('switching language keeps what the person was doing', async () => {
+  await go('/training/try')
+  await tap(page.getByRole('button', { name: /^10–13 ปี/ }))
+  await tap(page.locator('.bds-lang-switch'))
+  await visible('Question 2 of 2')
+  await tap(page.locator('.bds-lang-switch'))
+  await visible('ข้อ 2 / 2')
+})
+
 await h.finish()

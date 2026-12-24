@@ -72,7 +72,7 @@ describe('which language a request gets', () => {
     expect(read('next.config.js')).toContain("createNextIntlPlugin('./i18n/request.ts')")
     const layout = read('app/layout.tsx')
     expect(layout).toContain('<html lang={locale}>')
-    expect(layout).toMatch(/<NextIntlClientProvider>[\s\S]*<SiteNav \/>[\s\S]*<\/NextIntlClientProvider>/)
+    expect(layout).toMatch(/<ClientText locale=\{locale\}>[\s\S]*<SiteNav \/>[\s\S]*<\/ClientText>/)
   })
 })
 
