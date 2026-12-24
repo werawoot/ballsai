@@ -5,6 +5,7 @@ import { apiError } from '@/lib/api-error'
 import { thaiDate } from '@/lib/athlete-private'
 import { GOAL_LIMITS, parseRun } from '@/lib/running'
 import { MISSING_CODES } from '@/lib/running-data'
+import { gateRefusal } from '@/lib/training/age-gate'
 
 // Running mode V1 (ADR-016, sql/108): the signed-in account adds a run, removes one of its own,
 // or sets its weekly goal. Anyone signed in, any role, alone. The database decides (RLS and the
@@ -50,6 +51,7 @@ export async function POST(request: Request) {
 
   if (error) {
     if (MISSING_CODES.includes(error.code ?? '')) return apiError('featureNotReady', 503)
+    if (gateRefusal(error) === 'guardian') return apiError('guardianFirst', 403)
     if (error.message.includes('RUN_DAY_LIMIT')) return apiError('runDayLimit', 409)
     if (error.message.includes('RUN_DATE_INVALID')) return apiError('runDate', 400)
     if (error.message.includes('RUN_GOAL_INVALID')) return apiError('runGoalInvalid', 400)

@@ -66,9 +66,15 @@ session by itself: that rule waits for a coach (`docs/training/coach-review-pack
 15. **From sign-up straight to the training days** (owner, 24 Dec 2026: "แก้ทางเดินหลังสมัครให้ไปเลือกวันซ้อมได้เลยครับ"):
     someone who signs in to start a programme is not asked a role or a sport. Confirming the schedule makes
     a private athlete profile, and the page says so with a way to another role; only looking makes nothing.
-    Accounts with another role are told instead. On the children's programmes they first tick "11 or older, or
-    a guardian is doing this" (not stored), and the "under 10" answer of the first try gets no shortcut. This
-    is a question, not a check: decision 8 (under 11 through a guardian) is still not built.
+    Accounts with another role are told instead. The "under 10" answer of the first try gets no shortcut.
+16. **Decision 8 built** (owner, 24 Dec 2026: "ทำให้พร้อม ให้หน่อย แก้หมดนี้"): the schedule page asks the birth
+    date of anyone who has none (it replaces decision 15's first tick box). Under 11, only the private
+    profile is saved, and the page shows how a guardian confirms with the link that already exists
+    (/guardian, sql/21). `sql/127` makes the database refuse a programme without a birth date, and any
+    training, run, goal or self-test of an under-11 without an accepted guardian. The assistant chose the
+    existing link over a new kind of child account; the owner agrees by merging. A birth date is what the
+    person typed, and the wording a guardian accepts today speaks only of seeing progress: both are
+    questions for the lawyer (docs/legal/privacy-terms-brief.md, 8).
 
 ## Proposed (the assistant's reading; to confirm with the owner)
 
@@ -148,8 +154,8 @@ session → result + sign up → privacy → reminders.
 
 1. **How the guardian step works for under-11s** (decided: decision 8): the guardian creates the
    child's account, or the child signs up and waits for a guardian to confirm? This is ADR-011
-   phase 2 (a child without their own account), not built; it needs its own design, agreed first.
-   Until it exists, nobody under 11 signs up alone.
+   phase 2 (a child without their own account), not built. Decision 16 is the first version: the
+   child signs up and waits. A guardian making the child's account themselves is still open.
 2. **What sits under "เตรียมออกไปแข่งขัน"**. First version (9 Dec 2026, `/compete`): what the home
    page showed before (next tournament, open tournaments, ranking, venues, organizer entry, the
    athlete card steps). The owner may change it.
@@ -161,8 +167,7 @@ session → result + sign up → privacy → reminders.
 
 ## Consequences
 
-- `MIN_ATHLETE_AGE` is 5 today and anyone may sign up alone. Signing up alone becomes 11+, and under
-  11 goes through a guardian (decision 8); the change needs its own design and PR (Open, 1).
+- `MIN_ATHLETE_AGE` stays 5. Training alone is 11+, and under 11 goes through a guardian (decision 16).
 - AGENTS.md's product rule notes the one exception (under 11, a guardian first).
 - Feeds, comments, contact search and marketing email do not exist today; when built, they ship with
   their age checks in SQL from the first version.

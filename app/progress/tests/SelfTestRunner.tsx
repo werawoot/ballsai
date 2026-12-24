@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase'
 import { thaiDate } from '@/lib/athlete-private'
+import { gateRefusal } from '@/lib/training/age-gate'
 import { parseSelfTestValue, removedSelfTestSummary, savedSelfTestSummary, selfTestHistoryPath, type SelfTestSpec, type SelfTestSummary } from '@/lib/training/self-tests'
 
 // One card per test (the pain question that came first is gone, owner 11 Dec 2026, ADR-017
@@ -14,7 +15,7 @@ import { parseSelfTestValue, removedSelfTestSummary, savedSelfTestSummary, selfT
 // per test per day, so entering again the same day corrects it.
 
 export type SelfTestCard = { spec: SelfTestSpec; open: boolean } & SelfTestSummary
-type SaveState = 'idle' | 'saving' | 'saved' | 'failed' | 'invalid'
+type SaveState = 'idle' | 'saving' | 'saved' | 'failed' | 'invalid' | 'guardian'
 
 export default function SelfTestRunner({ cards, locale }: { cards: SelfTestCard[]; locale: string }) {
   const t = useTranslations('selfTests')
@@ -29,6 +30,7 @@ export default function SelfTestRunner({ cards, locale }: { cards: SelfTestCard[
 
 // Exported for its rendering test.
 export function TestCard({ card: serverCard, day }: { card: SelfTestCard; day: (value: string) => string }) {
+  const gate = useTranslations('training.gate')
   const t = useTranslations('selfTests')
   const router = useRouter()
   // What the athlete just saved or deleted, shown at once and kept until the page's own data
@@ -48,7 +50,7 @@ export function TestCard({ card: serverCard, day }: { card: SelfTestCard; day: (
     if (number === null) { setState('invalid'); return }
     setState('saving')
     const { data, error } = await createClient().rpc('record_my_self_test', { p_test: spec.key, p_value: number })
-    if (error) { setState('failed'); return }
+    if (error) { setState(gateRefusal(error) === 'guardian' ? 'guardian' : 'failed'); return }
     // record_my_self_test returns the day it saved under (Bangkok).
     if (typeof data === 'string') setLocal({ basis: serverCard, summary: savedSelfTestSummary(card, spec.key, number, data) })
     setState('saved')
@@ -69,7 +71,7 @@ export function TestCard({ card: serverCard, day }: { card: SelfTestCard; day: (
   }
 
   const message: Record<SaveState, string> = {
-    idle: '', saving: t('saving'), saved: t('saved'), failed: t('failed'), invalid: t('invalid', { min: spec.min, max: spec.max }),
+    idle: '', saving: t('saving'), saved: t('saved'), failed: t('failed'), guardian: gate('guardian'), invalid: t('invalid', { min: spec.min, max: spec.max }),
   }
   const change = card.change
   const changeText = change === null ? null

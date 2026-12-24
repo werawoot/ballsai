@@ -22,11 +22,10 @@ await step('a new account lands on the schedule, and looking makes nobody an ath
 
 await step('a failed save says so, and pressing again makes one profile and one programme', async () => {
   for (const index of [0, 3]) await tap(page.locator('.tr-days button').nth(index))
-  // A children's programme: 11 or older, or a guardian doing it, is said before anything is saved.
-  await visible('ติ๊กเรื่องอายุก่อน')
-  expect(await page.locator('button.ui-btn-primary').isDisabled(), 'confirmed without the age line')
+  await visible('ใส่วันเกิดก่อน')
+  expect(await page.locator('button.ui-btn-primary').isDisabled(), 'confirmed without a birth date')
+  await page.locator('#tr-birth-date').fill('1990-05-01')
   await page.screenshot({ path: `${process.env.E2E_OUT || '.e2e-out/'}signup-start.png`, fullPage: true })
-  await tap(page.getByRole('checkbox'))
   let refused = 0
   await page.route('**/rest/v1/training_enrollments*', route => route.request().method() === 'POST' && refused++ === 0 ? route.fulfill({ status: 500, json: { code: 'XX000', message: 'boom' } }) : route.fallback())
   await tap(page.locator('button.ui-btn-primary'))
@@ -35,7 +34,7 @@ await step('a failed save says so, and pressing again makes one profile and one 
   await page.waitForURL('**/session')
   expect(mine('athlete_profiles').length === 1 && mine('training_enrollments').length === 1, 'not exactly one of each')
   const profile = mine('athlete_profiles')[0]
-  expect(!profile.is_public && !profile.birth_date && profile.display_name === '', JSON.stringify(profile))
+  expect(!profile.is_public && profile.birth_date === '1990-05-01' && profile.display_name === '', JSON.stringify(profile))
   expect(me().onboarding_persona === 'athlete' && me().onboarding_completed_at, JSON.stringify(me()))
 })
 
@@ -81,10 +80,33 @@ await step('an admin keeps their role, and a failed role read makes nobody an at
   state.tables.profiles = saved
 })
 
-await step('an older programme asks nothing about age', async () => {
+await step('under 11 waits for a guardian, and starts once the link is accepted', async () => {
+  state.tables.athlete_profiles = state.tables.athlete_profiles.filter(row => row.user_id !== E2E_NEW)
+  state.tables.training_enrollments = []
+  Object.assign(me(), { onboarding_persona: null, onboarding_completed_at: null })
   await go('/training/u14-prevention-01/start')
-  await visible('ไม่ใช่นักกีฬา?')
-  expect(await page.getByRole('checkbox').count() === 0, 'asked')
+  await page.locator('#tr-birth-date').fill(`${new Date().getFullYear() - 8}-01-01`)
+  await visible('ต้องให้ผู้ปกครองยืนยันก่อนเริ่มฝึก')
+  await tap(page.getByRole('button', { name: 'ต่อไป: ให้ผู้ปกครองยืนยัน' }))
+  await visible('ให้ผู้ปกครองยืนยันก่อน')
+  await visible(/e2e-new@example\.com/)
+  await audit('/start (waiting for a guardian)')
+  await page.screenshot({ path: `${process.env.E2E_OUT || '.e2e-out/'}signup-guardian.png`, fullPage: true })
+  expect(mine('athlete_profiles').length === 1 && mine('training_enrollments').length === 0, 'started without a guardian')
+  // Another programme, and opening the page again, wait the same way.
+  await go('/training/u10-foundation-01/start')
+  await visible('ให้ผู้ปกครองยืนยันก่อน')
+  const link = { id: 'gl-new', guardian_id: E2E_GUARDIAN, athlete_id: E2E_NEW, status: 'pending', consent_at: '2026-12-01T00:00:00Z', requested_at: '2026-12-01T00:00:00Z' }
+  state.tables.guardian_links.push(link)
+  await tap(page.getByRole('link', { name: 'ผู้ปกครองส่งคำขอแล้ว' }))
+  await visible('มีคำขอจากผู้ปกครองแล้ว')
+  link.status = 'accepted'
+  await go('/training/u10-foundation-01/start')
+  for (const index of [0, 3]) await tap(page.locator('.tr-days button').nth(index))
+  expect(await page.locator('#tr-birth-date').count() === 0, 'asked the birth date twice')
+  await tap(page.locator('button.ui-btn-primary'))
+  await page.waitForURL('**/session')
+  expect(mine('training_enrollments').length === 1, 'not started')
 })
 
 await h.finish()

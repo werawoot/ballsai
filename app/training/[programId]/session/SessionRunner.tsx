@@ -15,6 +15,7 @@ import { useTranslations } from 'next-intl'
 import { Check, CheckCircle2, Pause, Play, SkipForward, Sun, Volume2, VolumeX } from 'lucide-react'
 import { createClient } from '@/lib/supabase'
 import { EFFORT_LEVELS, finishStep, guidedSummary, sessionPlans, skipDrill, startGuided, stepMinutes, tickGuided, wholeDrills, writtenSets, type Effort, type GuidedRun } from '@/lib/training/guided-run'
+import { gateRefusal } from '@/lib/training/age-gate'
 import { tryClock } from '@/lib/training/try'
 import { useBeep } from '../../use-beep'
 
@@ -137,7 +138,7 @@ export default function SessionRunner({ week, startShort = false, programId, enr
     }
     // 23505: already checked in today (another tab, a retry). The session is done either way, but
     // this tab's minutes were not the ones saved, so the done screen does not claim them.
-    if (insertError && insertError.code !== '23505') { setError(t('session.failed')); setSaving(false); return }
+    if (insertError && insertError.code !== '23505') { const refused = gateRefusal(insertError); setError(refused ? t(`gate.${refused}`) : t('session.failed')); setSaving(false); return }
     const verified = !insertError && first.data?.seconds_trained === summary.seconds && first.data?.effort === effort
     setUnverified(!insertError && !verified)
     setFinishedNow(verified)

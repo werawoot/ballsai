@@ -1,0 +1,70 @@
+# ขั้นตอนที่เจ้าของต้องกดเอง ก่อนเปิดให้คนทั่วไป (24 ธ.ค. 2026)
+
+ทำทีละข้อจากบนลงล่าง ทุกข้ออยู่ในบัญชีของคุณ ผู้ช่วย AI กดแทนไม่ได้
+**ห้ามส่ง secret, token หรือรหัสผ่านในแชต** วางจากหน้าหนึ่งไปอีกหน้าหนึ่งเท่านั้น และห้ามแคปหน้าจอตอนค่าเหล่านี้แสดงอยู่
+
+| ข้อ | งาน | จำเป็นก่อน | มีค่าใช้จ่าย |
+| ---: | --- | --- | --- |
+| 1 | เปลี่ยน Upstash token | เปิดให้ใครก็ตามใช้ | ไม่มี |
+| 2 | เปิดข้อมูลสำรอง (Supabase Pro) | ให้เด็กใช้ | ประมาณ $25/เดือน (Production โปรเจกต์เดียวในองค์กร) |
+| 3 | เปลี่ยน Turnstile secret และทดสอบ Staging | เปิด CAPTCHA บน Production | ไม่มี |
+| 4 | ส่งเอกสารให้นักกฎหมาย | ให้เด็กใช้ และเปิด CAPTCHA บน Production | ค่านักกฎหมาย |
+| 5 | ส่งเอกสารให้โค้ช | ให้เด็กใช้ | ตามที่ตกลงกับโค้ช |
+| 6 | เปิด CAPTCHA บน Production | เปิดให้ทุกคน | ไม่มี |
+
+**Google OAuth ไม่ต้องทำแล้ว:** เผยแพร่และทดสอบแล้ว 14 ต.ค. 2026 (`login-setup-guide.md` ขั้น 1)
+
+## 1. เปลี่ยน Upstash token
+
+token ตัวเดิมเคยหลุดออกมา จึงต้องเปลี่ยน พอกดแล้วตัวเก่าใช้ไม่ได้ทันที
+ระหว่างที่ยังไม่ใส่ตัวใหม่ เว็บยังเปิดได้ แต่การจำกัดจำนวนคำขอจะนับแยกแต่ละเครื่อง (`lib/rate-limit.ts`) จึงควรทำข้อย่อย 1–3 ต่อเนื่องกัน
+
+1. [console.upstash.com](https://console.upstash.com) → Redis → เลือกฐานข้อมูลที่ใช้กับเว็บ → **Reset Credentials** → พิมพ์ชื่อฐานข้อมูลเพื่อยืนยัน
+2. คัดลอก **REST token** ใหม่ → Vercel → โปรเจกต์ `ballsai` → Settings → Environment Variables → แก้ `UPSTASH_REDIS_REST_TOKEN` → Save
+   ถ้าโปรเจกต์ `ballsai-staging` มีตัวแปรนี้และใช้ฐานข้อมูลเดียวกัน ให้แก้ด้วย
+3. Vercel → Deployments → รายการบนสุด → **Redeploy**
+4. บอกผู้ช่วยว่า "เปลี่ยน Upstash แล้ว" ผู้ช่วยจะดู log ว่ามีข้อผิดพลาดไหม
+
+## 2. เปิดข้อมูลสำรอง
+
+ตอนนี้ Production ไม่มีข้อมูลสำรองเลย ถ้าฐานข้อมูลพัง ข้อมูลหายหมด ([ข้อมูลที่ค้นไว้](research/supabase-backups-2026-11-07.md))
+
+1. Supabase → องค์กรที่มีโปรเจกต์ `hivedzrwrrcnjrlirhtv` → Billing → เปลี่ยนเป็น **Pro**
+   ดูยอดจริงในหน้ายืนยันก่อนกด ถ้า Staging อยู่องค์กรเดียวกัน จะเพิ่มอีกประมาณ $10/เดือน เว้นแต่ย้าย Staging ออกก่อน
+2. วันถัดมา ดูที่ Database → Backups ว่ามีรายการแรก แล้วบอกผู้ช่วย
+3. ซ้อมกู้ลงโปรเจกต์ใหม่ 1 ครั้ง (T29) ผู้ช่วยเตรียมรายการตรวจให้ ยังไม่ให้เด็กใช้จนกว่าจะกู้ได้จริง
+
+ข้อมูลสำรองนี้ไม่รวมไฟล์รูปและสลิป และเก็บย้อนหลัง 7 วัน
+
+**ถ้ายังไม่มีงบ:** รอบผู้ใหญ่ 5–10 คนเริ่มได้ โดยบอกผู้ทดสอบว่าข้อมูลอาจหาย
+การดาวน์โหลดฐานข้อมูลมาเก็บเองทำได้ แต่ไฟล์นั้นมีข้อมูลส่วนตัวทุกคน จึงไม่ควรใช้เมื่อมีเด็กในระบบ และห้ามเก็บใน GitHub
+
+## 3. Turnstile บน Staging
+
+1. Cloudflare → Turnstile → widget "DOENSAI login" → Settings → Hostname เพิ่ม `ballsai-staging.vercel.app`
+2. หน้าเดียวกัน → **Rotate Secret Key** (ตัวเก่ายังใช้ได้อีก 2 ชั่วโมง)
+3. วางตัวใหม่ที่ Supabase **Staging** (`vorpnkedpscsqhnrssrl`) → Authentication → Attack Protection → Turnstile → Save
+4. ทดสอบที่ `https://ballsai-staging.vercel.app/login`: ขอรหัสทางอีเมลแล้วเข้าได้ และผู้ดูแลเข้าที่ `/login?admin=1` ได้
+
+## 4. ส่งให้นักกฎหมาย
+
+ส่ง 2 ไฟล์: [ข้อมูลสำหรับนักกฎหมาย](legal/privacy-terms-brief.md) (ข้อเท็จจริงและคำถาม) และ
+[การทำงานของสมุดสุขภาพ](legal/journal-v2-operations.md)
+ได้ข้อความกลับมาแล้วส่งให้ผู้ช่วย ผู้ช่วยจะใส่ตามตัวอักษร ไม่แก้ถ้อยคำ
+
+## 5. ส่งให้โค้ช
+
+ส่ง [ชุดเอกสารให้โค้ชตรวจ](training/coach-review-pack.md) ให้โค้ชที่มีใบอนุญาตหรือนักกายภาพบำบัด 1 คนขึ้นไป
+ได้ความเห็นแล้วส่งให้ผู้ช่วยแก้ในแอป
+
+## 6. CAPTCHA บน Production
+
+ทำหลังข้อ 3 ผ่านและนักกฎหมายตอบเรื่อง Cloudflare แล้วเท่านั้น **ลำดับสำคัญ ถ้าสลับกัน ทุกคนจะขอรหัสทางอีเมลไม่ได้**
+
+1. Vercel → `ballsai` → Environment Variables → เพิ่ม `NEXT_PUBLIC_TURNSTILE_SITE_KEY` = Site key จาก Cloudflare → Redeploy
+2. เปิด `https://doensai.com/login` ต้องเห็นช่องยืนยันของ Cloudflare ถ้าไม่เห็น หยุดตรงนี้
+3. Supabase **Production** (`hivedzrwrrcnjrlirhtv`) → Authentication → Attack Protection → เปิด CAPTCHA → Turnstile → วาง Secret key
+4. ลองขอรหัสทางอีเมล 1 ครั้ง ถ้าเข้าไม่ได้ ให้**ปิด CAPTCHA ใน Supabase ก่อน** แล้วบอกผู้ช่วย
+
+รายละเอียดเพิ่ม: [captcha-setup.md](captcha-setup.md) · ที่มาของขั้นตอน (อ่าน 24 ธ.ค. 2026 ผ่านผลค้นหา ชื่อปุ่มอาจเปลี่ยนได้):
+[Upstash](https://upstash.com/docs/redis/features/credential-protection), [Cloudflare](https://developers.cloudflare.com/turnstile/troubleshooting/rotate-secret-key/index.md)

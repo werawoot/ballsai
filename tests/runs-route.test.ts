@@ -60,6 +60,7 @@ describe('POST /api/runs', () => {
 
   it.each([
     ['RUN_DAY_LIMIT', 'runDayLimit', 409],
+    ['TRAINING_GUARDIAN_REQUIRED', 'guardianFirst', 403],
     ['RUN_DATE_INVALID', 'runDate', 400],
     ['RUN_INVALID', 'runInvalid', 400],
   ])('answers %s with %s', async (raised, code, status) => {
