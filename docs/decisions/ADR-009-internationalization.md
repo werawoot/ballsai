@@ -26,7 +26,10 @@ Use `next-intl` (v4, App Router, no locale routing).
 - **Messages:** `messages/th.json` and `messages/en.json`. Thai is the source of keys:
   `i18n/next-intl.d.ts` types every `t('key')` against `th.json`, so a missing key fails
   `next build`.
-- **Fallback:** English is laid over Thai (`withFallback`), so an untranslated string
+- **Client components** (24 Dec 2026): `components/ClientText.tsx` loads the shown language's file as
+  one script the browser keeps, instead of next-intl writing every message into every page. On
+  /login the page itself went from about 66 KB to 8 KB.
+- **Fallback:** on the server English is laid over Thai (`withFallback`), so an untranslated string
   shows in Thai, never as a raw key or a blank.
 - **Switch:** `components/LanguageSwitch.tsx`, rendered by `PageHeader`: one 44px button
   naming the other language ("EN" / "ไทย"), labelled in that language.

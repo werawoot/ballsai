@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from 'next'
-import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getTranslations } from 'next-intl/server'
 import '@fontsource/sarabun/300.css'
 import '@fontsource/sarabun/400.css'
@@ -20,6 +19,7 @@ import '@fontsource/ibm-plex-sans-thai/600.css'
 import '@fontsource/ibm-plex-sans-thai/700.css'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
+import ClientText from '@/components/ClientText'
 import SiteNav from '@/components/SiteNav'
 import './globals.css'
 import './ui.css'
@@ -42,16 +42,16 @@ export const viewport: Viewport = {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  // The language the person chose (i18n/request.ts). The provider hands the same locale
-  // and messages to client components, so a client string can never disagree with the page.
+  // The language the person chose (i18n/request.ts). ClientText gives client components the same
+  // locale and the same message files, so a client string can never disagree with the page.
   const locale = await getLocale()
   return (
     <html lang={locale}>
       <body>
-        <NextIntlClientProvider>
+        <ClientText locale={locale}>
           {children}
           <SiteNav />
-        </NextIntlClientProvider>
+        </ClientText>
         <Analytics />
         <SpeedInsights />
       </body>
