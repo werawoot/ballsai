@@ -84,4 +84,25 @@ await step('switching language keeps what the person was doing', async () => {
   await visible('ข้อ 2 / 2')
 })
 
+await step('a page names the text of its own language only, and survives a failed first try', async () => {
+  const context = await page.context().browser().newContext({ viewport: { width: 390, height: 844 } })
+  const tab = await context.newPage()
+  // The message files are the only big scripts with this key; a page must name just its own.
+  const textScripts = async locale => {
+    const html = await (await fetch(`${h.BASE}/training/try`, { headers: { cookie: `NEXT_LOCALE=${locale}` } })).text()
+    const urls = [...new Set([...html.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+\.js)"/g)].map(match => match[1]))]
+    const files = await Promise.all(urls.map(async url => ({ url, text: await (await fetch(`${h.BASE}${url}`)).text() })))
+    return files.filter(file => file.text.length > 80_000 && file.text.includes('switchShort')).map(file => file.url)
+  }
+  const thai = await textScripts('th'), english = await textScripts('en')
+  expect(thai.length === 1 && english.length === 1 && thai[0] !== english[0], JSON.stringify({ thai, english }))
+  let asked = 0
+  await tab.route(`**${thai[0]}`, route => asked++ === 0 ? route.abort() : route.continue())
+  await tab.goto(`${h.BASE}/training/try`)
+  await tap(tab.getByRole('button', { name: /^10–13 ปี/ }))
+  await tab.getByText('ข้อ 2 / 2').waitFor()
+  expect(asked === 2, `asked ${asked} time(s)`)
+  await context.close()
+})
+
 await h.finish()

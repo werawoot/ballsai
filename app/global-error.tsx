@@ -1,14 +1,14 @@
 'use client'
 
 import { useEffect } from 'react'
-import th from '@/messages/th.json'
+import text from '@/messages/global-error.json'
 import { reportClientError } from '@/lib/report-client-error'
 
 // Shown only when the root layout itself fails, so no translation provider or site style
-// is available: the Thai fallback text comes straight from messages/th.json.
+// is available: the Thai text comes from its own small file, because this
+// script is on every page and messages/th.json is the whole app's text.
 export default function RootError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => { reportClientError(error) }, [error])
-  const text = th.fallback
   return (
     <html lang="th">
       <body style={{ margin: 0, minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#080f1e', color: '#fff', fontFamily: 'system-ui, sans-serif', padding: 24, textAlign: 'center' }}>
