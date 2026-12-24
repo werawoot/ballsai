@@ -850,7 +850,9 @@
     "slipReviewReasonRequired": "Give a reason of 3 to 200 characters, to confirm or to reject the slip",
     "slipNotWaiting": "This slip is no longer waiting: the organizer or another admin has decided it",
     "slipUseAdminPage": "An admin decides another organizer’s slip only on the admin Tournaments & Slips page (with a reason, recorded in the Audit Trail)",
-    "deletionOwnAccount": "You cannot close your own deletion request; another admin closes it"
+    "deletionOwnAccount": "You cannot close your own deletion request; another admin closes it",
+    "guardianFirst": "Under 11, a guardian must confirm first. Go to Training, choose a programme and press start to see how.",
+    "birthDateFirst": "Add your birth date to your profile first, then save again."
   },
   "impact": {
     "back": "Home",
@@ -2062,11 +2064,14 @@
       "tryHint": "The try was one set of each drill; only the real time is saved. One session a day is saved per programme. To do the full one today, leave this unticked.",
       "tryFailed": "Your schedule is set, but the try could not be saved. Press confirm again, or untick it and go on.",
       "tryNoDay": "This schedule has no training day left this week, so the try cannot be counted. To count it, choose today or a day left this week.",
-      "oldEnough": "I am 11 or older, or a guardian is doing this for me",
-      "oldEnoughHint": "For a child under 11, a guardian signs up and confirms.",
-      "confirmAge": "Tick the age line first",
+      "confirmAge": "Add the birth date first",
       "becomesAthlete": "Confirming makes this an athlete account. Its profile starts private.",
-      "otherRole": "Not an athlete? Choose another role"
+      "otherRole": "Not an athlete? Choose another role",
+      "birthDate": "Birth date of the person training",
+      "birthDateHint": "Used to start in the way that suits your age. Nobody else sees it.",
+      "birthDateWrong": "This birth date is not right. The age must be 5 to 80.",
+      "guardianFirst": "Under 11, a guardian confirms before training starts.",
+      "askGuardian": "Next: ask a guardian"
     },
     "session": {
       "weekOf": "Week {week} · session {done} of {total}",
@@ -2344,7 +2349,23 @@
       "shortComplete": "Short session done!",
       "shortDrills": "Drills, one set each"
     },
-    "illustration": "Illustration"
+    "illustration": "Illustration",
+    "gate": {
+      "guardian": "Under 11, a guardian must confirm first. Go to Training, choose a programme and press start to see how.",
+      "birthDate": "Add your birth date to your profile first, then save again.",
+      "failed": "Could not load your details. Reload this page."
+    },
+    "wait": {
+      "title": "A guardian confirms first",
+      "text": "Under 11, training starts once a guardian has confirmed. Three steps:",
+      "step1": "Your guardian opens DOENSAI.com on their own device, signs up with their own email and chooses \"Guardian\"",
+      "step2": "They enter the email of this account and send the request: {email}",
+      "step3": "Come back to this account, accept the request, and choose your training days",
+      "requested": "Your guardian has sent a request. Accept it to start training.",
+      "accept": "See the guardian request",
+      "check": "My guardian has sent it",
+      "wrongDate": "Wrong birth date? Change it in the profile"
+    }
   },
   "guardianSteps": {
     "title": "Link with your child in 3 steps",
@@ -2600,7 +2621,8 @@
     },
     "level": "Level",
     "xp": "XP",
-    "badges": "Badges"
+    "badges": "Badges",
+    "startTraining": "Choose training days"
   },
   "careerPage": {
     "trending": "Trending",

@@ -12,6 +12,8 @@ import { useFreshNavigation } from '@/lib/use-fresh-navigation'
 import { MIN_REST_DAYS, checkWeekdays, countsThisWeek, sessionDates } from '@/lib/training/schedule'
 import { tournamentDateRange } from '@/lib/tournament-dates'
 import type { Band } from '@/lib/training/content'
+import { gateRefusal, needsGuardian } from '@/lib/training/age-gate'
+import { birthDateIssue } from '@/lib/athlete-private'
 import { dropTry, readTry, tabStore, type FirstTry } from '@/lib/training/first-try'
 import { tryClock } from '@/lib/training/try'
 
@@ -20,10 +22,10 @@ import { tryClock } from '@/lib/training/try'
 // (lib/training/first-try.ts) is offered here as today's session, and saved only if the person ticks it: on a shared phone the
 // try may be someone else's.
 // Someone who came straight from signing up (lib/training/start-path.ts) becomes an athlete here, on
-// confirming: the same private profile /welcome makes, with nothing filled in for them. The page says so, with the way to another role. On the children's
-// programmes they first say they are 11 or older, or that a guardian is doing this (ADR-017 decisions 7 and
-// 8); the answer is not stored.
-export default function ScheduleForm({ programId, band, perWeek, weeks, minutes, today, userId, isAthlete }: { programId: string; band: Band; perWeek: number; weeks: number; minutes: number; today: string; userId: string; isAthlete: boolean }) {
+// confirming: the same private profile /welcome makes. The page says so, with the way to another role.
+// Whoever has no birth date yet gives one: 11 and over go on alone; under 11 only the private profile is
+// saved, and the page then waits for a guardian (lib/training/age-gate.ts, sql/127).
+export default function ScheduleForm({ programId, band, perWeek, weeks, minutes, today, userId, isAthlete, asksBirthDate, guardianAccepted }: { programId: string; band: Band; perWeek: number; weeks: number; minutes: number; today: string; userId: string; isAthlete: boolean; asksBirthDate: boolean; guardianAccepted: boolean }) {
   const t = useTranslations('training')
   const locale = useLocale()
   const router = useRouter()
@@ -35,9 +37,10 @@ export default function ScheduleForm({ programId, band, perWeek, weeks, minutes,
   // The schedule is saved but the try is not: the next press saves only the try, on the same days.
   const [enrolled, setEnrolled] = useState(false)
   const [countTry, setCountTry] = useState(false)
-  const asksAge = !isAthlete && band === 'u10_u13'
-  const [oldEnough, setOldEnough] = useState(false)
-  const ready = !asksAge || oldEnough
+  const [birthDate, setBirthDate] = useState('')
+  const birthDateWrong = birthDate !== '' && birthDateIssue(birthDate, today) !== null
+  const ready = !asksBirthDate || (birthDate !== '' && !birthDateWrong)
+  const guardianFirst = asksBirthDate && ready && !guardianAccepted && needsGuardian(birthDate, today)
   // sessionStorage exists only in the browser, so the offer appears after the first render.
   useEffect(() => { setTried(readTry(tabStore, programId, today)) }, [programId, today])
   const WEEK = [0, 1, 2, 3, 4, 5, 6] as const
@@ -50,26 +53,35 @@ export default function ScheduleForm({ programId, band, perWeek, weeks, minutes,
   const toggle = (day: number) => setDays(current => current.includes(day) ? current.filter(item => item !== day) : current.length >= perWeek ? current : [...current, day].sort((a, b) => a - b))
 
   const save = async () => {
-    if (!check.ok || !ready || saving) return
+    if (!ready || saving || (!check.ok && !guardianFirst)) return
     setSaving(true)
     setError('')
     const db = createClient()
-    if (!isAthlete) {
-      const { error: athleteError } = await db.from('athlete_profiles').insert({ user_id: userId, display_name: '', sport: ACTIVE_SPORT })
-      // 23505: made a moment ago, by another tab or the press before this one.
-      if (athleteError && athleteError.code !== '23505') { setError(t('schedule.failed')); setSaving(false); return }
+    if (asksBirthDate || !isAthlete) {
+      const born = asksBirthDate ? { birth_date: birthDate } : {}
+      const saveBirthDate = async () => asksBirthDate ? (await db.from('athlete_profiles').update(born).eq('user_id', userId)).error : null
+      const makeProfile = async () => {
+        const { error: made } = await db.from('athlete_profiles').insert({ user_id: userId, display_name: '', sport: ACTIVE_SPORT, ...born })
+        // 23505: made a moment ago, by another tab or the press before this one; its other fields are kept.
+        return made?.code === '23505' ? saveBirthDate() : made
+      }
+      const profileError = await (isAthlete ? saveBirthDate() : makeProfile())
+      if (profileError) { setError(t('schedule.failed')); setSaving(false); return }
+      // The answers /welcome would have saved, only where no role was chosen. If this fails the profile
+      // is still saved, and /welcome simply asks at the next sign-in.
+      if (!isAthlete) await db.from('profiles').update({ onboarding_completed_at: new Date().toISOString(), ...savedAnswers('athlete', ACTIVE_SPORT, false) }).eq('id', userId).is('onboarding_persona', null)
     }
+    // Under 11: nothing is started. The page, read again, says how a guardian confirms.
+    if (guardianFirst) { dropTry(tabStore); setSaving(false); router.refresh(); return }
     const { error: insertError } = enrolled ? { error: null } : await db.from('training_enrollments')
       .insert({ athlete_id: userId, program_id: programId, weekdays: days, start_date: today })
     if (insertError) {
       const message = insertError.message ?? ''
-      setError(message.includes('TRAINING_ACTIVE_LIMIT') ? t('schedule.limit') : insertError.code === '23505' ? t('schedule.already') : t('schedule.failed'))
+      const refused = gateRefusal(insertError)
+      setError(refused ? t(`gate.${refused}`) : message.includes('TRAINING_ACTIVE_LIMIT') ? t('schedule.limit') : insertError.code === '23505' ? t('schedule.already') : t('schedule.failed'))
       if (insertError.code !== '23505') { setSaving(false); return }
     }
     setEnrolled(true)
-    // The answers /welcome would have saved, only where no role was chosen. If this fails the training is
-    // still saved, and /welcome simply asks at the next sign-in.
-    if (!isAthlete) await db.from('profiles').update({ onboarding_completed_at: new Date().toISOString(), ...savedAnswers('athlete', ACTIVE_SPORT, false) }).eq('id', userId).is('onboarding_persona', null)
     if (tried && countTry && canCount) {
       // drills_done 0: a try runs one set of each drill, so it claims no finished drill, only its real time.
       const { data: started } = await db.from('training_enrollments').select('id')
@@ -100,15 +112,16 @@ export default function ScheduleForm({ programId, band, perWeek, weeks, minutes,
       <input checked={countTry && canCount} disabled={saving || !canCount} onChange={event => setCountTry(event.target.checked)} type="checkbox" />
       <span><b>{t('schedule.tryCount', { time: tryClock(tried.seconds) })}</b><small>{canCount ? t('schedule.tryHint') : t('schedule.tryNoDay')}</small></span>
     </label>}
-    {asksAge && <label className="tr-first-try">
-      <input checked={oldEnough} disabled={saving} onChange={event => setOldEnough(event.target.checked)} type="checkbox" />
-      <span><b>{t('schedule.oldEnough')}</b><small>{t('schedule.oldEnoughHint')}</small></span>
-    </label>}
+    {asksBirthDate && <div className="tr-born">
+      <label htmlFor="tr-birth-date">{t('schedule.birthDate')}</label>
+      <input aria-describedby="tr-birth-date-help" aria-invalid={birthDateWrong} disabled={saving || enrolled} id="tr-birth-date" max={today} onChange={event => setBirthDate(event.target.value)} type="date" value={birthDate} />
+      <small className={birthDateWrong ? 'is-wrong' : undefined} id="tr-birth-date-help" role="status">{t(birthDateWrong ? 'schedule.birthDateWrong' : guardianFirst ? 'schedule.guardianFirst' : 'schedule.birthDateHint')}</small>
+    </div>}
     {!isAthlete && <p className="tr-intro">{t('schedule.becomesAthlete')} <Link href="/welcome?again=1">{t('schedule.otherRole')}</Link></p>}
     {error && <p className="tr-error" role="alert">{error}</p>}
     <div className="tr-dock"><div className="tr-dock-inner">
-      <button className="ui-btn ui-btn-primary" disabled={!check.ok || !ready || saving} onClick={save} type="button">
-        {saving ? t('schedule.saving') : check.ok ? t(ready ? 'schedule.confirm' : 'schedule.confirmAge') : t('schedule.pickMore', { count: perWeek - days.length })}
+      <button className="ui-btn ui-btn-primary" disabled={!ready || saving || (!check.ok && !guardianFirst)} onClick={save} type="button">
+        {saving ? t('schedule.saving') : guardianFirst ? t('schedule.askGuardian') : check.ok ? t(ready ? 'schedule.confirm' : 'schedule.confirmAge') : t('schedule.pickMore', { count: perWeek - days.length })}
       </button>
     </div></div>
   </>

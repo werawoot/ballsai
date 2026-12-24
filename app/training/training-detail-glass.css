@@ -69,3 +69,11 @@
 /* The week's ring after a session. */
 .tr.gl .done-ring { background: var(--gl-card-bg-solid); border: 1px solid var(--gl-card-border); border-radius: 20px; margin: 14px auto; max-width: 360px; padding: 14px 18px; width: 100%; }
 .tr.gl .tr-intro a { color: var(--gl-green-ink-on-tint); font-weight: 700; }
+
+/* The birth date before a first programme, and the steps while a guardian confirms (under 11). */
+.tr.gl .tr-born { background: var(--gl-card-bg-solid); border: 1px solid var(--gl-card-border); border-radius: 14px; color: var(--gl-navy); margin-top: 12px; padding: 14px; }
+.tr.gl .tr-born label { display: block; font-weight: 700; margin-bottom: 8px; }
+.tr.gl .tr-born input { background: #fff; border: 1px solid var(--gl-line); border-radius: 12px; box-sizing: border-box; color: var(--gl-navy); font: inherit; font-size: 16px; min-height: 48px; padding: 0 12px; width: 100%; }
+.tr.gl .tr-born small { color: var(--gl-text-2); display: block; font-size: 13px; line-height: 1.5; margin-top: 8px; }
+.tr.gl .tr-born small.is-wrong { color: #b91c1c; font-weight: 700; }
+.tr.gl .tr-wait { background: var(--gl-card-bg-solid); border: 1px solid var(--gl-card-border); border-radius: 14px; color: var(--gl-navy); display: grid; gap: 12px; line-height: 1.6; margin: 14px 0; overflow-wrap: anywhere; padding: 16px 16px 16px 36px; }

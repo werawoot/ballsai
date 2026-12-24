@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase'
 import { navigateFresh } from '@/lib/fresh-navigation'
 import { announceNavigation } from '@/lib/site-nav'
 import { FRESH_NAVIGATION_CEILING_MS, FRESH_NAVIGATION_GRACE_MS } from '@/lib/use-fresh-navigation'
+import { gateRefusal } from '@/lib/training/age-gate'
 import { TRAINING_GOALS, type TrainingGoal } from '@/lib/training/goals'
 
 // The goal step before choosing a programme (ADR-015, owner 8 Nov 2026). One tap saves it
@@ -24,6 +25,7 @@ const ICONS: Record<TrainingGoal, LucideIcon> = { ball_control: Target, strength
 
 export default function GoalPicker({ current, returnTo }: { current: TrainingGoal | null; returnTo: string }) {
   const t = useTranslations('training.goals')
+  const gate = useTranslations('training.gate')
   const router = useRouter()
   const [saving, setSaving] = useState<TrainingGoal | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -57,7 +59,8 @@ export default function GoalPicker({ current, returnTo }: { current: TrainingGoa
     const { error: rpcError } = await createClient().rpc('set_my_training_goal', { p_goal: goal })
     setSaving(null)
     if (rpcError) {
-      setError((rpcError.message ?? '').includes('TRAINING_GOAL_NO_ATHLETE') ? t('needAthlete') : t('failed'))
+      const refused = gateRefusal(rpcError)
+      setError(refused ? gate(refused) : (rpcError.message ?? '').includes('TRAINING_GOAL_NO_ATHLETE') ? t('needAthlete') : t('failed'))
       return
     }
     setPending(goal)

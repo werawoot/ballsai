@@ -8,6 +8,8 @@ import { fetchAthleteAge } from '@/lib/athlete-private'
 import { bangkokToday } from '@/lib/public-tournaments'
 import { canSelfStart, getProgram, say } from '@/lib/training/content'
 import { fetchMyTraining } from '@/lib/training/data'
+import { fetchStartGate } from '@/lib/training/age-gate-data'
+import GuardianWait from './GuardianWait'
 import ScheduleForm from './ScheduleForm'
 import '../../training.css'
 import '../../../glass.css'
@@ -23,13 +25,15 @@ export default async function StartPage(props: { params: Promise<{ programId: st
   const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect(`/login?next=${encodeURIComponent(`/training/${program.id}/start`)}`)
-  const [t, locale, age, mine, athlete, profile] = await Promise.all([getTranslations('training'), getLocale(), fetchAthleteAge(supabase, user.id), fetchMyTraining(supabase, user.id),
+  const [t, locale, age, mine, athlete, profile, start] = await Promise.all([getTranslations('training'), getLocale(), fetchAthleteAge(supabase, user.id), fetchMyTraining(supabase, user.id),
     supabase.from('athlete_profiles').select('user_id').eq('user_id', user.id).maybeSingle(),
-    supabase.from('profiles').select('onboarding_persona, role').eq('id', user.id).maybeSingle()])
+    supabase.from('profiles').select('onboarding_persona, role').eq('id', user.id).maybeSingle(),
+    fetchStartGate(supabase, user.id)])
   const isAthlete = Boolean(athlete.data)
   if (!isAthlete && !mayBecomeAthlete(profile)) redirect(`/training/${program.id}`)
   if (!canSelfStart(program, age)) redirect(`/training/${program.id}`)
-  if (mine.enrollments.some(item => item.program_id === program.id)) redirect(`/training/${program.id}/session`)
+  // Already started: the session page, unless it would send them back here to wait for a guardian.
+  if (start.gate !== 'waitGuardian' && mine.enrollments.some(item => item.program_id === program.id)) redirect(`/training/${program.id}/session`)
 
   return (
     <main className="bds-page tr gl gl-scene" style={glassSceneStyle(PAGE_PHOTOS.training)}>
@@ -37,7 +41,11 @@ export default async function StartPage(props: { params: Promise<{ programId: st
       <div className="tr-wrap tr-session">
         {!mine.available
           ? <p className="tr-note" role="status">{t('notReady')}</p>
-          : <ScheduleForm isAthlete={isAthlete} band={program.band} minutes={program.minutes} perWeek={program.perWeek} programId={program.id} today={bangkokToday()} userId={user.id} weeks={program.weeks} />}
+          : start.gate === 'failed'
+          ? <p className="tr-note" role="alert">{t('gate.failed')}</p>
+          : start.gate === 'waitGuardian'
+          ? <GuardianWait programId={program.id} email={user.email ?? ''} requested={start.guardianRequested} />
+          : <ScheduleForm asksBirthDate={start.gate === 'askBirthDate'} guardianAccepted={start.guardianAccepted} isAthlete={isAthlete} band={program.band} minutes={program.minutes} perWeek={program.perWeek} programId={program.id} today={bangkokToday()} userId={user.id} weeks={program.weeks} />}
       </div>
     </main>
   )

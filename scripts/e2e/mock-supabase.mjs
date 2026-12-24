@@ -689,6 +689,15 @@ export function startMock(state, port = 54399) {
       if (table === 'payments' && items.some(item => state.tables.teams.find(team => team.id === item.team_id)?.status !== 'pending')) {
         return send(res, 403, { code: '42501', message: 'TEAM_NOT_READY_FOR_PAYMENT' })
       }
+      // sql/127: a programme needs a birth date and, under 11, an accepted guardian link.
+      if (table === 'training_enrollments') {
+        const born = state.tables.athlete_profiles.find(row => row.user_id === me)?.birth_date
+        const eleven = new Date(); eleven.setFullYear(eleven.getFullYear() - 11)
+        if (!born) return send(res, 400, { code: 'P0001', message: 'TRAINING_BIRTH_DATE_REQUIRED' })
+        if (born > eleven.toISOString().slice(0, 10) && !state.tables.guardian_links.some(row => row.athlete_id === me && row.status === 'accepted')) {
+          return send(res, 400, { code: 'P0001', message: 'TRAINING_GUARDIAN_REQUIRED' })
+        }
+      }
       const unique = UNIQUE[table]
       for (const item of items) {
         const inIndex = row => !unique.where || unique.where(row)
