@@ -7,6 +7,8 @@ import styles from './stadium.module.css'
 // with the visible label, so it is never taken for a real athlete. Keep the label.
 export function Pitch({ pose, label }: { pose: 'today' | 'run' | 'win'; label: string }) {
   return <div aria-hidden="true" className={styles.pitch + ' ' + styles[pose]}>
+    {/* The first picture of / and /today; the other poses come later in a visit. */}
+    {pose === 'today' && <link as="image" fetchPriority="high" href="/training/stadium-today.webp" rel="preload" />}
     <span className={styles.tag}>{label}</span>
   </div>
 }

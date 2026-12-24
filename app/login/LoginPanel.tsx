@@ -16,7 +16,8 @@ import BrandMark from "@/components/BrandMark";
 import BrandWordmark from "@/components/BrandWordmark";
 import LanguageSwitch from "@/components/LanguageSwitch";
 import GoogleLogo from "@/components/GoogleLogo";
-import { LOGIN_ART, PAGE_PHOTOS } from "@/lib/stock-photos";
+import PreloadPhoto from "@/components/PreloadPhoto";
+import { LOGIN_ART, PAGE_PHOTOS, photoSizes } from "@/lib/stock-photos";
 import "../glass.css";
 import "./login.css";
 
@@ -188,7 +189,8 @@ export default function LoginPanel({ adminEntry, nextPath, stats = [], toTrainin
   const otpSlots = otpSlotCount(otp.length);
 
   return (
-    <main className="lg gl" style={{ "--gl-stadium-photo": `url(${PAGE_PHOTOS.login.src})`, "--lg-art": `url(${LOGIN_ART.src})` } as React.CSSProperties}>
+    <main className="lg gl" style={{ ...photoSizes("head", PAGE_PHOTOS.login), ...photoSizes("art", LOGIN_ART) }}>
+      <PreloadPhoto photo={LOGIN_ART} />
       <div className="lg-shell">
         <section className="lg-hero">
           <div className="lg-hero-bar"><LanguageSwitch /></div>

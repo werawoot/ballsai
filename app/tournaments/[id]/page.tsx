@@ -7,7 +7,7 @@ import { sampleTournaments, showDemoData } from '@/lib/sample-data'
 import { bangkokToday } from '@/lib/public-tournaments'
 import { tournamentCover } from '@/lib/tournament-cover'
 import { tournamentCountdown, tournamentDateRange, tournamentDayBox, tournamentFee, type TournamentCountdown } from '@/lib/tournament-dates'
-import { BACKDROP, PAGE_PHOTOS } from '@/lib/stock-photos'
+import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
 import { provinceName } from '@/lib/thai-provinces'
 import type { Locale } from '@/i18n/config'
 import PageHeader from '@/components/PageHeader'
@@ -58,7 +58,7 @@ export default async function TournamentPage(props: { params: Promise<{ id: stri
   const tournament = (data ?? (showDemoData ? sampleTournaments.find(item => item.id === id) : null)) as Tournament | null
 
   if (!tournament) {
-    return <main className="bds-page tn-page tn-missing gl gl-scene" style={BACKDROP ? { '--gl-backdrop-photo': `url(${BACKDROP.src})` } as React.CSSProperties : undefined}>
+    return <main className="bds-page tn-page tn-missing gl gl-scene" style={glassSceneStyle(null)}>
       <PageHeader back={{ href: '/tournaments', label: t('back') }} />
       <div className="tn-wrap"><div className="tn-empty gl-card" role="status">
         <SearchX size={40} strokeWidth={1.4} aria-hidden="true" />
@@ -119,9 +119,9 @@ export default async function TournamentPage(props: { params: Promise<{ id: stri
   // A map search for the venue the organizer typed: a link out, no embedded map.
   const mapHref = heading.venue ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(heading.venue)}` : null
   return (
-    <main className="bds-page tn-page tn-detail tn-glass gl gl-scene" style={BACKDROP ? { '--gl-backdrop-photo': `url(${BACKDROP.src})` } as React.CSSProperties : undefined}>
+    <main className="bds-page tn-page tn-detail tn-glass gl gl-scene" style={glassSceneStyle(PAGE_PHOTOS.tournament)}>
       <PageHeader back={back} />
-      <div className="tn-stadium gl-on-photo" style={{ '--gl-stadium-photo': `url(${PAGE_PHOTOS.tournament.src})` } as React.CSSProperties}>
+      <div className="tn-stadium gl-on-photo">
         {heading.kind === 'photo' && <span className="tn-hero-photo"><Image alt={cover('photoAlt', { venue: heading.venue ?? '' })} fill sizes="100vw" src={heading.src} unoptimized /></span>}
         <div className="tn-d-head">
           <div className="tn-d-intro">

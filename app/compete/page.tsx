@@ -10,7 +10,8 @@ import { isSampleId, samplePlayerRanks, sampleTournaments, showDemoData } from '
 import { getPublicOpenTournaments, getPublicPlatformCounts, getPublicRankings } from '@/lib/public-data'
 import { bangkokToday } from '@/lib/public-tournaments'
 import { homeStatsVisible, sportOpenCount } from '@/lib/home-stats'
-import { BACKDROP, coverDetailFor, STADIUM } from '@/lib/stock-photos'
+import PreloadPhoto from '@/components/PreloadPhoto'
+import { coverDetailFor, glassSceneStyle, STADIUM } from '@/lib/stock-photos'
 import { tournamentCountdown, tournamentDateRange, tournamentDayBox, tournamentFee } from '@/lib/tournament-dates'
 import { provinceName } from '@/lib/thai-provinces'
 import { ACTIVE_SEASON, ACTIVE_SPORT } from '@/lib/season'
@@ -116,8 +117,9 @@ export default async function CompetePage() {
   ]
 
   return (
-    <main className="hm gl gl-scene" style={BACKDROP ? { '--gl-backdrop-photo': `url(${BACKDROP.src})` } as React.CSSProperties : undefined}>
-      <div className="hm-stage cp-stage" style={STADIUM ? { '--gl-stadium-photo': `url(${STADIUM.src})` } as React.CSSProperties : undefined}>
+    <main className="hm gl gl-scene" style={glassSceneStyle(STADIUM)}>
+      <PreloadPhoto photo={STADIUM} />
+      <div className="hm-stage cp-stage">
         {/* The bar sits on the dark stadium photo, as on every other glass page head. */}
         <PageHeader back={{ href: '/', label: t('back') }} />
         <span className="hm-beam" aria-hidden="true" />
