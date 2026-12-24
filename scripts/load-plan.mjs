@@ -86,10 +86,12 @@ export function readAccounts(text, ref, neededUntilMs) {
   return { accounts, problems }
 }
 
-// The sessions one account can save: each active programme on today and the 6 days before (sql/63).
-export function saveSlots(enrollments, today) {
+// The sessions one account can save: each active programme on today and the 6 days before (sql/63),
+// less the days it has already trained, which would only ever answer "already saved".
+export function saveSlots(enrollments, checkins, today) {
   const day = back => new Date(Date.parse(`${today}T00:00:00Z`) - back * 86400000).toISOString().slice(0, 10)
-  return enrollments.flatMap(item => [0, 1, 2, 3, 4, 5, 6].map(back => ({ enrollmentId: item.id, date: day(back) })).filter(slot => slot.date >= item.start_date))
+  return enrollments.flatMap(item => [0, 1, 2, 3, 4, 5, 6].map(back => ({ enrollmentId: item.id, date: day(back) })))
+    .filter(slot => !checkins.some(row => row.enrollment_id === slot.enrollmentId && row.session_date === slot.date))
 }
 
 // Picks a scenario by weight; random is a number in [0, 1).
@@ -115,6 +117,10 @@ export function classify(sample) {
   if (sample.repeatOk && sample.status === 409) return 'ok'
   return sample.status < 400 ? 'ok' : 'error'
 }
+
+// What went wrong, in words that never carry a header or a cookie: Node puts the whole value of a
+// malformed header in error.message.
+export const errorName = error => error?.name === 'TimeoutError' ? 'timeout' : String(error?.cause?.code ?? error?.name ?? 'error')
 
 // Nearest-rank percentile of already-collected values.
 export function percentile(values, p) {
@@ -146,9 +152,12 @@ export function summarize(samples) {
   }
 }
 
+// `saves` counts sessions really saved, repeats, and rows that could not be deleted (null when nobody
+// trained): a run that saved nothing, or left rows behind, is not a pass.
 // PASS only with every scenario run and both thresholds met. A skipped scenario can never
 // count as a pass: it reports PARTIAL.
-export function judge(summary, thresholds, skipped) {
+/** @param {{ saved: number, already: number, left: number } | null} [saves] */
+export function judge(summary, thresholds, skipped, saves = null) {
   const { requests, errors, rateLimited, p95 } = summary.overall
   const errorRate = requests ? errors / requests : 1
   const limitedRate = requests ? rateLimited / requests : 0
@@ -157,6 +166,8 @@ export function judge(summary, thresholds, skipped) {
   if (p95 > thresholds.p95Ms) reasons.push(`p95 ${p95} ms > ${thresholds.p95Ms} ms`)
   if (errorRate > thresholds.maxErrorRate) reasons.push(`errors ${(errorRate * 100).toFixed(2)}% > ${thresholds.maxErrorRate * 100}%`)
   if (limitedRate > thresholds.maxErrorRate) reasons.push(`rate-limited ${(limitedRate * 100).toFixed(2)}% > ${thresholds.maxErrorRate * 100}%`)
+  if (saves && !saves.saved) reasons.push('no training session was saved, so saving was not measured')
+  if (saves?.left) reasons.push(`${saves.left} test session(s) could not be deleted from the test account`)
   const verdict = reasons.length ? 'FAIL' : skipped.length ? 'PARTIAL' : 'PASS'
   if (verdict === 'PARTIAL') reasons.push(`scenario(s) not run: ${skipped.join(', ')}`)
   return { verdict, errorRate, limitedRate, reasons }

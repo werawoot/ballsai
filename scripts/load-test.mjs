@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs'
 import { performance } from 'node:perf_hooks'
-import { DEFAULTS, STAGING_REF, assertLoadTarget, classify, findPublicKey, findSupabaseRefs, judge, pickScenario, readAccounts, saveSlots, summarize } from './load-plan.mjs'
+import { randomUUID } from 'node:crypto'
+import { DEFAULTS, STAGING_REF, assertLoadTarget, classify, errorName, findPublicKey, findSupabaseRefs, judge, pickScenario, readAccounts, saveSlots, summarize } from './load-plan.mjs'
 
 /**
  * Load test (T39): simulated users on the web app at the same time, measuring how long
@@ -47,7 +48,7 @@ async function readSite(url) {
 
 let site = ''
 try { site = target ? await readSite(target) : '' } catch (error) {
-  console.error(`Not running: could not read ${target} (${error.message})`)
+  console.error(`Not running: could not read ${target} (${errorName(error)})`)
   process.exit(1)
 }
 const refs = findSupabaseRefs(site)
@@ -60,13 +61,21 @@ if (refusal) {
 // --- Scenarios ----------------------------------------------------------------------
 const PUBLIC_PATHS = ['/', '/training', '/training/try', '/training/u10-foundation-01', '/compete', '/ranking', '/ranking?page=2', '/ranking?view=emerging', '/athletes', '/athletes?page=2', '/tournaments', '/hall-of-fame', '/venues', '/api/health']
 const SIGNED_IN_PATHS = ['/profile', '/card', '/career', '/notifications']
-const organizerReady = ['ORGANIZER_COOKIE', 'RESULT_TOURNAMENT_ID', 'RESULT_TEAM_A_ID', 'RESULT_TEAM_B_ID', 'RESULT_PLAYER_RANK_ID'].every(name => env[name])
+const organizerInputs = ['RESULT_TOURNAMENT_ID', 'RESULT_TEAM_A_ID', 'RESULT_TEAM_B_ID', 'RESULT_PLAYER_RANK_ID'].every(name => env[name])
 const local = env.ALLOW_LOAD_TEST === 'local'
 // A local build talks to a stand-in, so its address and key are given; otherwise only ever Staging.
 const api = local ? env.LOCAL_SUPABASE_URL : `https://${STAGING_REF}.supabase.co`
+if (local && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(api ?? '')) {
+  console.error('Not running: a local run needs LOCAL_SUPABASE_URL on localhost')
+  process.exit(1)
+}
 const publicKey = local ? 'local' : findPublicKey(site, STAGING_REF)
-const cookieRef = local ? new URL(api ?? 'http://localhost').hostname.split('.')[0] : STAGING_REF
-const { accounts, problems } = readAccounts(env.SIGNED_IN_COOKIE, cookieRef, Date.now() + (config.rampSeconds + config.durationSeconds + 60) * 1000)
+const cookieRef = local ? new URL(api).hostname.split('.')[0] : STAGING_REF
+// Two minutes to spare: Supabase's own code refreshes a session 90 seconds before it ends.
+const neededUntil = Date.now() + (config.rampSeconds + config.durationSeconds + 120) * 1000
+const { accounts, problems } = readAccounts(env.SIGNED_IN_COOKIE, cookieRef, neededUntil)
+const organizers = readAccounts(env.ORGANIZER_COOKIE, cookieRef, neededUntil)
+problems.push(...organizers.problems.map(problem => `organizer ${problem}`))
 const rest = (account, path, options = {}) => fetch(`${api}/rest/v1/${path}`, {
   ...options, signal: AbortSignal.timeout(config.timeoutMs),
   headers: { apikey: publicKey, authorization: `Bearer ${account.token}`, 'content-type': 'application/json', prefer: 'return=representation', ...options.headers },
@@ -75,17 +84,22 @@ const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' }).for
 if (accounts.length && !publicKey) problems.push('the public Supabase key was not found in the site')
 const athletes = []
 for (const [index, account] of (publicKey ? accounts : []).entries()) {
-  const rows = await rest(account, `training_enrollments?select=id,program_id,start_date&status=eq.active&athlete_id=eq.${account.userId}`).then(response => response.ok ? response.json() : null).catch(() => null)
-  const slots = saveSlots(rows ?? [], today)
-  if (!rows) problems.push(`account ${index + 1}: its programmes could not be read`)
-  else if (!slots.length) problems.push(`account ${index + 1}: start a programme on Staging first`)
+  const read = path => rest(account, path).then(response => response.ok ? response.json() : null).catch(() => null)
+  const [rows, trained] = await Promise.all([
+    read(`training_enrollments?select=id,program_id&status=eq.active&athlete_id=eq.${account.userId}`),
+    read(`training_checkins?select=enrollment_id,session_date&order=session_date.desc&limit=100&athlete_id=eq.${account.userId}`),
+  ])
+  const slots = saveSlots(rows ?? [], trained ?? [], today)
+  if (!rows || !trained) problems.push(`account ${index + 1}: its programmes could not be read`)
+  else if (!rows.length) problems.push(`account ${index + 1}: start a programme on Staging first`)
+  else if (!slots.length) problems.push(`account ${index + 1}: it trained on every one of the last 7 days; use another account`)
   else athletes.push({ ...account, slots, pages: ['/today', '/today', '/progress', '/training', ...rows.map(row => `/training/${row.program_id}/session`)] })
 }
 const scenarios = [
   { name: 'public', weight: 45, ready: true },
   { name: 'training', weight: 40, ready: athletes.length > 0 },
   { name: 'signed-in', weight: 10, ready: accounts.length > 0 },
-  { name: 'organizer', weight: 5, ready: organizerReady },
+  { name: 'organizer', weight: 5, ready: organizerInputs && organizers.accounts.length > 0 },
 ]
 const skipped = scenarios.filter(scenario => !scenario.ready).map(scenario => scenario.name)
 const runnable = scenarios.filter(scenario => scenario.ready)
@@ -114,32 +128,37 @@ async function request(route, { cookie, signedIn = false, stays = false, method 
     sample.location = response.headers.get('location')?.replace(target, '') ?? undefined
   } catch (error) {
     sample.status = 0
-    sample.error = error.name === 'TimeoutError' ? 'timeout' : error.message
+    sample.error = errorName(error)
   }
   sample.ms = Math.round(performance.now() - started)
   samples.push(sample)
 }
 
-// One session saved the way the app saves it, then the row this run made is deleted by its id.
+// One session saved as the app saves it (SessionRunner), then deleted by the id chosen here, so a row
+// whose answer never came back is deleted too. 409 means someone else's row: nothing was made.
 const SAVE_ROUTE = 'save a session (Supabase)'
 async function saveSession(athlete) {
   const slot = random(athlete.slots)
+  const id = randomUUID()
   const started = performance.now()
   const sample = { route: SAVE_ROUTE, repeatOk: true, at: Date.now() }
-  let made = null
   try {
-    const response = await rest(athlete, 'training_checkins?select=id', { method: 'POST', body: JSON.stringify({ enrollment_id: slot.enrollmentId, athlete_id: athlete.userId, session_date: slot.date, drills_done: 1, seconds_trained: 60 }) })
-    const rows = await response.json().catch(() => null)
+    const response = await rest(athlete, 'training_checkins?select=seconds_trained,effort', { method: 'POST', body: JSON.stringify({ id, enrollment_id: slot.enrollmentId, athlete_id: athlete.userId, session_date: slot.date, drills_done: 1, seconds_trained: 60, effort: 2 }) })
+    await response.arrayBuffer()
     sample.status = response.status
-    if (response.ok) made = [rows].flat()[0]?.id ?? null
   } catch (error) {
     sample.status = 0
-    sample.error = error.name === 'TimeoutError' ? 'timeout' : error.message
+    sample.error = errorName(error)
   }
   sample.ms = Math.round(performance.now() - started)
   samples.push(sample)
-  if (made) await removeSession(athlete, made)
+  if (sample.status === 409) saves.already += 1
+  else {
+    if (sample.status === 201) saves.saved += 1
+    await removeSession(athlete, id)
+  }
 }
+const saves = { saved: 0, already: 0, left: 0 }
 const leftovers = []
 async function removeSession(athlete, id) {
   const gone = await rest(athlete, `training_checkins?id=eq.${id}`, { method: 'DELETE' }).then(response => response.ok).catch(() => false)
@@ -163,15 +182,15 @@ async function act(scenario) {
   if (scenario.name === 'signed-in') return request(random(SIGNED_IN_PATHS), { cookie: random(accounts).cookie, signedIn: true })
   if (previewTokens > 0) {
     previewTokens -= 1
-    return request('/api/match-results', { cookie: env.ORGANIZER_COOKIE, signedIn: true, method: 'POST', body: previewBody() })
+    return request('/api/match-results', { cookie: organizers.accounts[0].cookie, signedIn: true, method: 'POST', body: previewBody() })
   }
-  return request('/dashboard/results', { cookie: env.ORGANIZER_COOKIE, signedIn: true })
+  return request('/dashboard/results', { cookie: organizers.accounts[0].cookie, signedIn: true })
 }
 
 // --- Run ------------------------------------------------------------------------------
 console.log(`Load test: ${config.users} users, ${config.durationSeconds}s (ramp ${config.rampSeconds}s) against ${new URL(target).host} (database ${refs.join(', ') || 'local'})`)
 for (const problem of problems) console.log(`  ! ${problem}`)
-if (skipped.length) console.log(`SKIP ${skipped.join(', ')}: inputs not set; the verdict can be PARTIAL at best`)
+if (skipped.length) console.log(`SKIP ${skipped.join(', ')}: not run (see above, or inputs not set); the verdict can be PARTIAL at best`)
 
 const rampEndAt = Date.now() + config.rampSeconds * 1000
 const endAt = rampEndAt + config.durationSeconds * 1000
@@ -194,12 +213,12 @@ clearInterval(progress)
 // Rows whose delete failed once are tried again; what is still there is named, never hidden.
 const retry = leftovers.splice(0)
 for (const { athlete, id } of retry) await removeSession(athlete, id)
-if (leftovers.length) console.log(`  ! ${leftovers.length} test session(s) could not be deleted from the test account on Staging`)
+saves.left = leftovers.length
 
 // Only the steady part is judged: requests that started once every user was running.
 const steady = samples.filter(sample => sample.at >= rampEndAt)
 const summary = summarize(steady)
-const verdict = judge(summary, config, skipped)
+const verdict = judge(summary, config, skipped, athletes.length ? saves : null)
 const o = summary.overall
 console.log(`\n${verdict.verdict}: ${o.requests} requests, p50 ${o.p50} ms, p95 ${o.p95} ms, p99 ${o.p99} ms, errors ${(verdict.errorRate * 100).toFixed(2)}%, rate-limited ${(verdict.limitedRate * 100).toFixed(2)}%`)
 for (const reason of verdict.reasons) console.log(`  - ${reason}`)
@@ -208,6 +227,7 @@ for (const [route, s] of Object.entries(summary.routes).sort((a, b) => b[1].p95 
   console.log(`${route.padEnd(30)} ${String(s.requests).padStart(8)} ${String(s.p50).padStart(6)} ${String(s.p95).padStart(6)} ${String(s.p99).padStart(6)} ${String(s.errors).padStart(7)} ${String(s.rateLimited).padStart(4)}`)
 }
 console.log(`(${samples.length - steady.length} requests during the ramp-up are not judged)`)
+if (athletes.length) console.log(`training sessions: ${saves.saved} saved and deleted, ${saves.already} already there (another simulated user, same day), ${saves.left} left behind`)
 const errorsBySample = {}
 for (const sample of steady.filter(item => classify(item) !== 'ok')) {
   const key = `${sample.route} ${sample.error ?? sample.status}${sample.location ? ` -> ${sample.location}` : ''}`
@@ -217,7 +237,7 @@ if (Object.keys(errorsBySample).length) console.log('\nfailures:', errorsBySampl
 
 const reportPath = env.REPORT_PATH || `load-test-report-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`
 writeFileSync(reportPath, JSON.stringify({
-  target: new URL(target).host, database: refs, config, skipped, verdict, summary, failures: errorsBySample, finishedAt: new Date().toISOString(),
+  target: new URL(target).host, database: refs, config, skipped, problems, saves, verdict, summary, failures: errorsBySample, finishedAt: new Date().toISOString(),
 }, null, 2))
 console.log(`\nreport: ${reportPath}`)
 process.exit(verdict.verdict === 'PASS' ? 0 : verdict.verdict === 'PARTIAL' ? 3 : 1)

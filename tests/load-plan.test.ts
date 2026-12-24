@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  DEFAULTS, assertLoadTarget, classify, findPublicKey, findSupabaseRefs, judge, percentile, pickScenario, readAccounts, saveSlots, summarize,
+  DEFAULTS, assertLoadTarget, classify, errorName, findPublicKey, findSupabaseRefs, judge, percentile, pickScenario, readAccounts, saveSlots, summarize,
 } from '../scripts/load-plan.mjs'
 
 // T39: a load test against the web app, 200 simultaneous users by default, passing when
@@ -140,9 +140,25 @@ describe('athletes who train', () => {
     expect(findPublicKey('nothing', STAGING)).toBeNull()
   })
 
-  it('saves only on days the database accepts', () => {
-    expect(saveSlots([{ id: 'e', start_date: '2026-12-23' }], '2026-12-24').map(slot => slot.date)).toEqual(['2026-12-24', '2026-12-23'])
-    expect(saveSlots([{ id: 'e', start_date: '2026-01-01' }], '2027-01-02')).toHaveLength(7)
+  it('saves on the 7 days the database accepts, less the ones already trained', () => {
+    const slots = saveSlots([{ id: 'e' }, { id: 'f' }], [{ enrollment_id: 'e', session_date: '2027-01-02' }], '2027-01-02')
+    expect(slots).toHaveLength(13)
+    expect(slots[0]).toEqual({ enrollmentId: 'e', date: '2027-01-01' })
+    expect(slots.at(-1)).toEqual({ enrollmentId: 'f', date: '2026-12-27' })
+  })
+
+  it('does not pass when nothing was saved or rows were left behind', () => {
+    const good = summarize(Array.from({ length: 200 }, () => ({ route: '/today', ms: 400, status: 200 })))
+    expect(judge(good, DEFAULTS, [], { saved: 9, already: 3, left: 0 }).verdict).toBe('PASS')
+    expect(judge(good, DEFAULTS, [], { saved: 0, already: 12, left: 0 }).verdict).toBe('FAIL')
+    expect(judge(good, DEFAULTS, [], { saved: 9, already: 0, left: 1 }).reasons.join()).toMatch(/could not be deleted/)
+  })
+
+  it('never puts a cookie in an error name', () => {
+    let caught: unknown
+    try { new Headers({ cookie: 'secret-cookie\nx' }) } catch (error) { caught = error }
+    expect(errorName(caught)).toBe('TypeError')
+    expect(errorName(Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNRESET' } }))).toBe('ECONNRESET')
   })
 
   it('counts a training page that sends the person elsewhere as an error, and a repeated save as saved', () => {

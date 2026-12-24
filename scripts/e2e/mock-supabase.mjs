@@ -56,7 +56,7 @@ export function createState({ athleteBirthDate = '2012-03-04', tournaments = [] 
         { id: E2E_ORGANIZER, full_name: 'ผู้จัด ทดสอบ', role: 'organizer', onboarding_persona: 'coach_organizer' },
         { id: E2E_ADMIN, full_name: 'แอดมิน ทดสอบ', role: 'admin' },
       ],
-      athlete_profiles: [{ user_id: E2E_ATHLETE, display_name: 'ทดสอบ อัตโนมัติ', position: 'MF', province: 'กรุงเทพมหานคร', is_public: false, verification_level: 'self', birth_date: athleteBirthDate, guardian_consent_at: '2026-01-01T00:00:00Z' }],
+      athlete_profiles: [{ user_id: E2E_ATHLETE, created_at: '2026-01-01T00:00:00Z', display_name: 'ทดสอบ อัตโนมัติ', position: 'MF', province: 'กรุงเทพมหานคร', is_public: false, verification_level: 'self', birth_date: athleteBirthDate, guardian_consent_at: '2026-01-01T00:00:00Z' }],
       // The embedded athlete_profiles object stands in for PostgREST's resource embedding.
       guardian_links: [{ id: 'gl-1', guardian_id: E2E_GUARDIAN, athlete_id: E2E_ATHLETE, status: 'accepted', consent_at: '2026-01-01T00:00:00Z', athlete_profiles: { display_name: 'ทดสอบ อัตโนมัติ' } }],
       training_enrollments: [],
