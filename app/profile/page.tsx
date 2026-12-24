@@ -37,6 +37,7 @@ import { trainingToday } from '@/lib/training/today'
 import { fetchUnreadNotificationCount } from '@/lib/notification-count'
 import { fetchAthleteHomeExtras } from '@/lib/athlete-home-data'
 import type messagesTh from '@/messages/th.json'
+import PreloadPhoto from '@/components/PreloadPhoto'
 import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
 import '../glass.css'
 import './profile.css'
@@ -178,6 +179,7 @@ export default async function ProfilePage() {
 
   return (
     <main className="pf gl gl-scene" style={glassSceneStyle(PAGE_PHOTOS.profile)}>
+      <PreloadPhoto photo={PAGE_PHOTOS.profile} />
       <PageHeader eyebrow={t('eyebrow')} />
       <div className="pf-shell">
         <aside className="pf-aside">

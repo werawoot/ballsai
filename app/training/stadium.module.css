@@ -1,15 +1,15 @@
 .pitch {
   width: 100%;
   aspect-ratio: 1;
-  background: url('/training/stadium.webp') left center / 300% auto no-repeat;
+  background: var(--pose) center / cover no-repeat;
   mask-image: linear-gradient(black 88%, transparent);
   pointer-events: none;
   position: relative;
 }
 .tag { position:absolute; top:8px; left:8px; padding:2px 8px; border-radius:999px; background:rgba(255,255,255,.88); color:#0B1220; font-size:12px; font-weight:600; line-height:1.5; }
-.today { background-position: left center }
-.run { background-position: center; }
-.win { border-radius:22px; background-position: right center; max-width: min(100%, 34svh); margin: auto; }
+.today { --pose: url('/training/stadium-today.webp') }
+.run { --pose: url('/training/stadium-run.webp') }
+.win { --pose: url('/training/stadium-win.webp'); border-radius:22px; max-width: min(100%, 34svh); margin: auto; }
 .clock { width: min(100%, 390px); margin: 10px auto; container-type: inline-size; }
 .tiles { display:flex; align-items:center; gap:1.4%; font: 900 24cqw/1 Arial,sans-serif; color:#111820; justify-content:center; }
 .tiles > span { font-size:.6em; }
@@ -56,8 +56,8 @@
     content:'';
     position:absolute;
     inset:0;
-    background:url('/training/stadium.webp') center / 300% auto no-repeat;
+    background:var(--pose) center / 100% auto no-repeat;
   }
-  :global(.ty-run) .run::before { filter:blur(10px); transform:scale(1.12); background-size:300% 100%; }
+  :global(.ty-run) .run::before { filter:blur(10px); transform:scale(1.12); background-size:100% 100%; }
   :global(.ty-run) .run::after { aspect-ratio:1; height:100%; margin:auto; mask-image:linear-gradient(90deg,transparent,black 10%,black 90%,transparent); }
 }

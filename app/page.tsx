@@ -7,7 +7,8 @@ import { getTranslations } from 'next-intl/server'
 import { ArrowRight, Bell, CalendarCheck, Flame, LineChart, Sparkles, Timer, Trophy } from 'lucide-react'
 import BrandMark from '@/components/BrandMark'
 import BrandWordmark from '@/components/BrandWordmark'
-import { BACKDROP, STADIUM } from '@/lib/stock-photos'
+import PreloadPhoto from '@/components/PreloadPhoto'
+import { glassSceneStyle, STADIUM } from '@/lib/stock-photos'
 import { TRAINING_PROGRAMS } from '@/lib/training/content'
 import './glass.css'
 import './home-glass.css'
@@ -52,8 +53,9 @@ export default async function Home() {
   ]
 
   return (
-    <main className="hm hn gl gl-scene" style={BACKDROP ? { '--gl-backdrop-photo': `url(${BACKDROP.src})` } as React.CSSProperties : undefined}>
-      <div className="hm-stage hn-stage" style={STADIUM ? { '--gl-stadium-photo': `url(${STADIUM.src})` } as React.CSSProperties : undefined}>
+    <main className="hm hn gl gl-scene" style={glassSceneStyle(STADIUM)}>
+      <PreloadPhoto photo={STADIUM} />
+      <div className="hm-stage hn-stage">
         <header className="hm-bar">
           <Link href="/" className="hm-logo" aria-label={t('logo')}>
             <BrandMark size={28} />

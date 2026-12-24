@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import "@fontsource/kaushan-script/latin-400.css";
 import { CirclePlus, ChartColumn, CircleDot, Dumbbell, Feather, Flag, Footprints, Gift, Goal, HandFist, IdCard, MapPin, Medal, Target, TrendingUp, Trophy, UserRound, Users, Volleyball, Waves, type LucideIcon } from "lucide-react";
-import { LOGIN_ART, SPORT_TILES } from "@/lib/stock-photos";
+import { LOGIN_ART, smallPhoto, SPORT_TILES } from "@/lib/stock-photos";
 import { OPEN_SPORTS, type LoginStat } from "@/lib/home-stats";
 
 // The photo half of /login says what the app does for the person signing up: training first, a
@@ -31,8 +31,9 @@ export function LoginJourney({ stats }: { stats: LoginStat[] }) {
   const tn = useTranslations("loginPage.stats");
   return (
     <div className="lg-story">
+      {/* Shown from 900px; a phone picks the small file, which its background shows already. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="lg-art" src={LOGIN_ART.src} alt="" width={1400} height={1120} decoding="async" />
+      <img className="lg-art" src={LOGIN_ART.src} srcSet={`${smallPhoto(LOGIN_ART)} 640w, ${LOGIN_ART.src} 1400w`} sizes="(max-width: 640px) 1px, 1400px" alt="" width={1400} height={1120} decoding="async" />
       <p className="lg-tagline" lang="en">More Than a Game</p>
       <ol className="lg-journey" aria-label={t("label")}>
         {STEPS.map(([key, Icon], index) => (

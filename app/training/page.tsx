@@ -16,6 +16,7 @@ import { drillsForBand, isSkill, skillsForBand, type Skill } from '@/lib/trainin
 import { fetchMyTraining } from '@/lib/training/data'
 import { trainingTab, trainingToday, type TrainingTab } from '@/lib/training/today'
 import { tournamentDateRange } from '@/lib/tournament-dates'
+import PreloadPhoto from '@/components/PreloadPhoto'
 import { glassSceneStyle, PAGE_PHOTOS, PROGRAM_PHOTOS } from '@/lib/stock-photos'
 import '../glass.css'
 import './training-glass.css'
@@ -77,6 +78,7 @@ export default async function TrainingPage(props: { searchParams: Promise<{ band
 
   return (
     <main className="bds-page tg gl gl-scene" style={glassSceneStyle(PAGE_PHOTOS.training)}>
+      <PreloadPhoto photo={PAGE_PHOTOS.training} />
       <PageHeader back={{ href: '/profile', label: t('back') }} />
       <section className={`tg-hero gl-on-photo${tab === 'mine' || tab === 'run' ? ' is-compact' : ''}`}>
         <div className="tg-hero-inner">

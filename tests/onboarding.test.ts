@@ -119,7 +119,7 @@ describe('the first /welcome screen', () => {
   // Only the look moves; every step and its wording stay as they were.
   it('sits on the light glass design over its own licensed photo, like the sign-in page', () => {
     const html = render('th')
-    expect(html).toMatch(/<main class="wb gl"[^>]*--gl-stadium-photo:url\(\/photos\/page-net-sunset\.webp\)/)
+    expect(html).toMatch(/<main class="wb gl"[^>]*--gl-head-wide:url\(\/photos\/page-net-sunset\.webp\)/)
     expect(html).toContain('class="wb-panel gl-panel"')
     expect(html).not.toContain('ui-dark')
   })

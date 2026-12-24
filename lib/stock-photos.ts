@@ -88,12 +88,18 @@ export const COVER_DETAILS: readonly StockPhoto[] = [
   { src: '/photos/cover-penalty-arc.webp', credit: 'Unsplash, photo-1556056504-5c7696c4c28d (crop)' },
 ]
 
-// The style that puts a page's head photo and the blurred grass behind a glass page.
+/** The phone version of a page photo, made by scripts/make-small-photos.mjs. */
+export const smallPhoto = (photo: StockPhoto) => photo.src.replace(/\.webp$/, '-sm.webp')
+
+// A photo for CSS in both sizes; app/glass.css picks one by the screen's width, and the browser
+// downloads only that one.
+export const photoSizes = (name: 'head' | 'backdrop' | 'art', photo: StockPhoto | null) => (photo
+  ? { [`--gl-${name}-wide`]: `url(${photo.src})`, [`--gl-${name}-small`]: `url(${smallPhoto(photo)})` }
+  : {}) as CSSProperties
+
+// The style that puts a page's head photo and the blurred grass behind a glass page (class gl).
 export function glassSceneStyle(head: StockPhoto | null): CSSProperties {
-  return {
-    ...(BACKDROP ? { '--gl-backdrop-photo': `url(${BACKDROP.src})` } : {}),
-    ...(head ? { '--gl-stadium-photo': `url(${head.src})` } : {}),
-  } as CSSProperties
+  return { ...photoSizes('backdrop', BACKDROP), ...photoSizes('head', head) }
 }
 
 /**

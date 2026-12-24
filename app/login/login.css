@@ -157,7 +157,7 @@ body:has(.lg) { background: var(--gl-pitch); }
 .lg-socials:lang(en) { grid-template-columns: 1fr; }
 
 @media (max-width: 899px) {
-  .lg-hero { background: linear-gradient(180deg, rgba(11,18,32,.55) 0%, rgba(11,18,32,.35) 40%, rgba(11,18,32,.9) 100%), var(--lg-art) center 25% / cover no-repeat; }
+  .lg-hero { background: linear-gradient(180deg, rgba(11,18,32,.55) 0%, rgba(11,18,32,.35) 40%, rgba(11,18,32,.9) 100%), var(--gl-art-photo) center 25% / cover no-repeat; }
 }
 
 @media (min-width: 900px) {

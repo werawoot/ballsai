@@ -11,6 +11,9 @@ decision of 20 Dec 2026: the training illustration `public/training/stadium.webp
 `lib/stock-photos.ts` lists the files; `tests/stock-photos.test.ts` checks that every file
 listed there exists in `public/photos/` and has a row here.
 
+Each page photo also has a phone version, `<name>-sm.webp`: a crop of the same photo, same source and
+licence, made by `node scripts/make-small-photos.mjs`. Run it after adding or changing a page photo.
+
 | File | Kind | Source page | Photographer | Licence | Added |
 | --- | --- | --- | --- | --- | --- |
 | `stadium-aerial-night.webp` | STADIUM (page head) | https://images.unsplash.com/photo-1556056504-5c7696c4c28d (aerial of an empty floodlit pitch, Budapest, 2018; cropped 1600×640) | not in the file; Unsplash photo page not reachable from the build machine (bot check) | Unsplash Licence (served from images.unsplash.com, not Unsplash+) | 21 Oct 2026 |
@@ -64,6 +67,6 @@ the name later, find the image on unsplash.com and fill in the row.
 
 ## Stadium V2 · 2026-12-15
 
-`public/training/stadium.webp` is a generated three-panel illustration for the owner-approved DOENSAI stadium concept (OpenAI ImageGen). The fictional adult player is decorative. Actual drill instructions retain their own illustrations.
+`public/training/stadium.webp` is a generated three-panel illustration for the owner-approved DOENSAI stadium concept (OpenAI ImageGen). The fictional adult player is decorative. Actual drill instructions retain their own illustrations. The site loads one panel at a time, cut from it by `scripts/make-small-photos.mjs`: `stadium-today.webp`, `stadium-run.webp`, `stadium-win.webp`. The same approval and limits apply to them.
 
 Approved by the owner on 20 Dec 2026 as the second exception to AGENTS.md rule 7: shown only on `/`, `/today`, `/progress`, `/training/try` and the guided session, always with the visible label "ภาพประกอบ" / "Illustration" (`Pitch` in `app/training/Stadium.tsx`), and never as a real athlete. No real person.

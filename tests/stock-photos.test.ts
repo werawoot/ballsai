@@ -1,7 +1,7 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { BACKDROP, COVER_DETAILS, coverDetailFor, LOGIN_ART, PAGE_PHOTOS, PROGRAM_PHOTOS, SPORT_TILES, STADIUM, type StockPhoto } from '@/lib/stock-photos'
+import { BACKDROP, COVER_DETAILS, coverDetailFor, glassSceneStyle, LOGIN_ART, PAGE_PHOTOS, PROGRAM_PHOTOS, smallPhoto, SPORT_TILES, STADIUM, type StockPhoto } from '@/lib/stock-photos'
 import { TRAINING_PROGRAMS } from '@/lib/training/content'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -48,5 +48,34 @@ describe('programme photos', () => {
 
   it('stand on /training cards, with the 3D picture only as a fallback', () => {
     expect(readFileSync(`${root}app/training/page.tsx`, 'utf8')).toMatch(/PROGRAM_PHOTOS\[program\.id\]\?\.src \?\? drillImage\(program\.cover\)/)
+  })
+})
+
+// 24 Dec 2026: on a slow phone the wide photos were what people waited for.
+describe('a phone gets small photos', () => {
+  const size = (src: string) => statSync(`${root}public${src}`).size
+  const pages = [STADIUM, BACKDROP, LOGIN_ART, ...Object.values(PAGE_PHOTOS)].filter((photo): photo is StockPhoto => photo !== null)
+
+  it('has a small version of every page photo, never over 90 KB', () => {
+    for (const photo of pages) {
+      expect(existsSync(`${root}public${smallPhoto(photo)}`), `${photo.src}: run node scripts/make-small-photos.mjs`).toBe(true)
+      expect(size(smallPhoto(photo)), photo.src).toBeLessThan(Math.min(90 * 1024, size(photo.src)))
+    }
+  })
+
+  it('names both sizes, and the styles choose one by the width of the screen', () => {
+    expect(glassSceneStyle(STADIUM)).toMatchObject({ '--gl-head-wide': `url(${STADIUM?.src})`, '--gl-head-small': `url(${smallPhoto(STADIUM!)})` })
+    expect(glassSceneStyle(null)).not.toHaveProperty('--gl-head-wide')
+    const css = readFileSync(`${root}app/glass.css`, 'utf8')
+    expect(css).toMatch(/@media \(max-width: 640px\) \{\s+\.gl \{\s+--gl-stadium-photo: var\(--gl-head-small, none\)/)
+  })
+
+  it('loads one pose of the training illustration, not all three', () => {
+    const css = readFileSync(`${root}app/training/stadium.module.css`, 'utf8')
+    expect(css).not.toContain('/training/stadium.webp')
+    for (const pose of ['today', 'run', 'win']) {
+      expect(css).toContain(`/training/stadium-${pose}.webp`)
+      expect(size(`/training/stadium-${pose}.webp`)).toBeLessThan(60 * 1024)
+    }
   })
 })
