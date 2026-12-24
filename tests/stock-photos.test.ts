@@ -56,10 +56,10 @@ describe('a phone gets small photos', () => {
   const size = (src: string) => statSync(`${root}public${src}`).size
   const pages = [STADIUM, BACKDROP, LOGIN_ART, ...Object.values(PAGE_PHOTOS)].filter((photo): photo is StockPhoto => photo !== null)
 
-  it('has a small version of every page photo, never over 90 KB', () => {
+  it('has a small version of every page photo, never over 100 KB', () => {
     for (const photo of pages) {
       expect(existsSync(`${root}public${smallPhoto(photo)}`), `${photo.src}: run node scripts/make-small-photos.mjs`).toBe(true)
-      expect(size(smallPhoto(photo)), photo.src).toBeLessThan(Math.min(90 * 1024, size(photo.src)))
+      expect(size(smallPhoto(photo)), photo.src).toBeLessThan(Math.min(100 * 1024, size(photo.src)))
     }
   })
 

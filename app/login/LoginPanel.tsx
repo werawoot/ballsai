@@ -16,7 +16,7 @@ import BrandMark from "@/components/BrandMark";
 import BrandWordmark from "@/components/BrandWordmark";
 import LanguageSwitch from "@/components/LanguageSwitch";
 import GoogleLogo from "@/components/GoogleLogo";
-import PreloadPhoto from "@/components/PreloadPhoto"
+import PreloadPhoto from "@/components/PreloadPhoto";
 import { LOGIN_ART, PAGE_PHOTOS, photoSizes } from "@/lib/stock-photos";
 import "../glass.css";
 import "./login.css";

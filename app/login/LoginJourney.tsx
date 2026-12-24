@@ -33,7 +33,7 @@ export function LoginJourney({ stats }: { stats: LoginStat[] }) {
     <div className="lg-story">
       {/* Shown from 900px; a phone picks the small file, which its background shows already. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="lg-art" src={LOGIN_ART.src} srcSet={`${smallPhoto(LOGIN_ART)} 640w, ${LOGIN_ART.src} 1400w`} sizes="(max-width: 640px) 1px, 1400px" alt="" width={1400} height={1120} decoding="async" />
+      <img className="lg-art" src={LOGIN_ART.src} srcSet={`${smallPhoto(LOGIN_ART)} 950w, ${LOGIN_ART.src} 1400w`} sizes="(max-width: 640px) 1px, 1400px" alt="" width={1400} height={1120} decoding="async" />
       <p className="lg-tagline" lang="en">More Than a Game</p>
       <ol className="lg-journey" aria-label={t("label")}>
         {STEPS.map(([key, Icon], index) => (
