@@ -179,7 +179,7 @@ describe('/login photo half: the journey and the sports', () => {
   // Training first (ADR-017): someone who just tried a session signs up here to keep training.
   it('leads with training, and names competing as the later step', () => {
     expect(page).toContain('เก่งขึ้นทุกวัน เริ่มจากวันนี้')
-    expect(page).toMatch(/ฝึกตามแผน[\s\S]*เห็นพัฒนาการ[\s\S]*การ์ดของตัวเอง[\s\S]*ลงแข่งเมื่อพร้อม[\s\S]*มีอันดับ/)
+    expect(page).toMatch(/ฝึกตามแผน[\s\S]*เห็นพัฒนาการ[\s\S]*การ์ดของตัวเอง[\s\S]*ลงแข่งเมื่อพร้อม[\s\S]*อันดับจากผลแข่ง/)
     expect(page).not.toMatch(/ทุกการแข่งขัน|ผู้จัดยืนยันผล/)
   })
   it('marks only football and futsal as open and says the rest are coming', () => {

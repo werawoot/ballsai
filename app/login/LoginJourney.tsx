@@ -5,7 +5,7 @@ import { LOGIN_ART, SPORT_TILES } from "@/lib/stock-photos";
 import { OPEN_SPORTS, type LoginStat } from "@/lib/home-stats";
 
 // The photo half of /login says what the app does for the person signing up: training first, a
-// match when they are ready (owner, 23 Oct 2026; training first since 25 Dec 2026, ADR-017). On a
+// match when they are ready (owner, 23 Oct 2026; training first since 24 Dec 2026, ADR-017). On a
 // wide screen, as in the owner's design: the owner's athletes picture beside the line, the
 // real-count stats bar and the sport tiles. On a phone: five steps from training to the
 // ranking, lit one after another. Every number is a real count (lib/home-stats loginStats);
