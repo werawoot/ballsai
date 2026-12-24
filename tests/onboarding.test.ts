@@ -3,7 +3,7 @@ import { createElement, type ComponentType } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { NextIntlClientProvider } from 'next-intl'
 import { describe, expect, it, vi } from 'vitest'
-import { CHANGE_ROLE_PATH, CHOICES, afterWelcome, becomesAthlete, destinationFor, goalFor, personaOf, savedAnswers, welcomeIsDone } from '@/lib/onboarding'
+import { CHANGE_ROLE_PATH, CHOICES, afterWelcome, destinationFor, goalFor, mayBecomeAthlete, personaOf, savedAnswers, welcomeIsDone } from '@/lib/onboarding'
 import { startsTraining } from '@/lib/training/start-path'
 import { guardianStepsApply } from '@/lib/guardian-steps'
 import th from '@/messages/th.json'
@@ -58,9 +58,11 @@ describe('what the six choices save', () => {
     for (const path of ['/training/u10-foundation-01', '/training/none/start', '/training/u16-hip-groin-01/start', '/x/training/u10-foundation-01/start', '/training/u10-foundation-01/start/x', '/profile']) expect(startsTraining(path), path).toBe(false)
   })
 
-  it('makes an athlete only of someone with no other role', () => {
-    expect([null, undefined, '', 'athlete'].every(becomesAthlete)).toBe(true)
-    expect(['guardian', 'coach_organizer', 'venue_owner', 'sponsor_brand'].some(becomesAthlete)).toBe(false)
+  it('makes an athlete only of someone with no other role, and never after a failed read', () => {
+    const may = (onboarding_persona: string | null, role: string | null = 'user', error: unknown = null) => mayBecomeAthlete({ data: { onboarding_persona, role }, error })
+    expect([may(null), may(''), may('athlete')]).toEqual([true, true, true])
+    for (const persona of ['guardian', 'coach_organizer', 'venue_owner', 'sponsor_brand']) expect(may(persona), persona).toBe(false)
+    expect([may(null, 'organizer'), may(null, 'admin'), may(null, 'user', { code: 'XX000' }), mayBecomeAthlete({ data: null, error: null })]).toEqual([false, false, false, false])
   })
 
   it('takes the other roles to the same place as before', () => {

@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import PageHeader from '@/components/PageHeader'
 import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
-import { becomesAthlete } from '@/lib/onboarding'
+import { mayBecomeAthlete } from '@/lib/onboarding'
 import { fetchAthleteAge } from '@/lib/athlete-private'
 import { bangkokToday } from '@/lib/public-tournaments'
 import { canSelfStart, getProgram, say } from '@/lib/training/content'
@@ -25,9 +25,9 @@ export default async function StartPage(props: { params: Promise<{ programId: st
   if (!user) redirect(`/login?next=${encodeURIComponent(`/training/${program.id}/start`)}`)
   const [t, locale, age, mine, athlete, profile] = await Promise.all([getTranslations('training'), getLocale(), fetchAthleteAge(supabase, user.id), fetchMyTraining(supabase, user.id),
     supabase.from('athlete_profiles').select('user_id').eq('user_id', user.id).maybeSingle(),
-    supabase.from('profiles').select('onboarding_persona').eq('id', user.id).maybeSingle()])
+    supabase.from('profiles').select('onboarding_persona, role').eq('id', user.id).maybeSingle()])
   const isAthlete = Boolean(athlete.data)
-  if (!isAthlete && !becomesAthlete(profile.data?.onboarding_persona)) redirect(`/training/${program.id}`)
+  if (!isAthlete && !mayBecomeAthlete(profile)) redirect(`/training/${program.id}`)
   if (!canSelfStart(program, age)) redirect(`/training/${program.id}`)
   if (mine.enrollments.some(item => item.program_id === program.id)) redirect(`/training/${program.id}/session`)
 

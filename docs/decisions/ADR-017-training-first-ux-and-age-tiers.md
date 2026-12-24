@@ -65,9 +65,10 @@ session by itself: that rule waits for a coach (`docs/training/coach-review-pack
 
 15. **From sign-up straight to the training days** (owner, 24 Dec 2026: "แก้ทางเดินหลังสมัครให้ไปเลือกวันซ้อมได้เลยครับ"):
     someone who signs in to start a programme is not asked a role or a sport. Confirming the schedule makes
-    a private athlete profile; only looking makes nothing. Accounts with another role are told instead. The
-    "under 10" answer of the first try gets no shortcut: decision 8 (under 11 through a guardian) is still
-    not built, and nothing yet stops a child under 11 from signing up.
+    a private athlete profile, and the page says so with a way to another role; only looking makes nothing.
+    Accounts with another role are told instead. On the children's programmes they first tick "11 or older, or
+    a guardian is doing this" (not stored), and the "under 10" answer of the first try gets no shortcut. This
+    is a question, not a check: decision 8 (under 11 through a guardian) is still not built.
 
 ## Proposed (the assistant's reading; to confirm with the owner)
 

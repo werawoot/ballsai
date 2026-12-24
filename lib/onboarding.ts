@@ -41,10 +41,15 @@ const DESTINATIONS: Record<Choice, string> = {
 }
 export const destinationFor = (choice: Choice): string => DESTINATIONS[choice]
 
+type RoleRead = { data: { onboarding_persona: string | null; role: string | null } | null; error: unknown }
+
 /** Who may become an athlete by starting a programme: someone with no role yet, or an athlete whose
- * profile is missing. A guardian, coach or other role is told instead, so nobody turns their own
- * account into an athlete's while meaning to start for a child. */
-export const becomesAthlete = (persona: string | null | undefined) => !persona || persona === 'athlete'
+ * profile is missing. A guardian, coach, organizer or admin is told instead, so nobody turns their own
+ * account into an athlete's while meaning to start for a child. A failed read is never "no role". */
+export function mayBecomeAthlete({ data, error }: RoleRead): boolean {
+  if (error || !data || data.role === 'organizer' || data.role === 'admin') return false
+  return !data.onboarding_persona || data.onboarding_persona === 'athlete'
+}
 
 /** Where /welcome goes next. A team join link (ADR-011) always brings the person back to send
  * their request; an athlete who came from a training page (the first try, owner 3 Dec 2026)

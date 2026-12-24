@@ -4,7 +4,7 @@ import { canSelfStart, getProgram } from './content'
 // code does not need.
 
 /**
- * Someone who signed in to start a programme has already said what they came for (owner, 25 Dec
+ * Someone who signed in to start a programme has already said what they came for (owner, 24 Dec
  * 2026): /welcome sends them straight to its schedule instead of asking a role and a sport. Nothing is
  * saved on the way; confirming the schedule makes them an athlete (ScheduleForm), so a person who only
  * looks is still asked the next time they sign in.
