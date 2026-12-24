@@ -70,7 +70,7 @@ session by itself: that rule waits for a coach (`docs/training/coach-review-pack
 16. **Decision 8 built** (owner, 24 Dec 2026: "ทำให้พร้อม ให้หน่อย แก้หมดนี้"): the schedule page asks the birth
     date of anyone who has none (it replaces decision 15's first tick box). Under 11, only the private
     profile is saved, and the page shows how a guardian confirms with the link that already exists
-    (/guardian, sql/21). `sql/127` makes the database refuse a programme, self-test or run by an athlete without a birth date, and any
+    (/guardian, sql/21). `sql/127` (Staging) and `sql/128` (the same, for Production) make the database refuse a programme, self-test or run by an athlete without a birth date, and any
     training, run, goal or self-test of an under-11 without an accepted guardian. The assistant chose the
     existing link over a new kind of child account; the owner agrees by merging. A birth date is what the
     person typed, and the wording a guardian accepts today speaks only of seeing progress: both are

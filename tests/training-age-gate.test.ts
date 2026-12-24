@@ -50,3 +50,19 @@ describe('SQL127', () => {
     expect(code).not.toMatch(/\b(update public|delete from|drop table|alter table)\b/i)
   })
 })
+
+describe('SQL128, the same gate for a project without self-tests', () => {
+  const read = (name: string) => readFileSync(`sql/${name}`, 'utf8')
+  const fn = (sql: string) => sql.match(/create or replace function[\s\S]*?\n\$\$;/)?.[0]
+  const sql = read('128-training-guardian-gate-anywhere-v1.sql')
+
+  it('keeps the function of SQL127 word for word', () => {
+    expect(fn(sql)).toBeTruthy()
+    expect(fn(sql)).toBe(fn(read('127-training-guardian-gate-v1.sql')))
+  })
+
+  it('touches the self-tests table only where it exists', () => {
+    expect(sql).toMatch(/if to_regclass\('public\.athlete_self_tests'\) is not null then\s+drop trigger[^;]*;\s+create trigger athlete_self_tests_guardian_gate/)
+    expect(sql.match(/on public\.athlete_self_tests/g)).toHaveLength(2)
+  })
+})
