@@ -95,9 +95,9 @@ describe('where it sits', () => {
     expect(readFileSync('lib/running-data.ts', 'utf8')).toMatch(/export async function fetchRunsBetween[\s\S]*\.range\(/)
   })
 
-  it('is one tap from /progress and from the week on /today', () => {
+  // Since 24 Dec 2026 /today keeps one ring and one button; the recap is on /progress, as every total.
+  it('is one tap from /progress', () => {
     expect(readFileSync('app/progress/page.tsx', 'utf8')).toMatch(/href="\/progress\/wrapped"/)
-    expect(readFileSync('app/today/page.tsx', 'utf8')).toMatch(/href="\/progress\/wrapped\?period=week"/)
   })
 
   it('has its words in Thai and English', () => {

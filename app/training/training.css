@@ -85,10 +85,6 @@ body:has(.bds-nav) .tr-dock { bottom: calc(70px + env(safe-area-inset-bottom)); 
 .tr-center { align-items: center; display: flex; flex-direction: column; gap: 8px; padding: 34px 20px 10px; text-align: center; }
 .tr-center p { color: var(--ui-mute); margin: 0; }
 .tr-big { align-items: center; background: #e3f6ec; border-radius: 50%; color: var(--ui-green); display: flex; height: 86px; justify-content: center; width: 86px; }
-.tr-stats { display: flex; gap: 8px; margin-top: 10px; }
-.tr-stats div { background: var(--ui-card); border: 1px solid var(--ui-line); border-radius: 14px; min-width: 104px; padding: 10px 14px; text-align: center; }
-.tr-stats b { display: block; font: 800 24px var(--font-oswald), sans-serif; }
-.tr-stats small { color: var(--ui-mute); font-size: 12px; font-weight: 700; }
 .tr-self { color: var(--ui-mute); font-size: 12.5px; line-height: 1.5; margin-top: 8px; max-width: 320px; }
 
 /* Drill page */

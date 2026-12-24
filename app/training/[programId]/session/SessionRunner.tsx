@@ -1,6 +1,8 @@
 'use client'
 
-import { Pitch, FlipClock, RecordedWeek } from '@/app/training/Stadium'
+import { Pitch, FlipClock } from '@/app/training/Stadium'
+import WeekRing from '@/app/training/WeekRing'
+import { weekLine } from '@/lib/training/today-page'
 
 import { useSessionClock } from '@/app/training/use-session-clock'
 
@@ -12,7 +14,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Check, CheckCircle2, Pause, Play, SkipForward, Sun, Volume2, VolumeX } from 'lucide-react'
 import { createClient } from '@/lib/supabase'
-import { buildSteps, EFFORT_LEVELS, finishStep, guidedSummary, skipDrill, startGuided, tickGuided, wantsEasier, writtenSets, type Effort, type GuidedRun } from '@/lib/training/guided-run'
+import { EFFORT_LEVELS, finishStep, guidedSummary, sessionPlans, skipDrill, startGuided, stepMinutes, tickGuided, wholeDrills, writtenSets, type Effort, type GuidedRun } from '@/lib/training/guided-run'
 import { tryClock } from '@/lib/training/try'
 import { useBeep } from '../../use-beep'
 
@@ -28,23 +30,27 @@ type Stage = 'ready' | 'run' | 'finish' | 'done'
 // without them, so a session is never lost to a missing column.
 // "Very hard" last time (lastEffort) opens an easier plan, one set less per drill, and the athlete can
 // switch back to the full one (ADR-017: flexible).
-export default function SessionRunner({ weekTimes, programId, enrollmentId, userId, today, drills, heading, plannedToday, alreadyDone, lastEffort, after }: {
+// "Short on time" (/today, ?short=1) is the first drills, one set each, in about five minutes; it is a
+// session of the week like any other, saved with its real time.
+export default function SessionRunner({ week, startShort = false, programId, enrollmentId, userId, today, drills: programDrills, heading, plannedToday, alreadyDone, lastEffort, after }: {
   programId: string; enrollmentId: string; userId: string; today: string; drills: Drill[]
   heading: { code: string; title: string; week: string }; plannedToday: boolean; alreadyDone: boolean; lastEffort?: number | null
-  weekTimes?: ReturnType<typeof import('@/lib/training/stadium').lastSeven>
-  after: { done: number; total: number; streak: number; next: string | null }
+  week?: { done: number; planned: number } | null; startShort?: boolean
+  after: { done: number; total: number; next: string | null }
 }) {
   const labels = useTranslations('todayPage')
   const t = useTranslations('training')
   const router = useRouter()
-  const plans = useMemo(() => {
-    const timed = drills.map(drill => ({ seconds: drill.seconds, doseEn: drill.doseEn }))
-    return { full: buildSteps(timed), easier: buildSteps(timed, true) }
-  }, [drills])
-  // Nothing to offer when every drill is one set already.
-  const canEase = wantsEasier(lastEffort) && plans.easier.length < plans.full.length
+  const plans = useMemo(() => sessionPlans(programDrills.map(drill => ({ seconds: drill.seconds, doseEn: drill.doseEn })), lastEffort), [programDrills, lastEffort])
+  const { canEase } = plans
   const [easier, setEasier] = useState(canEase)
-  const steps = easier ? plans.easier : plans.full
+  const fullPlan = easier ? plans.easier : plans.full
+  const canShorten = stepMinutes(plans.short) < stepMinutes(fullPlan)
+  const [wantShort, setWantShort] = useState(startShort)
+  const short = wantShort && canShorten
+  const steps = short ? plans.short : fullPlan
+  // A short session is a run of its first drills only: what it lists, counts and shares.
+  const drills = useMemo(() => short ? programDrills.slice(0, new Set(plans.short.map(step => step.drill)).size) : programDrills, [short, programDrills, plans])
   const [stage, setStage] = useState<Stage>(alreadyDone ? 'done' : 'ready')
   const [run, setRun] = useState<GuidedRun>(() => startGuided(steps))
   const [playing, setPlaying] = useState(false)
@@ -56,7 +62,6 @@ export default function SessionRunner({ weekTimes, programId, enrollmentId, user
   const [finishedNow, setFinishedNow] = useState(false)
   const { sound, setSound, beep, wake } = useBeep()
   const headingRef = useRef<HTMLHeadingElement>(null)
-  const timedSeconds = steps.reduce((sum, step) => sum + step.seconds, 0)
   const summary = guidedSummary(run, steps, drills.length)
 
   // Focus follows a new screen, not the first load: the page header comes first for a keyboard.
@@ -108,7 +113,8 @@ export default function SessionRunner({ weekTimes, programId, enrollmentId, user
   // The written dose stays; where today has fewer sets than it says, the line says so.
   const setsToday = (index: number) => {
     const dose = drills[index].doseEn
-    const { sets, eachSide } = writtenSets(dose, easier)
+    const { sets: planned, eachSide } = writtenSets(dose, easier)
+    const sets = short ? 1 : planned
     if (sets === writtenSets(dose).sets) return ''
     return ` · ${t(eachSide ? 'guided.setsTodaySide' : 'guided.setsToday', { sets })}`
   }
@@ -119,7 +125,7 @@ export default function SessionRunner({ weekTimes, programId, enrollmentId, user
     if (saving || summary.drillsDone === 0) return
     setSaving(true)
     setError('')
-    const base = { enrollment_id: enrollmentId, athlete_id: userId, session_date: today, drills_done: summary.drillsDone }
+    const base = { enrollment_id: enrollmentId, athlete_id: userId, session_date: today, drills_done: short ? wholeDrills(run, steps, drills) : summary.drillsDone }
     const table = () => createClient().from('training_checkins')
     const first = await table().insert({ ...base, seconds_trained: summary.seconds, effort })
       .select('seconds_trained, effort').single()
@@ -144,10 +150,9 @@ export default function SessionRunner({ weekTimes, programId, enrollmentId, user
     <h1 className="ui-h1" ref={headingRef} tabIndex={-1}>{alreadyDone && !finishedNow && !unverified ? t('session.alreadyDone') : t('done.title')}</h1>
     {unverified && <p role="alert" className="tr-error">{t('guided.unverified')}</p>}
     {finishedNow && <div className="tr-result"><b>{tryClock(summary.seconds).padStart(5, '0')}</b>{labels('timeLabel')}</div>}
+    {week && <div className="done-ring"><WeekRing done={week.done} planned={week.planned} title={week.done >= week.planned ? labels('ringFull') : labels('ringTitle', { done: week.done, planned: week.planned })} note={week.done >= week.planned ? labels('ringTitle', { done: week.done, planned: week.planned }) : labels(weekLine(week).key, { left: weekLine(week).left })} /></div>}
     <p>{t('done.text', { done: after.done, total: after.total })}{after.next ? ` · ${t('done.next', { date: after.next })}` : ''}</p>
-    {weekTimes && alreadyDone && <RecordedWeek days={weekTimes} />}
-    {finishedNow && <ShareSession seconds={summary.seconds} done={summary.drillsDone} total={drills.length} />}
-    <div className="tr-stats"><div><b>{after.done}</b><small>{t('done.sessions')}</small></div><div><b>{after.streak}</b><small>{t('done.streak')}</small></div></div>
+    {finishedNow && <ShareSession seconds={summary.seconds} done={summary.drillsDone} total={drills.length} oneSet={short} />}
     <span className="ui-chip is-self" style={{ marginTop: 10 }}>{t('done.self')}</span>
     <p className="tr-self">{t('done.selfNote')}</p>
     {/* Back to the day (/today), where the next session of the day is one tap away. */}
@@ -157,15 +162,16 @@ export default function SessionRunner({ weekTimes, programId, enrollmentId, user
 
   if (stage === 'ready') return <div className="ty gl"><section className="ty-wrap ty-ask" aria-labelledby="gd-ready">
     <p className="ty-eyebrow">{heading.week}</p>
-    <h1 id="gd-ready" className="ty-h1" ref={headingRef} tabIndex={-1}>{heading.title}</h1>
-    <p className="ty-sub">{t('guided.plan', { count: drills.length, minutes: Math.ceil(timedSeconds / 60) })}</p>
+    <h1 id="gd-ready" className="ty-h1" ref={headingRef} tabIndex={-1}>{short ? t('guided.shortTitle', { minutes: stepMinutes(steps) }) : heading.title}</h1>
+    <p className="ty-sub">{short ? t('guided.shortPlan', { count: drills.length }) : t('guided.plan', { count: drills.length, minutes: stepMinutes(steps) })}</p>
     {!plannedToday && <p className="ty-note">{t('session.notToday')}</p>}
     <div className="ty-heat"><Sun size={18} aria-hidden="true" /><span><b>{t('session.heatTitle')}</b> {t('session.heatText')}</span></div>
-    {canEase && <div className="gd-easier">
+    {canEase && !short && <div className="gd-easier">
       <p role="status">{easier ? t('guided.easierNote') : t('guided.fullNote')}</p>
       <button className="ty-link" onClick={() => setEasier(on => !on)} type="button">{easier ? t('guided.useFull') : t('guided.useEasier')}</button>
     </div>}
-    <button className="gl-btn gl-btn-primary ty-wide" disabled={steps.length === 0} onClick={begin} type="button">{t('guided.start')}</button>
+    <button className="gl-btn gl-btn-primary ty-wide" disabled={steps.length === 0} onClick={begin} type="button">{short ? t('guided.shortStart') : t('guided.start')}</button>
+    {canShorten && <button className="ty-link" onClick={() => setWantShort(on => !on)} type="button">{short ? t('guided.shortBack') : t('guided.shortOffer', { minutes: stepMinutes(plans.short) })}</button>}
     <h2 className="gd-list-title">{t('guided.listTitle')}</h2>
     <ol className="gd-list">
       {drills.map((drill, index) => <li key={drill.id}>
@@ -178,11 +184,11 @@ export default function SessionRunner({ weekTimes, programId, enrollmentId, user
   if (stage === 'finish') {
     const complete = run.finished && summary.drillsDone === drills.length
     return <div className="ty gl"><section className="ty-wrap ty-center" aria-labelledby="gd-finish">
-      <h1 id="gd-finish" className="ty-h1" ref={headingRef} tabIndex={-1}>{complete ? t('guided.completeTitle') : t('guided.stoppedTitle')}</h1>
+      <h1 id="gd-finish" className="ty-h1" ref={headingRef} tabIndex={-1}>{complete ? t(short ? 'guided.shortComplete' : 'guided.completeTitle') : t('guided.stoppedTitle')}</h1>
       <p className="ty-mega" aria-label={t('guided.trained', { time: tryClock(summary.seconds) })}>{tryClock(summary.seconds)}</p>
       <dl className="ty-stats">
         <div><dt>{t('guided.timeLabel')}</dt><dd>{tryClock(summary.seconds)}</dd></div>
-        <div><dt>{t('guided.drillsDone')}</dt><dd>{summary.drillsDone}/{drills.length}</dd></div>
+        <div><dt>{t(short ? 'guided.shortDrills' : 'guided.drillsDone')}</dt><dd>{summary.drillsDone}/{drills.length}</dd></div>
       </dl>
       {summary.drillsDone === 0
         ? <>

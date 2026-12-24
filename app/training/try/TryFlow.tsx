@@ -142,7 +142,7 @@ export default function TryFlow({ bands, goals, choice, programs }: {
         <div><dt>{t('try.drillsLabel')}</dt><dd>{run.completed}/{drills.length}</dd></div>
         <div><dt>{t('try.programLabel')}</dt><dd>{program.title}</dd></div>
       </dl>
-      {run.elapsed > 0 && <ShareSession seconds={run.elapsed} done={run.completed} total={drills.length} />}
+      {run.elapsed > 0 && <ShareSession seconds={run.elapsed} done={run.completed} total={drills.length} oneSet />}
       <p className="ty-note">{t('try.oneSet', { minutes: program.minutes })}</p>
       <p className="ty-sub">{run.completed > 0 ? t('try.keepBySignUp') : t('try.notSaved')}</p>
       <Link className="gl-btn gl-btn-primary ty-wide" onClick={() => keepTry(tabStore, { programId: program.id, date: thaiDate(new Date()), seconds: run.elapsed, drills: run.completed })} href={`/login?next=${encodeURIComponent(`/training/${program.id}`)}`}>{t('try.signUp')}</Link>

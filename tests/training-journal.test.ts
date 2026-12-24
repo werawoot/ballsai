@@ -15,7 +15,7 @@ it('uses recorded seconds even at zero, without counting duplicate sessions', ()
     expect(wrappedSummary({...input,period:'week',runs:[]}).minutes).toBe(seconds/60)
     const view = trainingToday({available:true,enrollments,checkins:{a:[today]},seconds:{a:{[today]:seconds}}},today)
     expect(totalMinutes(view)).toBe(seconds/60)
-    expect(todaySummary(view,1).week?.minutes).toBe(seconds/60)
+    expect(todaySummary(view).week?.minutes).toBe(seconds/60)
   }
 })
 

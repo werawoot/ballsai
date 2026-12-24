@@ -54,13 +54,14 @@ await step('the schedule offers it as today\'s session and saves the real time o
   expect(rows().length === 1, `check-ins: ${rows().length}`)
   expect(rows()[0].seconds_trained === trained && rows()[0].session_date === bangkokToday(), JSON.stringify(rows()[0]))
   expect(rows()[0].drills_done === 0 && rows()[0].effort == null, JSON.stringify(rows()[0]))
-  expect((await page.locator('.tr-stats b').first().innerText()) === '1', 'the plan did not count it')
+  expect((await page.locator('.week-ring text').textContent()).startsWith('1/'), 'the plan did not count it')
   expect(await page.evaluate(() => sessionStorage.getItem('doensai.first-try')) === null, 'still offered')
 })
 
 await step('after "very hard" the next session is easier, and the full one is one tap away', async () => {
   rows()[0].session_date = new Date(Date.parse(`${bangkokToday()}T00:00:00Z`) - 864e5).toISOString().slice(0, 10)
   rows()[0].effort = 4
+  state.tables.training_enrollments[0].start_date = rows()[0].session_date
   await go(`${programPath}/session`)
   await visible('ครั้งก่อนคุณตอบว่าเหนื่อยมาก')
   await audit(`${programPath}/session (easier)`)
