@@ -1,6 +1,6 @@
 -- Read-only precheck for SQL128, the project you are on.
--- Before: needs_ok true, links_index true. gate_ready is false on Production; true
--- where SQL127 ran. self_tests_table is true on Staging, false on Production until SQL96. The two counts are how many people are
+-- Before: needs_ok true, links_index true. gate_ready is false on Production before the first run; true
+-- where SQL127 or SQL128 ran. self_tests_table is true on Staging, false on Production until SQL96. The two counts are how many people are
 -- asked something new: running programmes without a birth date go on (only a new start asks), and
 -- under-11s without a guardian cannot save until one confirms.
 -- No backslash or asterisk, so it survives copy and paste from chat.
