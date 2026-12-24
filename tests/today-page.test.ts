@@ -33,53 +33,44 @@ describe('the week in one ring', () => {
 
 describe('what today holds', () => {
   it('says training is unavailable rather than asking for a programme it cannot read', () => {
-    expect(todaySummary(null, 0).state).toBe('unavailable')
+    expect(todaySummary(null).state).toBe('unavailable')
   })
 
   it('asks for a programme when there is none', () => {
-    expect(todaySummary(trainingToday({ available: true, enrollments: [], checkins: {} }, TODAY), 0).state).toBe('noProgramme')
+    expect(todaySummary(trainingToday({ available: true, enrollments: [], checkins: {} }, TODAY)).state).toBe('noProgramme')
   })
 
-  it('lists today\'s sessions with their planned minutes and drills', () => {
-    const summary = todaySummary(trainingToday(training([0, 2, 4]), TODAY), 0)
+  it('lists today\'s sessions', () => {
+    const summary = todaySummary(trainingToday(training([0, 2, 4]), TODAY))
     expect(summary.state).toBe('train')
-    expect(summary.sessions).toEqual([{ programId: solo.id, program: solo, minutes: solo.minutes, drills: solo.drills.length, week: 1, weeks: solo.weeks, done: false }])
-    expect(summary.minutesLeft).toBe(solo.minutes)
-    expect(summary.planned).toBe(1)
-    expect(summary.done).toBe(0)
+    expect(summary.sessions).toEqual([{ programId: solo.id, enrollmentId: 'e1', program: solo, done: false }])
   })
 
-  it('says when today is done, and leaves no minutes to go', () => {
-    const summary = todaySummary(trainingToday(training([0, 2, 4], [TODAY]), TODAY), 1)
+  it('says when today is done', () => {
+    const summary = todaySummary(trainingToday(training([0, 2, 4], [TODAY]), TODAY))
     expect(summary.state).toBe('allDone')
-    expect(summary.minutesLeft).toBe(0)
-    expect(summary.streak).toBe(1)
   })
 
   it('is a rest day when no programme trains today, and names the next session', () => {
-    const summary = todaySummary(trainingToday(training([0, 2]), TODAY), 0)
+    const summary = todaySummary(trainingToday(training([0, 2]), TODAY))
     expect(summary.state).toBe('rest')
     expect(summary.next?.programId).toBe(solo.id)
   })
 
   it('adds up the week from check-ins only', () => {
-    const summary = todaySummary(trainingToday(training([0, 2, 4], ['2026-11-30']), TODAY), 0)
-    expect(summary.week).toEqual({ done: 1, planned: 3, minutes: solo.minutes, plannedMinutes: 3 * solo.minutes, percent: 33 })
-    expect(summary.days.map(day => [day.done, day.planned])).toEqual([[1, 1], [0, 0], [0, 1], [0, 0], [0, 1], [0, 0], [0, 0]])
+    const summary = todaySummary(trainingToday(training([0, 2, 4], ['2026-11-30']), TODAY))
+    expect(summary.week).toEqual({ done: 1, planned: 3, minutes: solo.minutes })
   })
 
-  it('counts a day as done only when every programme planned that day is', () => {
-    const other = TRAINING_PROGRAMS.find(program => program.access === 'solo' && program.id !== solo.id)!
-    const two = {
-      available: true,
-      enrollments: [
-        { id: 'e1', program_id: solo.id, weekdays: [4], start_date: '2026-11-30', status: 'active' },
-        { id: 'e2', program_id: other.id, weekdays: [4], start_date: '2026-11-30', status: 'active' },
-      ],
-      checkins: { e1: [TODAY] },
-    }
-    const friday = todaySummary(trainingToday(two, TODAY), 0).days[4]
-    expect([friday.done, friday.planned]).toEqual([1, 2])
+  it('takes a session done on an unplanned day as today\'s training, not as a rest day', () => {
+    expect(todaySummary(trainingToday(training([0, 2], [TODAY]), TODAY)).state).toBe('allDone')
+  })
+
+  it('offers to make up a missed session, only on a free day and only when one was missed', () => {
+    expect(todaySummary(trainingToday(training([0, 2], ['2026-11-30']), TODAY)).makeUp?.programId).toBe(solo.id)
+    expect(todaySummary(trainingToday(training([0, 2], ['2026-11-30', '2026-12-02']), TODAY)).makeUp).toBeNull()
+    expect(todaySummary(trainingToday(training([5, 6]), TODAY)).makeUp).toBeNull()
+    expect(todaySummary(trainingToday(training([0, 4]), TODAY)).makeUp).toBeNull()
   })
 })
 
@@ -101,7 +92,7 @@ describe('where it sits', () => {
   })
 
   it('has its words in Thai and English', () => {
-    for (const key of ['metaTitle', 'ringTitle', 'ringStart', 'ringLeft', 'ringFull', 'ringNote', 'planLine', 'start', 'shortCta', 'rest', 'restBody', 'next', 'preview', 'allDone', 'trained', 'toProgress', 'noProgramme', 'noProgrammeBody', 'pickProgramme', 'tryFirst', 'more', 'allTraining']) {
+    for (const key of ['metaTitle', 'ringTitle', 'ringStart', 'ringLeft', 'ringFull', 'ringNote', 'planLine', 'start', 'shortCta', 'rest', 'restBody', 'next', 'preview', 'makeUp', 'allDone', 'trained', 'toProgress', 'noProgramme', 'noProgrammeBody', 'pickProgramme', 'tryFirst', 'more', 'allTraining']) {
       expect(th.todayPage, key).toHaveProperty(key)
       expect(en.todayPage, key).toHaveProperty(key)
     }
@@ -110,7 +101,7 @@ describe('where it sits', () => {
 
 it('credits a completed session independently of the measured time', () => {
   const timed = { ...training([4], [TODAY]), seconds: { e1: { [TODAY]: 406 } } }
-  expect(todaySummary(trainingToday(timed, TODAY), 0).week).toMatchObject({
-    done: 1, planned: 1, minutes: 7, percent: 100,
+  expect(todaySummary(trainingToday(timed, TODAY)).week).toMatchObject({
+    done: 1, planned: 1, minutes: 7,
   })
 })

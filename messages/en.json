@@ -2291,7 +2291,9 @@
         "from14": "Youth: game skills and strength",
         "adult": "Uses the 14–17 programme for now; there is no adult programme yet"
       },
-      "keepBySignUp": "Not saved yet. If you start this programme today, you can count this as its first session."
+      "keepBySignUp": "Not saved yet. If you start this programme today, you can count this as its first session.",
+      "oneSetLabel": "drills · one set each",
+      "shareTextOneSet": "I trained for {time} (min:sec): {done}/{total} drills, one set each. Join me on DOENSAI!"
     },
     "guided": {
       "plan": "{count, plural, one {# drill} other {# drills}} · {minutes} min timed",
@@ -2333,7 +2335,9 @@
       "shortPlan": "Today's first {count} drills, one set each",
       "shortStart": "Start the short one",
       "shortBack": "Do the full session instead",
-      "shortOffer": "Short on time · {minutes} min"
+      "shortOffer": "Short on time · {minutes} min",
+      "shortComplete": "Short session done!",
+      "shortDrills": "Drills, one set each"
     },
     "illustration": "Illustration"
   },
@@ -3852,7 +3856,8 @@
     "toProgress": "See my progress",
     "preview": "See the drills for next time",
     "more": "Also planned today",
-    "moreLine": "about {minutes} min"
+    "moreLine": "about {minutes} min",
+    "makeUp": "Make up the missed session today"
   },
   "wrappedPage": {
     "metaTitle": "Training recap",

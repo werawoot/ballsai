@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { TRAINING_PROGRAMS, sessionDrills } from '@/lib/training/content'
-import { buildSteps, SHORT_SECONDS, shortSteps, stepMinutes, wholeDrills } from '@/lib/training/guided-run'
+import { lastEffort } from '@/lib/training/data'
+import { buildSteps, SHORT_SECONDS, sessionPlans, shortSteps, stepMinutes, wholeDrills } from '@/lib/training/guided-run'
 
 // "วันนี้มีเวลาน้อย" (owner, 24 Dec 2026): the programme's own first drills, one set each, in about
 // five minutes. Only ever less than the programme, so it asks nothing new of anyone.
@@ -31,5 +32,21 @@ describe('the short session', () => {
 
   it('rounds minutes up, so the page never promises less than the timer', () => {
     expect(stepMinutes([{ drill: 0, set: 1, sets: 1, seconds: 61, rest: false }])).toBe(2)
+  })
+
+  it('opens the easier plan after "very hard", for the page and the session alike', () => {
+    const drills = [{ seconds: 60, doseEn: '4 × 60 s' }]
+    expect(stepMinutes(sessionPlans(drills, 4).first)).toBe(3)
+    expect(stepMinutes(sessionPlans(drills, 3).first)).toBe(4)
+    expect(sessionPlans([{ seconds: 60, doseEn: '1 min' }], 4).canEase).toBe(false)
+  })
+})
+
+describe('how hard the last session felt', () => {
+  const training = { available: true, enrollments: [], checkins: { a: ['2026-12-20', '2026-12-22', '2026-12-24'] }, efforts: { a: { '2026-12-20': 2, '2026-12-22': 4, '2026-12-24': 1 } } }
+  it('is the last one before today, and nothing without an answer', () => {
+    expect(lastEffort(training, 'a', '2026-12-24')).toBe(4)
+    expect(lastEffort({ ...training, efforts: { a: { '2026-12-20': 4 } } }, 'a', '2026-12-24')).toBeNull()
+    expect(lastEffort(training, 'b', '2026-12-24')).toBeNull()
   })
 })

@@ -62,6 +62,17 @@ export function shortSteps(drills: readonly GuidedDrill[]): Step[] {
   return steps
 }
 
+/** The plans a session opens with: the full one, or the easier one after "very hard", and the short
+ * one. /today and the session both ask here, so they show the same minutes. */
+export function sessionPlans(drills: readonly GuidedDrill[], lastEffort: number | null | undefined) {
+  const full = buildSteps(drills)
+  const easier = buildSteps(drills, true)
+  const short = shortSteps(drills)
+  // Nothing to ease when every drill is one set already.
+  const canEase = wantsEasier(lastEffort) && easier.length < full.length
+  return { full, easier, short, canEase, first: canEase ? easier : full }
+}
+
 /** A plan's length in whole minutes, never less than the timer runs. */
 export const stepMinutes = (steps: readonly Step[]) => Math.ceil(steps.reduce((sum, step) => sum + step.seconds, 0) / 60)
 

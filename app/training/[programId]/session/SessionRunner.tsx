@@ -14,7 +14,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Check, CheckCircle2, Pause, Play, SkipForward, Sun, Volume2, VolumeX } from 'lucide-react'
 import { createClient } from '@/lib/supabase'
-import { buildSteps, EFFORT_LEVELS, finishStep, guidedSummary, shortSteps, skipDrill, startGuided, stepMinutes, tickGuided, wantsEasier, wholeDrills, writtenSets, type Effort, type GuidedRun } from '@/lib/training/guided-run'
+import { EFFORT_LEVELS, finishStep, guidedSummary, sessionPlans, skipDrill, startGuided, stepMinutes, tickGuided, wholeDrills, writtenSets, type Effort, type GuidedRun } from '@/lib/training/guided-run'
 import { tryClock } from '@/lib/training/try'
 import { useBeep } from '../../use-beep'
 
@@ -41,12 +41,8 @@ export default function SessionRunner({ week, startShort = false, programId, enr
   const labels = useTranslations('todayPage')
   const t = useTranslations('training')
   const router = useRouter()
-  const plans = useMemo(() => {
-    const timed = programDrills.map(drill => ({ seconds: drill.seconds, doseEn: drill.doseEn }))
-    return { full: buildSteps(timed), easier: buildSteps(timed, true), short: shortSteps(timed) }
-  }, [programDrills])
-  // Nothing to offer when every drill is one set already.
-  const canEase = wantsEasier(lastEffort) && plans.easier.length < plans.full.length
+  const plans = useMemo(() => sessionPlans(programDrills.map(drill => ({ seconds: drill.seconds, doseEn: drill.doseEn })), lastEffort), [programDrills, lastEffort])
+  const { canEase } = plans
   const [easier, setEasier] = useState(canEase)
   const fullPlan = easier ? plans.easier : plans.full
   const canShorten = stepMinutes(plans.short) < stepMinutes(fullPlan)
@@ -156,7 +152,7 @@ export default function SessionRunner({ week, startShort = false, programId, enr
     {finishedNow && <div className="tr-result"><b>{tryClock(summary.seconds).padStart(5, '0')}</b>{labels('timeLabel')}</div>}
     {week && <div className="done-ring"><WeekRing done={week.done} planned={week.planned} title={week.done >= week.planned ? labels('ringFull') : labels('ringTitle', { done: week.done, planned: week.planned })} note={week.done >= week.planned ? labels('ringTitle', { done: week.done, planned: week.planned }) : labels(weekLine(week).key, { left: weekLine(week).left })} /></div>}
     <p>{t('done.text', { done: after.done, total: after.total })}{after.next ? ` · ${t('done.next', { date: after.next })}` : ''}</p>
-    {finishedNow && <ShareSession seconds={summary.seconds} done={summary.drillsDone} total={drills.length} />}
+    {finishedNow && <ShareSession seconds={summary.seconds} done={summary.drillsDone} total={drills.length} oneSet={short} />}
     <span className="ui-chip is-self" style={{ marginTop: 10 }}>{t('done.self')}</span>
     <p className="tr-self">{t('done.selfNote')}</p>
     {/* Back to the day (/today), where the next session of the day is one tap away. */}
@@ -188,11 +184,11 @@ export default function SessionRunner({ week, startShort = false, programId, enr
   if (stage === 'finish') {
     const complete = run.finished && summary.drillsDone === drills.length
     return <div className="ty gl"><section className="ty-wrap ty-center" aria-labelledby="gd-finish">
-      <h1 id="gd-finish" className="ty-h1" ref={headingRef} tabIndex={-1}>{complete ? t('guided.completeTitle') : t('guided.stoppedTitle')}</h1>
+      <h1 id="gd-finish" className="ty-h1" ref={headingRef} tabIndex={-1}>{complete ? t(short ? 'guided.shortComplete' : 'guided.completeTitle') : t('guided.stoppedTitle')}</h1>
       <p className="ty-mega" aria-label={t('guided.trained', { time: tryClock(summary.seconds) })}>{tryClock(summary.seconds)}</p>
       <dl className="ty-stats">
         <div><dt>{t('guided.timeLabel')}</dt><dd>{tryClock(summary.seconds)}</dd></div>
-        <div><dt>{t('guided.drillsDone')}</dt><dd>{summary.drillsDone}/{drills.length}</dd></div>
+        <div><dt>{t(short ? 'guided.shortDrills' : 'guided.drillsDone')}</dt><dd>{summary.drillsDone}/{drills.length}</dd></div>
       </dl>
       {summary.drillsDone === 0
         ? <>

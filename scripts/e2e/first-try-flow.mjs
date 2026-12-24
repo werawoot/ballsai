@@ -61,6 +61,7 @@ await step('the schedule offers it as today\'s session and saves the real time o
 await step('after "very hard" the next session is easier, and the full one is one tap away', async () => {
   rows()[0].session_date = new Date(Date.parse(`${bangkokToday()}T00:00:00Z`) - 864e5).toISOString().slice(0, 10)
   rows()[0].effort = 4
+  state.tables.training_enrollments[0].start_date = rows()[0].session_date
   await go(`${programPath}/session`)
   await visible('ครั้งก่อนคุณตอบว่าเหนื่อยมาก')
   await audit(`${programPath}/session (easier)`)

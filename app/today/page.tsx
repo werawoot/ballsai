@@ -9,11 +9,11 @@ import { ChevronRight, Play } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { thaiDate } from '@/lib/athlete-private'
-import { fetchMyTraining } from '@/lib/training/data'
+import { fetchMyTraining, lastEffort } from '@/lib/training/data'
 import { trainingToday } from '@/lib/training/today'
-import { say, sessionDrills, type Program } from '@/lib/training/content'
-import { buildSteps, shortSteps, stepMinutes } from '@/lib/training/guided-run'
-import { todaySummary, weekLine } from '@/lib/training/today-page'
+import { say, sessionDrills } from '@/lib/training/content'
+import { sessionPlans, stepMinutes } from '@/lib/training/guided-run'
+import { todaySummary, weekLine, type TodaySession } from '@/lib/training/today-page'
 import { tryClock } from '@/lib/training/try'
 import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
 import '../glass.css'
@@ -30,11 +30,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('metaTitle') }
 }
 
-const plan = (program: Program) => {
-  const drills = sessionDrills(program).map(drill => ({ seconds: drill.seconds, doseEn: drill.dose.en }))
-  return { drills: drills.length, minutes: stepMinutes(buildSteps(drills)), short: stepMinutes(shortSteps(drills)) }
-}
-
 export default async function TodayPage() {
   const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -42,10 +37,16 @@ export default async function TodayPage() {
 
   const [t, locale, training] = await Promise.all([getTranslations('todayPage'), getLocale(), fetchMyTraining(supabase, user.id)])
   const today = thaiDate(new Date())
-  const summary = todaySummary(training.available ? trainingToday(training, today) : null, 0)
+  const summary = todaySummary(training.available ? trainingToday(training, today) : null)
+  // The plan the session opens with, easier after "very hard".
+  const plan = (item: TodaySession) => {
+    const drills = sessionDrills(item.program).map(drill => ({ seconds: drill.seconds, doseEn: drill.dose.en }))
+    const plans = sessionPlans(drills, lastEffort(training, item.enrollmentId, today))
+    return { drills: drills.length, minutes: stepMinutes(plans.first), short: stepMinutes(plans.short) }
+  }
   const open = summary.sessions.filter(item => !item.done)
   const [now, ...later] = open
-  const length = now ? plan(now.program) : null
+  const length = now ? plan(now) : null
   const recorded = timedDay(training, today)
   const nextLine = summary.next && t('next', {
     date: new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${summary.next.date}T00:00:00Z`)),
@@ -82,7 +83,7 @@ export default async function TodayPage() {
             {later.length > 0 && <div className="td-later">
               <h2>{t('more')}</h2>
               {later.map(item => <Link href={`/training/${item.programId}/session`} key={item.programId}>
-                <span><b>{say(item.program.title, locale)}</b><small>{t('moreLine', { minutes: plan(item.program).minutes })}</small></span><ChevronRight size={18} aria-hidden="true" />
+                <span><b>{say(item.program.title, locale)}</b><small>{t('moreLine', { minutes: plan(item).minutes })}</small></span><ChevronRight size={18} aria-hidden="true" />
               </Link>)}
             </div>}
           </>}
@@ -96,10 +97,11 @@ export default async function TodayPage() {
           {summary.state === 'rest' && <>
             <h1 id="td-title">{t('rest')}</h1>
             <p>{t('restBody')}{nextLine && <><br />{nextLine}</>}</p>
+            {summary.makeUp && <Link href={`/training/${summary.makeUp.programId}/session`} className="td-go is-line">{t('makeUp')}</Link>}
             {summary.next && <Link href={`/training/${summary.next.programId}`} className="td-go is-line">{t('preview')}</Link>}
           </>}
 
-          {(summary.state === 'train' || summary.state === 'rest') && <Link href="/training?tab=programs" className="td-all">{t('allTraining')}</Link>}
+          {summary.state !== 'noProgramme' && summary.state !== 'unavailable' && <Link href="/training?tab=programs" className="td-all">{t('allTraining')}</Link>}
         </section>
       </div>
     </main>

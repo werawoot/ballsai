@@ -6,13 +6,14 @@ import { useTranslations } from 'next-intl'
 import { Share2 } from 'lucide-react'
 import { tryClock } from '@/lib/training/try'
 
-export default function ShareSession({ seconds, done, total }: { seconds: number; done: number; total: number }) {
+export default function ShareSession({ seconds, done, total, oneSet = false }: { seconds: number; done: number; total: number; oneSet?: boolean }) {
   const t = useTranslations('training.try')
   const c = useTranslations('challenge')
   const [portrait, setPortrait] = useState(true)
   const [busy, setBusy] = useState(false)
   const filename = portrait ? 'doensai-story.png' : 'doensai-square.png'
-  const label = t('drillsLabel')
+  // One set of each drill (the first try, the short session) is said on the card, never passed off as the full drills.
+  const label = t(oneSet ? 'oneSetLabel' : 'drillsLabel')
   const source = c('source')
   const clock = c('clock')
   const [card, setCard] = useState<File | null>(null)
@@ -34,14 +35,14 @@ export default function ShareSession({ seconds, done, total }: { seconds: number
     setStatus('')
     try {
       const a = document.createElement('a')
-      a.href = await drawSession(seconds, done, total, portrait, t('drillsLabel'), c('source'), c('clock'))
+      a.href = await drawSession(seconds, done, total, portrait, label, c('source'), c('clock'))
       a.download = filename
       a.click()
     } catch { setStatus(c('error')) }
     finally { setBusy(false) }
   }
   const [status, setStatus] = useState('')
-  const text = t('shareText', { time: tryClock(seconds), done, total })
+  const text = t(oneSet ? 'shareTextOneSet' : 'shareText', { time: tryClock(seconds), done, total })
   const url = 'https://doensai.com/training/try'
   async function share() {
     setStatus('')

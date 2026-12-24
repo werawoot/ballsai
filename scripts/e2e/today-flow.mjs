@@ -40,6 +40,15 @@ await step('a training day: the ring, today\'s session and the button on one scr
   await visible('ประมาณ 14 นาที')
   await audit('/today (training day)')
   await fits('train')
+  // After "very hard" the session opens easier: both pages say the same minutes.
+  const past = state.tables.training_checkins
+  state.tables.training_checkins = [{ id: 'c0', enrollment_id: 'e1', athlete_id: E2E_ATHLETE, session_date: day(-7), drills_done: 8, seconds_trained: 860, effort: 4, created_at: day(-7) }]
+  await go('/today')
+  await visible('ประมาณ 12 นาที')
+  await go('/training/u10-ball-mastery-01/session')
+  await visible('จับเวลารวม 12 นาที')
+  state.tables.training_checkins = past
+  await go('/today')
 })
 
 await step('short on time: five drills, one set each, saved with the real time', async () => {
@@ -55,7 +64,9 @@ await step('short on time: five drills, one set each, saved with the real time',
   await tap(page.getByRole('button', { name: 'เริ่มแบบสั้น' }))
   await tap(page.getByRole('button', { name: 'เริ่ม', exact: true }))
   await page.clock.runFor(275 * 1000)
-  await visible('ท่าที่ทำครบ')
+  await visible('ฝึกแบบสั้นครบแล้ว!')
+  await visible('ท่าที่ฝึก ท่าละ 1 เซต')
+  expect(await page.getByText('ท่าที่ทำครบ').count() === 0, 'claims whole drills')
   await tap(page.getByRole('button', { name: 'บันทึกการฝึก', exact: true }))
   await visible('ซ้อมเสร็จแล้ว!')
   const row = state.tables.training_checkins.find(item => item.session_date === bangkokToday())
