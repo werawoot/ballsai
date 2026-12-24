@@ -28,12 +28,12 @@
 .tr.gl .tr-intro, .tr.gl .tr-goal, .tr.gl .tr-official, .tr.gl .tr-rule, .tr.gl .tr-self, .tr.gl .tr-center p { color: #334155; }
 
 /* Frosted white cards: facts, exercises, sources, the schedule and the session list. */
-.tr.gl .tr-fact, .tr.gl .tr-drill, .tr.gl .tr-source, .tr.gl .ui-card, .tr.gl .tr-stats div, .tr.gl .tr-locked { background: var(--gl-card-bg-solid); border: 1px solid var(--gl-card-border); border-radius: 18px; box-shadow: 0 10px 26px rgba(11,18,32,.08); color: var(--gl-text); }
+.tr.gl .tr-fact, .tr.gl .tr-drill, .tr.gl .tr-source, .tr.gl .ui-card, .tr.gl .tr-locked { background: var(--gl-card-bg-solid); border: 1px solid var(--gl-card-border); border-radius: 18px; box-shadow: 0 10px 26px rgba(11,18,32,.08); color: var(--gl-text); }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .tr.gl .tr-fact, .tr.gl .tr-drill, .tr.gl .tr-source, .tr.gl .ui-card, .tr.gl .tr-stats div, .tr.gl .tr-locked { -webkit-backdrop-filter: blur(var(--gl-card-blur)) saturate(1.4); backdrop-filter: blur(var(--gl-card-blur)) saturate(1.4); background: var(--gl-card-bg); }
+  .tr.gl .tr-fact, .tr.gl .tr-drill, .tr.gl .tr-source, .tr.gl .ui-card, .tr.gl .tr-locked { -webkit-backdrop-filter: blur(var(--gl-card-blur)) saturate(1.4); backdrop-filter: blur(var(--gl-card-blur)) saturate(1.4); background: var(--gl-card-bg); }
 }
-.tr.gl .tr-fact b, .tr.gl .tr-stats b { color: var(--gl-navy); }
-.tr.gl .tr-fact small, .tr.gl .tr-drill small, .tr.gl .tr-source small, .tr.gl .tr-stats small, .tr.gl .tr-kv dt, .tr.gl .tr-locked { color: #475569; }
+.tr.gl .tr-fact b { color: var(--gl-navy); }
+.tr.gl .tr-fact small, .tr.gl .tr-drill small, .tr.gl .tr-source small, .tr.gl .tr-kv dt, .tr.gl .tr-locked { color: #475569; }
 .tr.gl .tr-drill svg { color: var(--gl-navy); }
 .tr.gl .tr-drill:hover { border-color: var(--gl-green); }
 .tr.gl .tr-source a { color: var(--gl-green-ink); }
@@ -66,3 +66,5 @@
 .tr.gl .tr-first-try { align-items: flex-start; background: var(--gl-card-bg-solid); border: 1px solid var(--gl-card-border); border-radius: 14px; color: var(--gl-navy); cursor: pointer; display: flex; gap: 12px; margin-top: 12px; padding: 14px; }
 .tr.gl .tr-first-try input { accent-color: var(--gl-navy); flex: none; height: 24px; margin: 0; width: 24px; }
 .tr.gl .tr-first-try small { color: var(--gl-text-2); display: block; font-size: 13px; line-height: 1.5; margin-top: 2px; }
+/* The week's ring after a session. */
+.tr.gl .done-ring { background: var(--gl-card-bg-solid); border: 1px solid var(--gl-card-border); border-radius: 20px; margin: 14px auto; max-width: 360px; padding: 14px 18px; width: 100%; }

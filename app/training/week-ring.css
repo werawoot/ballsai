@@ -1,0 +1,8 @@
+.week-ring { align-items: center; display: flex; gap: 16px; text-align: left; }
+.week-ring svg { flex: none; height: 88px; width: 88px; }
+.week-ring circle { fill: none; stroke: var(--gl-line); stroke-width: 11; }
+.week-ring circle.is-done { stroke: var(--gl-green); }
+.week-ring text { fill: var(--gl-navy); font: 800 27px var(--gl-font); text-anchor: middle; }
+.week-ring > div { min-width: 0; }
+.week-ring b { color: var(--gl-navy); display: block; font-size: 20px; line-height: 1.3; }
+.week-ring small { color: var(--gl-text-2); display: block; font-size: 14px; line-height: 1.45; margin-top: 2px; }

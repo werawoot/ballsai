@@ -56,6 +56,13 @@ and saved with the schedule if the person leaves it ticked (decision 3); "very h
 session one set less per drill, and the full one is one tap away (section A). The app never raises a
 session by itself: that rule waits for a coach (`docs/training/coach-review-pack.md`).
 
+14. **One number to come back for** (owner, 24 Dec 2026: "อยากให้ใช้งานง่ายอยากใช้ทุกวัน", then "ปรับตามที่คุณคิดว่าสมควรได้เลย"
+    after seeing the before/after pictures): `/today` shows the week's ring, today's session and one
+    button on one phone screen. Days in a row, minutes and the calendar stay on `/progress`. "วันนี้มีเวลาน้อย"
+    is the programme's first drills, one set each, in about five minutes; it counts as a session of the
+    week, with its real time and no claim of drills done in full. No new points, levels or streaks on
+    the training side, and effort points are not added to the Player Card.
+
 ## Proposed (the assistant's reading; to confirm with the owner)
 
 ### A. Flexible by default (reading of decision 5)

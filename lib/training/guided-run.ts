@@ -44,6 +44,37 @@ export function buildSteps(drills: readonly GuidedDrill[], easier = false): Step
   return steps
 }
 
+/** About five minutes, for a day with little time. */
+export const SHORT_SECONDS = 300
+
+/** The short session: the programme's first drills in order, one set each (one per side), until the
+ * next drill would pass five minutes. */
+export function shortSteps(drills: readonly GuidedDrill[]): Step[] {
+  const steps: Step[] = []
+  let total = 0
+  for (const [index, drill] of drills.entries()) {
+    const sets = writtenSets(drill.doseEn).eachSide ? 2 : 1
+    const seconds = Math.max(1, drill.seconds)
+    if (steps.length > 0 && total + seconds * sets > SHORT_SECONDS) break
+    for (let set = 1; set <= sets; set++) steps.push({ drill: index, set, sets, seconds, rest: false })
+    total += seconds * sets
+  }
+  return steps
+}
+
+/** A plan's length in whole minutes, never less than the timer runs. */
+export const stepMinutes = (steps: readonly Step[]) => Math.ceil(steps.reduce((sum, step) => sum + step.seconds, 0) / 60)
+
+/** After a one-set plan: the finished drills the programme itself writes as a single set. The others
+ * were not done in full, so they are not recorded as done (AGENTS.md rule 8). */
+export function wholeDrills(run: GuidedRun, steps: readonly Step[], drills: readonly GuidedDrill[]) {
+  const done = new Set(run.done)
+  return drills.filter((drill, index) => {
+    const own = steps.flatMap((step, position) => step.drill === index ? [position] : [])
+    return writtenSets(drill.doseEn).sets === 1 && own.length > 0 && own.every(position => done.has(position))
+  }).length
+}
+
 export const startGuided = (steps: readonly Step[]): GuidedRun =>
   ({ step: 0, left: steps[0]?.seconds ?? 0, elapsed: 0, done: [], finished: steps.length === 0 })
 

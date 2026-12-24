@@ -7,17 +7,11 @@ import { nextSession, todayMissionList, weeklyGoal, type NextSession } from '@/l
 // programme's planned length, never time measured. Free of React and the database, so it is tested
 // directly (tests/today-page.test.ts).
 
-export type DayPart = 'morning' | 'afternoon' | 'evening'
-
-/** The hour in Thailand, whatever the server's clock zone. */
-export function bangkokHour(now: Date): number {
-  return (now.getUTCHours() + 7) % 24
-}
-
-export function dayPart(hour: number): DayPart {
-  if (hour >= 5 && hour < 12) return 'morning'
-  if (hour >= 12 && hour < 17) return 'afternoon'
-  return 'evening'
+/** Which line goes beside the week's ring; `left` is what is still to do. A rest day never says
+ * "start", even in a week with nothing done yet. */
+export function weekLine(week: { done: number; planned: number }, rest = false) {
+  const left = week.planned - week.done
+  return { key: left <= 0 ? 'ringFull' as const : week.done === 0 && !rest ? 'ringStart' as const : 'ringLeft' as const, left }
 }
 
 export type TodayState = 'unavailable' | 'noProgramme' | 'rest' | 'train' | 'allDone'

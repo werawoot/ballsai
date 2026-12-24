@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { bangkokHour, dayPart, todaySummary } from '@/lib/training/today-page'
+import { todaySummary, weekLine } from '@/lib/training/today-page'
 import { trainingToday } from '@/lib/training/today'
 import { TRAINING_PROGRAMS } from '@/lib/training/content'
 import { appModeLanding } from '@/lib/app-mode'
@@ -22,19 +22,12 @@ const training = (weekdays: number[], checkins: string[] = []) => ({
   checkins: { e1: checkins },
 })
 
-describe('the time of day', () => {
-  it('is the Bangkok hour, whatever the server clock', () => {
-    expect(bangkokHour(new Date('2026-12-04T00:30:00Z'))).toBe(7)
-    expect(bangkokHour(new Date('2026-12-04T17:30:00Z'))).toBe(0)
-  })
-
-  it('greets by morning, afternoon and evening', () => {
-    expect(dayPart(5)).toBe('morning')
-    expect(dayPart(11)).toBe('morning')
-    expect(dayPart(12)).toBe('afternoon')
-    expect(dayPart(16)).toBe('afternoon')
-    expect(dayPart(17)).toBe('evening')
-    expect(dayPart(2)).toBe('evening')
+describe('the week in one ring', () => {
+  it('says what is left, and celebrates only a full week', () => {
+    expect(weekLine({ done: 0, planned: 2 })).toEqual({ key: 'ringStart', left: 2 })
+    expect(weekLine({ done: 0, planned: 2 }, true)).toEqual({ key: 'ringLeft', left: 2 })
+    expect(weekLine({ done: 1, planned: 2 })).toEqual({ key: 'ringLeft', left: 1 })
+    expect(weekLine({ done: 2, planned: 2 })).toEqual({ key: 'ringFull', left: 0 })
   })
 })
 
@@ -108,7 +101,7 @@ describe('where it sits', () => {
   })
 
   it('has its words in Thai and English', () => {
-    for (const key of ['metaTitle', 'greeting', 'streak', 'sessionsToday', 'minutesLeft', 'start', 'done', 'rest', 'restBody', 'next', 'allDone', 'weekTitle', 'weekLine', 'noProgramme', 'noProgrammeBody', 'pickProgramme', 'tryFirst', 'selfNote', 'days', 'dayDone', 'dayPlanned', 'dayRest', 'today', 'drills', 'minutes', 'allTraining']) {
+    for (const key of ['metaTitle', 'ringTitle', 'ringStart', 'ringLeft', 'ringFull', 'ringNote', 'planLine', 'start', 'shortCta', 'rest', 'restBody', 'next', 'preview', 'allDone', 'trained', 'toProgress', 'noProgramme', 'noProgrammeBody', 'pickProgramme', 'tryFirst', 'more', 'allTraining']) {
       expect(th.todayPage, key).toHaveProperty(key)
       expect(en.todayPage, key).toHaveProperty(key)
     }
