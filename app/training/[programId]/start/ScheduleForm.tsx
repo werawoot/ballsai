@@ -25,7 +25,11 @@ import { tryClock } from '@/lib/training/try'
 // confirming: the same private profile /welcome makes. The page says so, with the way to another role.
 // Whoever has no birth date yet gives one: 11 and over go on alone; under 11 only the private profile is
 // saved, and the page then waits for a guardian (lib/training/age-gate.ts, sql/127).
-export default function ScheduleForm({ programId, band, perWeek, weeks, minutes, today, userId, isAthlete, asksBirthDate, guardianAccepted }: { programId: string; band: Band; perWeek: number; weeks: number; minutes: number; today: string; userId: string; isAthlete: boolean; asksBirthDate: boolean; guardianAccepted: boolean }) {
+// `ended`: enrolments whose sessions are over (lib/training/programme-end.ts). Starting a programme marks them
+// finished first: the same programme can then start a new round, and they stop counting against the limit of
+// three. Their check-ins stay, and marking them twice changes nothing. `startDate` is today, or tomorrow right
+// after the last session of an ended programme.
+export default function ScheduleForm({ ended, startDate, programId, band, perWeek, weeks, minutes, today, userId, isAthlete, asksBirthDate, guardianAccepted }: { ended: string[]; startDate: string; programId: string; band: Band; perWeek: number; weeks: number; minutes: number; today: string; userId: string; isAthlete: boolean; asksBirthDate: boolean; guardianAccepted: boolean }) {
   const t = useTranslations('training')
   const locale = useLocale()
   const router = useRouter()
@@ -45,10 +49,10 @@ export default function ScheduleForm({ programId, band, perWeek, weeks, minutes,
   useEffect(() => { setTried(readTry(tabStore, programId, today)) }, [programId, today])
   const WEEK = [0, 1, 2, 3, 4, 5, 6] as const
   const check = checkWeekdays(days, { band, perWeek })
-  const plan = useMemo(() => (check.ok ? sessionDates(today, days, weeks) : []), [check.ok, today, days, weeks])
+  const plan = useMemo(() => (check.ok ? sessionDates(startDate, days, weeks) : []), [check.ok, startDate, days, weeks])
 
   // Starting after this week's last chosen day leaves no planned session for the try to count as.
-  const canCount = !check.ok || countsThisWeek(days, today)
+  const canCount = startDate === today && (!check.ok || countsThisWeek(days, today))
 
   const toggle = (day: number) => setDays(current => current.includes(day) ? current.filter(item => item !== day) : current.length >= perWeek ? current : [...current, day].sort((a, b) => a - b))
 
@@ -73,8 +77,12 @@ export default function ScheduleForm({ programId, band, perWeek, weeks, minutes,
     }
     // Under 11: nothing is started. The page, read again, says how a guardian confirms.
     if (guardianFirst) { dropTry(tabStore); setSaving(false); router.refresh(); return }
+    if (ended.length > 0 && !enrolled) {
+      const { error: endError } = await db.from('training_enrollments').update({ status: 'finished' }).eq('athlete_id', userId).in('id', ended)
+      if (endError) { setError(t('schedule.failed')); setSaving(false); return }
+    }
     const { error: insertError } = enrolled ? { error: null } : await db.from('training_enrollments')
-      .insert({ athlete_id: userId, program_id: programId, weekdays: days, start_date: today })
+      .insert({ athlete_id: userId, program_id: programId, weekdays: days, start_date: startDate })
     if (insertError) {
       const message = insertError.message ?? ''
       const refused = gateRefusal(insertError)
@@ -93,7 +101,7 @@ export default function ScheduleForm({ programId, band, perWeek, weeks, minutes,
       if (tryError && tryError.code !== '23505') { setError(t('schedule.tryFailed')); setSaving(false); return }
     }
     dropTry(tabStore)
-    go(`/training/${programId}/session`)
+    go(startDate === today ? `/training/${programId}/session` : '/today')
   }
 
   return <>

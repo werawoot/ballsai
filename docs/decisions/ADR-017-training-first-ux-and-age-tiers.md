@@ -75,6 +75,21 @@ session by itself: that rule waits for a coach (`docs/training/coach-review-pack
     existing link over a new kind of child account; the owner agrees by merging. A birth date is what the
     person typed, and the wording a guardian accepts today speaks only of seeing progress: both are
     questions for the lawyer (docs/legal/privacy-terms-brief.md, 8).
+17. **Nothing should make a person stop** (owner, 25 Dec 2026: "ครับแก้เลย", after a list of six findings). The
+    assistant chose the details below; the owner agrees by merging.
+    - *A programme ends.* Its days run by the calendar, so its last week passes for everyone. `/today` used to
+      call every day after it a rest day. Now it says the programme is complete, or over with how many sessions
+      were done, and offers the next programme or another round. Nothing restarts by itself. Starting any
+      programme marks the ended ones `finished` (a status sql/63 already had); every check-in stays, and minutes
+      and days in a row on `/profile` come from the whole history. A round chosen right after the last session
+      starts tomorrow, not with a second session the same day.
+    - *A session cut off.* It is kept on the phone until it is saved (`lib/training/saved-run.ts`), never sent, and
+      offered again only to the same person, enrolment, day and plan; two programmes, or two people on one
+      phone, do not replace each other. Time away is not counted. A finished one that never reached the
+      database is offered on `/today` for six days, on its own date (sql/63 takes no later one).
+    - *Opened inside LINE.* Google refuses to sign in there, so `/login` and the first try offer the phone's
+      browser. The email code works in both, and is the one that keeps a first try made there
+      (`docs/research/in-app-browsers-2026-12-25.md`).
 
 ## Proposed (the assistant's reading; to confirm with the owner)
 

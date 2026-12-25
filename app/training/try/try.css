@@ -14,6 +14,8 @@
 .ty.gl .ty-note { color: var(--gl-text-2); font-size: 13px; line-height: 1.55; margin: 18px 0 0; }
 .ty.gl .ty-mega { color: var(--gl-navy); font-size: clamp(96px, 30vw, 150px); font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -.05em; line-height: .9; margin: 0; }
 
+.ty.gl .ty-notice { margin-bottom: 20px; }
+
 /* Questions: big glass answers, green once chosen. */
 .ty.gl .ty-choices { display: grid; gap: 12px; margin-top: 22px; }
 .ty.gl .ty-choice { align-items: center; background: var(--gl-card-bg-solid); border: 1px solid var(--gl-card-border); border-radius: 22px; box-shadow: 0 10px 26px rgba(11,18,32,.08); color: var(--gl-navy); cursor: pointer; display: flex; font: inherit; gap: 12px; justify-content: space-between; min-height: 76px; padding: 18px 20px; text-align: left; transition: transform .12s, border-color .12s; }
@@ -131,3 +133,8 @@
 .ty.gl .ty-run .ty-chip { background:white; }
 .ty.gl .gd-easier { background: var(--gl-card-bg-solid); border: 1px solid var(--gl-card-border); border-radius: 14px; margin: 14px 0 0; padding: 12px 14px; text-align: left; }
 .ty.gl .gd-easier p { color: var(--gl-navy); font-size: 15px; margin: 0; }
+/* A session this phone kept: going on is the one primary button, starting over comes second. */
+.ty.gl .gd-kept { background: var(--gl-green-surface); border: 1px solid rgba(22,224,110,.45); border-radius: 18px; margin-top: 16px; padding: 14px 16px 16px; }
+.ty.gl .gd-kept p { color: var(--gl-text); font-size: 15px; line-height: 1.55; margin: 0; overflow-wrap: anywhere; }
+.ty.gl .gd-kept b { color: var(--gl-navy); display: block; font-size: 17px; }
+.ty.gl .gd-kept .ty-wide { margin-top: 12px; max-width: none; }

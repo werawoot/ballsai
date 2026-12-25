@@ -74,6 +74,56 @@ describe('what today holds', () => {
   })
 })
 
+// Owner, 25 Dec 2026: once the eight weeks were over every day read "rest day", for the person who did
+// every session and for the one who came back late.
+describe('when a programme is over', () => {
+  const later = (days: number) => new Date(Date.parse(`${TODAY}T00:00:00Z`) + days * 864e5).toISOString().slice(0, 10)
+  const weeksOn = later(solo.weeks * 7 + 7)
+  const other = TRAINING_PROGRAMS.find(program => program.access === 'solo' && program.id !== solo.id)!
+  const both = { available: true, checkins: { e1: ['2026-11-30'], e2: [] }, enrollments: [
+    { id: 'e2', program_id: other.id, weekdays: [0, 1], start_date: weeksOn, status: 'active' as const },
+    { id: 'e1', program_id: solo.id, weekdays: [0, 2], start_date: '2026-11-30', status: 'active' as const },
+  ] }
+
+  it('says so instead of one more rest day, with what was really done', () => {
+    const summary = todaySummary(trainingToday(training([0, 2], ['2026-11-30', '2026-12-02']), weeksOn))
+    expect(summary.state).toBe('ended')
+    expect(summary.ended).toEqual([{ enrollmentId: 'e1', program: solo, end: 'over', done: 2, total: solo.weeks * 2 }])
+    expect(summary).toMatchObject({ sessions: [], week: null, next: null, makeUp: null })
+  })
+
+  it('celebrates on the day of the last session, not from the day after', () => {
+    const every = Array.from({ length: solo.weeks }, (_, week) => ['2026-11-30', '2026-12-02'].map(day => new Date(Date.parse(`${day}T00:00:00Z`) + week * 7 * 864e5).toISOString().slice(0, 10))).flat()
+    const summary = todaySummary(trainingToday(training([0, 2], every), every.at(-1)!))
+    expect(summary.state).toBe('ended')
+    expect(summary.ended[0]).toMatchObject({ end: 'completed', done: every.length, total: every.length })
+  })
+
+  it('leaves the day to a programme that still runs, and mentions the other beside it', () => {
+    const summary = todaySummary(trainingToday(both, weeksOn))
+    expect(summary.state).not.toBe('ended')
+    expect(summary.ended.map(item => item.enrollmentId)).toEqual(['e1'])
+  })
+
+  it('does not ask for a session of a completed programme on the day it was planned, beside one that runs', () => {
+    // Both of the last week's sessions done by Tuesday; Wednesday was the planned day.
+    const start = '2026-11-30'
+    const wednesday = later(solo.weeks * 7 - 7 - 2)
+    const every = Array.from({ length: solo.weeks }, (_, week) => [0, week === solo.weeks - 1 ? 1 : 2].map(day => new Date(Date.parse(`${start}T00:00:00Z`) + (week * 7 + day) * 864e5).toISOString().slice(0, 10))).flat()
+    const summary = todaySummary(trainingToday({ available: true, checkins: { e1: every, e2: [] }, enrollments: [
+      { id: 'e2', program_id: other.id, weekdays: [3, 4], start_date: wednesday, status: 'active' },
+      { id: 'e1', program_id: solo.id, weekdays: [0, 2], start_date: start, status: 'active' },
+    ] }, wednesday))
+    expect(summary).toMatchObject({ state: 'rest', sessions: [] })
+    expect(summary.next?.programId).toBe(other.id)
+    expect(summary.ended).toMatchObject([{ enrollmentId: 'e1', end: 'completed' }])
+  })
+
+  it('has nothing to say while a programme runs', () => {
+    expect(todaySummary(trainingToday(training([0, 2, 4]), TODAY)).ended).toEqual([])
+  })
+})
+
 describe('where it sits', () => {
   it('is the training app\'s first screen', () => {
     expect(appModeLanding('training')).toBe('/today')

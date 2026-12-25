@@ -11,6 +11,9 @@ decision of 20 Dec 2026: the training illustration `public/training/stadium.webp
 `lib/stock-photos.ts` lists the files; `tests/stock-photos.test.ts` checks that every file
 listed there exists in `public/photos/` and has a row here.
 
+The picture a shared link shows, `app/opengraph-image.jpg` (25 Dec 2026), is `card-pitch-overhead.webp` below
+(an empty pitch, no person) under our logo and words, made by `scripts/make-share-image.mjs`; same source and licence.
+
 Each page photo also has a phone version, `<name>-sm.webp`: a crop of the same photo, same source and
 licence, made by `node scripts/make-small-photos.mjs`. Run it after adding or changing a page photo.
 

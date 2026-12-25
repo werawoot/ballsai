@@ -17,7 +17,9 @@ import { selfTestReminder, selfTestsEnabled } from '@/lib/training/self-tests'
 import { fetchSelfTestResults } from '@/lib/training/self-test-data'
 import PageHeader from '@/components/PageHeader'
 import RoleHomeCard, { RoleLoadFailed } from '@/components/RoleHomeCard'
-import { countTrainingCheckins } from '@/lib/training/progress-data'
+import { countTrainingCheckins, fetchTrainingHistory } from '@/lib/training/progress-data'
+import { endedProgrammes } from '@/lib/training/programme-end'
+import { progressView, weekRecord } from '@/lib/training/progress'
 import { trainingLevel } from '@/lib/training/level'
 import { PROFILE_MENU } from '@/lib/site-nav'
 import { shownAge, thaiDate } from '@/lib/athlete-private'
@@ -29,7 +31,7 @@ import { fetchMyAppMode } from '@/lib/app-mode-data'
 import { recommendedProgram } from '@/lib/training/home'
 import { homeKind, type HomeKind } from '@/lib/role-home'
 import { loadRoleHome } from '@/lib/role-home-data'
-import { EFFORT_PER_SESSION, bangkokWeekStart, dayStreak, effortSummary, lastMatchChange, nextSession, openTournamentsAhead, todayMissionList, totalMinutes, weekTotals } from '@/lib/athlete-home'
+import { EFFORT_PER_SESSION, bangkokWeekStart, dayStreak, effortSummary, historyStreak, lastMatchChange, nextSession, openTournamentsAhead, todayMissionList, totalMinutes, weekTotals } from '@/lib/athlete-home'
 import { getPublicOpenTournaments } from '@/lib/public-data'
 import { ACTIVE_SPORT } from '@/lib/season'
 import { fetchMyTraining } from '@/lib/training/data'
@@ -120,6 +122,14 @@ export default async function ProfilePage() {
   const rank = (athleteHome ? home.rank : null) as PlayerRank | null
   const athletePrivate = athlete ? home.private : null
   const training = athlete ? await fetchMyTraining(supabase, user.id, home.training) : null
+  // `training` holds the running programmes only. Once an earlier one is finished, the minutes and days in a
+  // row come from the whole history, so a new round never looks like starting again from nothing; while
+  // that history cannot be read they are a dash, never the smaller number.
+  const running = Object.values(training?.checkins ?? {}).reduce((sum, days) => sum + days.length, 0)
+  const hasEarlier = Boolean(training?.available && sessionsEver > running)
+  const read = hasEarlier ? await fetchTrainingHistory(supabase, user.id) : null
+  const history = read?.available && read.complete ? read : null
+  const week = history && weekRecord({ ...history, today })
   const reminder = selfTests?.ready ? selfTestReminder(selfTests.rows, athletePrivate?.birth_date ?? null, today) : null
   const highlightCount = athleteHome ? home.highlights : 0
   const videoCount = athleteHome ? home.videos : 0
@@ -156,8 +166,8 @@ export default async function ProfilePage() {
   const firstOpen = missions.find(item => !item.done)?.programId ?? null
   const next = view ? nextSession(view) : null
   const opportunity = openTournamentsAhead((openRows ?? []) as HomeTournament[], today)[0] ?? null
-  // Programmes with no session today and none to come (finished): pick the next one, as the primary.
-  const finished = Boolean(view && view.plannedToday === 0 && !next)
+  // Every programme's sessions are over: pick the next one, as the primary.
+  const finished = Boolean(view && endedProgrammes(view).length === view.programs.length)
   const pickProgramme = Boolean(athlete && training?.available && (!view || finished))
   // The training part holds the one primary button: picking a programme, or today's first open mission.
   const trainingPrimary = pickProgramme || Boolean(firstOpen)
@@ -227,8 +237,8 @@ export default async function ProfilePage() {
             power={rank ? rank.pts : null}
             change={matchChange}
             ranked={Boolean(rank)}
-            minutes={view ? totalMinutes(view) : null}
-            streak={view && training ? dayStreak(training, today) : null}
+            minutes={hasEarlier ? history && progressView({ ...history, today }).minutes : view ? totalMinutes(view) : null}
+            streak={hasEarlier ? history && historyStreak(history, today) : view && training ? dayStreak(training, today) : null}
           />}
           {/* No programme yet: the programme to pick for their age, as the page's primary step. */}
           {pickProgramme && <TrainingCard recommended={recommendedProgram(age)} age={age} finished={finished} />}
@@ -241,7 +251,7 @@ export default async function ProfilePage() {
             ? <Link href="/team-members" className="pf-card pf-ready-line pf-team-line"><span>{t('teamLine.invites', { count: teamInvites })}</span><ChevronRight size={17} aria-hidden="true" /></Link>
             : !inTeam && <Link href="/me#pf-team-ask" className="pf-card pf-ready-line pf-team-line"><span>{t('teamLine.none')}</span><ChevronRight size={17} aria-hidden="true" /></Link>)}
           {athlete && opportunity && <Opportunity tournament={opportunity} />}
-          {view && <WeekProgress goal={goal} effort={effort ? effort.week : null} xp={extras ? extras.weekXp : null} />}
+          {view && <WeekProgress goal={goal} minutes={hasEarlier ? week && week.minutes : goal && goal.minutes} effort={hasEarlier ? week && week.sessions * EFFORT_PER_SESSION : effort ? effort.week : null} xp={extras ? extras.weekXp : null} />}
 
           {readiness && (athlete?.is_public && readiness.next ? <Link href={readiness.next.href} className="pf-card pf-ready-line" id="pf-readiness">
             <span>{t('readiness.compact', { done: readiness.done, total: readiness.total, next: t(`readiness.items.${readiness.next.key}.title`) })}</span>

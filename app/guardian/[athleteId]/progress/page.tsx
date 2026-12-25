@@ -8,6 +8,7 @@ import { fetchAcceptedChild } from '@/lib/guardian-child'
 import { fetchTrainingHistory } from '@/lib/training/progress-data'
 import { fetchGoalOf } from '@/lib/training/goal-data'
 import { fetchSelfTestResults } from '@/lib/training/self-test-data'
+import { programmeEnd } from '@/lib/training/programme-end'
 import { progressView } from '@/lib/training/progress'
 import { say } from '@/lib/training/content'
 import { selfTestsEnabled } from '@/lib/training/self-tests'
@@ -89,13 +90,13 @@ export default async function GuardianChildProgressPage({ params }: { params: Pr
             {view.programmes.length === 0
               ? <p className="pf-card-desc">{tp('programmes.none')}</p>
               : <ul className="pf-list">
-                {view.programmes.map(item => <li key={item.programId}>
+                {view.programmes.map(item => { const end = programmeEnd(item.progress); return <li key={item.programId}>
                   <div className="pf-list-main pg-programme">
                     <b>{say(item.program.title, locale)}</b>
-                    <span>{item.progress.finished ? tp('programmes.finished') : tp('programmes.week', { week: item.progress.week, weeks: item.progress.weeks })} · {tp('programmes.done', { done: item.progress.done, total: item.progress.total })}</span>
+                    <span>{end ? tp(`programmes.ended.${end}`) : tp('programmes.week', { week: item.progress.week, weeks: item.progress.weeks })} · {tp('programmes.done', { done: item.progress.done, total: item.progress.total })}</span>
                     <span className="pf-bar" aria-hidden="true"><i style={{ width: `${Math.round(item.progress.done / Math.max(1, item.progress.total) * 100)}%` }} /></span>
                   </div>
-                </li>)}
+                </li> })}
               </ul>}
           </section>
         </>}

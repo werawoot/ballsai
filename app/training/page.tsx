@@ -14,6 +14,7 @@ import { goalFits, orderForGoal } from '@/lib/training/goals'
 import { CONTENT_REVIEW, TRAINING_PROGRAMS, bandForAge, drillImage, programsForBand, say, type Band } from '@/lib/training/content'
 import { drillsForBand, isSkill, skillsForBand, type Skill } from '@/lib/training/skills'
 import { fetchMyTraining } from '@/lib/training/data'
+import { endedProgrammes } from '@/lib/training/programme-end'
 import { trainingTab, trainingToday, type TrainingTab } from '@/lib/training/today'
 import { tournamentDateRange } from '@/lib/tournament-dates'
 import PreloadPhoto from '@/components/PreloadPhoto'
@@ -52,10 +53,13 @@ export default async function TrainingPage(props: { searchParams: Promise<{ band
   const skills = skillsForBand(band)
   const skill: Skill | null = isSkill(searchParams.skill) && skills.includes(searchParams.skill) ? searchParams.skill : null
   const drills = drillsForBand(band, skill ?? undefined)
-  const enrolled = new Set(mine?.enrollments.map(item => item.program_id))
   // "My schedule" (second reference, owner 2 Nov 2026): the week and today's programmes.
   const today = thaiDate(new Date())
   const view = mine?.available ? trainingToday(mine, today) : null
+  // Programmes whose sessions are over: no more "rest day", and no longer marked as being trained.
+  const ended = new Map(view ? endedProgrammes(view).map(item => [item.enrollmentId, item]) : [])
+  const allEnded = Boolean(view && view.programs.length > 0 && view.programs.length === ended.size)
+  const enrolled = new Set(view?.programs.filter(item => !ended.has(item.enrollment.id)).map(item => item.program.id))
   const tab = trainingTab(searchParams.tab, Boolean(view && view.programs.length > 0))
   // Running (ADR-016) is open to everyone, with or without a programme.
   const tabs: TrainingTab[] = view && view.programs.length > 0 ? ['mine', 'programs', 'skills', 'run'] : ['programs', 'skills', 'run']
@@ -123,7 +127,9 @@ export default async function TrainingPage(props: { searchParams: Promise<{ band
               <h2 id="tg-today" className="tg-h2">{t('my.today', { date: dateFormat({ weekday: 'long', day: 'numeric', month: 'short' }, today) })}</h2>
               {view.plannedToday > 0 && <span className="tg-today-count">{t('my.progress', { done: view.doneToday, planned: view.plannedToday })}</span>}
             </div>
-            {view.plannedToday === 0 ? <div className="tg-rest">
+            {allEnded ? <div className="tg-rest">
+              <b>{t('my.ended')}</b><small>{t('my.endedBody')}</small>
+            </div> : view.plannedToday === 0 ? <div className="tg-rest">
               <b>{t('my.rest')}</b><small>{t('my.restBody')}</small>
               {(() => { const next = view.programs.map(item => item.progress.next).filter((day): day is string => Boolean(day)).sort()[0]; return next ? <small>{t('my.next', { date: tournamentDateRange(locale, next) })}</small> : null })()}
             </div> : view.today.map(item => <article key={item.enrollment.id} className={`tg-session${item.done ? ' is-done' : ''}`}>
@@ -149,13 +155,13 @@ export default async function TrainingPage(props: { searchParams: Promise<{ band
 
             <h2 className="tg-h2">{t('my.myPrograms')}</h2>
             <ul className="tg-myprograms">
-              {view.programs.map(item => <li key={item.enrollment.id}>
+              {view.programs.map(item => { const over = ended.get(item.enrollment.id); return <li key={item.enrollment.id}>
                 <Link href={`/training/${item.program.id}`}>
                   <span className="tg-drill-img"><Image alt="" fill sizes="80px" src={PROGRAM_PHOTOS[item.program.id]?.src ?? drillImage(item.program.cover)} unoptimized /></span>
-                  <span className="tg-drill-text"><b>{say(item.program.title, locale)}</b><small>{t('my.programLine', { done: item.progress.done, total: item.progress.total, week: item.progress.week, weeks: item.program.weeks })}</small></span>
+                  <span className="tg-drill-text"><b>{say(item.program.title, locale)}</b><small>{over ? t(`my.endedLine.${over.end}`, { done: over.done, total: over.total }) : t('my.programLine', { done: item.progress.done, total: item.progress.total, week: item.progress.week, weeks: item.program.weeks })}</small></span>
                   <ChevronRight className="tg-drill-go" size={18} aria-hidden="true" />
                 </Link>
-              </li>)}
+              </li> })}
             </ul>
           </section>}
 

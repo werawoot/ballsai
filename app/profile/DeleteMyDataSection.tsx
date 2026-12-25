@@ -49,7 +49,7 @@ export default function DeleteMyDataSection() {
         </span>
         <span>
           <span style={{ display: 'block', fontFamily: 'var(--font-oswald)', fontSize: 16, fontWeight: 700, color: '#111' }}>ลบข้อมูลของฉัน</span>
-          <span style={{ display: 'block', fontSize: 11, color: '#888', marginTop: 2 }}>สิทธิ์ตาม PDPA · ทำแล้วย้อนกลับไม่ได้</span>
+          <span style={{ display: 'block', fontSize: 11, color: '#5b6472', marginTop: 2 }}>สิทธิ์ตาม PDPA · ทำแล้วย้อนกลับไม่ได้</span>
         </span>
       </div>
 
@@ -59,7 +59,7 @@ export default function DeleteMyDataSection() {
         <li><b>ขั้นตอนสุดท้าย:</b> ทีมดูแลจะปิดบัญชีและอีเมลของคุณออกจากระบบให้ หลังได้รับคำขอนี้</li>
       </ul>
 
-      <p style={{ fontSize: 11, color: '#888', margin: '0 0 12px', lineHeight: 1.6 }}>
+      <p style={{ fontSize: 11, color: '#5b6472', margin: '0 0 12px', lineHeight: 1.6 }}>
         อ่านรายละเอียดได้ที่ <Link href="/privacy" className="tap-44" style={{ color: '#CC0001', fontWeight: 700 }}>นโยบายความเป็นส่วนตัว</Link> · ถ้าเป็นผู้เยาว์ ควรให้ผู้ปกครองอยู่ด้วยตอนทำรายการนี้
       </p>
 

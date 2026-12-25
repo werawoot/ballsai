@@ -8,8 +8,11 @@ import { glassSceneStyle, PAGE_PHOTOS, PROGRAM_PHOTOS } from '@/lib/stock-photos
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { mayBecomeAthlete } from '@/lib/onboarding'
 import { fetchAthleteAge } from '@/lib/athlete-private'
-import { CONTENT_REVIEW, TRAINING_SOURCES, canSelfStart, coachDrills, drillImage, getProgram, partnerDrills, say, sessionDrills } from '@/lib/training/content'
+import { CONTENT_REVIEW, TRAINING_SOURCES, canSelfStart, coachDrills, drillImage, getProgram, namedLicence, partnerDrills, say, sessionDrills } from '@/lib/training/content'
+import { bangkokToday } from '@/lib/public-tournaments'
 import { fetchMyTraining } from '@/lib/training/data'
+import { endedProgrammes } from '@/lib/training/programme-end'
+import { trainingToday } from '@/lib/training/today'
 import '../training.css'
 import '../../glass.css'
 import '../training-detail-glass.css'
@@ -34,6 +37,7 @@ export default async function ProgramPage(props: { params: Promise<{ programId: 
   // No athlete profile yet: confirming the schedule makes one, unless the account has another role.
   const isAthlete = Boolean(athlete?.data) || (profile !== null && mayBecomeAthlete(profile))
   const enrollment = mine?.enrollments.find(item => item.program_id === program.id)
+  const ended = mine ? endedProgrammes(trainingToday(mine, bangkokToday())).find(item => item.program.id === program.id) : undefined
   const solo = sessionDrills(program), partner = partnerDrills(program), coach = coachDrills(program)
   const locked = !canSelfStart(program, age)
   const drillRow = (id: string, name: string, dose: string, isLocked = false) => <li key={id}>
@@ -91,7 +95,7 @@ export default async function ProgramPage(props: { params: Promise<{ programId: 
           <div className="tr-sources" style={{ marginTop: 10 }}>
             {program.sources.map(key => TRAINING_SOURCES[key]).filter(Boolean).map(source => <div className="tr-source" key={source.url}>
               <b>{source.title}</b>
-              <small>{source.author} · {source.license}</small>
+              <small>{source.author} · {namedLicence(source) ?? t('drill.ideaOnly')}</small>
               <a className="tap-44" href={source.url} rel="noreferrer" target="_blank">{t('drill.open')} ↗</a>
             </div>)}
           </div>
@@ -104,6 +108,8 @@ export default async function ProgramPage(props: { params: Promise<{ programId: 
           ? <Link className="ui-btn ui-btn-primary" href={`/login?next=${encodeURIComponent(`/training/${program.id}/start`)}`}>{t('signInToStart')}</Link>
           : !isAthlete
             ? <><p className="tr-dock-hint">{t('needAthlete')}</p><Link className="ui-btn ui-btn-ghost" href="/profile">{t('needAthleteCta')}</Link></>
+            : ended
+              ? <><p className="tr-dock-hint">{t(`my.endedLine.${ended.end}`, { done: ended.done, total: ended.total })} · {t('selfCount')}</p><Link className="ui-btn ui-btn-primary" href={`/training/${program.id}/start`}>{t('startAgain')}</Link></>
             : enrollment
               ? <Link className="ui-btn ui-btn-primary" href={`/training/${program.id}/session`}>{t('goToday')}</Link>
               : mine && !mine.available

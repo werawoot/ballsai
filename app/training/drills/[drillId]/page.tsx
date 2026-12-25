@@ -3,13 +3,15 @@ import { notFound } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import PageHeader from '@/components/PageHeader'
 import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
-import { drillImage, findDrill, say } from '@/lib/training/content'
+import { drillImage, findDrill, namedLicence, say } from '@/lib/training/content'
+import { tournamentDateRange } from '@/lib/tournament-dates'
 import '../../training.css'
 import '../../../glass.css'
 import '../../training-detail-glass.css'
 
 // One exercise: our own picture, how to do it, and its full provenance (rule 1): the
-// study, the licence, what we changed, the picture's origin and when the licence was checked.
+// study, the licence, what we changed, the picture's origin and when the licence was checked. How it was
+// checked is a note for the team and stays in content/training/programs.json.
 export default async function DrillPage(props: { params: Promise<{ drillId: string }> }) {
   const { drillId } = await props.params
   const found = findDrill(drillId)
@@ -40,12 +42,11 @@ export default async function DrillPage(props: { params: Promise<{ drillId: stri
           <h2>{t('sourcesTitle')}</h2>
           <dl className="ui-card tr-kv">
             <dt>{t('drill.study')}</dt><dd>{source.title}<br /><small style={{ fontWeight: 600 }}>{source.author}</small></dd>
-            <dt>{t('drill.license')}</dt><dd>{source.license}</dd>
+            <dt>{t('drill.license')}</dt><dd>{namedLicence(source) ?? t('drill.ideaOnly')}</dd>
             <dt>{t('drill.whatWeDid')}</dt><dd style={{ fontWeight: 600 }}>{source.attribution}</dd>
             <dt>{t('drill.media')}</dt><dd style={{ fontWeight: 600 }}>{t('drill.mediaValue')}</dd>
             <dt>{t('drill.evidence')}</dt><dd style={{ fontWeight: 600 }}>{source.evidenceLevel}</dd>
-            <dt>{t('drill.verified')}</dt><dd>{source.licenseVerifiedAt}</dd>
-            <dt>{t('drill.method')}</dt><dd style={{ fontWeight: 600 }}>{source.licenseVerificationMethod}</dd>
+            <dt>{t('drill.verified')}</dt><dd>{tournamentDateRange(locale, source.licenseVerifiedAt)}</dd>
           </dl>
           <a className="ui-btn ui-btn-ghost ui-btn-sm" href={source.url} rel="noreferrer" style={{ marginTop: 10 }} target="_blank">{t('drill.open')} ↗</a>
           <p className="tr-official">{t('notOfficial')}</p>

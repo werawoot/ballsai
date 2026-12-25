@@ -21,6 +21,7 @@ import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import ClientText from '@/components/ClientText'
 import SiteNav from '@/components/SiteNav'
+import { siteUrl } from '@/lib/seo'
 import './globals.css'
 import './ui.css'
 // Its rules apply only where a .gl element is on the page (ADR-014), including the body:has(.gl)
@@ -29,8 +30,16 @@ import './ui.css'
 import './glass.css'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('meta')
-  return { title: t('title'), description: t('description') }
+  const [t, locale] = await Promise.all([getTranslations('meta'), getLocale()])
+  return {
+    title: t('title'),
+    description: t('description'),
+    // What a link shows when it is shared (owner, 25 Dec 2026: LINE first). Next.js fills in each page's own
+    // title and description and the picture in app/opengraph-image.jpg (scripts/make-share-image.mjs).
+    metadataBase: new URL(siteUrl()),
+    openGraph: { type: 'website', siteName: 'DOENSAI.com', locale: locale === 'en' ? 'en_US' : 'th_TH' },
+    twitter: { card: 'summary_large_image' },
+  }
 }
 
 // `viewport-fit=cover` is what makes `env(safe-area-inset-bottom)` report the iPhone home

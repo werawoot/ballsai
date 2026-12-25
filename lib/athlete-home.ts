@@ -1,6 +1,6 @@
 import { getProgram, type Program } from './training/content'
-import type { MyTraining } from './training/data'
-import { sessionDates, type Progress } from './training/schedule'
+import type { Enrollment, MyTraining } from './training/data'
+import { sessionDates, trainingProgress, type Progress } from './training/schedule'
 import type { TrainingTodayView } from './training/today'
 import { COACH_SKILL_KEYS, type CoachSkillKey } from './coach-skills'
 
@@ -128,6 +128,7 @@ export type NextSession = { date: string; programId: string; program: Program }
 export function nextSession(view: TrainingTodayView): NextSession | null {
   const today = view.week.find(day => day.isToday)?.date ?? ''
   const coming = view.programs
+    .filter(item => item.progress.next !== null)
     .map(item => ({ item, date: sessionDates(item.enrollment.start_date, item.enrollment.weekdays, item.program.weeks).find(day => day > today) ?? null }))
     .filter((entry): entry is { item: typeof entry.item; date: string } => Boolean(entry.date))
     .sort((a, b) => a.date.localeCompare(b.date))[0]
@@ -151,6 +152,17 @@ export function historyStreak(history: { available: boolean; enrollments: { id: 
   return dayStreak({ available: history.available, enrollments: history.enrollments.filter(item => item.status !== 'stopped'), checkins }, today)
 }
 
+/** The days a programme asked for. Once every session is recorded, one done before its planned day stands
+ * in for that day, so a completed programme leaves no missed day behind. */
+function askedDays({ start_date: start, weekdays }: Enrollment, weeks: number, checkins: string[]): string[] {
+  const dates = sessionDates(start, weekdays, weeks)
+  const last = [...checkins].sort().at(-1) ?? ''
+  const early = dates.filter(day => day > last)
+  if (early.length === 0 || !last || trainingProgress({ start, weekdays, weeks, checkins, today: last }).done < dates.length) return dates
+  const instead = [...new Set(checkins)].filter(day => !dates.includes(day)).sort().slice(-early.length)
+  return [...dates.filter(day => day <= last), ...instead]
+}
+
 export function dayStreak(training: MyTraining, today: string): number {
   const planned = new Set<string>()
   const done = new Set<string>()
@@ -158,8 +170,9 @@ export function dayStreak(training: MyTraining, today: string): number {
   for (const enrollment of training.enrollments) {
     const program = getProgram(enrollment.program_id)
     if (!program) continue
-    for (const day of sessionDates(enrollment.start_date, enrollment.weekdays, program.weeks)) planned.add(day)
-    for (const day of training.checkins[enrollment.id] ?? []) done.add(day)
+    const checkins = training.checkins[enrollment.id] ?? []
+    for (const day of askedDays(enrollment, program.weeks, checkins)) planned.add(day)
+    for (const day of checkins) done.add(day)
     if (enrollment.start_date < earliest) earliest = enrollment.start_date
   }
   const shift = (day: string, days: number) => { const date = new Date(`${day}T00:00:00Z`); date.setUTCDate(date.getUTCDate() + days); return date.toISOString().slice(0, 10) }

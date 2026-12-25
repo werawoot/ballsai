@@ -8,6 +8,8 @@ import { fetchAthleteAge } from '@/lib/athlete-private'
 import { bangkokToday } from '@/lib/public-tournaments'
 import { canSelfStart, getProgram, say } from '@/lib/training/content'
 import { fetchMyTraining } from '@/lib/training/data'
+import { endedProgrammes, newRoundStart } from '@/lib/training/programme-end'
+import { trainingToday } from '@/lib/training/today'
 import { fetchStartGate } from '@/lib/training/age-gate-data'
 import GuardianWait from './GuardianWait'
 import ScheduleForm from './ScheduleForm'
@@ -32,8 +34,11 @@ export default async function StartPage(props: { params: Promise<{ programId: st
   const isAthlete = Boolean(athlete.data)
   if (!isAthlete && !mayBecomeAthlete(profile)) redirect(`/training/${program.id}`)
   if (!canSelfStart(program, age)) redirect(`/training/${program.id}`)
-  // Already started: the session page, unless it would send them back here to wait for a guardian.
-  if (start.gate !== 'waitGuardian' && mine.enrollments.some(item => item.program_id === program.id)) redirect(`/training/${program.id}/session`)
+  const view = trainingToday(mine, bangkokToday())
+  const ended = endedProgrammes(view).map(item => item.enrollmentId)
+  // Already running: the session page, unless it would send them back here to wait for a guardian. One that
+  // has ended is chosen here again, for a new round.
+  if (start.gate !== 'waitGuardian' && mine.enrollments.some(item => item.program_id === program.id && !ended.includes(item.id))) redirect(`/training/${program.id}/session`)
 
   return (
     <main className="bds-page tr gl gl-scene" style={glassSceneStyle(PAGE_PHOTOS.training)}>
@@ -45,7 +50,7 @@ export default async function StartPage(props: { params: Promise<{ programId: st
           ? <p className="tr-note" role="alert">{t('gate.failed')}</p>
           : start.gate === 'waitGuardian'
           ? <GuardianWait programId={program.id} email={user.email ?? ''} requested={start.guardianRequested} />
-          : <ScheduleForm asksBirthDate={start.gate === 'askBirthDate'} guardianAccepted={start.guardianAccepted} isAthlete={isAthlete} band={program.band} minutes={program.minutes} perWeek={program.perWeek} programId={program.id} today={bangkokToday()} userId={user.id} weeks={program.weeks} />}
+          : <ScheduleForm ended={ended} startDate={newRoundStart(view, bangkokToday())} asksBirthDate={start.gate === 'askBirthDate'} guardianAccepted={start.guardianAccepted} isAthlete={isAthlete} band={program.band} minutes={program.minutes} perWeek={program.perWeek} programId={program.id} today={bangkokToday()} userId={user.id} weeks={program.weeks} />}
       </div>
     </main>
   )

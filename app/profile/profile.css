@@ -345,8 +345,12 @@ textarea.pf-input { min-height:110px; resize:vertical; }
 .pf.gl .pf-power { color: var(--gl-green-ink); font-family: var(--gl-font); }
 .pf.gl .pf-link:hover, .pf.gl .rh-tool:hover { border-color: var(--gl-green); }
 .pf.gl .pf-link-icon { background: var(--gl-green-surface); color: var(--gl-green-ink); }
+/* Plain rows of text in the data rights card (DataRightsMenu), not the shortcuts' tall tiles. */
+.pf.gl #my-data nav { margin-top: 14px; }
+.pf.gl #my-data .pf-link { align-content: center; min-height: 52px; padding: 12px 16px; }
 .pf.gl .rh-stats { background: rgba(255,255,255,.6); }
 .pf.gl .rh.is-now { background: linear-gradient(140deg, #0F7A3F, #0B1220 80%); box-shadow: 0 18px 40px rgba(11,18,32,.28); }
+.pf.gl .rh.is-now .rh-title { color: #fff; }
 .pf.gl .rh.is-now .pf-btn-primary { background: var(--gl-green); color: var(--gl-navy) !important; }
 .pf.gl .rh-tool:focus-visible, .pf.gl .rh-next:focus-visible { outline-color: var(--gl-navy); }
 .pf.gl .rh-next { background: rgba(255,255,255,.5); border-color: rgba(11,18,32,.18); }
@@ -566,10 +570,10 @@ textarea.pf-input { min-height:110px; resize:vertical; }
 .pf.gl .pg-tests-sub { font-size: 15px; margin: 12px 0 4px; }
 .pf.gl .pf-test-due span { display: grid; gap: 2px; }
 .pf.gl .pf-test-due small { color: var(--gl-text-2); font-size: 13px; font-weight: 500; }
-/* Chips and ghost buttons default to white for the dark hero; on the light Progress cards they
-   need navy text to be readable. */
+/* Chips and ghost buttons default to white for the dark hero; on a light card they need navy text to
+   be readable. */
 .pf.gl.pf-progress .pf-card .pf-chip:not(.is-green):not(.is-gold) { background: rgba(11,18,32,.06); border-color: rgba(11,18,32,.14); color: var(--gl-navy); }
-.pf.gl.pf-progress .pf-card .pf-btn-ghost { background: rgba(255,255,255,.7); border-color: rgba(11,18,32,.22); color: var(--gl-navy) !important; }
+.pf.gl .pf-card .pf-btn-ghost { background: rgba(255,255,255,.7); border-color: rgba(11,18,32,.22); color: var(--gl-navy) !important; }
 .pf.gl .pg-weeks li { position: relative; }
 
 /* Training or compete (sql/122; owner, 4 Dec 2026): two big choices, the chosen one navy with a

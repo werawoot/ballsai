@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { countsThisWeek, trainingProgress } from '@/lib/training/schedule'
-import { dropTry, keepTry, readTry } from '@/lib/training/first-try'
+import { dropTry, holdsTry, keepTry, readTry } from '@/lib/training/first-try'
 
 // Train first, sign up after (owner, ADR-017 decision 3): the first try is kept on this device only
 // when the person taps "sign up", for the same programme on the same day, and offered once.
@@ -16,6 +16,14 @@ describe('the first try kept for sign-up', () => {
     const s = store()
     keepTry(() => s, tried)
     expect(readTry(() => s, tried.programId, tried.date)).toEqual(tried)
+  })
+
+  it('is known to be in this tab, so nobody is sent to another browser without being told', () => {
+    const s = store()
+    expect(holdsTry(() => s)).toBe(false)
+    keepTry(() => s, tried)
+    expect(holdsTry(() => s)).toBe(true)
+    expect(holdsTry(() => { throw new Error('storage blocked') })).toBe(false)
   })
 
   it('is not offered for another programme or another day', () => {

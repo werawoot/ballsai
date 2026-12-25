@@ -5,7 +5,7 @@
 export type FirstTry = { programId: string; date: string; seconds: number; drills: number }
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 // A getter, because reading window.sessionStorage itself throws where storage is blocked.
-type OpenStore = () => Store
+export type OpenStore = () => Store
 export const tabStore: OpenStore = () => window.sessionStorage
 
 const KEY = 'doensai.first-try'
@@ -21,6 +21,11 @@ export function dropTry(open: OpenStore) {
 export function keepTry(open: OpenStore, tried: FirstTry) {
   if (tried.drills < 1) return dropTry(open)
   try { open().setItem(KEY, JSON.stringify(tried)) } catch { /* storage blocked: sign-up still works */ }
+}
+
+/** Whether this tab holds a try at all: it does not follow someone into another browser. */
+export function holdsTry(open: OpenStore): boolean {
+  try { return open().getItem(KEY) !== null } catch { return false }
 }
 
 /** The kept try, only for this programme and this day, and only with numbers the database takes. */

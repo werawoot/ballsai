@@ -8,14 +8,16 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import { ChevronRight, Play } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
-import { thaiDate } from '@/lib/athlete-private'
+import { fetchAthleteAge, thaiDate } from '@/lib/athlete-private'
 import { fetchMyTraining, lastEffort } from '@/lib/training/data'
 import { trainingToday } from '@/lib/training/today'
-import { say, sessionDrills } from '@/lib/training/content'
+import { getProgram, say, sessionDrills } from '@/lib/training/content'
 import { sessionPlans, stepMinutes } from '@/lib/training/guided-run'
+import { programmeAfter } from '@/lib/training/programme-end'
 import { todaySummary, weekLine, type TodaySession } from '@/lib/training/today-page'
 import { tryClock } from '@/lib/training/try'
 import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
+import UnsavedSession from './UnsavedSession'
 import '../glass.css'
 import './today.css'
 
@@ -23,7 +25,8 @@ import './today.css'
 // อยากใช้ทุกวัน"): the week's ring, today's session and one button, on one phone screen. Days in a
 // row, minutes and the calendar are on /progress. The ring counts the athlete's own check-ins
 // (SQL63) and says so. Minutes are the length of the session timer the button opens, so this page
-// and the session never disagree.
+// and the session never disagree. When a programme's sessions are over it says so and offers the next one
+// or another round (owner, 25 Dec 2026), instead of a rest day for ever.
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('todayPage')
@@ -52,6 +55,16 @@ export default async function TodayPage() {
     date: new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${summary.next.date}T00:00:00Z`)),
     title: say(summary.next.program.title, locale),
   })
+  const ended = summary.state === 'ended' ? summary.ended[0] : null
+  // The next programme fits the person's age today, asked only here: every other state does without it.
+  const following = ended && programmeAfter(ended.program, await fetchAthleteAge(supabase, user.id))
+  const again = ended && { href: `/training/${ended.program.id}/start`, label: t('ended.again') }
+  const next = following && { href: `/training/${following.id}`, label: t(ended.end === 'completed' ? 'ended.next' : 'ended.other', { title: say(following.title, locale) }) }
+  // First what fits best: the next programme after a whole one, the same one again after a broken one.
+  const choices = (ended?.end === 'completed' ? [next, again] : [again, next]).filter(choice => choice !== null)
+  const alsoEnded = summary.state !== 'ended' ? summary.ended[0] : null
+  // What a session kept on this phone is called (UnsavedSession): the programmes being followed.
+  const titles = Object.fromEntries(training.enrollments.flatMap(item => { const program = getProgram(item.program_id); return program ? [[item.id, say(program.title, locale)]] : [] }))
   const week = summary.week
   const line = week && weekLine(week, summary.state === 'rest')
   const sessions = week && t('ringTitle', { done: week.done, planned: week.planned })
@@ -60,8 +73,9 @@ export default async function TodayPage() {
     <main className="td gl gl-scene" style={glassSceneStyle(PAGE_PHOTOS.training)}>
       <PageHeader />
       <div className="td-shell">
-        <div className="td-hero"><Pitch pose={summary.state === 'allDone' ? 'win' : 'today'} label={t('illustration')} /></div>
+        <div className="td-hero"><Pitch pose={summary.state === 'allDone' || ended?.end === 'completed' ? 'win' : 'today'} label={t('illustration')} /></div>
         <section className="td-card" aria-labelledby="td-title">
+          <UnsavedSession userId={user.id} today={today} titles={titles} />
           {week && line && sessions && <div className="td-week">
             <WeekRing done={week.done} planned={week.planned} title={line.left <= 0 ? t('ringFull') : sessions} note={`${line.left <= 0 ? sessions : t(line.key, { left: line.left })} · ${t('ringNote')}`} />
           </div>}
@@ -94,12 +108,25 @@ export default async function TodayPage() {
             <Link href="/progress" className="td-go">{t('toProgress')}</Link>
           </>}
 
+          {ended && <>
+            <h1 id="td-title">{t(`ended.${ended.end}Title`)}</h1>
+            {/* The week's ring says where the count comes from; without a ring, this line does. */}
+            <p>{t(`ended.${ended.end}Text`, { title: say(ended.program.title, locale), done: ended.done, total: ended.total })}{!week && <small>{t('ringNote')}</small>}</p>
+            {choices.map((choice, index) => <Link href={choice.href} className={index === 0 ? 'td-go' : 'td-go is-line'} key={choice.href}>{choice.label}</Link>)}
+          </>}
+
           {summary.state === 'rest' && <>
             <h1 id="td-title">{t('rest')}</h1>
             <p>{t('restBody')}{nextLine && <><br />{nextLine}</>}</p>
             {summary.makeUp && <Link href={`/training/${summary.makeUp.programId}/session`} className="td-go is-line">{t('makeUp')}</Link>}
             {summary.next && <Link href={`/training/${summary.next.programId}`} className="td-go is-line">{t('preview')}</Link>}
           </>}
+
+          {alsoEnded && <div className="td-later">
+            <Link href={`/training/${alsoEnded.program.id}`}>
+              <span><b>{say(alsoEnded.program.title, locale)}</b><small>{t(`ended.${alsoEnded.end}Title`)} · {t('ended.rowHint')}</small></span><ChevronRight size={18} aria-hidden="true" />
+            </Link>
+          </div>}
 
           {summary.state !== 'noProgramme' && summary.state !== 'unavailable' && <Link href="/training?tab=programs" className="td-all">{t('allTraining')}</Link>}
         </section>

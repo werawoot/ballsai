@@ -19,7 +19,7 @@ export function checkWeekdays(days: number[], { band, perWeek }: { band: Band; p
 
 const asDate = (day: string) => new Date(`${day}T00:00:00Z`)
 const iso = (date: Date) => date.toISOString().slice(0, 10)
-const addDays = (day: string, n: number) => { const d = asDate(day); d.setUTCDate(d.getUTCDate() + n); return iso(d) }
+export const addDays = (day: string, n: number) => { const d = asDate(day); d.setUTCDate(d.getUTCDate() + n); return iso(d) }
 /** 0 = Monday … 6 = Sunday. */
 export const weekdayOf = (day: string) => (asDate(day).getUTCDay() + 6) % 7
 
@@ -54,7 +54,7 @@ export function sessionDates(start: string, weekdays: number[], weeks: number): 
 export type Progress = {
   seconds?: Record<string, number>
   done: number; total: number; week: number; weeks: number
-  today: string | null; next: string | null; doneToday: boolean; streakWeeks: number; finished: boolean
+  today: string | null; next: string | null; doneToday: boolean; streakWeeks: number
   thisWeek: { date: string; weekday: number; planned: boolean; done: boolean; isToday: boolean }[]
 }
 
@@ -73,7 +73,6 @@ export function trainingProgress({ start, weekdays, weeks, checkins, today, seco
   for (const day of new Set(checkins)) doneByWeek.set(weekIndex(day), (doneByWeek.get(weekIndex(day)) ?? 0) + 1)
   const plannedByWeek = new Map<number, number>()
   for (const day of dates) plannedByWeek.set(weekIndex(day), (plannedByWeek.get(weekIndex(day)) ?? 0) + 1)
-  const lastWeek = Math.max(...plannedByWeek.keys())
   let done = 0
   for (const [w, planned] of plannedByWeek) done += Math.min(planned, doneByWeek.get(w) ?? 0)
   // Use the same weekly cap for measured and untimed sessions, in chronological order.
@@ -93,14 +92,18 @@ export function trainingProgress({ start, weekdays, weeks, checkins, today, seco
   let streakWeeks = 0
   for (let w = kept(currentWeek) ? currentWeek : currentWeek - 1; w >= 0 && kept(w); w--) streakWeeks++
   const doneToday = checkins.includes(today)
-  const remaining = dates.filter(day => day >= today && !(day === today && doneToday))
+  // Every session recorded, perhaps a day early: nothing more is planned.
+  const complete = done >= dates.length
+  const remaining = complete ? [] : dates.filter(day => day >= today && !(day === today && doneToday))
   const thisMonday = addDays(today, -weekdayOf(today))
   return {
     ...(seconds ? { seconds: credited } : {}),
-    done, total: dates.length, weeks, week: Math.min(Math.max(currentWeek + 1, 1), lastWeek + 1),
-    today: dates.includes(today) ? today : null,
+    // Week 1 is the week of the first session. A mid-week start puts the last sessions in one more calendar
+    // week; that is still the last week of the plan.
+    done, total: dates.length, weeks, week: Math.min(Math.max(currentWeek - weekIndex(dates[0]) + 1, 1), weeks),
+    today: dates.includes(today) && (doneToday || !complete) ? today : null,
     next: remaining.find(day => day > today || (day === today && !doneToday)) ?? null,
-    doneToday, streakWeeks, finished: done >= dates.length || today > dates[dates.length - 1],
+    doneToday, streakWeeks,
     thisWeek: Array.from({ length: 7 }, (_, i) => {
       const date = addDays(thisMonday, i)
       return { date, weekday: i, planned: dates.includes(date), done: checkins.includes(date), isToday: date === today }

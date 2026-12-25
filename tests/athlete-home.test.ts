@@ -3,6 +3,7 @@ import { TRAINING_PROGRAMS } from '@/lib/training/content'
 import { trainingHome } from '@/lib/training/home'
 import type { MyTraining } from '@/lib/training/data'
 import { trainingToday } from '@/lib/training/today'
+import { sessionDates } from '@/lib/training/schedule'
 import { EFFORT_PER_SESSION, dayStreak, effortSummary, nextSession, openTournamentsAhead, todayMissionList, totalMinutes } from '@/lib/athlete-home'
 import { bangkokWeekStart, lastMatchChange, weekTotals, radarPoints, verifiedSkills, weekXp, weeklyGoal } from '@/lib/athlete-home'
 
@@ -181,6 +182,20 @@ describe('days in a row', () => {
   it('skips rest days instead of breaking on them', () => {
     // Mon, Wed, Fri plan: Mon and Wed trained, Tuesday is rest.
     expect(dayStreak(daily(['2026-10-26', WED], [0, 2, 4]), WED)).toBe(2)
+  })
+
+  it('does not break on the day a completed programme had planned, when its last session came early', () => {
+    // Mondays and Thursdays for eight weeks; the last session was done on Tuesday 24 November, not Thursday 26.
+    const start = '2026-10-05'
+    const done = [...sessionDates(start, [0, 3], 8).slice(0, 15), '2026-11-24']
+    const training: MyTraining = { available: true, checkins: { e1: done, e2: ['2026-11-27'] }, enrollments: [
+      { id: 'e1', program_id: 'u10-foundation-01', weekdays: [0, 3], start_date: start, status: 'finished' },
+      { id: 'e2', program_id: 'u10-ball-mastery-01', weekdays: [4, 5], start_date: '2026-11-25', status: 'active' },
+    ] }
+    expect(['2026-11-24', '2026-11-26', '2026-11-27'].map(today => dayStreak(training, today))).toEqual([16, 16, 17])
+    // The same with a new round on Tuesdays and Fridays that started that Tuesday.
+    training.enrollments[1] = { ...training.enrollments[1], weekdays: [1, 4], start_date: '2026-11-24' }
+    expect(dayStreak(training, '2026-11-27')).toBe(17)
   })
 
   it('stops at a planned day that was missed', () => {

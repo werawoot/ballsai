@@ -35,6 +35,14 @@ await step('the team page shows the team and a join link', async () => {
   await audit(`${teamPath} (coach)`, coach)
 })
 
+await step('the coach\'s home reads clearly, and so does the button that downloads their data', async () => {
+  await go('/profile', coach)
+  // White on the dark card: axe cannot measure text over a gradient, and it was navy on navy (25 Dec 2026).
+  expect(await coach.locator('#rh-title').evaluate(title => getComputedStyle(title).color) === 'rgb(255, 255, 255)', 'the heading is dark on a dark card')
+  await visible('ดาวน์โหลดบัญชีและโปรไฟล์ (JSON)', coach)
+  await audit('/profile (coach)', coach)
+})
+
 const athlete = await h.signedIn(E2E_ATHLETE)
 
 await step('an athlete opens the link and asks to join', async () => {

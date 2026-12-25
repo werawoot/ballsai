@@ -1,5 +1,7 @@
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import LoginPanel from "./LoginPanel";
+import { inAppBrowser, openOutside, OUTSIDE_PARAM } from "@/lib/in-app-browser";
 import { safeNextPath } from "@/lib/safe-next";
 import { startsTraining } from "@/lib/training/start-path";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
@@ -12,7 +14,7 @@ import { bangkokToday } from "@/lib/public-tournaments";
 // so the public entrance has one obvious path and no privileged one to poke at.
 export default async function LoginPage(
   props: {
-    searchParams: Promise<{ admin?: string; next?: string }>;
+    searchParams: Promise<{ admin?: string; next?: string; [OUTSIDE_PARAM]?: string }>;
   }
 ) {
   const searchParams = await props.searchParams
@@ -27,7 +29,10 @@ export default async function LoginPage(
   const supabase = await createServerSupabaseClient()
   const [{ data: { user } }, stats] = await Promise.all([supabase.auth.getUser(), readLoginStats()])
   if (user) redirect(nextPath)
-  return <LoginPanel adminEntry={adminEntry} nextPath={nextPath} stats={stats} toTraining={startsTraining(nextPath)} />;
+  // Google and Facebook do not sign anyone in inside LINE or another app's own browser.
+  const app = inAppBrowser((await headers()).get("user-agent"))
+  const outside = app && { app, href: openOutside(`/login?next=${encodeURIComponent(nextPath)}`), tried: searchParams[OUTSIDE_PARAM] === "1" }
+  return <LoginPanel adminEntry={adminEntry} nextPath={nextPath} outside={outside} stats={stats} toTraining={startsTraining(nextPath)} />;
 }
 
 const STATS_WAIT_MS = 800

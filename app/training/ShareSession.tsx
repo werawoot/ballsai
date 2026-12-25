@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Share2 } from 'lucide-react'
 import { tryClock } from '@/lib/training/try'
+import { openOutside } from '@/lib/in-app-browser'
 
 export default function ShareSession({ seconds, done, total, oneSet = false }: { seconds: number; done: number; total: number; oneSet?: boolean }) {
   const t = useTranslations('training.try')
@@ -43,7 +44,8 @@ export default function ShareSession({ seconds, done, total, oneSet = false }: {
   }
   const [status, setStatus] = useState('')
   const text = t(oneSet ? 'shareTextOneSet' : 'shareText', { time: tryClock(seconds), done, total })
-  const url = 'https://doensai.com/training/try'
+  // Most links here travel through LINE: opened outside it, a friend can sign up with Google.
+  const url = openOutside('https://doensai.com/training/try')
   async function share() {
     setStatus('')
     try {
