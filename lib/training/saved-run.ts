@@ -1,19 +1,28 @@
 import type { OpenStore } from './first-try'
 import { guidedSummary, type GuidedRun, type sessionPlans, type Step } from './guided-run'
+import { addDays } from './schedule'
 
-// A guided session under way, kept on this phone (owner, 25 Dec 2026): a reload, the back button or a
-// phone that drops the tab no longer loses it. One session at a time, never sent anywhere, and
-// offered again only to the same person, for the same enrolment, on the same day and against the same
-// plan. The time away is not counted: the run comes back paused where its timer stopped.
+// A guided session kept on this phone until it is saved (owner, 25 Dec 2026), so a reload, the back
+// button, a phone that drops the tab or a field with no signal does not lose it. One per enrolment and
+// day, so a second programme or a brother on the same phone does not replace it. Never sent anywhere by
+// itself. The session page offers it again only to the same person, for the same enrolment, on the same
+// day and against the same plan, paused where its timer stopped: the time away is not counted. One that
+// was finished is also offered on /today, for as long as the database takes it.
 export type SessionOf = { userId: string; enrollmentId: string; date: string }
 export type SavedRun = { short: boolean; easier: boolean; run: GuidedRun }
+/** A finished session as the database will record it. */
+export type Unsaved = SessionOf & { seconds: number; drills: number }
 type Plans = Pick<ReturnType<typeof sessionPlans>, 'full' | 'easier' | 'short'>
+type Row = SessionOf & SavedRun & { plan: string; drills: number }
 
 /** A getter, because reading window.localStorage itself throws where storage is blocked. */
 export const deviceStore: OpenStore = () => window.localStorage
 
 const KEY = 'doensai.session'
+const LATE_DAYS = 6 // sql/63 takes a check-in up to six days back
 const MAX_SECONDS = 14400 // SQL123's limit
+const MAX_DRILLS = 50 // SQL63's limit
+const slot = (of: SessionOf) => `${of.enrollmentId} ${of.date}`
 const planOf = (plans: Plans) => [plans.full, plans.easier, plans.short].map(steps => steps.map(step => `${step.drill}:${step.seconds}`).join()).join('|')
 const within = (value: unknown, min: number, max: number) => Number.isInteger(value) && (value as number) >= min && (value as number) <= max
 
@@ -33,25 +42,46 @@ function fits(run: GuidedRun, steps: readonly Step[]) {
     && Array.isArray(run.done) && new Set(run.done).size === run.done.length && run.done.every(step => within(step, 0, steps.length - 1))
 }
 
-export function dropRun(open: OpenStore) {
-  try { open().removeItem(KEY) } catch { /* storage blocked: nothing was kept */ }
+/** What this phone still holds: today's sessions, and finished ones the database would still take. */
+function held(open: OpenStore, today: string): Record<string, Row> {
+  try {
+    const kept = JSON.parse(open().getItem(KEY) ?? '{}') as Record<string, Row> | null
+    return Object.fromEntries(Object.entries(kept ?? {}).filter(([, row]) => row?.date >= (row?.run?.finished === true ? addDays(today, -LATE_DAYS) : today)))
+  } catch { return {} }
 }
 
-export function keepRun(open: OpenStore, of: SessionOf, plans: Plans, saved: SavedRun) {
-  if (!worth(saved.run, savedSteps(plans, saved))) return
-  try { open().setItem(KEY, JSON.stringify({ ...of, plan: planOf(plans), ...saved })) } catch { /* storage blocked: the session goes on, only a reload loses it */ }
+/** Storage blocked: the session goes on, only a reload loses it. */
+function hold(open: OpenStore, kept: Record<string, Row>) {
+  try { if (Object.keys(kept).length) open().setItem(KEY, JSON.stringify(kept)); else open().removeItem(KEY) } catch { /* as above */ }
+}
+
+export function dropRun(open: OpenStore, of: SessionOf) {
+  const kept = held(open, of.date)
+  delete kept[slot(of)]
+  hold(open, kept)
+}
+
+/** `drills` is the number the check-in will record, so a session saved later claims the same. */
+export function keepRun(open: OpenStore, of: SessionOf, plans: Plans, saved: SavedRun & { drills: number }) {
+  if (worth(saved.run, savedSteps(plans, saved))) hold(open, { ...held(open, of.date), [slot(of)]: { ...of, plan: planOf(plans), ...saved } })
 }
 
 export function readRun(open: OpenStore, of: SessionOf, plans: Plans): SavedRun | null {
-  try {
-    const kept = JSON.parse(open().getItem(KEY) ?? 'null') as (SessionOf & SavedRun & { plan: string }) | null
-    // Yesterday's is of no use to anyone; today's may belong to someone else on this phone, so it stays.
-    if (kept && !(kept.date >= of.date)) dropRun(open)
-    if (!kept || kept.userId !== of.userId || kept.enrollmentId !== of.enrollmentId || kept.date !== of.date || kept.plan !== planOf(plans)) return null
-    const choice = { short: kept.short === true, easier: kept.easier === true }
-    const { step, left, elapsed, done, finished } = kept.run
-    const run = { step, left, elapsed, done, finished }
-    const steps = savedSteps(plans, choice)
-    return fits(run, steps) && worth(run, steps) ? { ...choice, run } : null
-  } catch { return null }
+  const kept = held(open, of.date)
+  hold(open, kept)
+  const row = kept[slot(of)]
+  if (!row?.run || row.userId !== of.userId || row.plan !== planOf(plans)) return null
+  const choice = { short: row.short === true, easier: row.easier === true }
+  const { step, left, elapsed, done, finished } = row.run
+  const run = { step, left, elapsed, done, finished }
+  const steps = savedSteps(plans, choice)
+  return fits(run, steps) && worth(run, steps) ? { ...choice, run } : null
+}
+
+/** This person's finished sessions that never reached the database, the oldest first. */
+export function unsavedRuns(open: OpenStore, userId: string, today: string): Unsaved[] {
+  return Object.values(held(open, today))
+    .filter(row => row.userId === userId && row.run?.finished === true && within(row.run.elapsed, 1, MAX_SECONDS) && within(row.drills, 0, MAX_DRILLS))
+    .map(row => ({ userId, enrollmentId: row.enrollmentId, date: row.date, seconds: row.run.elapsed, drills: row.drills }))
+    .sort((a, b) => a.date.localeCompare(b.date))
 }

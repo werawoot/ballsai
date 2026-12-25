@@ -185,7 +185,7 @@ export function Opportunity({ tournament }: { tournament: HomeTournament }) {
 }
 
 /** 7: the week in numbers: sessions against the plan, minutes, effort points, and XP from verified matches. */
-export function WeekProgress({ goal, effort, xp }: { goal: WeekTotals | null; effort: number | null; xp: number | null }) {
+export function WeekProgress({ goal, minutes, effort, xp }: { goal: WeekTotals | null; minutes: number | null; effort: number | null; xp: number | null }) {
   const t = useTranslations('profileHome')
   const radius = 30
   const circumference = 2 * Math.PI * radius
@@ -203,7 +203,7 @@ export function WeekProgress({ goal, effort, xp }: { goal: WeekTotals | null; ef
         <span className="pf-week-ring-text"><b>{goal ? `${goal.done}/${goal.planned}` : '–'}</b><small>{t('week.sessionsUnit')}</small></span>
       </div>
       <dl>
-        <div><dd>{goal ? goal.minutes : '—'}</dd><dt>{t('week.minutes')}</dt></div>
+        <div><dd>{minutes ?? '—'}</dd><dt>{t('week.minutes')}</dt></div>
         <div><dd className="is-effort">{effort === null ? '—' : `+${effort}`}</dd><dt>{t('week.effort')}</dt></div>
         {/* A failed read is a dash, never a zero (AGENTS.md rule 8). */}
         <div><dd className="is-xp">{xp === null ? '—' : xp > 0 ? `+${xp.toLocaleString('en-US')}` : '0'}</dd><dt>{t('week.xp')}</dt></div>

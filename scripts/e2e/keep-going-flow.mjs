@@ -38,6 +38,10 @@ await step('inside LINE, the first try offers the way out before training; elsew
   await visible('คุณเปิดหน้านี้ใน LINE', line)
   await audit('/training/try (inside LINE)', line)
   await line.screenshot({ path: `${OUT}keep-line-try.png` })
+  // Someone who trained here first, then signs up: the result is in this tab only, and the page says so.
+  await line.evaluate(() => sessionStorage.setItem('doensai.first-try', '{}'))
+  await go('/login', line)
+  await visible('เก็บอยู่ในแอปนี้เท่านั้น', line)
   const guest = await h.guest()
   await go('/training/try', guest)
   await visible('อายุเท่าไร?', guest)
@@ -140,10 +144,15 @@ await step('another round starts from nothing but keeps every session done', asy
   for (const index of [weekday, (weekday + 3) % 7]) await tap(page.locator('.tr-days button').nth(index))
   h.expectLoad()
   await tap(page.locator('.tr-dock button'))
-  await page.waitForURL('**/session')
-  await visible('สัปดาห์ 1 · ครั้งที่ 1 จาก 16')
+  // The last session was today, so the new round starts tomorrow and today asks for nothing more.
+  await page.waitForURL('**/today')
+  await visible('ครั้งต่อไป')
+  expect(await page.getByText('เริ่มฝึก', { exact: true }).count() === 0, 'a second session on the same day')
   const [old, fresh] = state.tables.training_enrollments
   expect(old.status === 'finished' && fresh?.status === 'active' && state.tables.training_enrollments.length === 2, JSON.stringify(state.tables.training_enrollments.map(row => row.status)))
+  expect(fresh.start_date === day(1), `starts ${fresh.start_date}`)
+  await go(PROGRAMME)
+  await visible('ไปซ้อมวันนี้')
   expect(state.tables.training_checkins.length === 16, `${state.tables.training_checkins.length} check-ins`)
   await go('/profile')
   await visible('150 นาที')
@@ -172,6 +181,39 @@ await step('someone who comes back after the eight weeks is welcomed to a new ro
   await audit(`${PROGRAMME} (programme over)`)
   await go(SESSION)
   expect(new URL(page.url()).pathname === `${PROGRAMME}/start`, `the session page went to ${page.url()}`)
+})
+
+await step('a session finished with no signal is still there the next day, and is saved on its own date', async () => {
+  enrol(10)
+  state.tables.training_checkins = []
+  await go(SESSION)
+  await tap(page.getByRole('button', { name: 'เริ่มฝึก', exact: true }))
+  await tap(page.getByRole('button', { name: 'เริ่ม', exact: true }))
+  await page.waitForTimeout(1300)
+  await tap(page.getByRole('button', { name: 'ทำเสร็จแล้ว' }))
+  for (let drill = 2; drill <= 7; drill++) {
+    await visible(`ท่า ${drill} / 7`)
+    await tap(page.getByRole('button', { name: 'ข้ามท่านี้' }))
+  }
+  await page.context().setOffline(true)
+  await tap(page.getByRole('button', { name: 'บันทึกการฝึก', exact: true }))
+  await visible('บันทึกไม่สำเร็จ')
+  await page.context().setOffline(false)
+  // The night passes: what the phone holds is now yesterday's.
+  const seconds = await page.evaluate(([from, to]) => {
+    const [[slot, row]] = Object.entries(JSON.parse(localStorage.getItem('doensai.session')))
+    localStorage.setItem('doensai.session', JSON.stringify({ [slot.replace(from, to)]: { ...row, date: to } }))
+    return row.run.elapsed
+  }, [bangkokToday(), day(-1)])
+  await go('/today')
+  await visible('การฝึกนี้ยังไม่ได้บันทึก')
+  await audit('/today (a session not saved yet)')
+  await page.screenshot({ path: `${OUT}keep-unsaved.png` })
+  await tap(page.getByRole('button', { name: 'บันทึกตอนนี้' }))
+  await page.getByText('การฝึกนี้ยังไม่ได้บันทึก').waitFor({ state: 'detached', timeout: 10000 })
+  const rows = state.tables.training_checkins
+  expect(rows.length === 1 && rows[0].session_date === day(-1) && rows[0].seconds_trained === seconds && rows[0].drills_done === 1, `saved ${JSON.stringify(rows)}`)
+  expect(await page.evaluate(() => localStorage.getItem('doensai.session')) === null, 'still on the phone after saving')
 })
 
 await h.finish()

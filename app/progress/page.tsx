@@ -150,7 +150,7 @@ export default async function ProgressPage() {
                 {view.programmes.map(item => { const end = programmeEnd(item.progress); return <li key={item.programId}>
                   <Link href={`/training/${item.programId}`} className="pf-list-main pg-programme">
                     <b>{say(item.program.title, locale)}</b>
-                    <span>{end ? t(end === 'completed' ? 'programmes.finished' : 'programmes.over') : t('programmes.week', { week: item.progress.week, weeks: item.progress.weeks })} · {t('programmes.done', { done: item.progress.done, total: item.progress.total })}</span>
+                    <span>{end ? t(`programmes.ended.${end}`) : t('programmes.week', { week: item.progress.week, weeks: item.progress.weeks })} · {t('programmes.done', { done: item.progress.done, total: item.progress.total })}</span>
                     <span className="pf-bar" aria-hidden="true"><i style={{ width: `${Math.round(item.progress.done / Math.max(1, item.progress.total) * 100)}%` }} /></span>
                   </Link>
                   <ChevronRight size={17} aria-hidden="true" />

@@ -11,12 +11,13 @@ import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { fetchAthleteAge, thaiDate } from '@/lib/athlete-private'
 import { fetchMyTraining, lastEffort } from '@/lib/training/data'
 import { trainingToday } from '@/lib/training/today'
-import { say, sessionDrills } from '@/lib/training/content'
+import { getProgram, say, sessionDrills } from '@/lib/training/content'
 import { sessionPlans, stepMinutes } from '@/lib/training/guided-run'
 import { programmeAfter } from '@/lib/training/programme-end'
 import { todaySummary, weekLine, type TodaySession } from '@/lib/training/today-page'
 import { tryClock } from '@/lib/training/try'
 import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
+import UnsavedSession from './UnsavedSession'
 import '../glass.css'
 import './today.css'
 
@@ -54,14 +55,16 @@ export default async function TodayPage() {
     date: new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${summary.next.date}T00:00:00Z`)),
     title: say(summary.next.program.title, locale),
   })
-  const over = summary.state === 'ended' ? summary.ended[0] : null
+  const ended = summary.state === 'ended' ? summary.ended[0] : null
   // The next programme fits the person's age today, asked only here: every other state does without it.
-  const after = over && programmeAfter(over.program, await fetchAthleteAge(supabase, user.id))
-  const again = over && { href: `/training/${over.program.id}/start`, label: t('ended.again') }
-  const next = after && { href: `/training/${after.id}`, label: t(over.end === 'completed' ? 'ended.next' : 'ended.other', { title: say(after.title, locale) }) }
+  const following = ended && programmeAfter(ended.program, await fetchAthleteAge(supabase, user.id))
+  const again = ended && { href: `/training/${ended.program.id}/start`, label: t('ended.again') }
+  const next = following && { href: `/training/${following.id}`, label: t(ended.end === 'completed' ? 'ended.next' : 'ended.other', { title: say(following.title, locale) }) }
   // First what fits best: the next programme after a whole one, the same one again after a broken one.
-  const choices = (over?.end === 'completed' ? [next, again] : [again, next]).filter(choice => choice !== null)
-  const alsoOver = summary.state !== 'ended' ? summary.ended[0] : null
+  const choices = (ended?.end === 'completed' ? [next, again] : [again, next]).filter(choice => choice !== null)
+  const alsoEnded = summary.state !== 'ended' ? summary.ended[0] : null
+  // What a session kept on this phone is called (UnsavedSession): the programmes being followed.
+  const titles = Object.fromEntries(training.enrollments.flatMap(item => { const program = getProgram(item.program_id); return program ? [[item.id, say(program.title, locale)]] : [] }))
   const week = summary.week
   const line = week && weekLine(week, summary.state === 'rest')
   const sessions = week && t('ringTitle', { done: week.done, planned: week.planned })
@@ -70,8 +73,9 @@ export default async function TodayPage() {
     <main className="td gl gl-scene" style={glassSceneStyle(PAGE_PHOTOS.training)}>
       <PageHeader />
       <div className="td-shell">
-        <div className="td-hero"><Pitch pose={summary.state === 'allDone' || over?.end === 'completed' ? 'win' : 'today'} label={t('illustration')} /></div>
+        <div className="td-hero"><Pitch pose={summary.state === 'allDone' || ended?.end === 'completed' ? 'win' : 'today'} label={t('illustration')} /></div>
         <section className="td-card" aria-labelledby="td-title">
+          <UnsavedSession userId={user.id} today={today} titles={titles} />
           {week && line && sessions && <div className="td-week">
             <WeekRing done={week.done} planned={week.planned} title={line.left <= 0 ? t('ringFull') : sessions} note={`${line.left <= 0 ? sessions : t(line.key, { left: line.left })} · ${t('ringNote')}`} />
           </div>}
@@ -104,10 +108,10 @@ export default async function TodayPage() {
             <Link href="/progress" className="td-go">{t('toProgress')}</Link>
           </>}
 
-          {over && <>
-            <h1 id="td-title">{t(`ended.${over.end}Title`)}</h1>
+          {ended && <>
+            <h1 id="td-title">{t(`ended.${ended.end}Title`)}</h1>
             {/* The week's ring says where the count comes from; without a ring, this line does. */}
-            <p>{t(`ended.${over.end}Text`, { title: say(over.program.title, locale), done: over.done, total: over.total })}{!week && <small>{t('ringNote')}</small>}</p>
+            <p>{t(`ended.${ended.end}Text`, { title: say(ended.program.title, locale), done: ended.done, total: ended.total })}{!week && <small>{t('ringNote')}</small>}</p>
             {choices.map((choice, index) => <Link href={choice.href} className={index === 0 ? 'td-go' : 'td-go is-line'} key={choice.href}>{choice.label}</Link>)}
           </>}
 
@@ -118,9 +122,9 @@ export default async function TodayPage() {
             {summary.next && <Link href={`/training/${summary.next.programId}`} className="td-go is-line">{t('preview')}</Link>}
           </>}
 
-          {alsoOver && <div className="td-later">
-            <Link href={`/training/${alsoOver.program.id}`}>
-              <span><b>{say(alsoOver.program.title, locale)}</b><small>{t(`ended.${alsoOver.end}Title`)} · {t('ended.rowHint')}</small></span><ChevronRight size={18} aria-hidden="true" />
+          {alsoEnded && <div className="td-later">
+            <Link href={`/training/${alsoEnded.program.id}`}>
+              <span><b>{say(alsoEnded.program.title, locale)}</b><small>{t(`ended.${alsoEnded.end}Title`)} · {t('ended.rowHint')}</small></span><ChevronRight size={18} aria-hidden="true" />
             </Link>
           </div>}
 

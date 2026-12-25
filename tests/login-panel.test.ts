@@ -254,6 +254,12 @@ describe('/login opened inside another app', () => {
     }
   })
 
+  it('never names a Google button that is not there, even when codes are asked for too often', () => {
+    expect(readFileSync('app/login/LoginPanel.tsx', 'utf8')).toContain('outside ? inApp("rateLimited") : t("errors.rateLimited")')
+    expect(th.inApp.rateLimited).toContain('เบราว์เซอร์')
+    expect(en.inApp.rateLimited).toContain('browser')
+  })
+
   it('says it in English with no Thai of its own', () => {
     const html = inside({ app: 'other', href, tried: false }, 'en')
     expect(text(html.slice(html.indexOf('class="ob"'), html.indexOf('</aside>')))).not.toMatch(/[ก-๛]/)

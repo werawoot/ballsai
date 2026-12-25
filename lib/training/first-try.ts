@@ -23,6 +23,11 @@ export function keepTry(open: OpenStore, tried: FirstTry) {
   try { open().setItem(KEY, JSON.stringify(tried)) } catch { /* storage blocked: sign-up still works */ }
 }
 
+/** Whether this tab holds a try at all: it does not follow someone into another browser. */
+export function holdsTry(open: OpenStore): boolean {
+  try { return open().getItem(KEY) !== null } catch { return false }
+}
+
 /** The kept try, only for this programme and this day, and only with numbers the database takes. */
 export function readTry(open: OpenStore, programId: string, today: string): FirstTry | null {
   try {

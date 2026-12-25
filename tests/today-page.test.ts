@@ -105,6 +105,20 @@ describe('when a programme is over', () => {
     expect(summary.ended.map(item => item.enrollmentId)).toEqual(['e1'])
   })
 
+  it('does not ask for a session of a completed programme on the day it was planned, beside one that runs', () => {
+    // Both of the last week's sessions done by Tuesday; Wednesday was the planned day.
+    const start = '2026-11-30'
+    const wednesday = later(solo.weeks * 7 - 7 - 2)
+    const every = Array.from({ length: solo.weeks }, (_, week) => [0, week === solo.weeks - 1 ? 1 : 2].map(day => new Date(Date.parse(`${start}T00:00:00Z`) + (week * 7 + day) * 864e5).toISOString().slice(0, 10))).flat()
+    const summary = todaySummary(trainingToday({ available: true, checkins: { e1: every, e2: [] }, enrollments: [
+      { id: 'e2', program_id: other.id, weekdays: [3, 4], start_date: wednesday, status: 'active' },
+      { id: 'e1', program_id: solo.id, weekdays: [0, 2], start_date: start, status: 'active' },
+    ] }, wednesday))
+    expect(summary).toMatchObject({ state: 'rest', sessions: [] })
+    expect(summary.next?.programId).toBe(other.id)
+    expect(summary.ended).toMatchObject([{ enrollmentId: 'e1', end: 'completed' }])
+  })
+
   it('has nothing to say while a programme runs', () => {
     expect(todaySummary(trainingToday(training([0, 2, 4]), TODAY)).ended).toEqual([])
   })

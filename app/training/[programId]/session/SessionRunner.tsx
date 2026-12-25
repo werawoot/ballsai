@@ -18,6 +18,7 @@ import { createClient } from '@/lib/supabase'
 import { EFFORT_LEVELS, finishStep, guidedSummary, sessionPlans, skipDrill, startGuided, stepMinutes, tickGuided, wholeDrills, writtenSets, type Effort, type GuidedRun } from '@/lib/training/guided-run'
 import { gateRefusal } from '@/lib/training/age-gate'
 import type { ProgrammeEnd } from '@/lib/training/programme-end'
+import { saveSession } from '@/lib/training/save-session'
 import { deviceStore, dropRun, keepRun, readRun, savedSteps, type SavedRun } from '@/lib/training/saved-run'
 import { tryClock } from '@/lib/training/try'
 import { useBeep } from '../../use-beep'
@@ -29,9 +30,7 @@ type Stage = 'ready' | 'run' | 'finish' | 'done'
 // start button, then one drill at a time with a big timer, every set timed and the next starting by
 // itself, a beep for the last three seconds and for each new step, skip and pause; then what was
 // done, how hard it felt (optional), and one save. No pain question (ADR-017 decision 13).
-// The save is one insert: the database refuses a second check-in for the same day, so a retry or a
-// double tap changes nothing. Until SQL123 adds seconds_trained and effort, the insert is sent again
-// without them, so a session is never lost to a missing column.
+// The save is one insert (lib/training/save-session.ts): a retry or a double tap changes nothing.
 // "Very hard" last time (lastEffort) opens an easier plan, one set less per drill, and the athlete can
 // switch back to the full one (ADR-017: flexible).
 // "Short on time" (/today, ?short=1) is the first drills, one set each, in about five minutes; it is a
@@ -71,8 +70,10 @@ export default function SessionRunner({ week, startShort = false, programId, enr
   const mine = useMemo(() => ({ userId, enrollmentId, date: today }), [userId, enrollmentId, today])
   // The session this phone kept, if any: storage exists only in the browser, so it shows after the first render.
   const [kept, setKept] = useState<SavedRun | null>(null)
-  useEffect(() => { if (alreadyDone) dropRun(deviceStore); else setKept(readRun(deviceStore, mine, plans)) }, [alreadyDone, mine, plans])
+  useEffect(() => { if (alreadyDone) dropRun(deviceStore, mine); else setKept(readRun(deviceStore, mine, plans)) }, [alreadyDone, mine, plans])
   const summary = guidedSummary(run, steps, drills.length)
+  // What the check-in records: a one-set session claims only the drills the programme writes as one set.
+  const recorded = short ? wholeDrills(run, steps, drills) : summary.drillsDone
 
   // Focus follows a new screen, not the first load: the page header comes first for a keyboard.
   const shown = useRef(false)
@@ -95,7 +96,7 @@ export default function SessionRunner({ week, startShort = false, programId, enr
   const clock = useSessionClock(playing && ticking, advance)
 
   useWakeLock(playing && ticking)
-  useEffect(() => { if (stage === 'run' || stage === 'finish') keepRun(deviceStore, mine, plans, { short, easier, run }) }, [stage, mine, plans, short, easier, run])
+  useEffect(() => { if (stage === 'run' || stage === 'finish') keepRun(deviceStore, mine, plans, { short, easier, run, drills: recorded }) }, [stage, mine, plans, short, easier, run, recorded])
 
   // Sounds and the end follow the timer's state, so a skipped drill and a counted one sound the same.
   const last = useRef<GuidedRun>(run)
@@ -122,7 +123,7 @@ export default function SessionRunner({ week, startShort = false, programId, enr
     if (sets === writtenSets(dose).sets) return ''
     return ` · ${t(eachSide ? 'guided.setsTodaySide' : 'guided.setsToday', { sets })}`
   }
-  const begin = () => { dropRun(deviceStore); setKept(null); clock.reset(); setRun(startGuided(steps)); setPlaying(false); setStage('run') }
+  const begin = () => { dropRun(deviceStore, mine); setKept(null); clock.reset(); setRun(startGuided(steps)); setPlaying(false); setStage('run') }
   const goOn = (saved: SavedRun) => { clock.reset(); setEasier(saved.easier); setWantShort(saved.short); setRun(saved.run); setPlaying(false); setStage(saved.run.finished ? 'finish' : 'run') }
   const stop = () => { clock.flush(); setPlaying(false); setStage('finish') }
 
@@ -130,23 +131,11 @@ export default function SessionRunner({ week, startShort = false, programId, enr
     if (saving || summary.drillsDone === 0) return
     setSaving(true)
     setError('')
-    const base = { enrollment_id: enrollmentId, athlete_id: userId, session_date: today, drills_done: short ? wholeDrills(run, steps, drills) : summary.drillsDone }
-    const table = () => createClient().from('training_checkins')
-    const first = await table().insert({ ...base, seconds_trained: summary.seconds, effort })
-      .select('seconds_trained, effort').single()
-    let insertError = first.error
-    // Before SQL123 the two columns do not exist (PostgREST PGRST204, Postgres 42703): save what we can.
-    if (insertError && (insertError.code === 'PGRST204' || insertError.code === '42703')) {
-      const retry = await table().insert(base)
-      insertError = retry.error
-    }
-    // 23505: already checked in today (another tab, a retry). The session is done either way, but
-    // this tab's minutes were not the ones saved, so the done screen does not claim them.
-    if (insertError && insertError.code !== '23505') { const refused = gateRefusal(insertError); setError(refused ? t(`gate.${refused}`) : t('session.failed')); setSaving(false); return }
-    dropRun(deviceStore)
-    const verified = !insertError && first.data?.seconds_trained === summary.seconds && first.data?.effort === effort
-    setUnverified(!insertError && !verified)
-    setFinishedNow(verified)
+    const saved = await saveSession(createClient(), { ...mine, seconds: summary.seconds, drills: recorded }, effort)
+    if (!saved.ok) { const refused = gateRefusal(saved.error); setError(refused ? t(`gate.${refused}`) : t('session.failed')); setSaving(false); return }
+    dropRun(deviceStore, mine)
+    setUnverified(!saved.already && !saved.verified)
+    setFinishedNow(saved.verified)
     setStage('done')
     router.refresh()
   }

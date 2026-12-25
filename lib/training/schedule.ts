@@ -19,7 +19,7 @@ export function checkWeekdays(days: number[], { band, perWeek }: { band: Band; p
 
 const asDate = (day: string) => new Date(`${day}T00:00:00Z`)
 const iso = (date: Date) => date.toISOString().slice(0, 10)
-const addDays = (day: string, n: number) => { const d = asDate(day); d.setUTCDate(d.getUTCDate() + n); return iso(d) }
+export const addDays = (day: string, n: number) => { const d = asDate(day); d.setUTCDate(d.getUTCDate() + n); return iso(d) }
 /** 0 = Monday … 6 = Sunday. */
 export const weekdayOf = (day: string) => (asDate(day).getUTCDay() + 6) % 7
 
@@ -92,13 +92,16 @@ export function trainingProgress({ start, weekdays, weeks, checkins, today, seco
   let streakWeeks = 0
   for (let w = kept(currentWeek) ? currentWeek : currentWeek - 1; w >= 0 && kept(w); w--) streakWeeks++
   const doneToday = checkins.includes(today)
-  const remaining = dates.filter(day => day >= today && !(day === today && doneToday))
+  // Every session recorded, perhaps a day early: nothing more is planned.
+  const complete = done >= dates.length
+  const remaining = complete ? [] : dates.filter(day => day >= today && !(day === today && doneToday))
   const thisMonday = addDays(today, -weekdayOf(today))
   return {
     ...(seconds ? { seconds: credited } : {}),
-    // A mid-week start puts its last sessions in one more calendar week; that is still the last week of the plan.
-    done, total: dates.length, weeks, week: Math.min(Math.max(currentWeek + 1, 1), weeks),
-    today: dates.includes(today) ? today : null,
+    // Week 1 is the week of the first session. A mid-week start puts the last sessions in one more calendar
+    // week; that is still the last week of the plan.
+    done, total: dates.length, weeks, week: Math.min(Math.max(currentWeek - weekIndex(dates[0]) + 1, 1), weeks),
+    today: dates.includes(today) && (doneToday || !complete) ? today : null,
     next: remaining.find(day => day > today || (day === today && !doneToday)) ?? null,
     doneToday, streakWeeks,
     thisWeek: Array.from({ length: 7 }, (_, i) => {

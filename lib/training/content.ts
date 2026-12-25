@@ -23,6 +23,10 @@ export const TRAINING_SOURCES = data.sources as Record<string, Source>
 export const TRAINING_PROGRAMS = data.programs as Program[]
 export const CONTENT_REVIEW = data.review as 'draft' | 'reviewed'
 
+/** A named licence (CC BY 4.0) reads the same in every language. Where a source gave an idea only, the
+ * file holds a note for the team instead, and the pages say it in the reader's words. */
+export const namedLicence = (source: Source) => (/^CC /.test(source.license) ? source.license : null)
+
 /** Every drill picture is our own 3D render (scripts/training-art), never a source's media. */
 export const drillImage = (id: string) => `/training/drills/${id}.webp`
 

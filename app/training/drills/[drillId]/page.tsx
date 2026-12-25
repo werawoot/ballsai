@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import PageHeader from '@/components/PageHeader'
 import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
-import { drillImage, findDrill, say } from '@/lib/training/content'
+import { drillImage, findDrill, namedLicence, say } from '@/lib/training/content'
 import { tournamentDateRange } from '@/lib/tournament-dates'
 import '../../training.css'
 import '../../../glass.css'
@@ -42,7 +42,7 @@ export default async function DrillPage(props: { params: Promise<{ drillId: stri
           <h2>{t('sourcesTitle')}</h2>
           <dl className="ui-card tr-kv">
             <dt>{t('drill.study')}</dt><dd>{source.title}<br /><small style={{ fontWeight: 600 }}>{source.author}</small></dd>
-            <dt>{t('drill.license')}</dt><dd>{source.license}</dd>
+            <dt>{t('drill.license')}</dt><dd>{namedLicence(source) ?? t('drill.ideaOnly')}</dd>
             <dt>{t('drill.whatWeDid')}</dt><dd style={{ fontWeight: 600 }}>{source.attribution}</dd>
             <dt>{t('drill.media')}</dt><dd style={{ fontWeight: 600 }}>{t('drill.mediaValue')}</dd>
             <dt>{t('drill.evidence')}</dt><dd style={{ fontWeight: 600 }}>{source.evidenceLevel}</dd>

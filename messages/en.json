@@ -2021,6 +2021,7 @@
     "start": "Start this programme",
     "goToday": "Go to today's session",
     "startAgain": "Do it again",
+    "selfCount": "Counted from what you recorded",
     "signInToStart": "Sign in to start",
     "needAthlete": "This is for athletes. Set up your athlete profile first.",
     "needAthleteCta": "Go to profile",
@@ -2102,6 +2103,7 @@
       "dose": "Amount",
       "study": "Study",
       "license": "Licence",
+      "ideaOnly": "Idea only: our own words and pictures, nothing copied",
       "whatWeDid": "What we changed",
       "media": "Picture",
       "mediaValue": "Our own 3D picture. No photos or videos from the source are used.",
@@ -2171,7 +2173,7 @@
       "progress": "{done}/{planned} done",
       "rest": "Rest day today",
       "restBody": "Rest is part of training",
-      "ended": "Programme finished. Keep going",
+      "ended": "This programme has ended. Keep going",
       "endedBody": "Pick your next programme, or open the same one below to do it again.",
       "next": "Next session {date}",
       "start": "Start",
@@ -2181,7 +2183,7 @@
       "programLine": "{done}/{total} sessions · week {week} of {weeks}",
       "endedLine": {
         "completed": "Programme complete · {done}/{total} sessions",
-        "over": "Programme finished · {done}/{total} sessions"
+        "over": "Programme ended · {done}/{total} sessions"
       },
       "dayDone": "trained",
       "dayPlanned": "training day",
@@ -3558,8 +3560,10 @@
       "none": "No programme in progress right now",
       "week": "Week {week}/{weeks}",
       "done": "{done}/{total} sessions done",
-      "finished": "Programme finished",
-      "over": "Programme finished"
+      "ended": {
+        "completed": "Programme complete",
+        "over": "Programme ended"
+      }
     },
     "empty": {
       "title": "No training recorded yet",
@@ -3906,12 +3910,16 @@
     "ended": {
       "completedTitle": "Programme complete!",
       "completedText": "{title} · all {total} sessions done",
-      "overTitle": "Programme finished. Keep going",
+      "overTitle": "This programme has ended. Keep going",
       "overText": "{title} · {done} of {total} sessions done. Your history is still here.",
       "next": "Next: {title}",
       "again": "Do this programme again",
       "other": "Switch to: {title}",
       "rowHint": "Do it again or pick a new programme"
+    },
+    "unsaved": {
+      "title": "This session is not saved yet",
+      "save": "Save it now"
     }
   },
   "wrappedPage": {
@@ -4141,10 +4149,12 @@
     },
     "why": {
       "login": "To continue with Google or Facebook, open it in your phone's browser (Chrome or Safari). Or use the email code below, right here.",
-      "try": "Open it in your phone's browser (Chrome or Safari) before you train, so this result can be kept when you sign up."
+      "try": "To sign up with Google, open it in your phone's browser (Chrome or Safari) before you train, so this result comes with you."
     },
+    "keepsTry": "The session you just tried is kept only in this app. To count it, use the email code below.",
     "open": "Open in browser",
     "menu": "Tap ⋮ or ⋯ in the corner of the screen, then choose \"Open in browser\"",
-    "emailOnly": "Use a code sent to your email. No password to set."
+    "emailOnly": "Use a code sent to your email. No password to set.",
+    "rateLimited": "Too many code requests. Wait a moment and try again, or open this page in your browser to continue with Google."
   }
 }

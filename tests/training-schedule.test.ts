@@ -52,6 +52,19 @@ describe('progress and streaks', () => {
     expect(trainingProgress({ ...plan, checkins: ['2026-10-05', '2026-10-08', '2026-10-15'], today: '2026-10-20' }).streakWeeks).toBe(0)
   })
 
+  it('plans nothing more once every session is recorded, even a day early', () => {
+    // The last session is Thursday 26 November; it was done on Wednesday instead.
+    const early = [...sessionDates(plan.start, plan.weekdays, plan.weeks).slice(0, 15), '2026-11-25']
+    expect(trainingProgress({ ...plan, checkins: early, today: '2026-11-25' })).toMatchObject({ done: 16, next: null, doneToday: true })
+    expect(trainingProgress({ ...plan, checkins: early, today: '2026-11-26' })).toMatchObject({ done: 16, next: null, today: null, doneToday: false })
+  })
+
+  it('counts weeks from the week of the first session', () => {
+    // Started on a Friday for Mondays and Thursdays: the first session is Monday 12 October.
+    const friday = { start: '2026-10-09', weekdays: [0, 3], weeks: 8, checkins: [] }
+    expect(['2026-10-09', '2026-10-12', '2026-10-19', '2026-12-03'].map(today => trainingProgress({ ...friday, today }).week)).toEqual([1, 1, 2, 8])
+  })
+
   it('shows today as a training day until it is checked in', () => {
     expect(trainingProgress({ ...plan, checkins: [], today: '2026-10-08' })).toMatchObject({ today: '2026-10-08', next: '2026-10-08', doneToday: false })
     expect(trainingProgress({ ...plan, checkins: ['2026-10-08'], today: '2026-10-08' })).toMatchObject({ doneToday: true, next: '2026-10-12' })

@@ -93,7 +93,7 @@ export default async function GuardianChildProgressPage({ params }: { params: Pr
                 {view.programmes.map(item => { const end = programmeEnd(item.progress); return <li key={item.programId}>
                   <div className="pf-list-main pg-programme">
                     <b>{say(item.program.title, locale)}</b>
-                    <span>{end ? tp(end === 'completed' ? 'programmes.finished' : 'programmes.over') : tp('programmes.week', { week: item.progress.week, weeks: item.progress.weeks })} · {tp('programmes.done', { done: item.progress.done, total: item.progress.total })}</span>
+                    <span>{end ? tp(`programmes.ended.${end}`) : tp('programmes.week', { week: item.progress.week, weeks: item.progress.weeks })} · {tp('programmes.done', { done: item.progress.done, total: item.progress.total })}</span>
                     <span className="pf-bar" aria-hidden="true"><i style={{ width: `${Math.round(item.progress.done / Math.max(1, item.progress.total) * 100)}%` }} /></span>
                   </div>
                 </li> })}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { programmeAfter, programmeEnd } from '@/lib/training/programme-end'
+import { newRoundStart, programmeAfter, programmeEnd } from '@/lib/training/programme-end'
+import { trainingToday } from '@/lib/training/today'
 import { sessionDates, trainingProgress } from '@/lib/training/schedule'
 import { getProgram } from '@/lib/training/content'
 
@@ -40,6 +41,27 @@ describe('when a programme has ended', () => {
     expect(last).toBe('2026-11-30')
     expect(at(last, [], midWeek).week).toBe(8)
     expect(programmeEnd(at(last, [], midWeek))).toBeNull()
+  })
+})
+
+describe('the first day of a new round', () => {
+  const view = (checkins: string[], today: string) => trainingToday({ available: true, checkins: { e1: checkins }, enrollments: [{ id: 'e1', program_id: 'u10-foundation-01', weekdays: [0, 3], start_date: plan.start, status: 'active' }] }, today)
+
+  it('is tomorrow for someone who did the last session today, and today for anyone else', () => {
+    expect(newRoundStart(view(every, '2026-11-26'), '2026-11-26')).toBe('2026-11-27')
+    expect(newRoundStart(view(every, '2026-12-25'), '2026-12-25')).toBe('2026-12-25')
+    expect(newRoundStart(view([], '2026-12-25'), '2026-12-25')).toBe('2026-12-25')
+  })
+
+  it('does not wait for a programme that still runs', () => {
+    expect(newRoundStart(view(['2026-10-05'], '2026-10-05'), '2026-10-05')).toBe('2026-10-05')
+  })
+
+  it('knows the last day of a month', () => {
+    const november = { ...plan, start: '2026-10-07' } // ends on Monday 30 November
+    const all = sessionDates(november.start, november.weekdays, november.weeks)
+    const last = trainingToday({ available: true, checkins: { e1: all }, enrollments: [{ id: 'e1', program_id: 'u10-foundation-01', weekdays: [0, 3], start_date: november.start, status: 'active' }] }, '2026-11-30')
+    expect(newRoundStart(last, '2026-11-30')).toBe('2026-12-01')
   })
 })
 

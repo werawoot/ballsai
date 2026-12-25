@@ -1,5 +1,5 @@
 import { bandForAge, canSelfStart, programsForBand, type Program } from './content'
-import type { Progress } from './schedule'
+import { addDays, type Progress } from './schedule'
 import type { TrainingTodayView } from './today'
 
 // The end of a programme (owner, 25 Dec 2026). Its days run by the calendar (lib/training/schedule.ts),
@@ -26,6 +26,11 @@ export function endedProgrammes(view: TrainingTodayView): EndedProgramme[] {
     return end ? [{ enrollmentId: enrollment.id, program, end, done: progress.done, total: progress.total }] : []
   })
 }
+
+/** The first day of a new round: today, or tomorrow for someone who trained an ended programme today and
+ * would otherwise be asked for a second session the same day. */
+export const newRoundStart = (view: TrainingTodayView, today: string) =>
+  view.programs.some(item => item.progress.doneToday && programmeEnd(item.progress)) ? addDays(today, 1) : today
 
 /** What to train after `program`: another one this person may start alone, of their own age where it is known. */
 export function programmeAfter(program: Program, age: number | null | undefined): Program | null {

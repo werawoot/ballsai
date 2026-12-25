@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { progressView, PROGRESS_WEEKS } from '@/lib/training/progress'
+import { progressView, PROGRESS_WEEKS, weekRecord } from '@/lib/training/progress'
 import { getProgram } from '@/lib/training/content'
 import { EFFORT_PER_SESSION } from '@/lib/athlete-home'
 
@@ -41,6 +41,19 @@ describe('the progress of an athlete', () => {
     expect(view.weeks.at(-1)).toEqual({ monday: '2026-11-02', sessions: 2 })
     expect(view.weeks.at(-2)).toEqual({ monday: '2026-10-26', sessions: 1 })
     expect(view.weeks[0].monday).toBe('2026-09-14')
+  })
+
+  it('adds up this week across programmes, one finished this week included', () => {
+    const week = weekRecord({
+      enrollments: [enrollment('a', 'active', '2026-11-06'), enrollment('old', 'finished', '2026-09-07')],
+      checkins: [
+        { enrollment_id: 'old', session_date: '2026-11-01' },
+        { enrollment_id: 'old', session_date: '2026-11-02', seconds_trained: 600 },
+        { enrollment_id: 'a', session_date: '2026-11-06', seconds_trained: 300 },
+      ],
+      today: '2026-11-08',
+    })
+    expect(week).toEqual({ sessions: 2, minutes: 15 })
   })
 
   it('lists where each active programme stands, not the finished ones', () => {

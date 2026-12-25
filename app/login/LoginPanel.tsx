@@ -53,6 +53,8 @@ export default function LoginPanel({ adminEntry, nextPath, stats = [], toTrainin
   const tp = useTranslations("loginPage");
   const inApp = useTranslations("inApp");
   const locale = useLocale();
+  // Inside another app there is no Google button to go back to.
+  const rateLimited = outside ? inApp("rateLimited") : t("errors.rateLimited");
   // T19: with a Turnstile site key set, each request that sends a code or checks a password
   // carries a fresh single-use token; the widget is reset after every such request.
   const siteKey = captchaSiteKey();
@@ -144,7 +146,7 @@ export default function LoginPanel({ adminEntry, nextPath, stats = [], toTrainin
     setCaptchaReset((n) => n + 1);
     if (error) {
       const key = otpErrorKey(error);
-      setMessage(key === "rateLimited" ? t("errors.rateLimited") : key === "captcha" ? t("errors.captcha") : t("errors.sendFailed"));
+      setMessage(key === "rateLimited" ? rateLimited : key === "captcha" ? t("errors.captcha") : t("errors.sendFailed"));
     } else {
       setSentAt(Date.now());
       setSentFor(normalizeEmail(email));
@@ -161,7 +163,8 @@ export default function LoginPanel({ adminEntry, nextPath, stats = [], toTrainin
     setMessage("");
     const { error } = await createClient().auth.verifyOtp({ email: normalizeEmail(email), token: otp, type: "email" });
     if (error) {
-      setMessage(t(`errors.${otpErrorKey(error)}`));
+      const key = otpErrorKey(error);
+      setMessage(key === "rateLimited" ? rateLimited : t(`errors.${key}`));
       setLoading(false);
       return;
     }

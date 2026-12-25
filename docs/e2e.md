@@ -45,12 +45,15 @@ person's eye.
 
 1. With LINE's user agent, `/login` offers the phone's browser (`openExternalBrowser=1`, the same `next`) and
    the email code, with no Google or Facebook button; once LINE has stayed anyway, it names the menu instead.
-   `/training/try` says the same before the first drill, and nothing in an ordinary browser.
+   `/training/try` says the same before the first drill, and nothing in an ordinary browser. Someone who has
+   already trained there is told that the email code keeps that result.
 2. The last of sixteen sessions: the screen lock is asked for, and again after another app was open; a
    reload mid-way offers "ฝึกต่อ" at the same drill, paused; the back button keeps it too.
-3. With no signal the save says it failed; after a reload the same result is still there, saved once.
+3. With no signal the save says it failed; after a reload the same result is still there, saved once. Left
+   until the next day, it is offered on `/today` and saved on its own date.
 4. "ครบโปรแกรมแล้ว!" on the session, then on `/today`, with the next programme first. Another round marks the
-   old enrolment `finished`, keeps all sixteen check-ins, and `/profile` and `/progress` still count them.
+   old enrolment `finished`, starts tomorrow, keeps all sixteen check-ins, and `/profile` and `/progress`
+   still count them.
 5. Three sessions of sixteen and ten weeks later: "จบโปรแกรมแล้ว ไปต่อกัน" and another round first, on `/today`,
    `/training` and the programme page; the session page sends to a new schedule. Never "วันนี้วันพัก".
 
