@@ -17,22 +17,22 @@ type Open = ReturnType<typeof memory>['open']
 const blocked = () => { throw new Error('storage blocked') }
 const trained = (seconds: number) => { let next = startGuided(plans.full); for (let i = 0; i < seconds; i++) next = tickGuided(next, plans.full); return next }
 const whole = () => { let next = startGuided(plans.full); while (!next.finished) next = tickGuided(next, plans.full); return next }
-const keep = (open: Open, of: SessionOf, run: GuidedRun, more: { short?: boolean; drills?: number } = {}) => keepRun(open, of, plans, { short: false, easier: false, drills: 0, run, ...more })
+const keep = (open: Open, of: SessionOf, run: GuidedRun, more: { short?: boolean; ended?: boolean; drills?: number } = {}) => keepRun(open, of, plans, { short: false, easier: false, ended: false, drills: 0, run, ...more })
 const elapsed = (open: Open, of: SessionOf) => readRun(open, of, plans)?.run.elapsed
 
 describe('a session kept on the phone', () => {
   it('comes back exactly where it stopped', () => {
     const { open } = memory()
     keep(open, mine, trained(135))
-    expect(readRun(open, mine, plans)).toEqual({ short: false, easier: false, run: trained(135) })
+    expect(readRun(open, mine, plans)).toEqual({ short: false, easier: false, ended: false, run: trained(135) })
   })
 
   it('comes back when it is finished and not saved yet', () => {
     const { open } = memory()
     let done = startGuided(plans.short)
     while (!done.finished) done = finishStep(done, plans.short)
-    keep(open, mine, done, { short: true })
-    expect(readRun(open, mine, plans)?.run.finished).toBe(true)
+    keep(open, mine, done, { short: true, ended: true })
+    expect(readRun(open, mine, plans)).toMatchObject({ short: true, ended: true, run: { finished: true } })
   })
 
   it('is kept beside another one: starting or saving one leaves the other', () => {
@@ -134,15 +134,22 @@ describe('a finished session that never reached the database', () => {
   it('is offered on the days after, with its own date and numbers, until the database would refuse it', () => {
     const { open } = memory()
     const run = whole()
-    keep(open, mine, run, { drills: 3 })
+    keep(open, mine, run, { ended: true, drills: 3 })
     const row = { ...mine, seconds: run.elapsed, drills: 3 }
     for (const today of ['2026-12-25', '2026-12-26', '2026-12-31']) expect(unsavedRuns(open, 'me', today), today).toEqual([row])
     expect(unsavedRuns(open, 'me', '2027-01-01')).toEqual([])
   })
 
+  it('is offered too when the person ended it before the last drill', () => {
+    const { open } = memory()
+    keep(open, mine, trained(135), { ended: true, drills: 1 })
+    expect(readRun(open, mine, plans)?.ended).toBe(true)
+    expect(unsavedRuns(open, 'me', '2026-12-27')).toEqual([{ ...mine, seconds: 135, drills: 1 }])
+  })
+
   it('is not replaced by the next session of the same programme', () => {
     const { open } = memory()
-    keep(open, mine, whole(), { drills: 3 })
+    keep(open, mine, whole(), { ended: true, drills: 3 })
     const tomorrow = { ...mine, date: '2026-12-26' }
     keep(open, tomorrow, trained(10))
     expect(unsavedRuns(open, 'me', tomorrow.date).map(item => item.date)).toEqual([mine.date])
@@ -153,16 +160,16 @@ describe('a finished session that never reached the database', () => {
 
   it('belongs to the person who trained, and an unfinished one is never offered as finished', () => {
     const { open } = memory()
-    keep(open, mine, whole(), { drills: 3 })
+    keep(open, mine, whole(), { ended: true, drills: 3 })
     keep(open, { ...mine, enrollmentId: 'e2' }, trained(10))
     expect(unsavedRuns(open, 'my brother', mine.date)).toEqual([])
     expect(unsavedRuns(open, 'me', mine.date)).toHaveLength(1)
   })
 
   it('holds only numbers the database takes', () => {
-    for (const change of [{ drills: 51 }, { drills: -1 }, { drills: '3' }, { run: { finished: true, elapsed: 14401 } }, { run: { finished: true, elapsed: 0 } }]) {
+    for (const change of [{ drills: 51 }, { drills: -1 }, { drills: '3' }, { run: { elapsed: 14401 } }, { run: { elapsed: 0 } }]) {
       const { open, rows } = memory()
-      keep(open, mine, whole(), { drills: 3 })
+      keep(open, mine, whole(), { ended: true, drills: 3 })
       const [[key, value]] = rows
       const [[slot, row]] = Object.entries(JSON.parse(value)) as [string, object][]
       rows.set(key, JSON.stringify({ [slot]: { ...row, ...change } }))

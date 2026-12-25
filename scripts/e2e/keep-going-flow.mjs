@@ -191,10 +191,9 @@ await step('a session finished with no signal is still there the next day, and i
   await tap(page.getByRole('button', { name: 'เริ่ม', exact: true }))
   await page.waitForTimeout(1300)
   await tap(page.getByRole('button', { name: 'ทำเสร็จแล้ว' }))
-  for (let drill = 2; drill <= 7; drill++) {
-    await visible(`ท่า ${drill} / 7`)
-    await tap(page.getByRole('button', { name: 'ข้ามท่านี้' }))
-  }
+  await visible('ท่า 2 / 7')
+  // Stopped after one drill: that counts too, and must not be lost.
+  await tap(page.getByRole('button', { name: 'จบการฝึกตอนนี้' }))
   await page.context().setOffline(true)
   await tap(page.getByRole('button', { name: 'บันทึกการฝึก', exact: true }))
   await visible('บันทึกไม่สำเร็จ')

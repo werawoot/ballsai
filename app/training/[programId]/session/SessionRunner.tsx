@@ -74,6 +74,8 @@ export default function SessionRunner({ week, startShort = false, programId, enr
   const summary = guidedSummary(run, steps, drills.length)
   // What the check-in records: a one-set session claims only the drills the programme writes as one set.
   const recorded = short ? wholeDrills(run, steps, drills) : summary.drillsDone
+  // Ended with something to save: from here only the save is missing.
+  const ended = stage === 'finish' && summary.drillsDone > 0
 
   // Focus follows a new screen, not the first load: the page header comes first for a keyboard.
   const shown = useRef(false)
@@ -96,7 +98,7 @@ export default function SessionRunner({ week, startShort = false, programId, enr
   const clock = useSessionClock(playing && ticking, advance)
 
   useWakeLock(playing && ticking)
-  useEffect(() => { if (stage === 'run' || stage === 'finish') keepRun(deviceStore, mine, plans, { short, easier, run, drills: recorded }) }, [stage, mine, plans, short, easier, run, recorded])
+  useEffect(() => { if (stage === 'run' || stage === 'finish') keepRun(deviceStore, mine, plans, { short, easier, run, drills: recorded, ended }) }, [stage, mine, plans, short, easier, run, recorded, ended])
 
   // Sounds and the end follow the timer's state, so a skipped drill and a counted one sound the same.
   const last = useRef<GuidedRun>(run)
@@ -124,7 +126,7 @@ export default function SessionRunner({ week, startShort = false, programId, enr
     return ` · ${t(eachSide ? 'guided.setsTodaySide' : 'guided.setsToday', { sets })}`
   }
   const begin = () => { dropRun(deviceStore, mine); setKept(null); clock.reset(); setRun(startGuided(steps)); setPlaying(false); setStage('run') }
-  const goOn = (saved: SavedRun) => { clock.reset(); setEasier(saved.easier); setWantShort(saved.short); setRun(saved.run); setPlaying(false); setStage(saved.run.finished ? 'finish' : 'run') }
+  const goOn = (saved: SavedRun) => { clock.reset(); setEasier(saved.easier); setWantShort(saved.short); setRun(saved.run); setPlaying(false); setStage(saved.ended ? 'finish' : 'run') }
   const stop = () => { clock.flush(); setPlaying(false); setStage('finish') }
 
   const save = async () => {
@@ -160,11 +162,11 @@ export default function SessionRunner({ week, startShort = false, programId, enr
     <h1 id="gd-ready" className="ty-h1" ref={headingRef} tabIndex={-1}>{short ? t('guided.shortTitle', { minutes: stepMinutes(steps) }) : heading.title}</h1>
     <p className="ty-sub">{short ? t('guided.shortPlan', { count: drills.length }) : t('guided.plan', { count: drills.length, minutes: stepMinutes(steps) })}</p>
     {kept && <div className="gd-kept">
-      <p role="status"><b>{t(kept.run.finished ? 'guided.kept.finishedTitle' : 'guided.kept.title')}</b>
-        {kept.run.finished
+      <p role="status"><b>{t(kept.ended ? 'guided.kept.finishedTitle' : 'guided.kept.title')}</b>
+        {kept.ended
           ? t('guided.kept.finishedAt', { time: tryClock(kept.run.elapsed) })
           : t('guided.kept.at', { name: programDrills[savedSteps(plans, kept)[kept.run.step].drill].name, time: tryClock(kept.run.elapsed) })}</p>
-      <button className="gl-btn gl-btn-primary ty-wide" onClick={() => goOn(kept)} type="button">{t(kept.run.finished ? 'guided.kept.save' : 'guided.kept.goOn')}</button>
+      <button className="gl-btn gl-btn-primary ty-wide" onClick={() => goOn(kept)} type="button">{t(kept.ended ? 'guided.kept.save' : 'guided.kept.goOn')}</button>
     </div>}
     {!plannedToday && <p className="ty-note">{t('session.notToday')}</p>}
     <div className="ty-heat"><Sun size={18} aria-hidden="true" /><span><b>{t('session.heatTitle')}</b> {t('session.heatText')}</span></div>

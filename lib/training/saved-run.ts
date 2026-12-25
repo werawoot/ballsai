@@ -7,10 +7,11 @@ import { addDays } from './schedule'
 // day, so a second programme or a brother on the same phone does not replace it. Never sent anywhere by
 // itself. The session page offers it again only to the same person, for the same enrolment, on the same
 // day and against the same plan, paused where its timer stopped: the time away is not counted. One that
-// was finished is also offered on /today, for as long as the database takes it.
+// was ended is also offered on /today, for as long as the database takes it.
 export type SessionOf = { userId: string; enrollmentId: string; date: string }
-export type SavedRun = { short: boolean; easier: boolean; run: GuidedRun }
-/** A finished session as the database will record it. */
+/** `ended`: the person reached the end, or stopped there, with at least one whole drill: only the save is missing. */
+export type SavedRun = { short: boolean; easier: boolean; ended: boolean; run: GuidedRun }
+/** An ended session as the database will record it. */
 export type Unsaved = SessionOf & { seconds: number; drills: number }
 type Plans = Pick<ReturnType<typeof sessionPlans>, 'full' | 'easier' | 'short'>
 type Row = SessionOf & SavedRun & { plan: string; drills: number }
@@ -42,11 +43,11 @@ function fits(run: GuidedRun, steps: readonly Step[]) {
     && Array.isArray(run.done) && new Set(run.done).size === run.done.length && run.done.every(step => within(step, 0, steps.length - 1))
 }
 
-/** What this phone still holds: today's sessions, and finished ones the database would still take. */
+/** What this phone still holds: today's sessions, and ended ones the database would still take. */
 function held(open: OpenStore, today: string): Record<string, Row> {
   try {
     const kept = JSON.parse(open().getItem(KEY) ?? '{}') as Record<string, Row> | null
-    return Object.fromEntries(Object.entries(kept ?? {}).filter(([, row]) => row?.date >= (row?.run?.finished === true ? addDays(today, -LATE_DAYS) : today)))
+    return Object.fromEntries(Object.entries(kept ?? {}).filter(([, row]) => row?.date >= (row?.ended === true ? addDays(today, -LATE_DAYS) : today)))
   } catch { return {} }
 }
 
@@ -75,13 +76,13 @@ export function readRun(open: OpenStore, of: SessionOf, plans: Plans): SavedRun 
   const { step, left, elapsed, done, finished } = row.run
   const run = { step, left, elapsed, done, finished }
   const steps = savedSteps(plans, choice)
-  return fits(run, steps) && worth(run, steps) ? { ...choice, run } : null
+  return fits(run, steps) && worth(run, steps) ? { ...choice, ended: row.ended === true, run } : null
 }
 
-/** This person's finished sessions that never reached the database, the oldest first. */
+/** This person's ended sessions that never reached the database, the oldest first. */
 export function unsavedRuns(open: OpenStore, userId: string, today: string): Unsaved[] {
   return Object.values(held(open, today))
-    .filter(row => row.userId === userId && row.run?.finished === true && within(row.run.elapsed, 1, MAX_SECONDS) && within(row.drills, 0, MAX_DRILLS))
+    .filter(row => row.userId === userId && row.ended === true && within(row.run?.elapsed, 1, MAX_SECONDS) && within(row.drills, 0, MAX_DRILLS))
     .map(row => ({ userId, enrollmentId: row.enrollmentId, date: row.date, seconds: row.run.elapsed, drills: row.drills }))
     .sort((a, b) => a.date.localeCompare(b.date))
 }
