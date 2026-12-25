@@ -5,6 +5,7 @@ import WeekRing from '@/app/training/WeekRing'
 import { weekLine } from '@/lib/training/today-page'
 
 import { useSessionClock } from '@/app/training/use-session-clock'
+import { useWakeLock } from '@/app/training/use-wake-lock'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -16,6 +17,8 @@ import { Check, CheckCircle2, Pause, Play, SkipForward, Sun, Volume2, VolumeX } 
 import { createClient } from '@/lib/supabase'
 import { EFFORT_LEVELS, finishStep, guidedSummary, sessionPlans, skipDrill, startGuided, stepMinutes, tickGuided, wholeDrills, writtenSets, type Effort, type GuidedRun } from '@/lib/training/guided-run'
 import { gateRefusal } from '@/lib/training/age-gate'
+import type { ProgrammeEnd } from '@/lib/training/programme-end'
+import { deviceStore, dropRun, keepRun, readRun, savedSteps, type SavedRun } from '@/lib/training/saved-run'
 import { tryClock } from '@/lib/training/try'
 import { useBeep } from '../../use-beep'
 
@@ -33,11 +36,13 @@ type Stage = 'ready' | 'run' | 'finish' | 'done'
 // switch back to the full one (ADR-017: flexible).
 // "Short on time" (/today, ?short=1) is the first drills, one set each, in about five minutes; it is a
 // session of the week like any other, saved with its real time.
+// A session under way is kept on this phone (lib/training/saved-run.ts) until it is saved, so a reload or
+// the back button offers it again, paused where it stopped.
 export default function SessionRunner({ week, startShort = false, programId, enrollmentId, userId, today, drills: programDrills, heading, plannedToday, alreadyDone, lastEffort, after }: {
   programId: string; enrollmentId: string; userId: string; today: string; drills: Drill[]
   heading: { code: string; title: string; week: string }; plannedToday: boolean; alreadyDone: boolean; lastEffort?: number | null
   week?: { done: number; planned: number } | null; startShort?: boolean
-  after: { done: number; total: number; next: string | null }
+  after: { done: number; total: number; next: string | null; end: ProgrammeEnd | null }
 }) {
   const labels = useTranslations('todayPage')
   const t = useTranslations('training')
@@ -63,6 +68,10 @@ export default function SessionRunner({ week, startShort = false, programId, enr
   const [finishedNow, setFinishedNow] = useState(false)
   const { sound, setSound, beep, wake } = useBeep()
   const headingRef = useRef<HTMLHeadingElement>(null)
+  const mine = useMemo(() => ({ userId, enrollmentId, date: today }), [userId, enrollmentId, today])
+  // The session this phone kept, if any: storage exists only in the browser, so it shows after the first render.
+  const [kept, setKept] = useState<SavedRun | null>(null)
+  useEffect(() => { if (alreadyDone) dropRun(deviceStore); else setKept(readRun(deviceStore, mine, plans)) }, [alreadyDone, mine, plans])
   const summary = guidedSummary(run, steps, drills.length)
 
   // Focus follows a new screen, not the first load: the page header comes first for a keyboard.
@@ -85,14 +94,8 @@ export default function SessionRunner({ week, startShort = false, programId, enr
   }, [steps])
   const clock = useSessionClock(playing && ticking, advance)
 
-  // Keep the screen on while the timer runs, where the browser allows it (Screen Wake Lock API).
-  useEffect(() => {
-    if (!playing || !ticking || typeof navigator === 'undefined' || !('wakeLock' in navigator)) return
-    let lock: { release: () => Promise<void> } | null = null
-    let cancelled = false
-    void navigator.wakeLock.request('screen').then(value => { if (cancelled) void value.release(); else lock = value }).catch(() => {})
-    return () => { cancelled = true; void lock?.release().catch(() => {}) }
-  }, [playing, ticking])
+  useWakeLock(playing && ticking)
+  useEffect(() => { if (stage === 'run' || stage === 'finish') keepRun(deviceStore, mine, plans, { short, easier, run }) }, [stage, mine, plans, short, easier, run])
 
   // Sounds and the end follow the timer's state, so a skipped drill and a counted one sound the same.
   const last = useRef<GuidedRun>(run)
@@ -119,7 +122,8 @@ export default function SessionRunner({ week, startShort = false, programId, enr
     if (sets === writtenSets(dose).sets) return ''
     return ` · ${t(eachSide ? 'guided.setsTodaySide' : 'guided.setsToday', { sets })}`
   }
-  const begin = () => { clock.reset(); setRun(startGuided(steps)); setPlaying(false); setStage('run') }
+  const begin = () => { dropRun(deviceStore); setKept(null); clock.reset(); setRun(startGuided(steps)); setPlaying(false); setStage('run') }
+  const goOn = (saved: SavedRun) => { clock.reset(); setEasier(saved.easier); setWantShort(saved.short); setRun(saved.run); setPlaying(false); setStage(saved.run.finished ? 'finish' : 'run') }
   const stop = () => { clock.flush(); setPlaying(false); setStage('finish') }
 
   const save = async () => {
@@ -139,6 +143,7 @@ export default function SessionRunner({ week, startShort = false, programId, enr
     // 23505: already checked in today (another tab, a retry). The session is done either way, but
     // this tab's minutes were not the ones saved, so the done screen does not claim them.
     if (insertError && insertError.code !== '23505') { const refused = gateRefusal(insertError); setError(refused ? t(`gate.${refused}`) : t('session.failed')); setSaving(false); return }
+    dropRun(deviceStore)
     const verified = !insertError && first.data?.seconds_trained === summary.seconds && first.data?.effort === effort
     setUnverified(!insertError && !verified)
     setFinishedNow(verified)
@@ -148,7 +153,7 @@ export default function SessionRunner({ week, startShort = false, programId, enr
 
   if (stage === 'done') return <div className="tr-center" role="status">
     {finishedNow ? <Pitch pose="win" label={t('illustration')} /> : <span className="tr-big"><CheckCircle2 size={44} aria-hidden="true" /></span>}
-    <h1 className="ui-h1" ref={headingRef} tabIndex={-1}>{alreadyDone && !finishedNow && !unverified ? t('session.alreadyDone') : t('done.title')}</h1>
+    <h1 className="ui-h1" ref={headingRef} tabIndex={-1}>{alreadyDone && !finishedNow && !unverified ? t('session.alreadyDone') : after.end === 'completed' ? t('done.completed') : t('done.title')}</h1>
     {unverified && <p role="alert" className="tr-error">{t('guided.unverified')}</p>}
     {finishedNow && <div className="tr-result"><b>{tryClock(summary.seconds).padStart(5, '0')}</b>{labels('timeLabel')}</div>}
     {week && <div className="done-ring"><WeekRing done={week.done} planned={week.planned} title={week.done >= week.planned ? labels('ringFull') : labels('ringTitle', { done: week.done, planned: week.planned })} note={week.done >= week.planned ? labels('ringTitle', { done: week.done, planned: week.planned }) : labels(weekLine(week).key, { left: weekLine(week).left })} /></div>}
@@ -156,8 +161,8 @@ export default function SessionRunner({ week, startShort = false, programId, enr
     {finishedNow && <ShareSession seconds={summary.seconds} done={summary.drillsDone} total={drills.length} oneSet={short} />}
     <span className="ui-chip is-self" style={{ marginTop: 10 }}>{t('done.self')}</span>
     <p className="tr-self">{t('done.selfNote')}</p>
-    {/* Back to the day (/today), where the next session of the day is one tap away. */}
-    <Link className="ui-btn ui-btn-primary" href="/today" style={{ marginTop: 12, maxWidth: 320 }}>{t('done.backToToday')}</Link>
+    {/* Back to the day (/today), where the next session of the day, or what follows a finished programme, is one tap away. */}
+    <Link className="ui-btn ui-btn-primary" href="/today" style={{ marginTop: 12, maxWidth: 320 }}>{after.end ? t('done.whatNext') : t('done.backToToday')}</Link>
     <Link className="ui-btn ui-btn-ghost" href={`/training/${programId}`} style={{ marginTop: 10, maxWidth: 320 }}>{t('done.backToProgram')}</Link>
   </div>
 
@@ -165,13 +170,20 @@ export default function SessionRunner({ week, startShort = false, programId, enr
     <p className="ty-eyebrow">{heading.week}</p>
     <h1 id="gd-ready" className="ty-h1" ref={headingRef} tabIndex={-1}>{short ? t('guided.shortTitle', { minutes: stepMinutes(steps) }) : heading.title}</h1>
     <p className="ty-sub">{short ? t('guided.shortPlan', { count: drills.length }) : t('guided.plan', { count: drills.length, minutes: stepMinutes(steps) })}</p>
+    {kept && <div className="gd-kept">
+      <p role="status"><b>{t(kept.run.finished ? 'guided.kept.finishedTitle' : 'guided.kept.title')}</b>
+        {kept.run.finished
+          ? t('guided.kept.finishedAt', { time: tryClock(kept.run.elapsed) })
+          : t('guided.kept.at', { name: programDrills[savedSteps(plans, kept)[kept.run.step].drill].name, time: tryClock(kept.run.elapsed) })}</p>
+      <button className="gl-btn gl-btn-primary ty-wide" onClick={() => goOn(kept)} type="button">{t(kept.run.finished ? 'guided.kept.save' : 'guided.kept.goOn')}</button>
+    </div>}
     {!plannedToday && <p className="ty-note">{t('session.notToday')}</p>}
     <div className="ty-heat"><Sun size={18} aria-hidden="true" /><span><b>{t('session.heatTitle')}</b> {t('session.heatText')}</span></div>
     {canEase && !short && <div className="gd-easier">
       <p role="status">{easier ? t('guided.easierNote') : t('guided.fullNote')}</p>
       <button className="ty-link" onClick={() => setEasier(on => !on)} type="button">{easier ? t('guided.useFull') : t('guided.useEasier')}</button>
     </div>}
-    <button className="gl-btn gl-btn-primary ty-wide" disabled={steps.length === 0} onClick={begin} type="button">{short ? t('guided.shortStart') : t('guided.start')}</button>
+    <button className={`gl-btn ${kept ? 'gl-btn-secondary' : 'gl-btn-primary'} ty-wide`} disabled={steps.length === 0} onClick={begin} type="button">{kept ? t('guided.kept.again') : short ? t('guided.shortStart') : t('guided.start')}</button>
     {canShorten && <button className="ty-link" onClick={() => setWantShort(on => !on)} type="button">{short ? t('guided.shortBack') : t('guided.shortOffer', { minutes: stepMinutes(plans.short) })}</button>}
     <h2 className="gd-list-title">{t('guided.listTitle')}</h2>
     <ol className="gd-list">

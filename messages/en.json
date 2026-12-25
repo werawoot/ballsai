@@ -2020,6 +2020,7 @@
     "notOfficial": "A DOENSAI programme based on research published under CC BY. Not an official programme of any organisation.",
     "start": "Start this programme",
     "goToday": "Go to today's session",
+    "startAgain": "Do it again",
     "signInToStart": "Sign in to start",
     "needAthlete": "This is for athletes. Set up your athlete profile first.",
     "needAthleteCta": "Go to profile",
@@ -2086,12 +2087,14 @@
     },
     "done": {
       "title": "Session done!",
+      "completed": "Programme complete!",
       "text": "Session {done} of {total}",
       "next": "Next session {date}",
       "self": "Logged by the athlete",
       "selfNote": "Training never changes Power Rating, rank or match XP.",
       "backToProgram": "Back to the programme",
-      "backToToday": "Back to today"
+      "backToToday": "Back to today",
+      "whatNext": "Choose what to train next"
     },
     "drill": {
       "picture": "Picture: DOENSAI (3D)",
@@ -2104,7 +2107,6 @@
       "mediaValue": "Our own 3D picture. No photos or videos from the source are used.",
       "evidence": "Evidence",
       "verified": "Licence checked",
-      "method": "How it was checked",
       "open": "Open the original"
     },
     "card": {
@@ -2169,12 +2171,18 @@
       "progress": "{done}/{planned} done",
       "rest": "Rest day today",
       "restBody": "Rest is part of training",
+      "ended": "Programme finished. Keep going",
+      "endedBody": "Pick your next programme, or open the same one below to do it again.",
       "next": "Next session {date}",
       "start": "Start",
       "done": "Done",
       "add": "Add a training programme",
       "myPrograms": "My programmes",
       "programLine": "{done}/{total} sessions · week {week} of {weeks}",
+      "endedLine": {
+        "completed": "Programme complete · {done}/{total} sessions",
+        "over": "Programme finished · {done}/{total} sessions"
+      },
       "dayDone": "trained",
       "dayPlanned": "training day",
       "dayRest": "rest day",
@@ -2347,7 +2355,16 @@
       "shortBack": "Do the full session instead",
       "shortOffer": "Short on time · {minutes} min",
       "shortComplete": "Short session done!",
-      "shortDrills": "Drills, one set each"
+      "shortDrills": "Drills, one set each",
+      "kept": {
+        "title": "You stopped partway",
+        "at": "At {name} · {time} trained so far",
+        "goOn": "Go on",
+        "finishedTitle": "This session is not saved yet",
+        "finishedAt": "You trained for {time}. Save it to keep the result.",
+        "save": "Go and save it",
+        "again": "Start from the beginning"
+      }
     },
     "illustration": "Illustration",
     "gate": {
@@ -3541,7 +3558,8 @@
       "none": "No programme in progress right now",
       "week": "Week {week}/{weeks}",
       "done": "{done}/{total} sessions done",
-      "finished": "Programme finished"
+      "finished": "Programme finished",
+      "over": "Programme finished"
     },
     "empty": {
       "title": "No training recorded yet",
@@ -3884,7 +3902,17 @@
     "preview": "See the drills for next time",
     "more": "Also planned today",
     "moreLine": "about {minutes} min",
-    "makeUp": "Make up the missed session today"
+    "makeUp": "Make up the missed session today",
+    "ended": {
+      "completedTitle": "Programme complete!",
+      "completedText": "{title} · all {total} sessions done",
+      "overTitle": "Programme finished. Keep going",
+      "overText": "{title} · {done} of {total} sessions done. Your history is still here.",
+      "next": "Next: {title}",
+      "again": "Do this programme again",
+      "other": "Switch to: {title}",
+      "rowHint": "Do it again or pick a new programme"
+    }
   },
   "wrappedPage": {
     "metaTitle": "Training recap",
@@ -4105,5 +4133,18 @@
     "empty": "Nobody signed up in this period",
     "notReady": "Not available yet: SQL126 must be applied to the database first.",
     "failed": "The numbers could not be loaded. Open the page again."
+  },
+  "inApp": {
+    "title": {
+      "line": "You opened this page in LINE",
+      "other": "You opened this page inside another app"
+    },
+    "why": {
+      "login": "To continue with Google or Facebook, open it in your phone's browser (Chrome or Safari). Or use the email code below, right here.",
+      "try": "Open it in your phone's browser (Chrome or Safari) before you train, so this result can be kept when you sign up."
+    },
+    "open": "Open in browser",
+    "menu": "Tap ⋮ or ⋯ in the corner of the screen, then choose \"Open in browser\"",
+    "emailOnly": "Use a code sent to your email. No password to set."
   }
 }

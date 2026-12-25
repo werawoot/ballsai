@@ -17,6 +17,7 @@ import { fetchMyGoal } from '@/lib/training/goal-data'
 import { selfTestsEnabled } from '@/lib/training/self-tests'
 import SelfTestSummaryList from '@/components/SelfTestSummaryList'
 import { fetchSelfTestResults } from '@/lib/training/self-test-data'
+import { programmeEnd } from '@/lib/training/programme-end'
 import { progressView } from '@/lib/training/progress'
 import { SESSIONS_PER_LEVEL, trainingLevel } from '@/lib/training/level'
 import { historyStreak } from '@/lib/athlete-home'
@@ -146,14 +147,14 @@ export default async function ProgressPage() {
             {view.programmes.length === 0
               ? <><p className="pf-card-desc">{t('programmes.none')}</p><Link href="/training" className="pf-btn pf-btn-ghost"><Dumbbell size={17} aria-hidden="true" />{t('empty.cta')}</Link></>
               : <ul className="pf-list">
-                {view.programmes.map(item => <li key={item.programId}>
+                {view.programmes.map(item => { const end = programmeEnd(item.progress); return <li key={item.programId}>
                   <Link href={`/training/${item.programId}`} className="pf-list-main pg-programme">
                     <b>{say(item.program.title, locale)}</b>
-                    <span>{item.progress.finished ? t('programmes.finished') : t('programmes.week', { week: item.progress.week, weeks: item.progress.weeks })} · {t('programmes.done', { done: item.progress.done, total: item.progress.total })}</span>
+                    <span>{end ? t(end === 'completed' ? 'programmes.finished' : 'programmes.over') : t('programmes.week', { week: item.progress.week, weeks: item.progress.weeks })} · {t('programmes.done', { done: item.progress.done, total: item.progress.total })}</span>
                     <span className="pf-bar" aria-hidden="true"><i style={{ width: `${Math.round(item.progress.done / Math.max(1, item.progress.total) * 100)}%` }} /></span>
                   </Link>
                   <ChevronRight size={17} aria-hidden="true" />
-                </li>)}
+                </li> })}
               </ul>}
           </section>
         </>}

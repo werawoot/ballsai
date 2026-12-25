@@ -1,6 +1,6 @@
 # Browser end-to-end checks
 
-`npm run test:e2e` runs six flows in turn (`signup-flow.mjs`, 24 Dec 2026: a new account to its first schedule;
+`npm run test:e2e` runs seven flows in turn (`keep-going-flow.mjs`, 25 Dec 2026, below; `signup-flow.mjs`, 24 Dec 2026: a new account to its first schedule;
 `today-flow.mjs`, 24 Dec 2026: every state of /today fits one phone screen, and the
 short session; since 23 Dec 2026 also `scripts/e2e/first-try-flow.mjs`: a guest's
 first try saved as the first session after sign-up, then an easier session after "very hard"): the athlete's (`scripts/e2e/athlete-flow.mjs`, owner,
@@ -38,6 +38,24 @@ have ended (at most 2 seconds), and the run fails on any serious or critical fin
 minor findings are printed, not failed. Text over a photo or a gradient cannot be measured by axe
 ("incomplete"); the run prints how many such elements it saw (60 on 13 Nov 2026), and those need a
 person's eye.
+
+## The keep-going flow
+
+`scripts/e2e/keep-going-flow.mjs` (owner, 25 Dec 2026) walks what would make a person stop:
+
+1. With LINE's user agent, `/login` offers the phone's browser (`openExternalBrowser=1`, the same `next`) and
+   the email code, with no Google or Facebook button; once LINE has stayed anyway, it names the menu instead.
+   `/training/try` says the same before the first drill, and nothing in an ordinary browser.
+2. The last of sixteen sessions: the screen lock is asked for, and again after another app was open; a
+   reload mid-way offers "ฝึกต่อ" at the same drill, paused; the back button keeps it too.
+3. With no signal the save says it failed; after a reload the same result is still there, saved once.
+4. "ครบโปรแกรมแล้ว!" on the session, then on `/today`, with the next programme first. Another round marks the
+   old enrolment `finished`, keeps all sixteen check-ins, and `/profile` and `/progress` still count them.
+5. Three sessions of sixteen and ten weeks later: "จบโปรแกรมแล้ว ไปต่อกัน" and another round first, on `/today`,
+   `/training` and the programme page; the session page sends to a new schedule. Never "วันนี้วันพัก".
+
+Not walked: LINE itself. Whether a real LINE opens the link outside has to be tried on an iPhone and an
+Android phone.
 
 ## The coach flow
 

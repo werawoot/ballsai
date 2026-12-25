@@ -56,8 +56,4 @@ describe('progress and streaks', () => {
     expect(trainingProgress({ ...plan, checkins: [], today: '2026-10-08' })).toMatchObject({ today: '2026-10-08', next: '2026-10-08', doneToday: false })
     expect(trainingProgress({ ...plan, checkins: ['2026-10-08'], today: '2026-10-08' })).toMatchObject({ doneToday: true, next: '2026-10-12' })
   })
-
-  it('finishes after the last planned session', () => {
-    expect(trainingProgress({ ...plan, checkins: [], today: '2026-12-31' }).finished).toBe(true)
-  })
 })

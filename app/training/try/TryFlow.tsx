@@ -3,8 +3,9 @@
 import { Pitch, FlipClock } from '@/app/training/Stadium'
 
 import { useSessionClock } from '@/app/training/use-session-clock'
+import { useWakeLock } from '@/app/training/use-wake-lock'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import ShareSession from '@/app/training/ShareSession'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -25,8 +26,9 @@ type Stage = 'band' | 'goal' | 'ready' | 'run' | 'done'
 // the tap on "sign up" keeps the result on this device (lib/training/first-try.ts). After two answers the plan is ready and one button starts it
 // (no pain question, owner 11 Dec 2026). The timer runs the drills one after another with a beep
 // for the last three seconds and for each new drill; the sound can be turned off.
-export default function TryFlow({ bands, goals, choice, programs }: {
+export default function TryFlow({ bands, goals, choice, programs, notice }: {
   bands: TryBand[]
+  notice?: ReactNode
   goals: { key: string; label: string; hint: string }[]
   choice: Record<string, string>
   programs: Record<string, TryProgram>
@@ -64,6 +66,7 @@ export default function TryFlow({ bands, goals, choice, programs }: {
     })
   }, [drills])
   const clock = useSessionClock(playing && ticking, advance)
+  useWakeLock(playing && ticking)
 
   // Sounds and the end follow the timer's state, so a skipped drill and a counted one sound the same.
   const last = useRef<Run | null>(null)
@@ -88,6 +91,7 @@ export default function TryFlow({ bands, goals, choice, programs }: {
   const restart = () => { setRun(null); setPlaying(false); setBand(null); setGoal(null); setStage('band') }
 
   if (stage === 'band') return <section className="ty-wrap ty-ask" aria-labelledby="ty-q">
+    {notice && <div className="ty-notice">{notice}</div>}
     <p className="ty-eyebrow">{t('try.step', { step: 1 })}</p>
     <h1 id="ty-q" className="ty-h1" ref={heading} tabIndex={-1}>{t('try.bandQ')}</h1>
     <p className="ty-sub">{t('try.bandHint')}</p>

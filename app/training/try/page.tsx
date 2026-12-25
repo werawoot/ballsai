@@ -1,6 +1,9 @@
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 import { getLocale, getTranslations } from 'next-intl/server'
+import OutsideBrowser from '@/components/OutsideBrowser'
 import PageHeader from '@/components/PageHeader'
+import { inAppBrowser, openOutside, OUTSIDE_PARAM } from '@/lib/in-app-browser'
 import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
 import { drillImage, say, sessionDrills, type Band } from '@/lib/training/content'
 import { TRAINING_GOALS } from '@/lib/training/goals'
@@ -31,8 +34,11 @@ const AGE_CHOICES: { key: 'under10' | 'from10' | 'from14' | 'adult'; band: Band 
   { key: 'adult', band: 'u14_u17' },
 ]
 
-export default async function TryPage() {
-  const [t, locale] = await Promise.all([getTranslations('training'), getLocale()])
+export default async function TryPage(props: { searchParams: Promise<{ [OUTSIDE_PARAM]?: string }> }) {
+  const [t, locale, agent, params] = await Promise.all([getTranslations('training'), getLocale(), headers(), props.searchParams])
+  // A try is kept in this browser until sign-up, and Google sign-in leaves LINE's browser: so the way
+  // out is offered before training, not after it.
+  const app = inAppBrowser(agent.get('user-agent'))
   const programs: Record<string, TryProgram> = {}
   const choice: Record<string, string> = {}
   for (const band of BANDS) for (const goal of [...TRAINING_GOALS, null]) {
@@ -52,6 +58,7 @@ export default async function TryPage() {
       <TryFlow
         bands={AGE_CHOICES.map(choice => ({ key: choice.key, band: choice.band, ages: t(`try.ageChoice.${choice.key}`), note: t(`try.ageNote.${choice.key}`) }))}
         choice={choice}
+        notice={app && <OutsideBrowser app={app} href={openOutside('/training/try')} tried={params[OUTSIDE_PARAM] === '1'} why="try" />}
         goals={TRAINING_GOALS.map(goal => ({ key: goal, label: t(`goals.options.${goal}.label`), hint: t(`goals.options.${goal}.hint`) }))}
         programs={programs}
       />

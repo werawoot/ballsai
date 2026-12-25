@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { Copy, QrCode, RefreshCw } from 'lucide-react'
 import ConfirmButton from '@/components/ConfirmButton'
 import { useApiErrorText } from '@/lib/use-api-error-text'
+import { openOutside } from '@/lib/in-app-browser'
 import { lineShareUrl, postTeamJoin } from '@/lib/team-join'
 
 // The head coach's join link for an own team (ADR-011): copy it, send it to LINE, or show a
@@ -44,7 +45,7 @@ export default function JoinLinkPanel({ teamId, teamName, url, open }: { teamId:
     <input className="tj-url" readOnly value={url} aria-label={t('linkLabel')} onFocus={event => event.currentTarget.select()} />
     <div className="tj-actions">
       <button type="button" className="ui-btn ui-btn-primary ui-btn-sm" onClick={copy}><Copy size={15} aria-hidden="true" />{t('copy')}</button>
-      <a className="ui-btn ui-btn-ghost ui-btn-sm tj-line" href={lineShareUrl(t('shareText', { team: teamName, url }))} target="_blank" rel="noopener noreferrer">{t('line')}</a>
+      <a className="ui-btn ui-btn-ghost ui-btn-sm tj-line" href={lineShareUrl(t('shareText', { team: teamName, url: openOutside(url) }))} target="_blank" rel="noopener noreferrer">{t('line')}</a>
       <button type="button" className="ui-btn ui-btn-ghost ui-btn-sm" aria-expanded={Boolean(qr)} onClick={showQr}><QrCode size={15} aria-hidden="true" />{qr ? t('hideQr') : t('qr')}</button>
     </div>
     {/* A data: URL made in the browser; there is nothing for next/image to optimise. */}

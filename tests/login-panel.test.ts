@@ -221,3 +221,47 @@ describe('/login stats bar and picture', () => {
     expect(render()).toContain('src="/photos/login-athletes-owner.webp"')
   })
 })
+
+// Owner, 25 Dec 2026: inside LINE (or another app) Google and Facebook do not work, so the page says
+// so, offers the phone's browser, and keeps the email code, which works anywhere.
+describe('/login opened inside another app', () => {
+  const inside = (outside: { app: 'line' | 'other'; href: string; tried: boolean }, locale: 'th' | 'en' = 'th') => renderToStaticMarkup(createElement(NextIntlClientProvider as ComponentType<never>, { locale, messages: locale === 'th' ? th : en, timeZone: 'Asia/Bangkok' } as never,
+    createElement(LoginPanel, { adminEntry: false, nextPath: '/profile', outside })))
+  const href = '/login?next=%2Fprofile&openExternalBrowser=1'
+
+  it('offers one way out of LINE and hides the buttons that would fail', () => {
+    const html = inside({ app: 'line', href, tried: false })
+    const page = text(html)
+    expect(page).toContain('คุณเปิดหน้านี้ใน LINE')
+    expect(html).toContain(`href="${href.replace('&', '&amp;')}"`)
+    expect(page).toContain('เปิดในเบราว์เซอร์')
+    expect(html).not.toMatch(/lg-google|lg-facebook/)
+    expect(page).not.toContain('หรือเข้าสู่ระบบด้วย')
+    expect(page).not.toContain('ใช้บัญชี Google')
+  })
+
+  it('keeps the email code and the consent row, word for word', () => {
+    const page = text(inside({ app: 'line', href, tried: false }))
+    expect(page).toContain('ส่งรหัสเข้าอีเมลของฉัน')
+    expect(page).toContain('ฉันยอมรับ ข้อกำหนดการใช้งาน และ นโยบายความเป็นส่วนตัว (PDPA)')
+  })
+
+  it('says which menu to use when LINE stayed, and in apps with no such link', () => {
+    for (const outside of [{ app: 'line', href, tried: true }, { app: 'other', href, tried: false }] as const) {
+      const html = inside(outside)
+      expect(text(html)).toContain('ที่มุมจอ แล้วเลือก')
+      expect(html).not.toContain('openExternalBrowser')
+    }
+  })
+
+  it('says it in English with no Thai of its own', () => {
+    const html = inside({ app: 'other', href, tried: false }, 'en')
+    expect(text(html.slice(html.indexOf('class="ob"'), html.indexOf('</aside>')))).not.toMatch(/[ก-๛]/)
+  })
+
+  it('does not send someone waiting for a code back to a Google button that is not there', () => {
+    const page = text(renderToStaticMarkup(createElement(NextIntlClientProvider as ComponentType<never>, { locale: 'th', messages: th, timeZone: 'Asia/Bangkok' } as never, createElement(OtpHelp, {}))))
+    expect(page).toContain('ไม่เห็นอีเมล?')
+    expect(page).not.toContain('Google')
+  })
+})

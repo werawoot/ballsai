@@ -11,11 +11,13 @@ import { OtpHelp } from "./OtpHelp";
 import { LoginConsent } from "./LoginConsent";
 import { LoginJourney } from "./LoginJourney";
 import type { LoginStat } from "@/lib/home-stats";
+import type { InAppBrowser } from "@/lib/in-app-browser";
 import TurnstileWidget from "@/components/TurnstileWidget";
 import BrandMark from "@/components/BrandMark";
 import BrandWordmark from "@/components/BrandWordmark";
 import LanguageSwitch from "@/components/LanguageSwitch";
 import GoogleLogo from "@/components/GoogleLogo";
+import OutsideBrowser from "@/components/OutsideBrowser";
 import PreloadPhoto from "@/components/PreloadPhoto";
 import { LOGIN_ART, PAGE_PHOTOS, photoSizes } from "@/lib/stock-photos";
 import "../glass.css";
@@ -28,7 +30,8 @@ type LoginStep = "start" | "otp" | "admin";
 
 const consentText = <>ฉันยอมรับ <Link href="/terms">ข้อกำหนดการใช้งาน</Link> และ <Link href="/privacy">นโยบายความเป็นส่วนตัว (PDPA)</Link></>;
 
-export default function LoginPanel({ adminEntry, nextPath, stats = [], toTraining = false }: { adminEntry: boolean; nextPath: string; toTraining?: boolean; stats?: LoginStat[] }) {
+// `outside`: the page was opened inside LINE or another app, where only the email code works.
+export default function LoginPanel({ adminEntry, nextPath, stats = [], toTraining = false, outside = null }: { adminEntry: boolean; nextPath: string; toTraining?: boolean; stats?: LoginStat[]; outside?: { app: InAppBrowser; href: string; tried: boolean } | null }) {
   const [step, setStep] = useState<LoginStep>(adminEntry ? "admin" : "start");
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
@@ -48,6 +51,7 @@ export default function LoginPanel({ adminEntry, nextPath, stats = [], toTrainin
   const [message, setMessage] = useState("");
   const t = useTranslations("loginOtp");
   const tp = useTranslations("loginPage");
+  const inApp = useTranslations("inApp");
   const locale = useLocale();
   // T19: with a Turnstile site key set, each request that sends a code or checks a password
   // carries a fresh single-use token; the widget is reset after every such request.
@@ -211,7 +215,8 @@ export default function LoginPanel({ adminEntry, nextPath, stats = [], toTrainin
                 <button aria-pressed={mode === "signup"} className={mode === "signup" ? "is-on" : undefined} onClick={() => setMode("signup")} type="button">{tp("tabSignUp")}</button>
               </div>
               <h1 className="lg-sr">{tp("title")}</h1>
-              <p className="lg-sub">{mode === "signup" ? tp("signUpSub") : tp("sub")}</p>
+              {outside && <OutsideBrowser {...outside} why="login" />}
+              <p className="lg-sub">{outside ? inApp("emailOnly") : mode === "signup" ? tp("signUpSub") : tp("sub")}</p>
               <label className="lg-input" htmlFor="email">
                 <Mail aria-hidden="true" size={19} />
                 <span className="lg-sr">{tp("emailLabel")}</span>
@@ -220,6 +225,7 @@ export default function LoginPanel({ adminEntry, nextPath, stats = [], toTrainin
               <LoginConsent accepted={acceptedTerms} missing={consentMissing} missingText={tp("consentNeeded")} onChange={(accepted) => { setAcceptedTerms(accepted); if (accepted) setConsentMissing(false); }}>{consentText}</LoginConsent>
               {captcha}
               <button className="ui-btn ui-btn-primary" disabled={loading || !email || captchaMissing} onClick={() => sendOtp()} type="button">{loading ? tp("sending") : tp("email")}<ChevronRight size={18} /></button>
+              {!outside && <>
               <p className="lg-or"><span>{mode === "signup" ? tp("orSignUpWith") : tp("orWith")}</span></p>
               <div className="lg-socials">
               <button className="ui-btn ui-btn-white" disabled={loading} onClick={signInWithGoogle} type="button">
@@ -230,6 +236,7 @@ export default function LoginPanel({ adminEntry, nextPath, stats = [], toTrainin
                 <Facebook size={18} fill="currentColor" aria-hidden="true" /> {loading ? tp("facebookLoading") : tp("facebook")}
               </button>
               </div>
+              </>}
               <p className="lg-next">{tp(toTraining ? "nextTraining" : "next")}</p>
               <p className="lg-trust"><Shield size={15} /> ข้อมูลเด็กเปิดเผยได้เมื่อผู้ปกครองยินยอมเท่านั้น · ไม่ต้องตั้งรหัสผ่าน</p>
             </>
@@ -252,7 +259,7 @@ export default function LoginPanel({ adminEntry, nextPath, stats = [], toTrainin
               {resendWait === 0 && captcha}
               <button className="lg-resend" disabled={loading || resendWait > 0 || captchaMissing} onClick={() => sendOtp(true)} type="button">{resendWait > 0 ? t("resendIn", { seconds: resendWait }) : t("resend")}</button>
               <p className="lg-note" role="status">{resent ? t("resent") : t("onlyLatest")}</p>
-              <OtpHelp onUseGoogle={() => go("start")} />
+              <OtpHelp onUseGoogle={outside ? undefined : () => go("start")} />
             </>
           )}
 

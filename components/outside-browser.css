@@ -1,0 +1,7 @@
+/* The note for someone inside another app's browser (OutsideBrowser). Glass pages only (.gl). */
+.gl .ob { background: var(--gl-green-surface); border: 1px solid rgba(22,224,110,.45); border-radius: 18px; color: var(--gl-text); display: grid; gap: 8px; padding: 14px 16px; }
+.gl .ob p { font-size: 15px; line-height: 1.55; margin: 0; }
+.gl .ob .ob-title { color: var(--gl-navy); font-size: 17px; font-weight: 700; line-height: 1.4; }
+.gl .ob .ob-menu { color: var(--gl-navy); font-weight: 700; }
+.gl .ob-go { align-items: center; background: var(--gl-navy); border-radius: 999px; color: #fff; display: flex; font: 700 16px var(--gl-font); gap: 8px; justify-content: center; margin-top: 2px; min-height: 48px; padding: 0 18px; text-decoration: none; }
+.gl .ob-go:focus-visible { outline: 3px solid var(--gl-green-ink); outline-offset: 3px; }

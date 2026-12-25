@@ -5,7 +5,7 @@
 export type FirstTry = { programId: string; date: string; seconds: number; drills: number }
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 // A getter, because reading window.sessionStorage itself throws where storage is blocked.
-type OpenStore = () => Store
+export type OpenStore = () => Store
 export const tabStore: OpenStore = () => window.sessionStorage
 
 const KEY = 'doensai.first-try'

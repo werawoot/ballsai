@@ -20,7 +20,8 @@ body:has(.td.gl-scene) { background: #DDEFE0; }
 .td-card h1 { color: var(--gl-navy); font: 800 24px/1.3 var(--gl-font); margin: 0; overflow-wrap: anywhere; }
 .td-card h1.td-note { font-size: 17px; font-weight: 600; }
 .td-card > p { color: var(--gl-text-2); font-size: 16px; line-height: 1.5; margin: 4px 0 0; }
-.td-go { align-items: center; background: var(--gl-green); border-radius: 999px; box-shadow: 0 8px 22px rgba(22,224,110,.35); color: var(--gl-navy); display: flex; font-size: 19px; font-weight: 700; gap: 8px; justify-content: center; margin-top: 14px; min-height: 56px; padding: 0 20px; text-align: center; text-decoration: none; }
+.td-card > p small { display: block; font-size: 14px; }
+.td-go { align-items: center; background: var(--gl-green); border-radius: 999px; box-shadow: 0 8px 22px rgba(22,224,110,.35); color: var(--gl-navy); display: flex; font-size: 19px; font-weight: 700; gap: 8px; justify-content: center; line-height: 1.35; margin-top: 14px; min-height: 56px; padding: 8px 20px; text-align: center; text-decoration: none; }
 .td-go.is-line { background: #fff; border: 1.5px solid var(--gl-navy); box-shadow: none; font-size: 16px; font-weight: 600; margin-top: 10px; min-height: 46px; }
 .td-all { align-items: center; color: var(--gl-green-ink); display: flex; font-size: 15px; font-weight: 600; justify-content: center; margin: 6px 0 -8px; min-height: 44px; }
 .td-later { border-top: 1px solid var(--gl-line); margin-top: 16px; padding-top: 12px; }
