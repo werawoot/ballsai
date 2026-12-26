@@ -12,7 +12,7 @@ import './install-app.css'
 // not come back on this phone.
 const STEPS = { ios: ['share', 'add', 'open'], menu: ['menu', 'install'] } as const
 // The steps open below the fold, behind the bottom bar: bring them up as they appear.
-const bringUp = (steps: HTMLOListElement | null) => steps?.scrollIntoView({ block: 'center' })
+const bringUp = (steps: HTMLOListElement | null) => { steps?.scrollIntoView({ block: 'center' }) }
 
 export default function InstallApp() {
   const t = useTranslations('installApp')

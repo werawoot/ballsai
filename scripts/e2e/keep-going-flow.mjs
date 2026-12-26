@@ -151,8 +151,9 @@ await step('another round starts from nothing but keeps every session done', asy
   const [old, fresh] = state.tables.training_enrollments
   expect(old.status === 'finished' && fresh?.status === 'active' && state.tables.training_enrollments.length === 2, JSON.stringify(state.tables.training_enrollments.map(row => row.status)))
   expect(fresh.start_date === day(1), `starts ${fresh.start_date}`)
-  await go(PROGRAMME)
-  await visible('ไปซ้อมวันนี้')
+  await go(SESSION)
+  expect(new URL(page.url()).pathname === PROGRAMME, `the session page went to ${page.url()}`)
+  await visible('ครั้งแรก:')
   expect(state.tables.training_checkins.length === 16, `${state.tables.training_checkins.length} check-ins`)
   await go('/profile')
   await visible('150 นาที')

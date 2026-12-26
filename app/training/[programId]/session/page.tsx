@@ -33,6 +33,8 @@ export default async function SessionPage(props: { params: Promise<{ programId: 
   // Under 11 with no guardian (the link was ended): said before the session, not after it (sql/127).
   if (start.gate === 'waitGuardian') redirect(`/training/${program.id}/start`)
   const today = bangkokToday()
+  // Chosen on a day already trained: its first day is tomorrow (newRoundStart), and that page says so.
+  if (enrollment.start_date > today) redirect(`/training/${program.id}`)
   const checkins = mine.checkins[enrollment.id] ?? []
   const progress = trainingProgress({ start: enrollment.start_date, weekdays: enrollment.weekdays, weeks: program.weeks, checkins, today })
   // Its sessions are over: training on starts a new round. On the day of the last one its result still shows.

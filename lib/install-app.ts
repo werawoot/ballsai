@@ -6,6 +6,12 @@ import { inAppBrowser } from './in-app-browser'
 export type InstallWay = 'prompt' | 'menu' | 'ios'
 type Phone = { userAgent: string; touchPoints: number; installed: boolean; offered: boolean }
 
+/** Before iOS 16.4 only Safari itself could add a page to the home screen, not the other browsers on an iPhone. */
+function cannotAdd(userAgent: string) {
+  const [, major, minor] = / OS (\d+)_(\d+)/.exec(userAgent)?.map(Number) ?? []
+  return /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|DuckDuckGo/.test(userAgent) && (major < 16 || (major === 16 && minor < 4))
+}
+
 /** Null where there is nothing to offer: it is already open from the home screen, it is inside LINE or
  * another app, which cannot install anything, or it is a computer. */
 export function installWay({ userAgent, touchPoints, installed, offered }: Phone): InstallWay | null {
@@ -13,7 +19,7 @@ export function installWay({ userAgent, touchPoints, installed, offered }: Phone
   if (/Android/.test(userAgent)) return offered ? 'prompt' : 'menu'
   // An iPad calls itself a Mac; a Mac has no touch screen.
   const apple = /iPhone|iPad/.test(userAgent) || (/Macintosh/.test(userAgent) && touchPoints > 1)
-  return apple && /Safari\//.test(userAgent) ? 'ios' : null
+  return apple && /Safari\//.test(userAgent) && !cannotAdd(userAgent) ? 'ios' : null
 }
 
 /** Opened from an iPhone's home screen: only Apple's browser engine has `standalone`. */

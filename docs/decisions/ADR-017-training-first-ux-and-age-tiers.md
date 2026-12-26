@@ -93,16 +93,21 @@ session by itself: that rule waits for a coach (`docs/training/coach-review-pack
 18. **Leave without losing, and keep it on the phone** (owner, 26 Dec 2026: "ทำ PR และเปิดสถิติ", after a list of
     four). The assistant chose the details below; the owner agrees by merging.
     - *Stopping a programme.* The programme page says where the person stands and has a quiet "หยุดโปรแกรมนี้",
-      asked once more. It marks the enrolment `stopped` (a status sql/63 already had); nothing is deleted. The
-      days in a row used to leave a stopped programme out, so changing programme would have gone back to 0.
+      asked once more. It marks the enrolment `stopped` (a status sql/63 already had); nothing recorded is deleted.
+      The days in a row used to leave a stopped programme out, so changing programme would have gone back to 0.
       Now it asks for nothing from the day it was stopped (`updated_at`, Thai time) and keeps the days before; a
-      day missed before the stop still ends the run. Time with no programme neither adds to the run nor ends it, as
-      after a finished programme. A session the phone could not save yet goes in first, because the database takes
-      none for a stopped programme. Whoever trained that day starts the next programme tomorrow (as decision 17).
-      Starting the same programme again counts from session 1.
-    - *On the home screen.* `app/manifest.ts`, so Android and iPhone can keep DOENSAI like an app. It opens on
-      `/today`, which sends a coach, guardian or organizer with no programme to their own home. It is offered on
-      `/today` once the day's training is behind the person, never beside the start button, and never again once
+      day missed before the stop still ends the run. One that was never trained, chosen by mistake, asks for nothing
+      at all once it no longer runs. Time with no programme neither adds to the run nor ends it, as after a finished
+      programme. The 30-day calendar on `/progress` follows the same rule (`askedDays`), and keeps the days trained in
+      the programme that was left.
+    - *What only the phone holds.* A session it could not save yet goes in before the stop, because the database takes
+      none for a stopped programme. Where it never will (a child under 11 whose guardian link ended), and for one half
+      done today, the person reads that it will be lost before anything stops.
+    - Whoever trained that day starts the next programme tomorrow (as decision 17); until then its session page does
+      not open. Starting the same programme again counts from session 1.
+    - *On the home screen.* `app/manifest.ts`, so Android and iPhone can keep DOENSAI like an app. It opens where
+      signing in does: `/profile` is each role's own first page and sends an athlete in training mode on to `/today`. It
+      is offered on `/today` once the day's training is behind the person, never beside the start button, and never again once
       closed. No service worker. Opened from an iPhone's icon, sign-in is by the email code only, until Google is proven to
       come back there (`docs/research/home-screen-install-2026-12-26.md`).
 

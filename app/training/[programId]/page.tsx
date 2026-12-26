@@ -13,6 +13,7 @@ import { bangkokToday } from '@/lib/public-tournaments'
 import { fetchMyTraining } from '@/lib/training/data'
 import { endedProgrammes } from '@/lib/training/programme-end'
 import { trainingToday } from '@/lib/training/today'
+import { tournamentDateRange } from '@/lib/tournament-dates'
 import StopProgramme from './StopProgramme'
 import '../training.css'
 import '../../glass.css'
@@ -123,7 +124,10 @@ export default async function ProgramPage(props: { params: Promise<{ programId: 
             : ended
               ? <><p className="tr-dock-hint">{t(`my.endedLine.${ended.end}`, { done: ended.done, total: ended.total })} · {t('selfCount')}</p><Link className="ui-btn ui-btn-primary" href={`/training/${program.id}/start`}>{t('startAgain')}</Link></>
             : running
-              ? <Link className="ui-btn ui-btn-primary" href={`/training/${program.id}/session`}>{t('goToday')}</Link>
+              // Chosen on a day already trained: its first day is still to come (newRoundStart).
+              ? running.enrollment.start_date > today
+                ? <><p className="tr-dock-hint">{t('firstSession', { date: tournamentDateRange(locale, running.progress.next ?? running.enrollment.start_date) })}</p><Link className="ui-btn ui-btn-ghost" href="/today">{t('done.backToToday')}</Link></>
+                : <Link className="ui-btn ui-btn-primary" href={`/training/${program.id}/session`}>{t('goToday')}</Link>
               : mine && !mine.available
                 ? <p className="tr-dock-hint" role="status">{t('notReady')}</p>
                 : <Link className="ui-btn ui-btn-primary" href={`/training/${program.id}/start`}>{t('start')}</Link>}

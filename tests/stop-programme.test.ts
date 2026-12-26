@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { historyStreak } from '@/lib/athlete-home'
+import { calendar } from '@/lib/training/plan'
 import { newRoundStart } from '@/lib/training/programme-end'
 import { progressView } from '@/lib/training/progress'
 import { trainingToday } from '@/lib/training/today'
+import en from '@/messages/en.json'
 import th from '@/messages/th.json'
 
 // Stopping a programme (owner, 26 Dec 2026; T75): "ประวัติการซ้อมยังอยู่". Until now the days in a row left a
@@ -40,6 +42,16 @@ describe('days in a row after a programme is stopped', () => {
     expect(streak([stopped('2026-10-28T18:30:00Z')], trained('e1', MON, TUE), THU)).toBe(0)
   })
 
+  it('forgets a programme chosen by mistake and never trained, so every page says the same number', () => {
+    const right = enrolment('e2', MON, { program_id: 'u10-ball-mastery-01', weekdays: [0, 2] })
+    const kept = trained('e2', MON, WED)
+    // /profile reads only the running programmes while nothing was recorded in another one.
+    expect(streak([right], kept, WED)).toBe(2)
+    expect(streak([right, stopped('2026-10-28T12:00:00Z')], kept, WED)).toBe(2)
+    // Never trained in its whole eight weeks, up to Tuesday, and then replaced: the same.
+    expect(streak([right, enrolment('e1', '2026-09-02', { status: 'finished' })], kept, WED)).toBe(2)
+  })
+
   it('leaves every session and its minutes in the totals', () => {
     const view = progressView({ enrollments: [stopped('2026-10-28T12:00:00Z')], checkins: trained('e1', MON, TUE, WED).map(row => ({ ...row, seconds_trained: 600 })), today: THU })
     expect([view.sessions, view.minutes, view.programmes.length]).toEqual([3, 30, 0])
@@ -49,6 +61,31 @@ describe('days in a row after a programme is stopped', () => {
     const page = readFileSync(new URL('../app/guardian/[athleteId]/progress/page.tsx', import.meta.url), 'utf8')
     expect(page).toContain('historyStreak(history, today)')
     expect(page).not.toContain('dayStreak')
+  })
+})
+
+describe('the 30 days on /progress after a change of programme', () => {
+  const state = (days: ReturnType<typeof calendar>, date: string) => days.find(item => item.date === date)?.state
+
+  it('still show the days trained in the one that was left, and what was missed in it', () => {
+    const plan = [enrolment('e2', FRI, { program_id: 'u10-ball-mastery-01', weekdays: [4, 6] }), stopped('2026-10-28T12:00:00Z')]
+    const days = calendar(FRI, plan, trained('e1', MON, WED))
+    expect([MON, TUE, WED, THU, FRI].map(date => state(days, date))).toEqual(['done', 'missed', 'done', 'off', 'planned'])
+    expect(days.filter(item => item.state === 'done')).toHaveLength(2)
+  })
+
+  it('stay the thirty days of a programme that runs, whatever was trained before its first day in it', () => {
+    // Trained today, a Thursday, in a programme of Mondays and Wednesdays: what is planned still shows.
+    const days = calendar(THU, [enrolment('e2', THU, { weekdays: [0, 2] })], trained('e2', THU))
+    expect(days.filter(item => item.state === 'planned').length).toBeGreaterThan(0)
+    // A short programme beside a longer one, left weeks ago: the longer one's thirty days hold its days already.
+    const beside = calendar(FRI, [enrolment('e2', MON), enrolment('e3', TUE, { status: 'stopped', updated_at: '2026-10-29T12:00:00Z' })], trained('e3', TUE))
+    expect(beside[0].date).toBe(MON)
+  })
+
+  it('show nothing of a programme chosen by mistake and never trained', () => {
+    const plan = [enrolment('e2', MON, { program_id: 'u10-ball-mastery-01', weekdays: [0, 2] }), stopped('2026-10-29T12:00:00Z')]
+    expect([MON, TUE, WED].map(date => state(calendar(THU, plan, trained('e2', MON, WED)), date))).toEqual(['done', 'rest', 'done'])
   })
 })
 
@@ -69,5 +106,12 @@ describe('what the person is told', () => {
   it('says before stopping what stays and what starts again', () => {
     expect(th.training.stop.body).toContain('ยังอยู่')
     expect(th.training.stop.body).toContain('นับ')
+  })
+
+  it('names the buttons it points to by the words on them', () => {
+    for (const { training } of [th, en]) {
+      expect(training.stop.halfDone).toContain(`"${training.goToday}"`)
+      expect(training.stop.refused).toContain(`"${training.stop.confirm}"`)
+    }
   })
 })

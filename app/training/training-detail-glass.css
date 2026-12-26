@@ -86,7 +86,7 @@
 .tr.gl .tr-mine p:focus { outline: none; }
 .tr.gl .tr-quiet { background: none; border: 0; color: var(--gl-text-2); cursor: pointer; font: 600 15px/1.4 var(--gl-font); justify-self: start; margin: 0 0 -8px; min-height: 44px; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
 .tr.gl .tr-quiet:focus-visible { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
-.tr.gl .tr-stop { border-top: 1px solid var(--gl-line); display: grid; gap: 8px; margin-top: 8px; padding-top: 12px; }
+.tr.gl .tr-stop { border-top: 1px solid var(--gl-line); display: grid; gap: 8px; margin-top: 8px; padding-top: 12px; scroll-margin-bottom: calc(200px + env(safe-area-inset-bottom)); } /* the dock and the bottom bar */
 .tr.gl .tr-stop .ui-btn, .tr.gl .tr-mine > .ui-btn { width: 100%; }
 .tr.gl .tr-stop .is-stop { background: var(--gl-white); border-color: var(--gl-error); color: var(--gl-error); } /* 4.8:1; the frosted white of the others is too thin for this red */
 .tr.gl .tr-error a { color: inherit; font-weight: 700; }

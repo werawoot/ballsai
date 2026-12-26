@@ -17,8 +17,8 @@ const way = (userAgent: string, more = {}) => installWay({ userAgent, touchPoint
 describe('what the phone is told about the app', () => {
   const app = manifest()
 
-  it('opens on the day\'s training, in a window of its own', () => {
-    expect(app).toMatchObject({ id: '/', name: 'DOENSAI', short_name: 'DOENSAI', start_url: '/today', scope: '/', display: 'standalone', lang: 'th' })
+  it('opens on the person\'s own first page, in a window of its own', () => {
+    expect(app).toMatchObject({ id: '/', name: 'DOENSAI', short_name: 'DOENSAI', start_url: '/profile', scope: '/', display: 'standalone', lang: 'th' })
     expect(app.description).toBe(th.meta.description)
   })
 
@@ -50,6 +50,9 @@ describe('how this phone can keep it', () => {
     expect(way(IPAD, { touchPoints: 0 })).toBeNull() // a Mac
     expect(way(ANDROID, { installed: true, offered: true })).toBeNull()
     expect(way(SAFARI, { installed: true })).toBeNull()
+    // Before iOS 16.4 only Safari could add to the home screen.
+    expect(way(CHROME_IOS.replace('18_5', '15_8'))).toBeNull()
+    expect(way(SAFARI.replace('18_5', '15_8'))).toBe('ios')
   })
 })
 

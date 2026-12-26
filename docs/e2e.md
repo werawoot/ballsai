@@ -68,15 +68,20 @@ Android phone.
    the question, the way back and the result.
 2. With no signal, or a database that times out, nothing is stopped. Then a session this phone still held is saved on
    its own date first, and the enrolment is `stopped`; `/progress` still counts all three sessions, 25 minutes and 3 days in a row.
-3. Another programme chosen that day, already trained, starts tomorrow. A fourth programme is refused with a link to
-   the running ones (the mock keeps sql/63's limit of three and stamps `updated_at`).
-4. Android: the browser's prompt is held back on another page and asked once from the card on `/today`; after that
+3. Another programme chosen that day, already trained, starts tomorrow: its page says when, and its session page does
+   not open today. Two days into it, `/progress` still shows the days trained in the old one.
+4. A session the database refuses (sql/127, the guardian link ended) and one half done today are named before anything
+   stops; only the next press stops. An update that changes no row says "หยุดไม่สำเร็จ".
+5. A fourth programme is refused with a link to the running ones (the mock keeps sql/63's limit of three and stamps
+   `updated_at`).
+6. Android: the browser's prompt is held back on another page and asked once from the card on `/today`; after that
    the card is gone. iPhone: the steps are named, and closing them is remembered. Nothing beside the start button,
    on a computer, or before a first session.
-5. Opened from an iPhone's icon (`navigator.standalone`), `/login` has the email code and no Google or Facebook.
-   A coach who opens the icon lands on `/profile`.
-6. Chromium's own check (`Page.getInstallabilityErrors`) has no objection but the private window it runs in.
-7. A drill names its source in Thai. Every kind of answer carries the four security headers, and a page on another
+7. Opened from an iPhone's icon (`navigator.standalone`), `/login` has the email code and no Google or Facebook.
+   The icon opens `/profile` for a coach and `/today` for an athlete in training mode; a coach who opens `/today`
+   from the home page stays there.
+8. Chromium's own check (`Page.getInstallabilityErrors`) has no objection but the private window it runs in.
+9. A drill names its source in Thai. Every kind of answer carries the four security headers, and a page on another
    address that frames `/login` shows nothing.
 
 Not walked: a real phone. Installing, and signing in from the icon, have to be tried on an iPhone and an Android phone.
