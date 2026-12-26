@@ -59,12 +59,12 @@ export async function createHarness(options = {}) {
     },
 
     // A browser signed in as one of the mock's users: the @supabase/ssr session cookie, unsigned.
-    async signedIn(userId) {
+    async signedIn(userId, options) {
       const base64url = value => Buffer.from(JSON.stringify(value)).toString('base64url')
       const expiresAt = Math.floor(Date.now() / 1000) + 3600
       const accessToken = `${base64url({ alg: 'HS256', typ: 'JWT' })}.${base64url({ sub: userId, exp: expiresAt, role: 'authenticated', aud: 'authenticated' })}.e2e`
       const session = { access_token: accessToken, refresh_token: 'e2e', token_type: 'bearer', expires_in: 3600, expires_at: expiresAt, user: state.users[userId] }
-      const tab = await h.guest()
+      const tab = await h.guest(options)
       await tab.context().addCookies([{ name: 'sb-localhost-auth-token', value: 'base64-' + Buffer.from(JSON.stringify(session)).toString('base64url'), domain: 'localhost', path: '/' }])
       return tab
     },

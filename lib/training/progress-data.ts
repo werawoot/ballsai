@@ -27,7 +27,7 @@ async function readAll<Row>(page: (from: number, to: number) => PromiseLike<Page
 
 export async function fetchTrainingHistory(client: SupabaseClient, userId: string): Promise<TrainingHistory> {
   const enrollments = await readAll<HistoryEnrollment>((from, to) => client.from('training_enrollments')
-    .select('id, program_id, weekdays, start_date, status')
+    .select('id, program_id, weekdays, start_date, status, updated_at')
     .eq('athlete_id', userId)
     .order('created_at', { ascending: false })
     .order('id')

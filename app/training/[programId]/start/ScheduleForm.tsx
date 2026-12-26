@@ -37,6 +37,8 @@ export default function ScheduleForm({ ended, startDate, programId, band, perWee
   const [days, setDays] = useState<number[]>([])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  // Three programmes run already: the way to them, where one can be stopped.
+  const [full, setFull] = useState(false)
   const [tried, setTried] = useState<FirstTry | null>(null)
   // The schedule is saved but the try is not: the next press saves only the try, on the same days.
   const [enrolled, setEnrolled] = useState(false)
@@ -60,6 +62,7 @@ export default function ScheduleForm({ ended, startDate, programId, band, perWee
     if (!ready || saving || (!check.ok && !guardianFirst)) return
     setSaving(true)
     setError('')
+    setFull(false)
     const db = createClient()
     if (asksBirthDate || !isAthlete) {
       const born = asksBirthDate ? { birth_date: birthDate } : {}
@@ -86,7 +89,9 @@ export default function ScheduleForm({ ended, startDate, programId, band, perWee
     if (insertError) {
       const message = insertError.message ?? ''
       const refused = gateRefusal(insertError)
-      setError(refused ? t(`gate.${refused}`) : message.includes('TRAINING_ACTIVE_LIMIT') ? t('schedule.limit') : insertError.code === '23505' ? t('schedule.already') : t('schedule.failed'))
+      const limit = message.includes('TRAINING_ACTIVE_LIMIT')
+      setFull(limit)
+      setError(refused ? t(`gate.${refused}`) : limit ? t('schedule.limit') : insertError.code === '23505' ? t('schedule.already') : t('schedule.failed'))
       if (insertError.code !== '23505') { setSaving(false); return }
     }
     setEnrolled(true)
@@ -126,7 +131,7 @@ export default function ScheduleForm({ ended, startDate, programId, band, perWee
       <small className={birthDateWrong ? 'is-wrong' : undefined} id="tr-birth-date-help" role="status">{t(birthDateWrong ? 'schedule.birthDateWrong' : guardianFirst ? 'schedule.guardianFirst' : 'schedule.birthDateHint')}</small>
     </div>}
     {!isAthlete && <p className="tr-intro">{t('schedule.becomesAthlete')} <Link href="/welcome?again=1">{t('schedule.otherRole')}</Link></p>}
-    {error && <p className="tr-error" role="alert">{error}</p>}
+    {error && <p className="tr-error" role="alert">{error}{full && <> <Link className="tap-44" href="/training?tab=mine">{t('schedule.limitLink')}</Link></>}</p>}
     <div className="tr-dock"><div className="tr-dock-inner">
       <button className="ui-btn ui-btn-primary" disabled={!ready || saving || (!check.ok && !guardianFirst)} onClick={save} type="button">
         {saving ? t('schedule.saving') : guardianFirst ? t('schedule.askGuardian') : check.ok ? t(ready ? 'schedule.confirm' : 'schedule.confirmAge') : t('schedule.pickMore', { count: perWeek - days.length })}

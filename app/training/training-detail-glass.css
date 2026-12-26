@@ -77,3 +77,16 @@
 .tr.gl .tr-born small { color: var(--gl-text-2); display: block; font-size: 13px; line-height: 1.5; margin-top: 8px; }
 .tr.gl .tr-born small.is-wrong { color: #b91c1c; font-weight: 700; }
 .tr.gl .tr-wait { background: var(--gl-card-bg-solid); border: 1px solid var(--gl-card-border); border-radius: 14px; color: var(--gl-navy); display: grid; gap: 12px; line-height: 1.6; margin: 14px 0; overflow-wrap: anywhere; padding: 16px 16px 16px 36px; }
+
+/* On this programme: where they stand, and the quiet way out of it. */
+.tr.gl .tr-mine { display: grid; gap: 4px; margin-top: 12px; padding: 14px 16px; }
+.tr.gl .tr-mine h2 { color: var(--gl-navy); font: 700 17px/1.4 var(--gl-font); margin: 0; }
+.tr.gl .tr-mine p { color: #334155; font-size: 15px; line-height: 1.5; margin: 0; }
+.tr.gl .tr-mine p b { color: var(--gl-navy); }
+.tr.gl .tr-mine p:focus { outline: none; }
+.tr.gl .tr-quiet { background: none; border: 0; color: #475569; cursor: pointer; font: 600 15px/1.4 var(--gl-font); justify-self: start; margin: 0 0 -8px; min-height: 44px; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+.tr.gl .tr-quiet:focus-visible { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
+.tr.gl .tr-stop { border-top: 1px solid var(--gl-line); display: grid; gap: 8px; margin-top: 8px; padding-top: 12px; }
+.tr.gl .tr-stop .ui-btn, .tr.gl .tr-mine > .ui-btn { width: 100%; }
+.tr.gl .tr-stop .is-stop { border-color: #B91C1C; color: #B91C1C; }
+.tr.gl .tr-error a { color: inherit; font-weight: 700; }

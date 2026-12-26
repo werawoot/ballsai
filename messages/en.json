@@ -2060,6 +2060,7 @@
       "confirm": "Confirm my schedule",
       "saving": "Saving…",
       "limit": "You can follow up to 3 programmes at once. Stop another one first.",
+      "limitLink": "See the programmes you are on",
       "already": "You're already on this programme.",
       "failed": "Could not save your schedule. Try again.",
       "tryCount": "Count the session I just tried ({time}) as today's training",
@@ -2126,9 +2127,19 @@
       "recommended": "A good fit for age {age}: {title}",
       "pickCta": "Choose a programme"
     },
-    "stop": "Stop this programme",
-    "stopConfirm": "Stop this programme? Your training history stays.",
-    "stopped": "Programme stopped",
+    "stop": {
+      "open": "Stop this programme",
+      "days": "Training days: {days}",
+      "ask": "Stop this programme?",
+      "body": "Your sessions, time and days in a row stay. If you start this programme again, it counts from session 1.",
+      "unsaved": "This phone has a session you finished but have not saved. It is saved before stopping.",
+      "confirm": "Stop programme",
+      "stopping": "Stopping…",
+      "keep": "Keep training",
+      "failed": "Could not stop it. The programme is as it was. Check your connection and try again.",
+      "done": "Programme stopped. The sessions you did are still there.",
+      "other": "Choose another programme"
+    },
     "tagline": "More Than a Game",
     "heroLead": "Build youth football skills with research-based programmes. Pick an age band and start training.",
     "features": {
@@ -4156,5 +4167,22 @@
     "menu": "Tap ⋮ or ⋯ in the corner of the screen, then choose \"Open in browser\"",
     "emailOnly": "Use a code sent to your email. No password to set.",
     "rateLimited": "Too many code requests. Wait a moment and try again, or open this page in your browser to continue with Google."
+  },
+  "installApp": {
+    "title": "Keep DOENSAI on your home screen",
+    "body": "One tap to train. No link to look for.",
+    "install": "Install",
+    "how": "Show me how",
+    "less": "Hide the steps",
+    "hide": "Do not show again",
+    "steps": {
+      "share": "Tap the browser's share button. If you do not see it, tap ⋯ first.",
+      "add": "Choose \"Add to Home Screen\", then tap \"Add\"",
+      "open": "The first time you open it from the icon, sign in again with the same email",
+      "menu": "Open the browser's menu, ⋮ or ☰",
+      "install": "Choose \"Add to Home screen\" or \"Install app\""
+    },
+    "signIn": "Use the email you signed up with. We send a code to it; no password to set.",
+    "rateLimited": "Too many code requests. Wait a moment and try again."
   }
 }

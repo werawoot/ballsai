@@ -4,7 +4,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 // ordered pages for long histories. Before SQL63 is applied the tables do not exist: the pages
 // then say training is not switched on, instead of failing.
 
-export type Enrollment = { id: string; program_id: string; weekdays: number[]; start_date: string; status: string }
+/** `updated_at` is when the status last changed (sql/63 stamps it), read only with the whole history. */
+export type Enrollment = { id: string; program_id: string; weekdays: number[]; start_date: string; status: string; updated_at?: string }
 export type MyTraining = { seconds?: Record<string, Record<string, number>>; efforts?: Record<string, Record<string, number>>; available: boolean; enrollments: Enrollment[]; checkins: Record<string, string[]> }
 
 // PostgREST answers PGRST205 for a table it does not know; Postgres itself 42P01.
@@ -55,6 +56,12 @@ async function withCheckins(client: SupabaseClient, userId: string, enrollments:
     if (rows.length < size) break
   }
   return { available: true, enrollments, checkins, ...(Object.keys(seconds).length ? { seconds } : {}), ...(Object.keys(efforts).length ? { efforts } : {}) }
+}
+
+/** The enrolments trained on a day, those that no longer run too: fetchMyTraining leaves them out. */
+export async function fetchTrainedOn(client: SupabaseClient, userId: string, day: string): Promise<string[]> {
+  const { data } = await client.from('training_checkins').select('enrollment_id').eq('athlete_id', userId).eq('session_date', day)
+  return (data ?? []).map(row => row.enrollment_id as string)
 }
 
 /** How hard the last session before today felt (SQL123); null when there was none or no answer. */

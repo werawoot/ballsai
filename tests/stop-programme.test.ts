@@ -1,0 +1,69 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { historyStreak } from '@/lib/athlete-home'
+import { newRoundStart } from '@/lib/training/programme-end'
+import { progressView } from '@/lib/training/progress'
+import { trainingToday } from '@/lib/training/today'
+import th from '@/messages/th.json'
+
+// Stopping a programme (owner, 26 Dec 2026; T75): "ประวัติการซ้อมยังอยู่". Until now the days in a row left a
+// stopped programme out altogether, so whoever changed programme would have gone back to 0.
+const MON = '2026-10-26', TUE = '2026-10-27', WED = '2026-10-28', THU = '2026-10-29', FRI = '2026-10-30'
+const everyDay = [0, 1, 2, 3, 4, 5, 6]
+const enrolment = (id: string, from: string, more: object = {}) => ({ id, program_id: 'u10-foundation-01', weekdays: everyDay, start_date: from, status: 'active', ...more })
+const stopped = (at: string) => enrolment('e1', MON, { status: 'stopped', updated_at: at })
+const trained = (id: string, ...days: string[]) => days.map(session_date => ({ enrollment_id: id, session_date }))
+const streak = (enrollments: ReturnType<typeof enrolment>[], checkins: ReturnType<typeof trained>, today: string) => historyStreak({ available: true, enrollments, checkins }, today)
+
+describe('days in a row after a programme is stopped', () => {
+  it('keeps the days trained before the stop, on the day and after it', () => {
+    const plan = [stopped('2026-10-28T12:00:00Z')]
+    for (const today of [WED, THU, '2026-11-20']) expect(streak(plan, trained('e1', MON, TUE, WED), today), today).toBe(3)
+  })
+
+  it('asks nothing of the day it was stopped, and adds nothing for it either', () => {
+    expect(streak([stopped('2026-10-28T01:00:00Z')], trained('e1', MON, TUE), THU)).toBe(2)
+  })
+
+  it('goes on in the programme chosen instead', () => {
+    const plan = [enrolment('e2', THU, { program_id: 'u10-ball-mastery-01' }), stopped('2026-10-28T12:00:00Z')]
+    expect(streak(plan, [...trained('e1', MON, TUE, WED), ...trained('e2', THU, FRI)], FRI)).toBe(5)
+  })
+
+  it('still ends at a day missed before the stop: stopping wipes no miss away', () => {
+    expect(streak([stopped('2026-10-28T12:00:00Z')], trained('e1', MON), WED)).toBe(0)
+    expect(streak([stopped('2026-10-28T12:00:00Z')], trained('e1', MON, WED), WED)).toBe(1)
+  })
+
+  it('takes the day of the stop in Thailand, not in UTC', () => {
+    // 18:30 UTC on Wednesday is 01:30 on Thursday in Bangkok, so Wednesday was still asked for.
+    expect(streak([stopped('2026-10-28T18:30:00Z')], trained('e1', MON, TUE), THU)).toBe(0)
+  })
+
+  it('leaves every session and its minutes in the totals', () => {
+    const view = progressView({ enrollments: [stopped('2026-10-28T12:00:00Z')], checkins: trained('e1', MON, TUE, WED).map(row => ({ ...row, seconds_trained: 600 })), today: THU })
+    expect([view.sessions, view.minutes, view.programmes.length]).toEqual([3, 30, 0])
+  })
+
+  it('is counted the same way for a guardian', () => {
+    const page = readFileSync(new URL('../app/guardian/[athleteId]/progress/page.tsx', import.meta.url), 'utf8')
+    expect(page).toContain('historyStreak(history, today)')
+    expect(page).not.toContain('dayStreak')
+  })
+})
+
+describe('the first day of the programme chosen instead', () => {
+  const none = trainingToday({ available: true, enrollments: [], checkins: {} }, WED)
+
+  it('is tomorrow for someone who already trained today in the one they left', () => {
+    expect(newRoundStart(none, WED, true)).toBe(THU)
+    expect(newRoundStart(none, WED, false)).toBe(WED)
+  })
+})
+
+describe('what the person is told', () => {
+  it('says before stopping what stays and what starts again', () => {
+    expect(th.training.stop.body).toContain('ยังอยู่')
+    expect(th.training.stop.body).toContain('นับ')
+  })
+})

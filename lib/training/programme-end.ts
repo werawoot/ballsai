@@ -27,10 +27,10 @@ export function endedProgrammes(view: TrainingTodayView): EndedProgramme[] {
   })
 }
 
-/** The first day of a new round: today, or tomorrow for someone who trained an ended programme today and
- * would otherwise be asked for a second session the same day. */
-export const newRoundStart = (view: TrainingTodayView, today: string) =>
-  view.programs.some(item => item.progress.doneToday && programmeEnd(item.progress)) ? addDays(today, 1) : today
+/** The first day of a new round: today, or tomorrow for someone who trained today in a programme that has
+ * ended or no longer runs (`elsewhere`) and would otherwise be asked for a second session the same day. */
+export const newRoundStart = (view: TrainingTodayView, today: string, elsewhere = false) =>
+  elsewhere || view.programs.some(item => item.progress.doneToday && programmeEnd(item.progress)) ? addDays(today, 1) : today
 
 /** What to train after `program`: another one this person may start alone, of their own age where it is known. */
 export function programmeAfter(program: Program, age: number | null | undefined): Program | null {

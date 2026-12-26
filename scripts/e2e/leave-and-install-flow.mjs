@@ -1,0 +1,214 @@
+// What a tester meets in the first two weeks (owner, 26 Dec 2026): leaving a programme without losing anything,
+// keeping the app on the home screen, the source of a drill in the reader's language, and the headers that keep
+// other sites from framing ours. Set-up as athlete-flow.mjs; docs/e2e.md.
+import { bangkokToday, E2E_ATHLETE, E2E_COACH } from './mock-supabase.mjs'
+import { createHarness } from './harness.mjs'
+
+const h = await createHarness()
+const { BASE, state, step, expect, go, visible, tap, audit } = h
+const OUT = process.env.E2E_OUT || '.e2e-out/'
+const today = bangkokToday()
+const day = n => new Date(Date.parse(`${today}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10)
+const weekday = date => (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7
+const PROGRAMME = '/training/u10-foundation-01'
+const enrolment = (id, program_id, more = {}) => ({ id, athlete_id: E2E_ATHLETE, program_id, weekdays: [day(-2), day(-1), today].map(weekday).sort(), start_date: day(-2), status: 'active', created_at: day(-2), ...more })
+const checkin = date => ({ id: `c${date}`, enrollment_id: 'e1', athlete_id: E2E_ATHLETE, session_date: date, drills_done: 7, seconds_trained: 600, effort: 2, created_at: date })
+const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Mobile Safari/537.36'
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
+
+const page = await h.signedIn(E2E_ATHLETE)
+state.tables.training_enrollments = [enrolment('e1', 'u10-foundation-01')]
+state.tables.training_checkins = [checkin(day(-2)), checkin(today)]
+
+await step('a programme says where the athlete stands, and asks before it stops', async () => {
+  await go(PROGRAMME)
+  await visible('กำลังซ้อมโปรแกรมนี้')
+  const card = page.locator('.tr-mine')
+  expect((await card.innerText()).includes('ซ้อมแล้ว 2/24 ครั้ง'), await card.innerText())
+  await audit(`${PROGRAMME} (running)`)
+  await card.screenshot({ path: `${OUT}leave-card.png` })
+  await tap(page.getByRole('button', { name: 'หยุดโปรแกรมนี้' }))
+  await visible('หยุดโปรแกรมนี้ใช่ไหม?')
+  expect(await page.evaluate(() => document.activeElement?.id) === 'tr-stop-ask', 'focus did not follow the question')
+  await audit(`${PROGRAMME} (asked)`)
+  await page.screenshot({ path: `${OUT}leave-asked.png` })
+  await tap(page.getByRole('button', { name: 'ซ้อมต่อ', exact: true }))
+  expect(await page.evaluate(() => document.activeElement?.textContent) === 'หยุดโปรแกรมนี้', 'focus did not go back to the button')
+  expect(state.tables.training_enrollments[0].status === 'active', 'stopped without a yes')
+})
+
+await step('with no signal nothing is stopped, and a session not saved yet is saved before the stop', async () => {
+  // Yesterday's session ended in a field with no signal: this phone still holds it.
+  await page.evaluate(([userId, date]) => localStorage.setItem('doensai.session', JSON.stringify({ [`e1 ${date}`]: { userId, enrollmentId: 'e1', date, plan: '', ended: true, short: false, easier: false, drills: 3, run: { step: 0, left: 0, elapsed: 300, done: [], finished: true } } })), [E2E_ATHLETE, day(-1)])
+  await go(PROGRAMME)
+  await tap(page.getByRole('button', { name: 'หยุดโปรแกรมนี้' }))
+  await visible('ยังไม่ได้บันทึก จะบันทึกให้ก่อนหยุด')
+  await page.context().setOffline(true)
+  await tap(page.getByRole('button', { name: 'หยุดโปรแกรม', exact: true }))
+  await visible('หยุดไม่สำเร็จ')
+  expect(state.tables.training_enrollments[0].status === 'active' && state.tables.training_checkins.length === 2, 'something changed with no signal')
+  await page.context().setOffline(false)
+  await tap(page.getByRole('button', { name: 'หยุดโปรแกรม', exact: true }))
+  await visible('หยุดโปรแกรมแล้ว ครั้งที่ซ้อมไปแล้วยังอยู่')
+  const [stopped] = state.tables.training_enrollments
+  const saved = state.tables.training_checkins.find(row => row.session_date === day(-1))
+  expect(stopped.status === 'stopped' && saved?.seconds_trained === 300 && saved.drills_done === 3, JSON.stringify([stopped.status, saved]))
+  expect(await page.evaluate(() => localStorage.getItem('doensai.session')) === null, 'the session is still on the phone')
+  expect(await page.evaluate(() => document.activeElement?.textContent.startsWith('หยุดโปรแกรมแล้ว')), 'focus did not follow the result')
+  await visible('เริ่มโปรแกรมนี้')
+  await audit(`${PROGRAMME} (stopped)`)
+  await page.screenshot({ path: `${OUT}leave-stopped.png` })
+})
+
+await step('everything trained is still counted, the days in a row too', async () => {
+  await go('/today')
+  await visible('เริ่มจากเลือกโปรแกรมฝึก')
+  await go('/progress')
+  const totals = await page.locator('.pg-stats').innerText()
+  for (const part of ['3 ครั้ง', '25 นาที', '3 วัน']) expect(totals.includes(part), `no "${part}" in ${totals.replace(/\s+/g, ' ')}`)
+})
+
+await step('another programme chosen on a day already trained starts the next day', async () => {
+  await go('/training/u10-ball-mastery-01/start')
+  for (const date of [today, day(1), day(3)].map(weekday)) if (await page.locator('.tr-days button[aria-pressed="true"]').count() < 2) await tap(page.locator('.tr-days button').nth(date))
+  h.expectLoad()
+  await tap(page.locator('.tr-dock button'))
+  await page.waitForURL('**/today')
+  await visible('วันนี้วันพัก')
+  const fresh = state.tables.training_enrollments.find(row => row.program_id === 'u10-ball-mastery-01')
+  expect(fresh?.start_date === day(1), `starts ${fresh?.start_date}`)
+})
+
+await step('a fourth programme says which page to stop one on', async () => {
+  state.tables.training_enrollments = ['u10-foundation-01', 'u10-ball-mastery-01', 'u14-prevention-01'].map((id, index) => enrolment(`e${index + 1}`, id))
+  await go('/training/u14-game-skills-01/start')
+  for (const index of [0, 2, 4]) await tap(page.locator('.tr-days button').nth(index))
+  if (await page.locator('.tr-dock button').isDisabled()) await tap(page.locator('.tr-days button').nth(5))
+  await tap(page.locator('.tr-dock button'))
+  await visible('ไม่เกิน 3 โปรแกรม')
+  await audit('/training/[programId]/start (three running)')
+  await tap(page.getByRole('link', { name: 'ดูโปรแกรมที่กำลังซ้อม' }))
+  await page.waitForURL('**/training?tab=mine')
+  await visible('โปรแกรมของฉัน')
+})
+
+const trainedToday = () => {
+  state.tables.training_enrollments = [enrolment('e1', 'u10-foundation-01')]
+  state.tables.training_checkins = [checkin(day(-2)), checkin(today)]
+}
+
+await step('Android: after training, one tap installs through the browser\'s own prompt', async () => {
+  trainedToday()
+  // Training mode, as every new account: the bar's first tab is /today.
+  state.tables.profiles.find(row => row.id === E2E_ATHLETE).app_mode = 'training'
+  const android = await h.signedIn(E2E_ATHLETE, { userAgent: ANDROID })
+  await go(PROGRAMME, android)
+  // The browser offers it once, on whatever page is open; the app keeps it until /today asks.
+  const stopped = await android.evaluate(() => {
+    window.asked = 0
+    const offer = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt: async () => { window.asked += 1; window.dispatchEvent(new Event('appinstalled')) } })
+    window.dispatchEvent(offer)
+    return offer.defaultPrevented
+  })
+  expect(stopped, 'the browser\'s own pop-up is not held back')
+  await tap(android.locator('.bds-nav a').first())
+  await android.waitForURL('**/today')
+  await visible('เก็บ DOENSAI ไว้บนหน้าจอ', android)
+  await audit('/today (install, Android)', android)
+  await android.screenshot({ path: `${OUT}install-android.png`, fullPage: true })
+  await tap(android.getByRole('button', { name: 'ติดตั้ง', exact: true }))
+  await android.locator('.ia').waitFor({ state: 'detached', timeout: 10000 })
+  expect(await android.evaluate(() => window.asked) === 1, 'the prompt was not asked once')
+  await go('/today', android)
+  await visible('วันนี้ฝึกไป', android)
+  expect(await android.locator('.ia').count() === 0, 'offered again after installing')
+  await android.context().close()
+})
+
+await step('iPhone: the steps are named, and closing them is remembered', async () => {
+  const iphone = await h.signedIn(E2E_ATHLETE, { userAgent: IPHONE })
+  await go('/today', iphone)
+  await tap(iphone.getByRole('button', { name: 'ดูวิธีติดตั้ง' }))
+  await visible('เพิ่มไปยังหน้าจอโฮม', iphone)
+  const last = await iphone.locator('.ia li').last().boundingBox()
+  expect(last.y + last.height <= (await iphone.locator('.bds-nav').boundingBox()).y, 'the steps open under the bottom bar')
+  await audit('/today (install, iPhone)', iphone)
+  await iphone.screenshot({ path: `${OUT}install-iphone.png`, fullPage: true })
+  for (const width of [320, 390]) {
+    await iphone.setViewportSize({ width, height: 844 })
+    expect(await iphone.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `scrolls sideways at ${width}`)
+  }
+  await tap(iphone.getByRole('button', { name: 'ไม่ต้องแสดงอีก' }))
+  await go('/today', iphone)
+  await visible('วันนี้ฝึกไป', iphone)
+  expect(await iphone.locator('.ia').count() === 0, 'back after being closed')
+  await iphone.context().close()
+})
+
+await step('a day still to train, a first visit and a computer are not asked to install', async () => {
+  state.tables.training_checkins = [checkin(day(-2))]
+  const android = await h.signedIn(E2E_ATHLETE, { userAgent: ANDROID })
+  await go('/today', android)
+  await visible('เริ่มฝึก', android)
+  expect(await android.locator('.ia').count() === 0, 'beside the start button')
+  await android.context().close()
+  trainedToday()
+  await go('/today')
+  await visible('วันนี้ฝึกไป')
+  expect(await page.locator('.ia').count() === 0, 'offered on a computer')
+})
+
+await step('opened from an iPhone\'s home screen, sign-in is by the email code, which always comes back', async () => {
+  const icon = await h.guest({ userAgent: IPHONE.replace(/ Version.*/, ' Mobile/15E148') })
+  await icon.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }))
+  await go('/today', icon)
+  expect(new URL(icon.url()).pathname === '/login', `opened ${icon.url()}`)
+  await visible('ใช้อีเมลเดิมที่สมัครไว้', icon)
+  expect(await icon.getByRole('button', { name: /Google|Facebook/ }).count() === 0, 'a way in that may not come back')
+  await audit('/login (from the home screen)', icon)
+  await icon.screenshot({ path: `${OUT}install-login.png`, fullPage: true })
+  await icon.context().close()
+})
+
+await step('the icon opens each role\'s own first page', async () => {
+  const coach = await h.signedIn(E2E_COACH)
+  await go('/today', coach)
+  expect(new URL(coach.url()).pathname === '/profile', `a coach landed on ${coach.url()}`)
+  await coach.context().close()
+})
+
+await step('the browser accepts the app\'s file as installable', async () => {
+  await go('/')
+  const cdp = await page.context().newCDPSession(page)
+  const { url, errors, data } = await cdp.send('Page.getAppManifest')
+  expect(url === `${BASE}/manifest.webmanifest` && errors.length === 0 && JSON.parse(data).start_url === '/today', JSON.stringify({ url, errors }))
+  const { installabilityErrors } = await cdp.send('Page.getInstallabilityErrors')
+  // Playwright's browsers are private windows, where nothing can be installed; that is the only objection.
+  const objections = installabilityErrors.map(error => error.errorId).filter(id => id !== 'in-incognito')
+  expect(objections.length === 0, objections.join(', '))
+})
+
+await step('a drill names its source in Thai for a Thai reader', async () => {
+  await go('/training/drills/c1-jog')
+  const text = await h.mainText()
+  expect(text.includes('การทดลองแบบสุ่ม') && text.includes('CC BY') && !/Randomised|Warm-up structure/.test(text), text.slice(-700))
+  await audit('/training/drills/c1-jog')
+  await page.screenshot({ path: `${OUT}drill-source.png`, fullPage: true })
+})
+
+await step('every kind of answer refuses to be framed or guessed at', async () => {
+  for (const path of ['/', '/login', '/today', '/api/highlights/0/media', '/brand/app-192.png', '/manifest.webmanifest', '/not-a-real-page']) {
+    const headers = (await page.request.get(BASE + path, { maxRedirects: 0 })).headers()
+    expect(headers['content-security-policy'] === "frame-ancestors 'none'" && headers['x-frame-options'] === 'DENY' && headers['x-content-type-options'] === 'nosniff' && headers['referrer-policy'] === 'strict-origin-when-cross-origin', `${path}: ${JSON.stringify(headers)}`)
+  }
+  const outside = await h.guest()
+  await outside.route('http://other.example/', route => route.fulfill({ contentType: 'text/html', body: `<iframe src="${BASE}/login" width="300" height="600"></iframe>` }))
+  h.expectLoad()
+  await outside.goto('http://other.example/')
+  await outside.waitForTimeout(800)
+  const framed = outside.frames().find(frame => frame !== outside.mainFrame())
+  expect(!(await framed.content().catch(() => '')).includes('อีเมล'), 'another site can show our sign-in page inside its own')
+  await outside.context().close()
+})
+
+await h.finish()

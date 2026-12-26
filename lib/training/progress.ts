@@ -1,4 +1,5 @@
 import { getProgram, type Program } from './content'
+import type { Enrollment } from './data'
 import { trainingProgress, weekdayOf, type Progress } from './schedule'
 import { EFFORT_PER_SESSION } from '@/lib/athlete-home'
 
@@ -8,7 +9,7 @@ import { EFFORT_PER_SESSION } from '@/lib/athlete-home'
 
 export const PROGRESS_WEEKS = 8
 
-export type HistoryEnrollment = { id: string; program_id: string; weekdays: number[]; start_date: string; status: string }
+export type HistoryEnrollment = Enrollment
 export type HistoryCheckin = { enrollment_id: string; session_date: string; seconds_trained?: number | null }
 export type ProgressView = {
   sessions: number

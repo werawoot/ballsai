@@ -1,3 +1,4 @@
+import { thaiDate } from './athlete-private'
 import { getProgram, type Program } from './training/content'
 import type { Enrollment, MyTraining } from './training/data'
 import { sessionDates, trainingProgress, type Progress } from './training/schedule'
@@ -142,20 +143,25 @@ export function nextSession(view: TrainingTodayView): NextSession | null {
  * the same rule as lib/training/schedule.ts. Self-reported, like every check-in.
  */
 /**
- * Days in a row from the whole history (/progress, /progress/wrapped): every programme the athlete
- * did not stop. A finished programme keeps its run; a stopped one would count its unplanned
- * remainder as missed days.
+ * Days in a row from the whole history (/progress, /progress/wrapped, the guardian's page): every
+ * programme the athlete ever chose, a finished or stopped one too, so changing programme never costs
+ * the days already trained.
  */
-export function historyStreak(history: { available: boolean; enrollments: { id: string; program_id: string; weekdays: number[]; start_date: string; status: string }[]; checkins: { enrollment_id: string; session_date: string }[] }, today: string): number {
+export function historyStreak(history: { available: boolean; enrollments: Enrollment[]; checkins: { enrollment_id: string; session_date: string }[] }, today: string): number {
   const checkins: Record<string, string[]> = {}
   for (const row of history.checkins) (checkins[row.enrollment_id] ??= []).push(row.session_date)
-  return dayStreak({ available: history.available, enrollments: history.enrollments.filter(item => item.status !== 'stopped'), checkins }, today)
+  return dayStreak({ available: history.available, enrollments: history.enrollments, checkins }, today)
 }
 
-/** The days a programme asked for. Once every session is recorded, one done before its planned day stands
- * in for that day, so a completed programme leaves no missed day behind. */
-function askedDays({ start_date: start, weekdays }: Enrollment, weeks: number, checkins: string[]): string[] {
+/** The days a programme asked for. A stopped one asks for nothing from the day it was stopped, unless that day
+ * was trained. Once every session is recorded, one done before its planned day stands in for that day, so a
+ * completed programme leaves no missed day behind. */
+function askedDays({ start_date: start, weekdays, status, updated_at: changed }: Enrollment, weeks: number, checkins: string[]): string[] {
   const dates = sessionDates(start, weekdays, weeks)
+  if (status === 'stopped') {
+    const stop = thaiDate(new Date(changed ?? start))
+    return dates.filter(day => day < stop || checkins.includes(day))
+  }
   const last = [...checkins].sort().at(-1) ?? ''
   const early = dates.filter(day => day > last)
   if (early.length === 0 || !last || trainingProgress({ start, weekdays, weeks, checkins, today: last }).done < dates.length) return dates

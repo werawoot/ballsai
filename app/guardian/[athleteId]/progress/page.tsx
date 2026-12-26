@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import PageHeader from '@/components/PageHeader'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { thaiDate } from '@/lib/athlete-private'
-import { dayStreak } from '@/lib/athlete-home'
+import { historyStreak } from '@/lib/athlete-home'
 import { fetchAcceptedChild } from '@/lib/guardian-child'
 import { fetchTrainingHistory } from '@/lib/training/progress-data'
 import { fetchGoalOf } from '@/lib/training/goal-data'
@@ -42,9 +42,7 @@ export default async function GuardianChildProgressPage({ params }: { params: Pr
   ])
   const today = thaiDate(new Date())
   const view = progressView({ enrollments: history.enrollments, checkins: history.checkins, today })
-  const checkinMap: Record<string, string[]> = {}
-  for (const row of history.checkins) (checkinMap[row.enrollment_id] ??= []).push(row.session_date)
-  const streak = dayStreak({ available: history.available, enrollments: history.enrollments.filter(item => item.status !== 'stopped'), checkins: checkinMap }, today)
+  const streak = historyStreak(history, today)
   const number = new Intl.NumberFormat(locale === 'th' ? 'th-TH' : 'en-GB')
   const shortDate = new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
   const longDate = new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })

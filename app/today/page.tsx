@@ -6,9 +6,11 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { ChevronRight, Play } from 'lucide-react'
+import InstallApp from '@/components/InstallApp'
 import PageHeader from '@/components/PageHeader'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { fetchAthleteAge, thaiDate } from '@/lib/athlete-private'
+import { homeKind } from '@/lib/role-home'
 import { fetchMyTraining, lastEffort } from '@/lib/training/data'
 import { trainingToday } from '@/lib/training/today'
 import { getProgram, say, sessionDrills } from '@/lib/training/content'
@@ -26,7 +28,8 @@ import './today.css'
 // row, minutes and the calendar are on /progress. The ring counts the athlete's own check-ins
 // (SQL63) and says so. Minutes are the length of the session timer the button opens, so this page
 // and the session never disagree. When a programme's sessions are over it says so and offers the next one
-// or another round (owner, 25 Dec 2026), instead of a rest day for ever.
+// or another round (owner, 25 Dec 2026), instead of a rest day for ever. The app on a phone's home screen opens
+// here for everyone (app/manifest.ts), so whoever has another home and no programme goes on to it.
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('todayPage')
@@ -41,6 +44,10 @@ export default async function TodayPage() {
   const [t, locale, training] = await Promise.all([getTranslations('todayPage'), getLocale(), fetchMyTraining(supabase, user.id)])
   const today = thaiDate(new Date())
   const summary = todaySummary(training.available ? trainingToday(training, today) : null)
+  if (summary.state === 'noProgramme') {
+    const { data } = await supabase.from('profiles').select('onboarding_persona, role').eq('id', user.id).maybeSingle()
+    if (homeKind({ persona: data?.onboarding_persona, role: data?.role }) !== 'athlete') redirect('/profile')
+  }
   // The plan the session opens with, easier after "very hard".
   const plan = (item: TodaySession) => {
     const drills = sessionDrills(item.program).map(drill => ({ seconds: drill.seconds, doseEn: drill.dose.en }))
@@ -66,6 +73,8 @@ export default async function TodayPage() {
   // What a session kept on this phone is called (UnsavedSession): the programmes being followed.
   const titles = Object.fromEntries(training.enrollments.flatMap(item => { const program = getProgram(item.program_id); return program ? [[item.id, say(program.title, locale)]] : [] }))
   const week = summary.week
+  // Offered once there is something to come back for, and never beside the start button.
+  const offerInstall = summary.state !== 'train' && Object.values(training.checkins).some(days => days.length > 0)
   const line = week && weekLine(week, summary.state === 'rest')
   const sessions = week && t('ringTitle', { done: week.done, planned: week.planned })
 
@@ -130,6 +139,7 @@ export default async function TodayPage() {
 
           {summary.state !== 'noProgramme' && summary.state !== 'unavailable' && <Link href="/training?tab=programs" className="td-all">{t('allTraining')}</Link>}
         </section>
+        {offerInstall && <InstallApp />}
       </div>
     </main>
   )
