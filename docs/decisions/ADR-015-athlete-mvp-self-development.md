@@ -60,7 +60,7 @@ and comes back.
   every self-test number is labelled as self-recorded (AGENTS.md rule 8). The radar and "+12%" of
   the reference image are shown only once real test results exist.
 - No weight training, and no fitness target without a source and a safe protocol for children.
-- Pictures: real licensed photos or our own faceless 3D renders, never AI-generated people
+- Pictures: real licensed photos or our own 3D renders of nobody real (a cartoon player since ADR-017 decision 19), never AI-generated people
   (AGENTS.md rule 7).
 
 ## What already exists

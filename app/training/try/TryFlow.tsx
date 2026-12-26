@@ -44,6 +44,7 @@ export default function TryFlow({ bands, goals, choice, programs, notice }: {
   const [goal, setGoal] = useState<string | null>(null)
   const [run, setRun] = useState<Run | null>(null)
   const [playing, setPlaying] = useState(false)
+  const [held, setHeld] = useState(false) // as in SessionRunner
   const { sound, setSound, beep, wake } = useBeep()
   const heading = useRef<HTMLHeadingElement>(null)
 
@@ -85,10 +86,11 @@ export default function TryFlow({ bands, goals, choice, programs, notice }: {
   const togglePlay = () => {
     if (!playing) wake()
     else clock.flush()
+    setHeld(playing)
     setPlaying(on => !on)
   }
 
-  const begin = () => { clock.reset(); setRun(startRun(drills)); setPlaying(false); setStage('run') }
+  const begin = () => { clock.reset(); setRun(startRun(drills)); setPlaying(false); setHeld(false); setStage('run') }
   const restart = () => { setRun(null); setPlaying(false); setBand(null); setGoal(null); setStage('band') }
 
   if (stage === 'band') return <section className="ty-wrap ty-ask" aria-labelledby="ty-q">
@@ -172,14 +174,14 @@ export default function TryFlow({ bands, goals, choice, programs, notice }: {
     <h1 id="ty-drill" className="ty-h2" ref={heading} tabIndex={-1}>{drill.name}</h1>
     <p className="ty-sr" aria-live="polite">{run.index > 0 ? t('try.nowDrill', { name: drill.name }) : ''}</p>
     <p className="ty-dose">{t('try.oneSetDose', { dose: drill.dose })}</p>
-    <DrillDemo drill={drill} label={t('illustration')} moving={playing || run.left === drill.seconds} />
+    <DrillDemo drill={drill} label={t('illustration')} moving={!held} />
     <FlipClock left={run.left} label={t('try.secondsLeft', { count: run.left })} remaining={100 - ring} />
     <ol className="ty-dots" aria-hidden="true">{drills.map((item, index) => <li key={item.id} className={index < run.index ? 'is-done' : index === run.index ? 'is-on' : undefined} />)}</ol>
     <div className="ty-controls">
       <button className="gl-btn gl-btn-primary ty-play" onClick={togglePlay} type="button">
         {playing ? <><Pause size={20} aria-hidden="true" />{t('try.pause')}</> : <><Play size={20} aria-hidden="true" />{run.elapsed > 0 || run.index > 0 ? t('try.resume') : t('try.start')}</>}
       </button>
-      <button aria-label={t('try.skip')} className="ty-round is-big" onClick={() => { clock.flush(); setRun(current => current && current.index === run.index ? skipRun(current, drills) : current) }} type="button"><SkipForward size={22} aria-hidden="true" /></button>
+      <button aria-label={t('try.skip')} className="ty-round is-big" onClick={() => { clock.flush(); setHeld(false); setRun(current => current && current.index === run.index ? skipRun(current, drills) : current) }} type="button"><SkipForward size={22} aria-hidden="true" /></button>
     </div>
     <p className="ty-next">{next ? t('try.next', { name: next.name }) : t('try.last')}</p>
     <button className="ty-link" onClick={() => { clock.flush(); setPlaying(false); setStage('done') }} type="button">{t('try.finishEarly')}</button>

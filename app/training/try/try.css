@@ -122,9 +122,7 @@
 /* A drill that moves is the picture of the screen: over its words on a tall phone, beside them on a short one. */
 .ty.gl .ty-run .is-moving { --demo: clamp(150px, 30svh, 340px); display: block; margin: 10px auto; max-width: calc(var(--demo) * 1.4); }
 .ty.gl .ty-run .is-moving .ty-demo-img { aspect-ratio: auto; height: var(--demo); overflow: hidden; }
-.ty.gl .ty-run .is-moving .ty-demo-img > * { height: 100%; inset: 0; object-fit: cover; position: absolute; width: 100%; }
-.ty.gl .ty-run .is-moving video { opacity: 0; }
-.ty.gl .ty-run .is-moving video.is-shown { opacity: 1; }
+.ty.gl .ty-run .is-moving .ty-demo-img img { object-fit: cover; }
 @media (max-height: 720px) {
   .ty.gl .ty-run .is-moving { --demo: clamp(96px, 20svh, 130px); display: flex; margin: 6px 0; max-width: none; }
   .ty.gl .ty-run .is-moving .ty-demo-img { align-self: stretch; flex: 0 0 min(45%, calc(var(--demo) * 1.35)); height: auto; min-height: var(--demo); }

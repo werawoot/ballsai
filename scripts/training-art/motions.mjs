@@ -32,15 +32,15 @@ function leg(side, root, yaw, foot, pitch = 0) {
 }
 const arms = (left, right, elbow) => [{ arm: left, elbow }, { arm: right, elbow }]
 function body({ root, yaw = 0, torso = [0, 0, 0], head = [0, 0, 0], feet: [left, right], arms: [leftArm, rightArm], ...rest }) {
-  return { root, yaw, torso, head, left: { ...leg(1, root, yaw, ...left), ...leftArm }, right: { ...leg(-1, root, yaw, ...right), ...rightArm }, ...rest }
+  return { root, yaw, torso, head, feet: [left[0], right[0]], left: { ...leg(1, root, yaw, ...left), ...leftArm }, right: { ...leg(-1, root, yaw, ...right), ...rightArm }, ...rest }
 }
 
 const FRONT = [[2.75, 1.6, 3.65], [0, .78, .15], 33]
 const FOLLOW = [[2.7, 1.75, 4], [0, .72, .3], 34]
 
-/** A player running along `path` (x for a place on the pitch), `steps` strides to a loop of `length` metres. The
+/** A player running along `path` (x for a place on the pitch), `strides` steps of the same foot to a loop of `length` metres. The
  * camera follows, so places are given from where the player is. `pace` moves t, for a drill that slows and bursts. */
-function runner({ t, length, strides, path = () => 0, lean = 8, lift = .2, stance = .42, pace = u => u, base = .9 }) {
+function runner({ t, length, strides, path = () => 0, lean = 8, lift = .2, stance = .42, pace = u => u }) {
   const u = pace(t), here = u * length, stride = length / strides, reach = stride * stance / 2
   const foot = (side, start) => {
     const phase = ((u * strides + start) % 1 + 1) % 1
@@ -56,7 +56,7 @@ function runner({ t, length, strides, path = () => 0, lean = 8, lift = .2, stanc
   return {
     here, x, u,
     pose: body({
-      root: [x, base + .022 * Math.cos(2 * TAU * u * strides + 2), 0], yaw,
+      root: [x, .9 + .022 * Math.cos(2 * TAU * u * strides + 2), 0], yaw,
       torso: [lean, -6 * swing, -bend * 90], head: [-lean / 2, 0, 0],
       feet: [foot(1, 0), foot(-1, .5)], arms: arms([34 * swing, 0, 12], [-34 * swing, 0, -12], -80),
     }),
@@ -64,9 +64,9 @@ function runner({ t, length, strides, path = () => 0, lean = 8, lift = .2, stanc
 }
 /** Things at rest on the pitch, seen by a runner at `here`: those of this loop, the one before and the ones after. */
 const passing = (places, length, here) => [-1, 0, 1, 2].flatMap(lap => places.map(([x, z]) => [x, z + lap * length - here])).filter(([, z]) => z > -5 && z < 3.1)
-/** The ball a dribbler pushes ahead once a stride. */
-const dribbled = (run, path, strides, ahead = .42) => {
-  const z = ahead + .1 * Math.sin(TAU * run.u * strides - 1)
+/** The ball a dribbler pushes ahead with each foot in turn, never nearer than the toes reach. */
+const dribbled = (run, path, strides) => {
+  const z = .62 + .05 * Math.sin(2 * TAU * run.u * strides - 1)
   return { at: [path(run.here + z) - .03, BALL, z], turn: (run.here + z) / BALL }
 }
 
@@ -81,8 +81,9 @@ function soleRolls(t) {
     return mine ? share : 1 - share
   }
   const foot = side => {
-    const up = on(side)
-    return [[mix(side * .12, across + side * .03, up), up * BALL * 2 + .05 * Math.sin(Math.PI * up), mix(-.02, z - .06, up)], up * 6]
+    // Up beside the ball first, then over it, and back the same way.
+    const up = on(side), high = ease(up / .55), over = ease((up - .4) / .6)
+    return [[mix(side * .13, across + side * .03, over), high * BALL * 2 + .05 * Math.sin(Math.PI * up), mix(-.06, z - .06, over)], up * 6]
   }
   const hop = rolling ? 0 : .03 * Math.sin(Math.PI * Math.min(1, (tap % 1) / .55))
   const sway = rolling ? Math.sin(TAU * t * 4) : Math.cos(Math.PI * tap)
@@ -103,14 +104,14 @@ function coneGates(t) {
 // A pass against the wall, a first touch out to the side, and the same with the other foot.
 function wallPass(t) {
   const half = t < .5 ? 0 : 1, u = t * 2 - half, foot = half ? 1 : -1, wall = 2.1
-  const near = [foot * .3, .34], far = [-foot * .3, .34], hit = [foot * .02, wall - BALL], meet = [-foot * .13, .42]
+  const near = [foot * .42, .34], far = [-foot * .42, .34], hit = [foot * .15, wall - BALL], meet = [-foot * .06, .46]
   const HIT = .2, WALL = .42, MEET = .68, SET = .86
   const roll = (a, b, from, to) => { const s = Math.min(1, Math.max(0, (u - from) / (to - from))); return [mix(a[0], b[0], s), mix(a[1], b[1], s)] }
   const [x, z] = u < HIT ? near : u < WALL ? roll(near, hit, HIT, WALL) : u < MEET ? roll(hit, meet, WALL, MEET) : roll(meet, far, MEET, SET)
-  const across = mix(foot * .17, -foot * .17, between(u, .62, .9))
+  const across = mix(foot * .26, -foot * .26, between(u, .62, .92))
   // The kicking foot goes back, through the ball and down; the other one meets the ball and takes it aside.
-  const kick = [[across + foot * through(u, [[0, .1], [.1, .13], [HIT, .12], [.3, .08], [.42, .1]]), through(u, [[0, 0], [.1, .16], [HIT, .05], [.3, .2], [.42, 0], [.72, 0], [.8, .06], [.9, 0]]), through(u, [[0, -.02], [.1, -.34], [HIT, .22], [.3, .46], [.42, 0]])], through(u, [[0, 0], [.1, 35], [HIT, 0], [.3, -18], [.42, 0]])]
-  const take = [[mix(foot * .07, -foot * .27, between(u, .55, .92)), through(u, [[.55, 0], [.64, .06], [MEET, .05], [.8, .05], [.92, 0]]), through(u, [[.5, 0], [MEET, .28], [.78, .26], [.95, -.02]])], 0]
+  const kick = [[u < .7 ? foot * (.26 + through(u, [[0, .1], [.1, .14], [HIT, .14], [.3, .08], [.42, .1]])) : mix(foot * .36, -foot * .16, between(u, .74, .92)), through(u, [[0, 0], [.1, .16], [HIT, .05], [.3, .2], [.42, 0], [.72, 0], [.8, .06], [.9, 0]]), through(u, [[0, -.02], [.1, -.34], [HIT, .03], [.3, .4], [.42, 0]])], through(u, [[0, 0], [.1, 35], [HIT, 0], [.3, -18], [.42, 0]])]
+  const take = [[mix(foot * .16, -foot * .36, between(u, .55, .92)), through(u, [[.55, 0], [.64, .06], [MEET, .05], [.8, .05], [.92, 0]]), through(u, [[.5, 0], [MEET, .13], [.78, .06], [.95, -.02]])], 0]
   const swing = through(u, [[0, 0], [.1, 1], [.3, -1], [.45, 0]])
   const kicking = [-18 * swing, 0, foot * 22], other = [26 * swing, 0, -foot * 30]
   return {
@@ -126,9 +127,9 @@ function feint(z) {
   return side * through(u, [[0, 0], [.17, 0], [.36, .24], [.6, -.44], [.78, -.36], [1, 0]])
 }
 function fakeAndGo(t) {
-  const pace = u => u + .1 / TAU * 2 * Math.sin(TAU * 2 * u + 2.4) - .1 / TAU * 2 * Math.sin(2.4)
+  const pace = u => u + .29 / TAU * (Math.sin(TAU * 2 * u + 2.4) - Math.sin(2.4))
   const run = runner({ t, length: CONES, strides: 6, path: feint, lean: 14, lift: .16, pace })
-  return { camera: FOLLOW, line: 'beside', tile: CONES, rolled: run.here, cones: passing([[0, CONES * .3], [0, CONES * .8]], CONES, run.here), balls: [dribbled(run, feint, 6, .4)], players: [{ ...run.pose, head: [10, 0, 0] }] }
+  return { camera: FOLLOW, line: 'beside', tile: CONES, rolled: run.here, cones: passing([[0, CONES * .3], [0, CONES * .8]], CONES, run.here), balls: [dribbled(run, feint, 6)], players: [{ ...run.pose, head: [10, 0, 0] }] }
 }
 
 // Waits on one knee, gets up on the signal and sprints out of the picture; then waits again.
@@ -190,20 +191,26 @@ function juggling(t) {
   return { camera: [FRONT[0], [0, .85, .15], 34], balls: [{ at: [mix(side * .11, -side * .11, u), 1.0 + .46 * high, .3], turn: t * TAU }], players: [pose] }
 }
 
-// One against one on a small pitch marked with cones: the defender backs off in front of the dribbler.
-const DUEL = 5.2
-const dodge = z => .38 * Math.sin(TAU * z / DUEL)
+// One against one, each with a goal of two cones behind: the dribbler goes one way and then the other, and the
+// defender goes along to stay between the ball and the goal.
 function smallGame(t) {
-  const run = runner({ t, length: DUEL, strides: 5, path: dodge, lean: 12, lift: .15 })
-  const step = 6, x = .55 * dodge(run.here - .35)
-  // The defender faces the dribbler and steps backwards, so his left is on our other side.
-  const defender = body({
-    kit: 'blue', root: [x, .84 + .015 * Math.cos(2 * TAU * t * step), 1.45], yaw: 180, torso: [18, 0, 0], head: [-8, 0, 0],
-    feet: [1, -1].map((side, i) => { const phase = (t * step + i / 2) % 1, stands = phase < .5, s = (phase - .5) * 2; return [[x - side * .15, stands ? 0 : .09 * Math.sin(Math.PI * s), 1.45 + (stands ? mix(.2, -.2, phase * 2) : mix(-.2, .2, ease(s)))], 0] }),
-    arms: arms([-20, 0, 38], [-20, 0, -38], -45),
-  })
-  const marks = [-1.35, 1.35].flatMap(x => [[x, 0], [x, DUEL / 2]])
-  return { camera: [[4.3, 1.95, 2.3], [0, .66, .62], 34], line: 'none', tile: DUEL, rolled: run.here, cones: passing(marks, DUEL, run.here), balls: [dribbled(run, dodge, 5, .4)], players: [{ ...run.pose, head: [6, 0, 0] }, defender] }
+  const STEPS = 5, across = u => .36 * Math.sin(TAU * u)
+  // A foot stands where the body will be over it, then steps to the next such place.
+  const foot = (side, start, place, z) => {
+    const k = Math.floor(t * STEPS + start), s = between(t * STEPS + start - k, .5, 1), stood = (k + .25 - start) / STEPS
+    return [mix(place(stood), place(stood + 1 / STEPS), s) + side * .13, .07 * Math.sin(Math.PI * s), z]
+  }
+  // The outside foot reaches forward and takes the ball back the other way.
+  const touch = (side, at) => { const [x, up, z] = foot(side, side > 0 ? 0 : .5, across, 0), reach = Math.max(0, Math.cos(TAU * (t - at))) ** 14; return [[x, Math.max(up, .05 * reach), z + .16 * reach], -8 * reach] }
+  const follow = u => .8 * across(u - .06), x = across(t), rival = follow(t), lean = Math.cos(TAU * t)
+  return {
+    camera: [[4.2, 2, 2.5], [0, .62, .75], 35], line: 'none', cones: [[-.6, 2.5], [.6, 2.5], [-.6, -1.1], [.6, -1.1]],
+    balls: [{ at: [1.15 * across(t + .02), BALL, .5], turn: 1.15 * across(t) / BALL }],
+    players: [
+      body({ root: [x, .87, 0], torso: [14, 0, -9 * lean], head: [6, 0, 0], feet: [touch(1, .25), touch(-1, .75)], arms: arms([-14 * lean, 0, 34], [14 * lean, 0, -34], -45) }),
+      body({ kit: 'blue', root: [rival, .82, 1.5], yaw: 180, torso: [20, 0, 6 * lean], head: [-10, 0, 0], feet: [[foot(-1, 0, follow, 1.5), 0], [foot(1, .5, follow, 1.5), 0]], arms: arms([-20, 0, 40], [-20, 0, -40], -40) }),
+    ],
+  }
 }
 
 /** `seconds` for one loop; `still` is the moment the loop starts from and the still picture shows. */
@@ -216,5 +223,5 @@ export const MOTIONS = {
   'b6-zigzag': { seconds: 2.6, still: .1, at: zigzag },
   'b7-low-hops': { seconds: 2.4, still: .13, at: lowHops },
   'b8-juggling': { seconds: 1.7, still: .02, at: juggling },
-  'b9-small-game': { seconds: 3.4, still: .3, at: smallGame },
+  'b9-small-game': { seconds: 2.8, still: .2, at: smallGame },
 }

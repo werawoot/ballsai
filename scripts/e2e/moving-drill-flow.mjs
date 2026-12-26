@@ -38,9 +38,13 @@ await step('the drill shows its movement before the timer starts, and is the one
 })
 
 await step('it runs with the timer and stands still on a pause and on a rest', async () => {
-  await tap(page.locator('.ty-play'))
-  await page.waitForTimeout(1500)
+  // The loop's own button first: whoever is still reading can stop it without starting the timer.
+  await tap(page.getByRole('button', { name: 'หยุดภาพ' }))
+  await stands(page)
+  await tap(page.getByRole('button', { name: 'ดูท่าขยับ' }))
   await moves(page)
+  await tap(page.locator('.ty-play'))
+  // Paused within the first second, before the clock has counted one.
   await tap(page.getByRole('button', { name: 'หยุดชั่วคราว' }))
   await stands(page)
   await tap(page.locator('.ty-play'))
@@ -60,10 +64,22 @@ await step('on the drill page the reader stops and starts it', async () => {
   await go(DRILL)
   await moves(page)
   await audit(DRILL)
+  for (const locale of ['th', 'en']) {
+    await page.context().addCookies([{ name: 'locale', value: locale, domain: 'localhost', path: '/' }])
+    await page.setViewportSize({ width: 320, height: 568 })
+    await go(DRILL)
+    const [label, button] = [await page.locator('.tr-drill-img small').boundingBox(), await page.locator('.tr-drill-img button').boundingBox()]
+    expect(button.y + button.height <= label.y, `${locale}: the button and the label meet`)
+  }
+  await page.context().addCookies([{ name: 'locale', value: 'th', domain: 'localhost', path: '/' }])
+  await page.setViewportSize({ width: 390, height: 844 })
+  await go(DRILL)
+  await moves(page)
   await tap(page.getByRole('button', { name: 'หยุดภาพ' }))
   await stands(page)
   await tap(page.getByRole('button', { name: 'ดูท่าขยับ' }))
   await moves(page)
+  await visible('หยุดภาพ')
   await page.screenshot({ path: `${OUT}moving-drill.png` })
 })
 

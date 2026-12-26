@@ -59,8 +59,8 @@ describe('drills that move (owner, 26 Dec 2026)', () => {
   const moving = drills.map(({ drill }) => drill.id).filter(id => drillMotion(id))
 
   it('has a loop for every drill it says moves, none left over, and each light enough for a phone', () => {
-    expect(moving.map(id => `${id}.mp4`)).toEqual(readdirSync(`${root}/training/drills`).filter(file => file.endsWith('.mp4')).sort())
-    for (const id of moving) expect(statSync(`${root}${drillMotion(id)}`).size, id).toBeLessThan(160_000)
+    expect(moving.map(id => `${id}.mp4`).sort()).toEqual(readdirSync(`${root}/training/drills`).filter(file => file.endsWith('.mp4')).sort())
+    for (const id of moving) expect(statSync(`${root}${drillMotion(id)}`).size, id).toBeLessThan(120_000)
   })
 
   it('moves a whole programme or none of it, so a session never mixes two kinds of picture', () => {
@@ -72,6 +72,9 @@ describe('drills that move (owner, 26 Dec 2026)', () => {
     expect(drillMotion(id)).not.toBeNull()
     const joints = (t: number) => at(t).players.flatMap((one: Record<'left' | 'right', { turn: number[]; knee: number }>) => [one.left, one.right].flatMap(side => [...side.turn, side.knee]))
     for (let t = 0; t < 1; t += 0.02) for (const angle of joints(t)) expect(Number.isFinite(angle) && Math.abs(angle) < 180, `${t}: ${angle}`).toBe(true)
+    // No boot inside the ball: the toes, or the sole of a foot on top of it, only ever touch it.
+    for (let t = 0; t < 1; t += 0.01) for (const { at: [bx, by, bz] } of (at(t) as { balls?: { at: number[] }[] }).balls ?? []) for (const { feet } of at(t).players) for (const [x, up, z] of id === 'b8-juggling' ? [] : feet)
+      for (const along of [0, .06, .12, .18]) expect(Math.hypot(x - bx, up + .035 - by, z + (z > 1 ? -along : along) - bz), `${t.toFixed(2)}: a foot is in the ball`).toBeGreaterThan(.112)
     // The start after a wait on one knee is a cut, not a circle.
     if (id !== 'b5-reaction-start') joints(0.9999).forEach((angle: number, i: number) => expect(Math.abs(angle - joints(0)[i]), `joint ${i}`).toBeLessThan(6))
   })

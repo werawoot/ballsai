@@ -24,7 +24,7 @@ export default async function DrillPage(props: { params: Promise<{ drillId: stri
       <PageHeader back={{ href: `/training/${program.id}`, label: say(program.title, locale) }} />
       <div className="tr-wrap tr-session">
         <div className="tr-drill-img">
-          <DrillMotion alt={say(drill.name, locale)} button image={drillImage(drill.id)} motion={drillMotion(drill.id)} priority sizes="(max-width: 640px) 100vw, 640px" />
+          <DrillMotion alt={say(drill.name, locale)} image={drillImage(drill.id)} motion={drillMotion(drill.id)} priority sizes="(max-width: 640px) 100vw, 640px" />
           <small>{t('drill.picture')}</small>
         </div>
         <div className="tr-chips" style={{ marginTop: 12 }}>

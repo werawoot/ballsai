@@ -60,6 +60,8 @@ export default function SessionRunner({ week, startShort = false, programId, enr
   const [stage, setStage] = useState<Stage>(alreadyDone ? 'done' : 'ready')
   const [run, setRun] = useState<GuidedRun>(() => startGuided(steps))
   const [playing, setPlaying] = useState(false)
+  // Paused by the athlete's tap: the drill on the screen stands still until they go on, or to the next drill.
+  const [held, setHeld] = useState(false)
   const [effort, setEffort] = useState<Effort | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -116,6 +118,7 @@ export default function SessionRunner({ week, startShort = false, programId, enr
   const togglePlay = () => {
     if (!playing) wake()
     else clock.flush()
+    setHeld(playing)
     setPlaying(on => !on)
   }
   // The written dose stays; where today has fewer sets than it says, the line says so.
@@ -126,7 +129,7 @@ export default function SessionRunner({ week, startShort = false, programId, enr
     if (sets === writtenSets(dose).sets) return ''
     return ` · ${t(eachSide ? 'guided.setsTodaySide' : 'guided.setsToday', { sets })}`
   }
-  const begin = () => { dropRun(deviceStore, mine); setKept(null); clock.reset(); setRun(startGuided(steps)); setPlaying(false); setStage('run') }
+  const begin = () => { dropRun(deviceStore, mine); setKept(null); clock.reset(); setRun(startGuided(steps)); setPlaying(false); setHeld(false); setStage('run') }
   const goOn = (saved: SavedRun) => { clock.reset(); setEasier(saved.easier); setWantShort(saved.short); setRun(saved.run); setPlaying(false); setStage(saved.ended ? 'finish' : 'run') }
   const stop = () => { clock.flush(); setPlaying(false); setStage('finish') }
 
@@ -230,14 +233,14 @@ export default function SessionRunner({ week, startShort = false, programId, enr
     <p className="ty-sr" aria-live="polite">{run.step > 0 ? (step.rest ? t('guided.restTitle') : t('guided.nowSet', { name: drill.name, set: step.set, sets: step.sets })) : ''}</p>
     <p className="ty-dose">{drill.dose}{setsToday(step.drill)}</p>
     {/* It shows the drill before the set starts, moves while the timer runs, and stands still on a pause or a rest. */}
-    <DrillDemo drill={drill} label={t('illustration')} moving={!step.rest && (playing || run.left === step.seconds)} />
+    <DrillDemo drill={drill} label={t('illustration')} moving={!step.rest && !held} />
     <FlipClock left={run.left} label={t('try.secondsLeft', { count: run.left })} remaining={100 - ring} rest={step.rest} />
     <ol className="ty-dots" aria-hidden="true">{drills.map((item, index) => <li key={item.id} className={index < step.drill ? 'is-done' : index === step.drill ? 'is-on' : undefined} />)}</ol>
     <div className="ty-controls">
       <button className="gl-btn gl-btn-primary ty-play" onClick={togglePlay} type="button">
         {playing ? <><Pause size={20} aria-hidden="true" />{t('guided.pause')}</> : <><Play size={20} aria-hidden="true" />{run.elapsed > 0 || run.step > 0 ? t('try.resume') : t('try.start')}</>}
       </button>
-      <button aria-label={t('guided.skip')} className="ty-round is-big" onClick={() => { clock.flush(); setRun(current => current.step === run.step ? skipDrill(current, steps) : current) }} type="button"><SkipForward size={22} aria-hidden="true" /></button>
+      <button aria-label={t('guided.skip')} className="ty-round is-big" onClick={() => { clock.flush(); setHeld(false); setRun(current => current.step === run.step ? skipDrill(current, steps) : current) }} type="button"><SkipForward size={22} aria-hidden="true" /></button>
     </div>
     {/* A set counted in reps ("8 times") can end before its time: it counts as done, with the time that ran. */}
     {!step.rest && <button className="gl-btn gl-btn-secondary ty-wide gd-set-done" onClick={() => { clock.flush(); setRun(current => current.step === run.step ? finishStep(current, steps) : current) }} type="button"><Check size={20} aria-hidden="true" />{t('guided.setDone')}</button>}

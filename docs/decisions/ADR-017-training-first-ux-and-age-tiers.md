@@ -120,7 +120,9 @@ session by itself: that rule waits for a coach (`docs/training/coach-review-pack
       movement than the one being trained. It moves before the set starts and while the timer runs, and stands still on
       a pause or a rest. Lists keep still pictures.
     - *When it cannot move.* The still picture stays: no signal, a phone that cannot play it, or a device that asks for
-      less motion, which is not sent the loop at all. The drill page has a button to stop and start it.
+      less motion, which is not sent the loop at all. A button on the picture stops and starts it.
+    - *Not all of the words are shown yet*: "เลี้ยงบอลผ่านประตู" does not show each part of the foot, "ออกตัว" starts
+      only from one knee, and "ซิกแซก" is the half without the ball. The words beside the picture still say the rest.
     - The speed and the form are the assistant's reading of the written instructions. A licensed coach has not
       checked them, and the drill pages keep "ร่าง · รอโค้ชตรวจ".
 

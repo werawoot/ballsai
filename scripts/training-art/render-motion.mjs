@@ -43,7 +43,7 @@ for (const name of names) {
   for (let i = 0; i < frames; i++) await draw({ width: 960, height: 720, ...at((still + i / frames) % 1) }, join(folder, `${String(i).padStart(3, '0')}.png`))
   // The still is the loop's first frame, so nothing jumps when the loop starts. H.264 plays on every phone.
   ffmpeg('-i', join(folder, '000.png'), '-vf', 'scale=800:-2:flags=lanczos', '-c:v', 'libwebp', '-q:v', '72', join(out, `${name}.webp`))
-  ffmpeg('-framerate', String(FRAMES_A_SECOND), '-i', join(folder, '%03d.png'), '-vf', 'scale=640:-2:flags=lanczos', '-c:v', 'libx264', '-crf', '28', '-preset', 'veryslow', '-tune', 'animation', '-pix_fmt', 'yuv420p', '-an', '-map_metadata', '-1', '-movflags', '+faststart', join(out, `${name}.mp4`))
+  ffmpeg('-framerate', String(FRAMES_A_SECOND), '-i', join(folder, '%03d.png'), '-vf', 'scale=640:-2:flags=lanczos', '-c:v', 'libx264', '-crf', '31', '-preset', 'veryslow', '-tune', 'animation', '-pix_fmt', 'yuv420p', '-an', '-map_metadata', '-1', '-movflags', '+faststart', join(out, `${name}.mp4`))
   rmSync(folder, { recursive: true })
   console.log(`drew ${name}: ${frames} frames`)
 }
