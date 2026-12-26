@@ -102,7 +102,7 @@ out.push('')
 out.push('| รหัส | งานวิจัย | ผู้เขียน | สัญญาอนุญาต | ระดับหลักฐาน |')
 out.push('| --- | --- | --- | --- | --- |')
 for (const [key, source] of Object.entries(data.sources)) {
-  out.push(`| ${key} | [${cell(source.title)}](${source.url}) | ${cell(source.author)} | ${cell(source.license)} | ${cell(source.evidenceLevel)} |`)
+  out.push(`| ${key} | [${cell(source.title)}](${source.url}) | ${cell(source.author)} | ${cell(source.license)} | ${cell(source.evidenceLevel.th)} |`)
 }
 out.push('')
 out.push('## การรับรอง')

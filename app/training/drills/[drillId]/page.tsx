@@ -43,9 +43,9 @@ export default async function DrillPage(props: { params: Promise<{ drillId: stri
           <dl className="ui-card tr-kv">
             <dt>{t('drill.study')}</dt><dd>{source.title}<br /><small style={{ fontWeight: 600 }}>{source.author}</small></dd>
             <dt>{t('drill.license')}</dt><dd>{namedLicence(source) ?? t('drill.ideaOnly')}</dd>
-            <dt>{t('drill.whatWeDid')}</dt><dd style={{ fontWeight: 600 }}>{source.attribution}</dd>
+            <dt>{t('drill.whatWeDid')}</dt><dd style={{ fontWeight: 600 }}>{say(source.attribution, locale)}</dd>
             <dt>{t('drill.media')}</dt><dd style={{ fontWeight: 600 }}>{t('drill.mediaValue')}</dd>
-            <dt>{t('drill.evidence')}</dt><dd style={{ fontWeight: 600 }}>{source.evidenceLevel}</dd>
+            <dt>{t('drill.evidence')}</dt><dd style={{ fontWeight: 600 }}>{say(source.evidenceLevel, locale)}</dd>
             <dt>{t('drill.verified')}</dt><dd>{tournamentDateRange(locale, source.licenseVerifiedAt)}</dd>
           </dl>
           <a className="ui-btn ui-btn-ghost ui-btn-sm" href={source.url} rel="noreferrer" style={{ marginTop: 10 }} target="_blank">{t('drill.open')} ↗</a>

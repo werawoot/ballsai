@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { TRAINING_PROGRAMS, TRAINING_SOURCES, bandForAge, canSelfStart, coachDrills, drillImage, findDrill, sessionDrills } from '@/lib/training/content'
+import { TRAINING_PROGRAMS, TRAINING_SOURCES, bandForAge, canSelfStart, coachDrills, drillImage, findDrill, namedLicence, sessionDrills } from '@/lib/training/content'
 
 // docs/training-flow-v1.md, locked rules. The content file is the product here: these
 // checks are what stop a drill shipping without its source, licence or picture.
@@ -15,6 +15,18 @@ describe('every drill can say where it comes from (rule 1)', () => {
     expect(source.url).toMatch(/^https:\/\//)
     expect(source.commercialUse).toBe(true)
     expect(source.licenseVerifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+
+  // The drill page showed these two in English to a Thai reader (owner, 26 Dec 2026).
+  it.each(Object.entries(TRAINING_SOURCES))('source %s says what we did and how strong the evidence is in both languages, with the same numbers', (_key, source) => {
+    const numbers = (text: string) => [...new Set(text.match(/\d+(?:[.,]\d+)*/g) ?? [])].sort()
+    for (const field of ['attribution', 'evidenceLevel'] as const) {
+      expect(source[field].th).toMatch(/[ก-๛]/)
+      expect(source[field].en).not.toMatch(/[ก-๛]/)
+      expect(numbers(source[field].th), field).toEqual(numbers(source[field].en))
+    }
+    // CC BY asks for the licence to be named wherever the work is credited.
+    if (namedLicence(source)) for (const text of Object.values(source.attribution)) expect(text).toContain(source.license)
   })
 
   it.each(drills.map(({ drill }) => [drill.id, drill] as const))('%s names a known source, has both languages and our own picture', (_id, drill) => {
