@@ -1,9 +1,9 @@
-import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import PageHeader from '@/components/PageHeader'
+import DrillMotion from '@/app/training/DrillMotion'
 import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
-import { drillImage, findDrill, namedLicence, say } from '@/lib/training/content'
+import { drillImage, drillMotion, findDrill, namedLicence, say } from '@/lib/training/content'
 import { tournamentDateRange } from '@/lib/tournament-dates'
 import '../../training.css'
 import '../../../glass.css'
@@ -24,7 +24,7 @@ export default async function DrillPage(props: { params: Promise<{ drillId: stri
       <PageHeader back={{ href: `/training/${program.id}`, label: say(program.title, locale) }} />
       <div className="tr-wrap tr-session">
         <div className="tr-drill-img">
-          <Image alt={say(drill.name, locale)} fill priority sizes="(max-width: 640px) 100vw, 640px" src={drillImage(drill.id)} unoptimized />
+          <DrillMotion alt={say(drill.name, locale)} image={drillImage(drill.id)} motion={drillMotion(drill.id)} priority sizes="(max-width: 640px) 100vw, 640px" />
           <small>{t('drill.picture')}</small>
         </div>
         <div className="tr-chips" style={{ marginTop: 12 }}>

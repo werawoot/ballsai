@@ -6,7 +6,7 @@ import PageHeader from '@/components/PageHeader'
 import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { bangkokToday } from '@/lib/public-tournaments'
-import { drillImage, getProgram, say, sessionDrills } from '@/lib/training/content'
+import { drillImage, drillMotion, getProgram, say, sessionDrills } from '@/lib/training/content'
 import { fetchMyTraining, lastEffort } from '@/lib/training/data'
 import { fetchStartGate } from '@/lib/training/age-gate-data'
 import { programmeEnd } from '@/lib/training/programme-end'
@@ -55,7 +55,7 @@ export default async function SessionPage(props: { params: Promise<{ programId: 
           week={week}
           after={{ done: after.done, total: after.total, next: after.next ? tournamentDateRange(locale, after.next) : null, end: programmeEnd(after) }}
           alreadyDone={progress.doneToday}
-          drills={sessionDrills(program).map(drill => ({ id: drill.id, image: drillImage(drill.id), name: say(drill.name, locale), dose: say(drill.dose, locale), doseEn: drill.dose.en, how: say(drill.how, locale), seconds: drill.seconds }))}
+          drills={sessionDrills(program).map(drill => ({ id: drill.id, image: drillImage(drill.id), motion: drillMotion(drill.id), name: say(drill.name, locale), dose: say(drill.dose, locale), doseEn: drill.dose.en, how: say(drill.how, locale), seconds: drill.seconds }))}
           enrollmentId={enrollment.id}
           lastEffort={lastEffort(mine, enrollment.id, today)}
           heading={{ code: program.code, title: say(program.title, locale), week: t('session.weekOf', { week: progress.week, done: Math.min(progress.done + 1, progress.total), total: progress.total }) }}

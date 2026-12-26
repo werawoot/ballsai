@@ -21,8 +21,8 @@ Every programme shows **"Draft — awaiting coach review"** until a licensed coa
 - `/training` (band from the athlete's age), `/training/<programme>`, `/start` (weekdays),
   `/session` (plan and heat advice → guided timer → effort → save; since 12 Dec 2026, sql/123),
   `/training/drills/<drill>` (picture, how-to, full provenance), and the card on `/profile`.
-- Pictures: our own faceless 3D mannequin renders (`scripts/training-art/`, committed as
-  WebP in `public/training/drills/`). Real photos or video can replace a picture later; they
+- Pictures: our own 3D renders (`scripts/training-art/`, committed in `public/training/drills/`). The drills of
+  "บอลติดเท้า + คล่องตัว" move (MP4, with a WebP still; ADR-017 decision 19); the others are still a faceless mannequin. Real photos or video can replace a picture later; they
   must follow rule 1 and, for any minor shown, carry guardian consent.
 - Not yet: the card on the signed-in home page (home is redesigned only on purpose, AGENTS.md
   rule 7), reminders (needs notifications), coach assignments.

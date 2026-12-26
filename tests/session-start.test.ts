@@ -17,7 +17,7 @@ const render = (messages: typeof th, locale: string) => renderToStaticMarkup(cre
   { locale, messages, timeZone: 'Asia/Bangkok' } as never,
   createElement(SessionRunner as ComponentType<never>, {
     programId: 'u10-foundation-01', enrollmentId: 'e1', userId: 'me', today: '2026-10-06', plannedToday: true, alreadyDone: false,
-    drills: [{ id: 'a1-react-jog', name: 'Jog', dose: '2 min', doseEn: '2 min', how: 'Jog', seconds: 120, image: '/training/drills/a1-react-jog.webp' }, { id: 'a2-skip', name: 'Skip', dose: '2 × 30 s', doseEn: '2 × 30 s', how: 'Skip', seconds: 30, image: '/training/drills/a2-skip.webp' }],
+    drills: [{ id: 'a1-react-jog', name: 'Jog', dose: '2 min', doseEn: '2 min', how: 'Jog', seconds: 120, image: '/training/drills/a1-react-jog.webp', motion: null }, { id: 'a2-skip', name: 'Skip', dose: '2 × 30 s', doseEn: '2 × 30 s', how: 'Skip', seconds: 30, image: '/training/drills/a2-skip.webp', motion: null }],
     heading: { code: 'X', title: 'Warm-up', week: 'Week 1' }, after: { done: 0, total: 16, streak: 0, next: null },
   } as never)))
 describe('a session starts without a pain question', () => {

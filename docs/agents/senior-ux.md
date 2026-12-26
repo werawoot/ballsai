@@ -47,7 +47,7 @@ users of any web app like this.
 - **Provenance is part of the design** (rule 8): every athlete number shows `self` /
   `coach_verified` / `performance_verified`; a card without a rank is STARTER and says so; an
   unassessed value is "—". Never design a screen that makes a default look like performance.
-- **Children**: no photos of real children in mockups (use the faceless 3D figures in
+- **Children**: no photos of real children in mockups (use the 3D figures in
   `public/training/drills/`); no fake statistics or testimonials; no dark patterns, streak guilt,
   or pressure to share; a minor's public profile needs guardian consent.
 - **Legal text** (`/privacy`, `/terms`, consent wording) is written by a legal translator, not by

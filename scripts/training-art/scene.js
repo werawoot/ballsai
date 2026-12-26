@@ -1,6 +1,6 @@
 // The 3D scene behind every drill picture on /training: a faceless training mannequin
-// (no face, no real person: the users are minors) on a pitch, with cones, ball, wall and
-// ground arrows. Rendered once, offline, by render.mjs; the app ships the images only.
+// (no face, no real person: the users are minors) on a pitch, with cones, ball and
+// ground arrows. The drills that move are drawn by player.js instead. Rendered once, offline, by render.mjs; the app ships the images only.
 import * as THREE from '/node_modules/three/build/three.module.js'
 
 // A faceless training mannequin: brand red top, ink shorts, neutral skin. Joint angles in degrees.
@@ -71,7 +71,6 @@ export function render(canvas, spec) {
   // Props
   const cone = (x, z) => { const c = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.26, 24), mat('#ff7a00')); c.position.set(x, 0.13, z); c.castShadow = true; scene.add(c) }
   for (const [x, z] of spec.cones ?? []) cone(x, z)
-  if (spec.wall) { const w = new THREE.Mesh(new THREE.BoxGeometry(3, 1.4, 0.2), mat('#d8d2c6')); w.position.set(...spec.wall); w.castShadow = true; w.receiveShadow = true; scene.add(w) }
   for (const [x, y, z] of spec.balls ?? []) {
     const bc = document.createElement('canvas'); bc.width = 256; bc.height = 128; const b = bc.getContext('2d'); b.fillStyle = '#f7f7f7'; b.fillRect(0, 0, 256, 128); b.fillStyle = '#151515'
     for (let i = 0; i < 6; i++) { b.beginPath(); b.arc(20 + i * 44, i % 2 ? 40 : 88, 14, 0, Math.PI * 2); b.fill() }

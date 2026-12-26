@@ -77,7 +77,7 @@ function withRobots(response: NextResponse, pathname: string) {
 // tests/middleware-auth-cookies.test.ts holds both rules and fails if a loading.tsx appears elsewhere.
 export const config = {
   matcher: [{ source: '/admin/:path*' }, {
-    source: '/((?!_next/static|_next/image|favicon.ico|photos/|.*\\.(?:webp|png|jpe?g|gif|svg|ico|avif|woff2?|ttf|map|webmanifest)$).*)',
+    source: '/((?!_next/static|_next/image|favicon.ico|photos/|.*\\.(?:webp|png|jpe?g|gif|svg|ico|avif|woff2?|ttf|map|webmanifest|mp4)$).*)',
     missing: [{ type: 'header', key: 'next-router-prefetch' }],
   }],
 }
