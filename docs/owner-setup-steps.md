@@ -11,6 +11,7 @@
 | 4 | ส่งเอกสารให้นักกฎหมาย | ให้เด็กใช้ และเปิด CAPTCHA บน Production | ค่านักกฎหมาย |
 | 5 | ส่งเอกสารให้โค้ช | ให้เด็กใช้ | ตามที่ตกลงกับโค้ช |
 | 6 | เปิด CAPTCHA บน Production | เปิดให้ทุกคน | ไม่มี |
+| 7 | แก้ค่าพรีวิวของโปรเจกต์ `ballsai` | ไม่เร่ง เว็บจริงไม่เกี่ยว | ไม่มี |
 
 **ด่านอายุต่ำกว่า 11 ปีในฐานข้อมูล (SQL128) ลง Production แล้ว** 24 ธ.ค. 2026
 
@@ -67,6 +68,15 @@ token ตัวเดิมเคยหลุดออกมา จึงต้�
 2. เปิด `https://doensai.com/login` ต้องเห็นช่องยืนยันของ Cloudflare ถ้าไม่เห็น หยุดตรงนี้
 3. Supabase **Production** (`hivedzrwrrcnjrlirhtv`) → Authentication → Attack Protection → เปิด CAPTCHA → Turnstile → วาง Secret key
 4. ลองขอรหัสทางอีเมล 1 ครั้ง ถ้าเข้าไม่ได้ ให้**ปิด CAPTCHA ใน Supabase ก่อน** แล้วบอกผู้ช่วย
+
+## 7. ค่าพรีวิวของโปรเจกต์ `ballsai` (ไม่เร่ง)
+
+พบ 26 ธ.ค. 2026: ค่า `NEXT_PUBLIC_SUPABASE_ANON_KEY` ฝั่ง **Preview** กลายเป็นข้อความ SQL (น่าจะวางผิดช่องราว 21 ต.ค.) ลิงก์พรีวิวของโปรเจกต์นี้จึงต่อฐานข้อมูลไม่ได้
+เว็บจริงและโปรเจกต์ `ballsai-staging` ไม่ได้รับผล ระหว่างนี้ให้ดูพรีวิวจากลิงก์ `ballsai-staging` ใน PR
+
+1. Supabase **Staging** (`vorpnkedpscsqhnrssrl`) → Settings → API Keys → คัดลอก anon public
+2. Vercel → `ballsai` → Settings → Environment Variables → แถว `NEXT_PUBLIC_SUPABASE_ANON_KEY` ที่เป็น **Preview** → วางแทน → Save (อย่าแตะแถวของ Production)
+3. บอกผู้ช่วย ผู้ช่วยจะเช็ค `/api/health` ของพรีวิวถัดไป
 
 รายละเอียดเพิ่ม: [captcha-setup.md](captcha-setup.md) · ที่มาของขั้นตอน (อ่าน 24 ธ.ค. 2026 ผ่านผลค้นหา ชื่อปุ่มอาจเปลี่ยนได้):
 [Upstash](https://upstash.com/docs/redis/features/credential-protection), [Cloudflare](https://developers.cloudflare.com/turnstile/troubleshooting/rotate-secret-key/index.md)
