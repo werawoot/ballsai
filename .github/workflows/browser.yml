@@ -43,6 +43,8 @@ jobs:
         run: npm run build:e2e
 
       - name: Run every flow
+        # Its own limit, so that a flow that hangs fails here and still leaves its log below.
+        timeout-minutes: 12
         run: npm run test:e2e
 
       - name: Keep what a failed run left

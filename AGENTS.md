@@ -158,7 +158,7 @@ covers the tests too, which `next build` does not), plus
 a production dependency audit that fails on any high/critical advisory without a dated
 entry in `security/audit-exceptions.json` ([docs/security-checks.md](docs/security-checks.md)).
 Every pull request also runs the browser flows ([.github/workflows/browser.yml](.github/workflows/browser.yml)).
-Before opening one, run those that walk the pages you changed: `npm run build:e2e`, then
+Before opening one, run those that walk the pages you changed: `npm run build:e2e`, then for example
 `npm run test:e2e -- coach` ([docs/e2e.md](docs/e2e.md)). A new `scripts/e2e/*-flow.mjs` runs there by itself.
 Operational checks:
 `npm run verify:production`, `npm run smoke:public`, `npm run security:rls`.

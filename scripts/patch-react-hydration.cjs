@@ -4,8 +4,8 @@
 //
 // A page reaches a phone in pieces. When its scripts are already in the browser's cache, React starts before the last
 // piece is there, waits where something is missing, and goes on from the wrong place in the page: it then believes the
-// server sent another page, throws this one away and draws it all again (error 418). Whatever was tapped or typed until
-// then is lost. scripts/e2e/slow-page-flow.mjs walks it; docs/e2e.md, "Findings (26 Dec 2026)", has the numbers.
+// server sent another page, throws this one away and draws it all again (error 418). Whatever was typed until then is
+// lost. scripts/e2e/slow-page-flow.mjs walks it; docs/e2e.md, "Findings (26 Dec 2026)", has the numbers.
 const BEFORE = `    case 5:
       resetHooksOnUnwind(next);
     default:

@@ -81,7 +81,8 @@ token ตัวเดิมเคยหลุดออกมา จึงต้�
 
 ## 8. ให้ GitHub ล็อกปุ่ม merge เมื่อการทดสอบไม่ผ่าน (แนะนำ)
 
-ตอนนี้ PR ที่พังขึ้นเครื่องหมายแดง แต่ยังกด merge ได้ และ merge แปลว่าขึ้นเว็บจริงทันที ทำครั้งเดียวจบ:
+ตอนนี้ PR ที่พังขึ้นเครื่องหมายแดง แต่ยังกด merge ได้ และ merge แปลว่าขึ้นเว็บจริงทันที ทำครั้งเดียวจบ
+(ทำหลังจากมี PR ที่รัน `Browser flows` ไปแล้วอย่างน้อย 1 ครั้ง ชื่อจึงจะขึ้นให้เลือก):
 
 1. GitHub → `werawoot/ballsai` → Settings → Rules → Rulesets → **New ruleset** → New branch ruleset
 2. ตั้งชื่อ `main` → Enforcement status เลือก **Active** → Target branches เลือก **Include default branch**

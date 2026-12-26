@@ -69,7 +69,9 @@ await step('the coach accepts, and the athlete is on the roster', async () => {
   await go(teamPath, coach)
   await visible('ทดสอบ อัตโนมัติ', coach)
   await tap(coach.getByRole('button', { name: 'รับเข้าทีม', exact: true }))
-  await visible('รับ ทดสอบ อัตโนมัติ เข้าทีมแล้ว', coach)
+  // The answer stays once the page is read again and the request has left the list (26 Dec 2026).
+  await visible('คำขอเข้าทีม (0)', coach)
+  expect(await coach.getByText('รับ ทดสอบ อัตโนมัติ เข้าทีมแล้ว').isVisible(), 'the coach\'s answer went away with the request')
   const members = state.tables.team_members.filter(row => row.athlete_id === E2E_ATHLETE && row.status === 'accepted')
   expect(members.length === 1, `members: ${JSON.stringify(state.tables.team_members)}`)
   expect(state.tables.team_join_requests[0].status === 'accepted', `the request is ${state.tables.team_join_requests[0].status}`)

@@ -33,7 +33,7 @@ jobs:
         run: npm ci
 
       - name: Check utility script syntax
-        run: for script in scripts/*.mjs scripts/*.cjs scripts/e2e/*.mjs; do node --check "$script"; done
+        run: git ls-files 'scripts/*.mjs' 'scripts/*.cjs' | xargs -n1 node --check
 
       - name: Run lint
         run: npm run lint
