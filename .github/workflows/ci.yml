@@ -33,32 +33,7 @@ jobs:
         run: npm ci
 
       - name: Check utility script syntax
-        run: |
-          node --check scripts/rls-smoke-test.mjs
-          node --check scripts/verify-production-config.mjs
-          node --check scripts/smoke-public-pages.mjs
-          node --check scripts/concurrency-checks.mjs
-          node --check scripts/sql-apply-guard.mjs
-          node --check scripts/concurrency-plan.mjs
-          node --check scripts/audit-gate.mjs
-          node --check scripts/load-test.mjs
-          node --check scripts/load-plan.mjs
-          node --check scripts/coach-review-pack.mjs
-          node --check scripts/make-share-image.mjs
-          node --check scripts/make-app-icons.mjs
-          node --check scripts/sql-presence-query.mjs
-          node --check scripts/e2e/mock-supabase.mjs
-          node --check scripts/e2e/athlete-flow.mjs
-          node --check scripts/e2e/first-try-flow.mjs
-          node --check scripts/e2e/today-flow.mjs
-          node --check scripts/e2e/keep-going-flow.mjs
-          node --check scripts/e2e/leave-and-install-flow.mjs
-          node --check scripts/e2e/signup-flow.mjs
-          node --check scripts/e2e/coach-flow.mjs
-          node --check scripts/e2e/registration-flow.mjs
-          node --check scripts/e2e/request-count.mjs
-          node --check scripts/e2e/harness.mjs
-          node --check scripts/rls-browser-check.mjs
+        run: git ls-files 'scripts/*.mjs' 'scripts/*.cjs' | xargs -n1 node --check
 
       - name: Run lint
         run: npm run lint
