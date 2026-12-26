@@ -2111,7 +2111,9 @@
       "mediaValue": "Our own 3D picture. No photos or videos from the source are used.",
       "evidence": "Evidence",
       "verified": "Licence checked",
-      "open": "Open the original"
+      "open": "Open the original",
+      "playMotion": "Show the movement",
+      "stopMotion": "Stop the picture"
     },
     "card": {
       "eyebrow": "Train today · week {week} of {weeks}",

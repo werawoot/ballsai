@@ -119,6 +119,16 @@
 }
 .ty.gl .ty-run .ty-demo-img { flex:0 0 27%; height:clamp(64px,9svh,100px); }
 .ty.gl .ty-run .ty-demo figcaption { font-size:14px; padding:7px 10px; }
+/* A drill that moves is the picture of the screen: over its words on a tall phone, beside them on a short one. */
+.ty.gl .ty-run .is-moving { --demo: clamp(150px, 30svh, 340px); display: block; margin: 10px auto; max-width: calc(var(--demo) * 1.4); }
+.ty.gl .ty-run .is-moving .ty-demo-img { aspect-ratio: auto; height: var(--demo); overflow: hidden; }
+.ty.gl .ty-run .is-moving .ty-demo-img > * { height: 100%; inset: 0; object-fit: cover; position: absolute; width: 100%; }
+.ty.gl .ty-run .is-moving video { opacity: 0; }
+.ty.gl .ty-run .is-moving video.is-shown { opacity: 1; }
+@media (max-height: 720px) {
+  .ty.gl .ty-run .is-moving { --demo: clamp(96px, 20svh, 130px); display: flex; margin: 6px 0; max-width: none; }
+  .ty.gl .ty-run .is-moving .ty-demo-img { align-self: stretch; flex: 0 0 min(45%, calc(var(--demo) * 1.35)); height: auto; min-height: var(--demo); }
+}
 .ty.gl .ty-controls .ty-play { background:#16e06e; color:#08180d; border-radius:40px; box-shadow:0 5px 12px #0e903440; }
 .ty.gl .ty-controls .ty-round { box-shadow:0 5px 12px #10182022; }
 .ty.gl .ty-center .ty-mega, .tr.gl .tr-result b { display:block; font:900 clamp(52px,15vw,84px)/1 Arial,sans-serif; color:#12171e; letter-spacing:-.05em; }

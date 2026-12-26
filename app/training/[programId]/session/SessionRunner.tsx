@@ -9,6 +9,7 @@ import { useWakeLock } from '@/app/training/use-wake-lock'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
+import { DrillDemo } from '@/app/training/DrillMotion'
 import ShareSession from '@/app/training/ShareSession'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
@@ -23,7 +24,7 @@ import { deviceStore, dropRun, keepRun, readRun, savedSteps, type SavedRun } fro
 import { tryClock } from '@/lib/training/try'
 import { useBeep } from '../../use-beep'
 
-type Drill = { id: string; image: string; name: string; dose: string; doseEn: string; how: string; seconds: number }
+type Drill = { id: string; image: string; motion: string | null; name: string; dose: string; doseEn: string; how: string; seconds: number }
 type Stage = 'ready' | 'run' | 'finish' | 'done'
 
 // The guided session (owner, 12 Dec 2026: "เริ่มจอฝึกสด"; ADR-017 decision 9): the plan and one
@@ -228,11 +229,8 @@ export default function SessionRunner({ week, startShort = false, programId, enr
     <h1 id="gd-drill" className="ty-h2" ref={headingRef} tabIndex={-1}>{step.rest ? t('guided.restTitle') : drill.name}</h1>
     <p className="ty-sr" aria-live="polite">{run.step > 0 ? (step.rest ? t('guided.restTitle') : t('guided.nowSet', { name: drill.name, set: step.set, sets: step.sets })) : ''}</p>
     <p className="ty-dose">{drill.dose}{setsToday(step.drill)}</p>
-    <Pitch pose="run" label={t('illustration')} />
-    <figure className="ty-demo">
-      <span className="ty-demo-img"><Image alt="" fill sizes="(max-width: 560px) 100vw, 520px" src={drill.image} unoptimized /></span>
-      <figcaption>{drill.how}</figcaption>
-    </figure>
+    {/* It shows the drill before the set starts, moves while the timer runs, and stands still on a pause or a rest. */}
+    <DrillDemo drill={drill} label={t('illustration')} moving={!step.rest && (playing || run.left === step.seconds)} />
     <FlipClock left={run.left} label={t('try.secondsLeft', { count: run.left })} remaining={100 - ring} rest={step.rest} />
     <ol className="ty-dots" aria-hidden="true">{drills.map((item, index) => <li key={item.id} className={index < step.drill ? 'is-done' : index === step.drill ? 'is-on' : undefined} />)}</ol>
     <div className="ty-controls">

@@ -5,7 +5,7 @@ import OutsideBrowser from '@/components/OutsideBrowser'
 import PageHeader from '@/components/PageHeader'
 import { inAppBrowser, openOutside, OUTSIDE_PARAM } from '@/lib/in-app-browser'
 import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
-import { drillImage, say, sessionDrills, type Band } from '@/lib/training/content'
+import { drillImage, drillMotion, say, sessionDrills, type Band } from '@/lib/training/content'
 import { TRAINING_GOALS } from '@/lib/training/goals'
 import { tryProgram } from '@/lib/training/try'
 import TryFlow, { type TryProgram } from './TryFlow'
@@ -48,7 +48,7 @@ export default async function TryPage(props: { searchParams: Promise<{ [OUTSIDE_
       id: program.id,
       title: say(program.title, locale),
       minutes: program.minutes,
-      drills: sessionDrills(program).map(drill => ({ id: drill.id, image: drillImage(drill.id), name: say(drill.name, locale), dose: say(drill.dose, locale), how: say(drill.how, locale), seconds: drill.seconds })),
+      drills: sessionDrills(program).map(drill => ({ id: drill.id, image: drillImage(drill.id), motion: drillMotion(drill.id), name: say(drill.name, locale), dose: say(drill.dose, locale), how: say(drill.how, locale), seconds: drill.seconds })),
     }
   }
 

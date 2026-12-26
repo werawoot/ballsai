@@ -1,6 +1,6 @@
 // The 3D scene behind every drill picture on /training: a faceless training mannequin
 // (no face, no real person: the users are minors) on a pitch, with cones, ball, wall and
-// ground arrows. Rendered once, offline, by render.mjs; the app ships the images only.
+// ground arrows. The drills that move are drawn by player.js instead. Rendered once, offline, by render.mjs; the app ships the images only.
 import * as THREE from '/node_modules/three/build/three.module.js'
 
 // A faceless training mannequin: brand red top, ink shorts, neutral skin. Joint angles in degrees.

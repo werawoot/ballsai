@@ -1,7 +1,8 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { TRAINING_PROGRAMS, TRAINING_SOURCES, bandForAge, canSelfStart, coachDrills, drillImage, findDrill, namedLicence, sessionDrills } from '@/lib/training/content'
+import { MOTIONS } from '@/scripts/training-art/motions.mjs'
+import { TRAINING_PROGRAMS, TRAINING_SOURCES, bandForAge, canSelfStart, coachDrills, drillImage, drillMotion, findDrill, namedLicence, sessionDrills } from '@/lib/training/content'
 
 // docs/training-flow-v1.md, locked rules. The content file is the product here: these
 // checks are what stop a drill shipping without its source, licence or picture.
@@ -51,6 +52,28 @@ describe('every drill can say where it comes from (rule 1)', () => {
       for (const text of [program.code, program.title.th, program.title.en]) expect(text).not.toMatch(/FIFA|11\+|Knee Control/i)
       expect(existsSync(`${root}${drillImage(program.cover)}`)).toBe(true)
     }
+  })
+})
+
+describe('drills that move (owner, 26 Dec 2026)', () => {
+  const moving = drills.map(({ drill }) => drill.id).filter(id => drillMotion(id))
+
+  it('has a loop for every drill it says moves, none left over, and each light enough for a phone', () => {
+    expect(moving.map(id => `${id}.mp4`)).toEqual(readdirSync(`${root}/training/drills`).filter(file => file.endsWith('.mp4')).sort())
+    for (const id of moving) expect(statSync(`${root}${drillMotion(id)}`).size, id).toBeLessThan(160_000)
+  })
+
+  it('moves a whole programme or none of it, so a session never mixes two kinds of picture', () => {
+    for (const program of TRAINING_PROGRAMS) expect([0, program.drills.length], program.id).toContain(program.drills.filter(drill => drillMotion(drill.id)).length)
+  })
+
+  // A knee that cannot be worked out would draw a leg that is not there.
+  it.each(Object.entries(MOTIONS))('%s bends every joint to a real angle, and ends where it began', (id, { at }) => {
+    expect(drillMotion(id)).not.toBeNull()
+    const joints = (t: number) => at(t).players.flatMap((one: Record<'left' | 'right', { turn: number[]; knee: number }>) => [one.left, one.right].flatMap(side => [...side.turn, side.knee]))
+    for (let t = 0; t < 1; t += 0.02) for (const angle of joints(t)) expect(Number.isFinite(angle) && Math.abs(angle) < 180, `${t}: ${angle}`).toBe(true)
+    // The start after a wait on one knee is a cut, not a circle.
+    if (id !== 'b5-reaction-start') joints(0.9999).forEach((angle: number, i: number) => expect(Math.abs(angle - joints(0)[i]), `joint ${i}`).toBeLessThan(6))
   })
 })
 

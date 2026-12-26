@@ -30,6 +30,11 @@ export const namedLicence = (source: Source) => (/^CC /.test(source.license) ? s
 /** Every drill picture is our own 3D render (scripts/training-art), never a source's media. */
 export const drillImage = (id: string) => `/training/drills/${id}.webp`
 
+/** The drills that move (scripts/training-art/motions.mjs), a programme at a time. */
+const MOVING = new Set(['b1-sole-rolls', 'b2-cone-gates', 'b3-wall-pass', 'b4-fake-and-go', 'b5-reaction-start', 'b6-zigzag', 'b7-low-hops', 'b8-juggling', 'b9-small-game'])
+/** The drill's short loop, or null for one that has only its picture. */
+export const drillMotion = (id: string) => (MOVING.has(id) ? `/training/drills/${id}.mp4` : null)
+
 /** The age band a programme list opens on. Under 10 joins the younger band; 18+ the older. */
 export function bandForAge(age: number | null | undefined): Band | null {
   if (typeof age !== 'number' || !Number.isFinite(age)) return null
