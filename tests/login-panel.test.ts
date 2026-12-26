@@ -255,7 +255,7 @@ describe('/login opened inside another app', () => {
   })
 
   it('never names a Google button that is not there, even when codes are asked for too often', () => {
-    expect(readFileSync('app/login/LoginPanel.tsx', 'utf8')).toContain('outside ? inApp("rateLimited") : fromIcon ? installed("rateLimited") : t("errors.rateLimited")')
+    expect(readFileSync('app/login/LoginPanel.tsx', 'utf8')).toContain('outside ? inApp("rateLimited") : fromIcon ? iconWords("rateLimited") : t("errors.rateLimited")')
     expect(th.inApp.rateLimited).toContain('เบราว์เซอร์')
     expect(en.inApp.rateLimited).toContain('browser')
     // Opened from an iPhone's home screen (scripts/e2e/leave-and-install-flow.mjs shows the page itself).

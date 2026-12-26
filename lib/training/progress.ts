@@ -9,7 +9,6 @@ import { EFFORT_PER_SESSION } from '@/lib/athlete-home'
 
 export const PROGRESS_WEEKS = 8
 
-export type HistoryEnrollment = Enrollment
 export type HistoryCheckin = { enrollment_id: string; session_date: string; seconds_trained?: number | null }
 export type ProgressView = {
   sessions: number
@@ -27,12 +26,12 @@ const shift = (day: string, days: number) => {
 const mondayOf = (day: string) => shift(day, -weekdayOf(day))
 
 /** What was recorded this week (Monday to Sunday), in every programme, one finished this week included. */
-export function weekRecord({ enrollments, checkins, today }: { enrollments: HistoryEnrollment[]; checkins: HistoryCheckin[]; today: string }) {
+export function weekRecord({ enrollments, checkins, today }: { enrollments: Enrollment[]; checkins: HistoryCheckin[]; today: string }) {
   const { sessions, minutes } = progressView({ enrollments, checkins: checkins.filter(row => row.session_date >= mondayOf(today)), today })
   return { sessions, minutes }
 }
 
-export function progressView({ enrollments, checkins, today }: { enrollments: HistoryEnrollment[]; checkins: HistoryCheckin[]; today: string }): ProgressView {
+export function progressView({ enrollments, checkins, today }: { enrollments: Enrollment[]; checkins: HistoryCheckin[]; today: string }): ProgressView {
   const byId = new Map(enrollments.map(item => [item.id, item]))
   // One session per programme per day (the database keeps it so; a repeated row counts once).
   const unique = new Map<string, HistoryCheckin>()

@@ -51,7 +51,7 @@ export default async function StartPage(props: { params: Promise<{ programId: st
           ? <p className="tr-note" role="alert">{t('gate.failed')}</p>
           : start.gate === 'waitGuardian'
           ? <GuardianWait programId={program.id} email={user.email ?? ''} requested={start.guardianRequested} />
-          : <ScheduleForm ended={ended} startDate={newRoundStart(view, today, trainedToday.some(id => !mine.enrollments.some(item => item.id === id)))} asksBirthDate={start.gate === 'askBirthDate'} guardianAccepted={start.guardianAccepted} isAthlete={isAthlete} band={program.band} minutes={program.minutes} perWeek={program.perWeek} programId={program.id} today={today} userId={user.id} weeks={program.weeks} />}
+          : <ScheduleForm ended={ended} startDate={newRoundStart(view, today, trainedToday)} asksBirthDate={start.gate === 'askBirthDate'} guardianAccepted={start.guardianAccepted} isAthlete={isAthlete} band={program.band} minutes={program.minutes} perWeek={program.perWeek} programId={program.id} today={today} userId={user.id} weeks={program.weeks} />}
       </div>
     </main>
   )

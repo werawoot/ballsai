@@ -58,9 +58,11 @@ async function withCheckins(client: SupabaseClient, userId: string, enrollments:
   return { available: true, enrollments, checkins, ...(Object.keys(seconds).length ? { seconds } : {}), ...(Object.keys(efforts).length ? { efforts } : {}) }
 }
 
-/** The enrolments trained on a day, those that no longer run too: fetchMyTraining leaves them out. */
+/** The enrolments trained on a day, those that no longer run too: fetchMyTraining leaves them out. None when the
+ * read fails: the next programme then starts today, as it would for anyone. */
 export async function fetchTrainedOn(client: SupabaseClient, userId: string, day: string): Promise<string[]> {
-  const { data } = await client.from('training_checkins').select('enrollment_id').eq('athlete_id', userId).eq('session_date', day)
+  const { data, error } = await client.from('training_checkins').select('enrollment_id').eq('athlete_id', userId).eq('session_date', day)
+  if (error && !isMissingTable(error)) console.error(JSON.stringify({ level: 'error', event: 'trained_on_failed', code: error.code ?? null }))
   return (data ?? []).map(row => row.enrollment_id as string)
 }
 

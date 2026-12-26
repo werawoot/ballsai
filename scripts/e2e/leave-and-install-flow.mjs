@@ -24,7 +24,7 @@ await step('a programme says where the athlete stands, and asks before it stops'
   await go(PROGRAMME)
   await visible('กำลังซ้อมโปรแกรมนี้')
   const card = page.locator('.tr-mine')
-  expect((await card.innerText()).includes('ซ้อมแล้ว 2/24 ครั้ง'), await card.innerText())
+  for (const part of ['ซ้อมแล้ว 2/24 ครั้ง', 'นับจากที่คุณบันทึก']) expect((await card.innerText()).includes(part), await card.innerText())
   await audit(`${PROGRAMME} (running)`)
   await card.screenshot({ path: `${OUT}leave-card.png` })
   await tap(page.getByRole('button', { name: 'หยุดโปรแกรมนี้' }))
@@ -37,7 +37,7 @@ await step('a programme says where the athlete stands, and asks before it stops'
   expect(state.tables.training_enrollments[0].status === 'active', 'stopped without a yes')
 })
 
-await step('with no signal nothing is stopped, and a session not saved yet is saved before the stop', async () => {
+await step('with no signal or a slow database nothing is stopped, and a session not saved yet goes in before the stop', async () => {
   // Yesterday's session ended in a field with no signal: this phone still holds it.
   await page.evaluate(([userId, date]) => localStorage.setItem('doensai.session', JSON.stringify({ [`e1 ${date}`]: { userId, enrollmentId: 'e1', date, plan: '', ended: true, short: false, easier: false, drills: 3, run: { step: 0, left: 0, elapsed: 300, done: [], finished: true } } })), [E2E_ATHLETE, day(-1)])
   await go(PROGRAMME)
@@ -46,8 +46,16 @@ await step('with no signal nothing is stopped, and a session not saved yet is sa
   await page.context().setOffline(true)
   await tap(page.getByRole('button', { name: 'หยุดโปรแกรม', exact: true }))
   await visible('หยุดไม่สำเร็จ')
-  expect(state.tables.training_enrollments[0].status === 'active' && state.tables.training_checkins.length === 2, 'something changed with no signal')
+  const untouched = () => state.tables.training_enrollments[0].status === 'active' && state.tables.training_checkins.length === 2
+  expect(untouched(), 'something changed with no signal')
   await page.context().setOffline(false)
+  let timeouts = 0
+  await page.route('**/rest/v1/training_checkins*', route => route.request().method() === 'POST' && timeouts++ === 0
+    ? route.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*' }, json: { code: '57014', message: 'canceling statement due to statement timeout' } })
+    : route.continue())
+  await tap(page.getByRole('button', { name: 'หยุดโปรแกรม', exact: true }))
+  await visible('หยุดไม่สำเร็จ')
+  expect(timeouts === 1 && untouched(), 'a slow database lost the session or stopped the programme')
   await tap(page.getByRole('button', { name: 'หยุดโปรแกรม', exact: true }))
   await visible('หยุดโปรแกรมแล้ว ครั้งที่ซ้อมไปแล้วยังอยู่')
   const [stopped] = state.tables.training_enrollments
@@ -145,12 +153,18 @@ await step('iPhone: the steps are named, and closing them is remembered', async 
   await iphone.context().close()
 })
 
-await step('a day still to train, a first visit and a computer are not asked to install', async () => {
+await step('a day still to train, someone who has not trained yet and a computer are not asked to install', async () => {
   state.tables.training_checkins = [checkin(day(-2))]
   const android = await h.signedIn(E2E_ATHLETE, { userAgent: ANDROID })
   await go('/today', android)
   await visible('เริ่มฝึก', android)
   expect(await android.locator('.ia').count() === 0, 'beside the start button')
+  // A programme just chosen, nothing trained yet, on a rest day.
+  state.tables.training_enrollments = [enrolment('e1', 'u10-foundation-01', { weekdays: [weekday(day(1))], start_date: today })]
+  state.tables.training_checkins = []
+  await go('/today', android)
+  await visible('วันนี้วันพัก', android)
+  expect(await android.locator('.ia').count() === 0, 'before a first session')
   await android.context().close()
   trainedToday()
   await go('/today')

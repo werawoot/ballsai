@@ -1,5 +1,6 @@
 import { getProgram } from './content'
-import type { HistoryCheckin, HistoryEnrollment } from './progress'
+import type { Enrollment } from './data'
+import type { HistoryCheckin } from './progress'
 
 // /progress/wrapped (owner, 4 Dec 2026): this week or this month in a few big numbers. Only the
 // athlete's own records: check-ins (one per programme per day, sql/63), each credited at its
@@ -44,7 +45,7 @@ export type WrappedSummary = {
 }
 
 export function wrappedSummary({ period, today, enrollments, checkins, runs }: {
-  period: WrappedPeriod; today: string; enrollments: HistoryEnrollment[]; checkins: HistoryCheckin[]; runs: WrappedRun[]
+  period: WrappedPeriod; today: string; enrollments: Enrollment[]; checkins: HistoryCheckin[]; runs: WrappedRun[]
 }): WrappedSummary {
   const { from, to, days } = periodRange(period, today)
   const inside = (day: string) => day >= from && day <= to

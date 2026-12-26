@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { isMissingTable } from './data'
-import type { HistoryCheckin, HistoryEnrollment } from './progress'
+import { isMissingTable, type Enrollment } from './data'
+import type { HistoryCheckin } from './progress'
 
 // The athlete's whole training history for /progress (ADR-015): every programme they ever
 // started and every check-in, their own rows only (RLS, sql/63). Both lists are read a page of
@@ -10,7 +10,7 @@ import type { HistoryCheckin, HistoryEnrollment } from './progress'
 
 const PAGE = 1000
 
-export type TrainingHistory = { available: boolean; complete: boolean; enrollments: HistoryEnrollment[]; checkins: HistoryCheckin[] }
+export type TrainingHistory = { available: boolean; complete: boolean; enrollments: Enrollment[]; checkins: HistoryCheckin[] }
 
 type Page<Row> = { data: Row[] | null; error: { code?: string } | null }
 
@@ -26,12 +26,12 @@ async function readAll<Row>(page: (from: number, to: number) => PromiseLike<Page
 }
 
 export async function fetchTrainingHistory(client: SupabaseClient, userId: string): Promise<TrainingHistory> {
-  const enrollments = await readAll<HistoryEnrollment>((from, to) => client.from('training_enrollments')
+  const enrollments = await readAll<Enrollment>((from, to) => client.from('training_enrollments')
     .select('id, program_id, weekdays, start_date, status, updated_at')
     .eq('athlete_id', userId)
     .order('created_at', { ascending: false })
     .order('id')
-    .range(from, to) as unknown as PromiseLike<Page<HistoryEnrollment>>)
+    .range(from, to) as unknown as PromiseLike<Page<Enrollment>>)
   if (enrollments.error) {
     if (!isMissingTable(enrollments.error)) console.error(JSON.stringify({ level: 'error', event: 'training_history_failed', code: enrollments.error.code ?? null }))
     return { available: !isMissingTable(enrollments.error), complete: isMissingTable(enrollments.error), enrollments: [], checkins: [] }

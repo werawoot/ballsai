@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, ChevronRight, Eye, EyeOff, Facebook, Mail, MailCheck, Shield } from "lucide-react";
 import { createClient } from "@/lib/supabase";
@@ -13,6 +13,7 @@ import { LoginJourney } from "./LoginJourney";
 import type { LoginStat } from "@/lib/home-stats";
 import type { InAppBrowser } from "@/lib/in-app-browser";
 import { onIphoneHomeScreen } from "@/lib/install-app";
+import { useInBrowser } from "@/lib/use-in-browser";
 import TurnstileWidget from "@/components/TurnstileWidget";
 import BrandMark from "@/components/BrandMark";
 import BrandWordmark from "@/components/BrandWordmark";
@@ -30,8 +31,6 @@ import "./login.css";
 type LoginStep = "start" | "otp" | "admin";
 
 const consentText = <>ฉันยอมรับ <Link href="/terms">ข้อกำหนดการใช้งาน</Link> และ <Link href="/privacy">นโยบายความเป็นส่วนตัว (PDPA)</Link></>;
-
-const nothingChanges = () => () => {};
 
 // `outside`: the page was opened inside LINE or another app, where only the email code works.
 export default function LoginPanel({ adminEntry, nextPath, stats = [], toTraining = false, outside = null }: { adminEntry: boolean; nextPath: string; toTraining?: boolean; stats?: LoginStat[]; outside?: { app: InAppBrowser; href: string; tried: boolean } | null }) {
@@ -59,11 +58,11 @@ export default function LoginPanel({ adminEntry, nextPath, stats = [], toTrainin
   // Opened from an iPhone's home screen, where the person signs in again (the icon has its own cookies) and
   // coming back from Google or Facebook is not proven to reach it: the email code always does
   // (docs/research/home-screen-install-2026-12-26.md).
-  const fromIcon = useSyncExternalStore(nothingChanges, onIphoneHomeScreen, () => false);
-  const installed = useTranslations("installApp");
+  const fromIcon = useInBrowser(onIphoneHomeScreen);
+  const iconWords = useTranslations("installApp");
   const codeOnly = Boolean(outside) || fromIcon;
   // Where only the code works there is no Google button to go back to.
-  const rateLimited = outside ? inApp("rateLimited") : fromIcon ? installed("rateLimited") : t("errors.rateLimited");
+  const rateLimited = outside ? inApp("rateLimited") : fromIcon ? iconWords("rateLimited") : t("errors.rateLimited");
   // T19: with a Turnstile site key set, each request that sends a code or checks a password
   // carries a fresh single-use token; the widget is reset after every such request.
   const siteKey = captchaSiteKey();
@@ -228,7 +227,7 @@ export default function LoginPanel({ adminEntry, nextPath, stats = [], toTrainin
               </div>
               <h1 className="lg-sr">{tp("title")}</h1>
               {outside && <OutsideBrowser {...outside} why="login" />}
-              <p className="lg-sub">{fromIcon && mode === "signin" ? installed("signIn") : codeOnly ? inApp("emailOnly") : mode === "signup" ? tp("signUpSub") : tp("sub")}</p>
+              <p className="lg-sub">{fromIcon && mode === "signin" ? iconWords("signIn") : codeOnly ? inApp("emailOnly") : mode === "signup" ? tp("signUpSub") : tp("sub")}</p>
               <label className="lg-input" htmlFor="email">
                 <Mail aria-hidden="true" size={19} />
                 <span className="lg-sr">{tp("emailLabel")}</span>

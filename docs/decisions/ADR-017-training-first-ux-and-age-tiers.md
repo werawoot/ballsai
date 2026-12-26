@@ -95,14 +95,15 @@ session by itself: that rule waits for a coach (`docs/training/coach-review-pack
     - *Stopping a programme.* The programme page says where the person stands and has a quiet "หยุดโปรแกรมนี้",
       asked once more. It marks the enrolment `stopped` (a status sql/63 already had); nothing is deleted. The
       days in a row used to leave a stopped programme out, so changing programme would have gone back to 0.
-      Now it asks for nothing from the day it was stopped (`updated_at`, Thai time) and keeps the days before; a day missed before the
-      stop still ends the run. A session the phone could not save yet goes in first, because the database takes
+      Now it asks for nothing from the day it was stopped (`updated_at`, Thai time) and keeps the days before; a
+      day missed before the stop still ends the run. Time with no programme neither adds to the run nor ends it, as
+      after a finished programme. A session the phone could not save yet goes in first, because the database takes
       none for a stopped programme. Whoever trained that day starts the next programme tomorrow (as decision 17).
       Starting the same programme again counts from session 1.
     - *On the home screen.* `app/manifest.ts`, so Android and iPhone can keep DOENSAI like an app. It opens on
-      `/today`, which sends a coach, guardian or organizer with no programme to their own home. It is offered on `/today` once
-      the day's training is behind the person, never beside the start button, and never again once closed. No
-      service worker. Opened from an iPhone's icon, sign-in is by the email code only, until Google is proven to
+      `/today`, which sends a coach, guardian or organizer with no programme to their own home. It is offered on
+      `/today` once the day's training is behind the person, never beside the start button, and never again once
+      closed. No service worker. Opened from an iPhone's icon, sign-in is by the email code only, until Google is proven to
       come back there (`docs/research/home-screen-install-2026-12-26.md`).
 
 ## Proposed (the assistant's reading; to confirm with the owner)

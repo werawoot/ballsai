@@ -30,7 +30,7 @@ export default function InstallApp() {
       ? <button className="gl-btn gl-btn-secondary" onClick={askToInstall} type="button">{t('install')}</button>
       : <>
           <button aria-expanded={open} className="gl-btn gl-btn-secondary" onClick={() => setOpen(shown => !shown)} type="button">{t(open ? 'less' : 'how')}</button>
-          {open && <ol ref={bringUp}>{STEPS[way].map(step => <li key={step}>{t(`steps.${step}`)}{step === 'share' && <Share className="ia-share" size={20} aria-hidden="true" />}</li>)}</ol>}
+          {open && <ol ref={bringUp}>{STEPS[way].map(step => <li key={step}>{step === 'share' && <Share className="ia-share" size={20} aria-hidden="true" />}{t(`steps.${step}`)}</li>)}</ol>}
         </>}
   </aside>
 }

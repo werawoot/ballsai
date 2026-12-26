@@ -27,8 +27,8 @@ import { tryClock } from '@/lib/training/try'
 // saved, and the page then waits for a guardian (lib/training/age-gate.ts, sql/127).
 // `ended`: enrolments whose sessions are over (lib/training/programme-end.ts). Starting a programme marks them
 // finished first: the same programme can then start a new round, and they stop counting against the limit of
-// three. Their check-ins stay, and marking them twice changes nothing. `startDate` is today, or tomorrow right
-// after the last session of an ended programme.
+// three. Their check-ins stay, and marking them twice changes nothing. `startDate` is today, or tomorrow for someone
+// who already trained today in a programme that has ended or was stopped (newRoundStart).
 export default function ScheduleForm({ ended, startDate, programId, band, perWeek, weeks, minutes, today, userId, isAthlete, asksBirthDate, guardianAccepted }: { ended: string[]; startDate: string; programId: string; band: Band; perWeek: number; weeks: number; minutes: number; today: string; userId: string; isAthlete: boolean; asksBirthDate: boolean; guardianAccepted: boolean }) {
   const t = useTranslations('training')
   const locale = useLocale()

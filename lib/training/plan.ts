@@ -1,9 +1,10 @@
 import { getProgram } from './content'
-import type { HistoryCheckin, HistoryEnrollment } from './progress'
+import type { Enrollment } from './data'
+import type { HistoryCheckin } from './progress'
 import { sessionDates } from './schedule'
 
 const day = 86400000
-export function calendar(today: string, enrollments: HistoryEnrollment[], checkins: HistoryCheckin[]) {
+export function calendar(today: string, enrollments: Enrollment[], checkins: HistoryCheckin[]) {
   const planned = new Set<string>()
   for (const entry of enrollments) {
     const program = getProgram(entry.program_id)

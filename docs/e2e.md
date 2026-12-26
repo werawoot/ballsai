@@ -66,8 +66,8 @@ Android phone.
 
 1. The programme page says "ซ้อมแล้ว 2/24 ครั้ง" and asks before stopping; "ซ้อมต่อ" leaves it running. Focus follows
    the question, the way back and the result.
-2. With no signal nothing is stopped. With signal, a session this phone still held is saved on its own date first,
-   then the enrolment is `stopped`; `/progress` still counts all three sessions, 25 minutes and 3 days in a row.
+2. With no signal, or a database that times out, nothing is stopped. Then a session this phone still held is saved on
+   its own date first, and the enrolment is `stopped`; `/progress` still counts all three sessions, 25 minutes and 3 days in a row.
 3. Another programme chosen that day, already trained, starts tomorrow. A fourth programme is refused with a link to
    the running ones (the mock keeps sql/63's limit of three and stamps `updated_at`).
 4. Android: the browser's prompt is held back on another page and asked once from the card on `/today`; after that

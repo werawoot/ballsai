@@ -53,11 +53,15 @@ describe('days in a row after a programme is stopped', () => {
 })
 
 describe('the first day of the programme chosen instead', () => {
-  const none = trainingToday({ available: true, enrollments: [], checkins: {} }, WED)
+  const beside = trainingToday({ available: true, enrollments: [enrolment('e2', MON)], checkins: { e2: [WED] } }, WED)
 
   it('is tomorrow for someone who already trained today in the one they left', () => {
-    expect(newRoundStart(none, WED, true)).toBe(THU)
-    expect(newRoundStart(none, WED, false)).toBe(WED)
+    expect(newRoundStart(beside, WED, ['e2', 'e1'])).toBe(THU)
+  })
+
+  it('is today when today\'s training was in one that still runs', () => {
+    expect(newRoundStart(beside, WED, ['e2'])).toBe(WED)
+    expect(newRoundStart(beside, WED, [])).toBe(WED)
   })
 })
 

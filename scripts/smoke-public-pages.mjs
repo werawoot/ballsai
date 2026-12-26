@@ -14,10 +14,10 @@ const [{ headers: securityHeaders }] = await nextConfig.headers()
 const checks = [
   { path: '/', status: 200, text: 'DOENSAI.com' },
   { path: '/athletes', status: 200, text: 'นักกีฬา' },
-  { path: '/ranking', status: 200, text: 'Ranking' },
+  { path: '/ranking', status: 200, text: 'อันดับ' },
   { path: '/tournaments', status: 200, text: 'รายการแข่ง' },
-  { path: '/privacy', status: 200, text: 'Privacy' },
-  { path: '/terms', status: 200, text: 'Terms' },
+  { path: '/privacy', status: 200, text: 'นโยบายความเป็นส่วนตัว' },
+  { path: '/terms', status: 200, text: 'ข้อกำหนดการใช้งาน' },
   { path: '/not-a-real-page', status: 404, text: 'DOENSAI.COM' },
   // The uptime monitor's URL (T30): the app and its database answer.
   { path: '/api/health', status: 200, text: '"status":"ok"' },

@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next'
 import th from '@/messages/th.json'
 
 // What a phone needs to keep DOENSAI on its home screen (owner, 26 Dec 2026; T71). It opens on /today, which sends
-// on whoever has another home (a coach, a guardian). One file for everyone, asked for without cookies, so it is in
-// Thai. The icons come from scripts/make-app-icons.mjs.
+// on whoever has another home (a coach, a guardian) and no programme of their own. One file for everyone, asked for
+// without cookies, so it is in Thai. The icons come from scripts/make-app-icons.mjs.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
