@@ -1,16 +1,28 @@
 # Browser end-to-end checks
 
-`npm run test:e2e` runs eight flows in turn (`leave-and-install-flow.mjs`, 26 Dec 2026, and `keep-going-flow.mjs`, 25 Dec 2026, both below; `signup-flow.mjs`, 24 Dec 2026: a new account to its first schedule;
-`today-flow.mjs`, 24 Dec 2026: every state of /today fits one phone screen, and the
-short session; since 23 Dec 2026 also `scripts/e2e/first-try-flow.mjs`: a guest's
-first try saved as the first session after sign-up, then an easier session after "very hard"): the athlete's (`scripts/e2e/athlete-flow.mjs`, owner,
-13 Nov 2026, below), the coach's own team and entering a tournament (both further down). The
-athlete flow drives a real Chromium
-through the athlete's main path against a production build of the app. The app talks to
+GitHub runs every flow on each commit of a pull request, and on `main` after a merge ("Browser flows",
+`.github/workflows/browser.yml`; T74, 26 Dec 2026), so a change that breaks one shows before it is merged.
+
+`npm run test:e2e` runs every `scripts/e2e/*-flow.mjs` in turn ("Run it", below):
+
+| Flow | What it walks |
+| --- | --- |
+| `athlete` | The athlete's main path (owner, 13 Nov 2026; the list below) |
+| `first-try` | A guest's first try saved as the first session after sign-up, then an easier session after "very hard" (23 Dec 2026) |
+| `trial` | An adult's first try: its timer and both share pictures |
+| `signup` | A new account to its first schedule (24 Dec 2026) |
+| `today` | Every state of `/today` on one phone screen, and the short session (24 Dec 2026) |
+| `keep-going` | What would make a person stop (25 Dec 2026, below) |
+| `leave-and-install` | Leaving a programme, and the app on the home screen (26 Dec 2026, below) |
+| `slow-page` | Somebody who comes back on a slow connection (26 Dec 2026; "Findings") |
+| `coach` | A coach's own team (15 Nov 2026, below) |
+| `registration` | Entering a tournament, paying and being confirmed (19 Nov 2026, below) |
+
+Each drives a real Chromium against a production build of the app. The app talks to
 `scripts/e2e/mock-supabase.mjs`, an in-memory stand-in for Supabase auth and PostgREST, so nothing
 touches Staging or Production and no account or key is needed.
 
-What it walks, in order:
+The athlete flow, in order:
 
 1. `/training`: choose the goal "คุมบอลดีขึ้น"; one current goal row, `ball_control`.
 2. Open the first unlocked programme, "เริ่มโปรแกรมนี้", set a schedule that includes today;
@@ -253,19 +265,25 @@ First runs (19 Nov 2026) found and fixed:
 
 ## Run it
 
-Needs Playwright with Chromium, which is not a dependency of this repo (cloud sessions have it
-installed). `axe-core` is a pinned dev dependency.
-
 ```bash
-export NEXT_PUBLIC_SUPABASE_URL=http://localhost:54399 NEXT_PUBLIC_SUPABASE_ANON_KEY=e2e \
-       NEXT_PUBLIC_SELF_TESTS=true NEXT_DIST_DIR=.next-e2e
-npx next build && git checkout -- tsconfig.json   # the build adds the dist dir to tsconfig
-npx next start -p 3100 &
-PLAYWRIGHT_MODULE=/opt/node22/lib/node_modules/playwright/index.mjs npm run test:e2e
+npm run build:e2e && git checkout -- tsconfig.json   # the build adds its folder to tsconfig
+npm run test:e2e                                     # every flow
+npm run test:e2e -- coach signup                     # only these
 ```
 
-Screenshots of failed steps go to `.e2e-out/` (`E2E_OUT` to change). `E2E_BASE_URL` points it at
-another host. The mock listens on port 54399. `E2E_MOCK_DELAY_MS` makes the mock answer every
+`scripts/e2e/run.mjs` finds the flows by their names (`*-flow.mjs`), so a new one runs in CI from its first commit.
+It starts and stops the app for each on port 3100, always from `.next-e2e`, the build whose database is the
+mock, and runs all of them even when one fails.
+
+Playwright and `axe-core` are pinned dev dependencies; Dependabot brings newer ones, and with them a newer
+browser, as a pull request that runs the flows. On a computer without the browser, once:
+`npx playwright install chromium`. A cloud session has one installed and must not install another: when
+its version is not the pinned one, set `PLAYWRIGHT_MODULE=$(npm root -g)/playwright/index.mjs`.
+
+Screenshots of failed steps and the app's log go to `.e2e-out/<flow>/`. In GitHub they are the file
+`browser-flows` under the failed run, for seven days. To run one flow by hand against an app already running:
+`node scripts/e2e/coach-flow.mjs`, with `E2E_BASE_URL` for another address and `E2E_OUT` for another folder.
+The mock listens on port 54399. `E2E_MOCK_DELAY_MS` makes the mock answer every
 request that much later, as a database across a network would, so reads a page makes one after
 another show up as separate rounds in the trace (T59). In the trace, `mock` is a request from the
 app's server render and `mock-b` one from the browser tab.
@@ -276,13 +294,14 @@ many rounds, and how many Supabase Auth calls come with it (T59, T62). It is a m
 check, and is not part of `npm run test:e2e`. It sets `E2E_MOCK_DELAY_MS=50` itself unless given:
 
 ```bash
-PLAYWRIGHT_MODULE=/opt/node22/lib/node_modules/playwright/index.mjs node scripts/e2e/request-count.mjs
+NEXT_DIST_DIR=.next-e2e npx next start -p 3100 &
+node scripts/e2e/request-count.mjs
 ```
 
 ## Limits
 
-- Not in CI: CI only checks the syntax of the five scripts (the three flows, the harness and the
-  mock). Running them needs a build plus a browser.
+- A push to a branch with no pull request does not run them.
+- One browser, Chromium, on Linux: Safari's engine is not run.
 - Organizer and admin pages are not walked.
 
 ## Reading a failure
@@ -291,6 +310,34 @@ A failed step prints a screenshot path and every request during the step, in ord
 time from the step's start: `mock` lines are reads and writes the app made, `browser` lines are
 the page-data requests (`rsc`, `prefetch`) and what became of them (`headers`, `done`,
 `aborted`).
+
+## Findings (26 Dec 2026)
+
+- **A page could be drawn twice, and what was tapped or typed until then was lost.** Found while making these flows
+  run in CI: the coach flow failed once in 63 runs with React's error 418, although the server sends the same page
+  every time. A page arrives in pieces. When its scripts are already in the browser's cache, React starts before the
+  last piece is there; the React inside Next 15.5 (a 19.2 from August 2025) then goes on from the wrong place, takes
+  the server's page for another one, throws it away and draws it again. It is a bug of that React, fixed in 19.3
+  ([facebook/react#35494](https://github.com/facebook/react/pull/35494); the same finding in
+  [react#37584](https://github.com/react/react/issues/37584) and
+  [AutoGPT#17564](https://github.com/Significant-Gravitas/AutoGPT/pull/17564)). Next 16.2 and later have the fix; the
+  newest 15.5 (15.5.31) does not.
+- `scripts/patch-react-hydration.cjs` puts those lines of React 19.3 into the browser's scripts while the app is built,
+  and stops the build when the code it replaces has changed. It goes with the update to Next 16 (T77).
+- Measured on a busy machine with the scripts in the cache, loads that were drawn twice, before and after:
+
+  | Page | Before | After |
+  | --- | --- | --- |
+  | `/training/u10-foundation-01` | 20 of 91 | 0 of 91 |
+  | `/profile` | 18 of 105 | 0 of 95 |
+  | `/team-members/<id>` | 73 of 579 | 0 of 105 |
+  | `/` | 2 of 156 | 0 of 147 |
+  | `/today` | 0 of 128 | not measured again |
+
+  How often it happened on people's phones is not known.
+- `slow-page-flow.mjs` stops two pages after every one of their pieces. Without the fix it failed in 3 of 3 runs.
+- The fixed lines were read in the npm package `react-dom` 19.3.0, and their absence in `next` 15.5.28 and 15.5.31. The
+  links come from search results and were not opened.
 
 ## Findings (13 and 14 Nov 2026)
 

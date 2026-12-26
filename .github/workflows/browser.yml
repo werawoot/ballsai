@@ -1,0 +1,56 @@
+name: Browser flows
+
+# T74: every flow in scripts/e2e, in a real Chromium, against a production build of the app and an in-memory
+# stand-in for Supabase (docs/e2e.md). It holds no secret, and nothing reaches Staging or Production.
+# Runs on each commit of a pull request, merged with its base as it would be on main, and on main after a merge.
+# A file of its own: in ci.yml a push to the branch would report it as skipped, and GitHub counts skipped as passed.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  flows:
+    name: Browser flows
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install the browser
+        # The one package-lock.json's Playwright asks for, so a new browser arrives as a Dependabot pull request.
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Build the app for the mock
+        run: npm run build:e2e
+
+      - name: Run every flow
+        run: npm run test:e2e
+
+      - name: Keep what a failed run left
+        # Screenshots of the failed steps and the server's log. Everything in them is made up (scripts/e2e/mock-supabase.mjs).
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-flows
+          path: .e2e-out/
+          include-hidden-files: true
+          retention-days: 7

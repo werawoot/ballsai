@@ -4,7 +4,7 @@
 // given), so reads made one after another show as separate rounds; requests that reach the mock
 // within ROUND_GAP_MS of each other are one round, so keep the delay at least twice that gap:
 //
-//   PLAYWRIGHT_MODULE=/opt/node22/lib/node_modules/playwright/index.mjs node scripts/e2e/request-count.mjs
+//   node scripts/e2e/request-count.mjs
 //
 // db: data reads during the page's own render, and how many rounds the page waits on them.
 // auth(page): /auth/v1/user calls before the last data round (middleware, then the page).

@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import createNextIntlPlugin from 'next-intl/plugin'
 
 // Points next-intl at i18n/request.ts, which picks the language for each request.
@@ -19,6 +20,14 @@ const SECURITY_HEADERS = [
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   headers: async () => [{ source: '/:path*', headers: SECURITY_HEADERS }],
+  // A page that arrives in pieces is not drawn twice. Goes with the update to Next 16.2 or later.
+  webpack: (config, { isServer }) => {
+    if (!isServer) config.module.rules.push({
+      test: /next[\\/]dist[\\/]compiled[\\/]react-dom[\\/]cjs[\\/]react-dom-client\.production\.js$/,
+      loader: fileURLToPath(new URL('./scripts/patch-react-hydration.cjs', import.meta.url)),
+    })
+    return config
+  },
 }
 
 export default withNextIntl(nextConfig)
