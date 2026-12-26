@@ -13,7 +13,9 @@ export default function JoinRequestsPanel({ rows }: { rows: JoinRequestRow[] }) 
   const router = useRouter()
   const [busy, setBusy] = useState<string | null>(null)
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
-  if (!rows.length) return <p className="tp-empty">{t('noRequests')}</p>
+  const answer = message && <p className={message.tone === 'ok' ? 'tp-ok' : 'tp-alert'} role={message.tone === 'ok' ? 'status' : 'alert'}>{message.text}</p>
+  // The last request leaves the list as soon as it is answered; what the coach did stays on screen.
+  if (!rows.length) return <>{answer}<p className="tp-empty">{t('noRequests')}</p></>
 
   const decide = async (row: JoinRequestRow, accept: boolean) => {
     if (busy) return
@@ -27,7 +29,7 @@ export default function JoinRequestsPanel({ rows }: { rows: JoinRequestRow[] }) 
   }
 
   return <div className="ui-card tj-card">
-    {message && <p className={message.tone === 'ok' ? 'tp-ok' : 'tp-alert'} role={message.tone === 'ok' ? 'status' : 'alert'}>{message.text}</p>}
+    {answer}
     <ul className="tj-requests">{rows.map(row => <li key={row.request_id}>
       <div>
         <b>{row.display_name?.trim() || t('unnamed')}</b>

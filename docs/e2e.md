@@ -266,9 +266,9 @@ First runs (19 Nov 2026) found and fixed:
 ## Run it
 
 ```bash
-npm run build:e2e && git checkout -- tsconfig.json   # the build adds its folder to tsconfig
-npm run test:e2e                                     # every flow
-npm run test:e2e -- coach signup                     # only these
+npm run build:e2e                    # the app, built for the mock
+npm run test:e2e                     # every flow
+npm run test:e2e -- coach signup     # only these
 ```
 
 `scripts/e2e/run.mjs` finds the flows by their names (`*-flow.mjs`), so a new one runs in CI from its first commit.
@@ -313,15 +313,15 @@ the page-data requests (`rsc`, `prefetch`) and what became of them (`headers`, `
 
 ## Findings (26 Dec 2026)
 
-- **A page could be drawn twice, and what was tapped or typed until then was lost.** Found while making these flows
-  run in CI: the coach flow failed once in 63 runs with React's error 418, although the server sends the same page
+- **A page could be drawn twice, and what was typed until then was lost.** Found while making these flows
+  run in CI: one run in seven of the coach flow failed with React's error 418, although the server sends the same page
   every time. A page arrives in pieces. When its scripts are already in the browser's cache, React starts before the
   last piece is there; the React inside Next 15.5 (a 19.2 from August 2025) then goes on from the wrong place, takes
   the server's page for another one, throws it away and draws it again. It is a bug of that React, fixed in 19.3
   ([facebook/react#35494](https://github.com/facebook/react/pull/35494); the same finding in
   [react#37584](https://github.com/react/react/issues/37584) and
-  [AutoGPT#17564](https://github.com/Significant-Gravitas/AutoGPT/pull/17564)). Next 16.2 and later have the fix; the
-  newest 15.5 (15.5.31) does not.
+  [AutoGPT#17564](https://github.com/Significant-Gravitas/AutoGPT/pull/17564)). Next has the fix from 16.2.0; 16.1.7
+  and the newest 15.5 (15.5.31) do not.
 - `scripts/patch-react-hydration.cjs` puts those lines of React 19.3 into the browser's scripts while the app is built,
   and stops the build when the code it replaces has changed. It goes with the update to Next 16 (T77).
 - Measured on a busy machine with the scripts in the cache, loads that were drawn twice, before and after:
@@ -334,10 +334,20 @@ the page-data requests (`rsc`, `prefetch`) and what became of them (`headers`, `
   | `/` | 2 of 156 | 0 of 147 |
   | `/today` | 0 of 128 | not measured again |
 
-  How often it happened on people's phones is not known.
-- `slow-page-flow.mjs` stops two pages after every one of their pieces. Without the fix it failed in 3 of 3 runs.
-- The fixed lines were read in the npm package `react-dom` 19.3.0, and their absence in `next` 15.5.28 and 15.5.31. The
-  links come from search results and were not opened.
+  A message typed on the coach's team page before the page was whole was gone each time it was drawn twice (3 of its
+  20 pieces to stop at); with the fix, never. How often it happened on people's phones is not known.
+- `slow-page-flow.mjs` stops two pages after every one of their 17 pieces, once React has started. Without the fix it
+  failed in 12 of 12 runs, on both pages; with it, it passed in 12 of 12.
+- Read in the npm packages themselves: the fixed lines in `react-dom` 19.3.0 and `next` 16.2.0 and 16.5.3, their absence
+  in `next` 15.5.28, 15.5.31 and 16.1.7. The links come from search results and were not opened.
+- **A coach's answer to the last join request went away with the request.** "รับ … เข้าทีมแล้ว" stood on the page only
+  until the page was read again, about 45 ms in the trace, and one run of the coach flow missed it. It stays now
+  (`JoinRequestsPanel.tsx`), and the flow checks that it does.
+- **Open:** five lists still drop such an answer with their last row: `StaffInvitesPanel`, `MyEntriesPanel`,
+  `AthleteSkillInbox`, `AthleteAttestationInbox` and `MyCoachNotesPanel` (`app/team-members`). No flow walks them.
+- The ten flows were run as if on each day of the week, 26 December to 1 January (the clock moved in the app, the mock
+  and the browser), four at a time on the final code: 70 of 70 passed. None depends on the day.
+- On GitHub the ten take three and a half minutes, and the whole job five and a half (first run, 26 Dec 2026).
 
 ## Findings (13 and 14 Nov 2026)
 
@@ -426,7 +436,7 @@ Open:
   20 full runs on the reviewed code (15 Nov 2026): 20 of 20 passed every step, no fallback fired,
   no browser error.
   **Open:** in the 40 runs one React hydration error (#418) showed once, in a probe run that did
-  not record the page; the script now records it, and it has not shown again. Cause unknown.
+  not record the page. Its cause was found on 26 Dec 2026 ("Findings (26 Dec 2026)", above).
   **Not measured:** without the skeleton a server page sends nothing until its data is ready, so
   a URL typed on a slow page shows a blank wait instead of the skeleton; the mock answers at
   once, so the e2e run cannot measure it.
@@ -436,8 +446,7 @@ Open:
 
 ### Adult guest trial on mobile
 
-With the same local production build, E2E_BASE_URL and Playwright setup as above, run
-`node scripts/e2e/trial-flow.mjs` separately. It checks the 18+ warm-up and ball skills
+`npm run test:e2e -- trial` checks the 18+ warm-up and ball skills
 switch, the finish button at four viewport sizes, a delayed timer callback, pausing,
 skipping and sharing actual PNG bytes in both aspect ratios. A stub receives the files
 instead of launching a native share sheet. Check the native sheet on a real phone before filming.
