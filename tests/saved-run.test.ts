@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { finishStep, sessionPlans, skipDrill, startGuided, tickGuided, type GuidedRun } from '@/lib/training/guided-run'
-import { dropRun, keepRun, readRun, unsavedRuns, type SessionOf } from '@/lib/training/saved-run'
+import { dropRun, keepRun, readRun, underWay, unsavedRuns, type SessionOf } from '@/lib/training/saved-run'
 
 // A session under way survives a reload, the back button and a phone that drops the tab (owner,
 // 25 Dec 2026): it is kept on this phone only, and offered again only to the same person, for the
@@ -127,6 +127,20 @@ describe('a session kept on the phone', () => {
       keep(open, mine, trained(11))
       expect(elapsed(open, mine), text).toBe(11)
     }
+  })
+})
+
+describe('a session still under way when its programme is about to be stopped', () => {
+  it('is known on its own day to the person who started it, until it ends', () => {
+    const { open } = memory()
+    expect(underWay(open, mine)).toBe(false)
+    keep(open, mine, trained(10))
+    expect(underWay(open, mine)).toBe(true)
+    for (const other of [{ userId: 'my brother' }, { enrollmentId: 'e2' }, { date: '2026-12-26' }]) expect(underWay(open, { ...mine, ...other }), JSON.stringify(other)).toBe(false)
+    // Ended, it is one to save first (unsavedRuns).
+    keep(open, mine, whole(), { ended: true, drills: 3 })
+    expect(underWay(open, mine)).toBe(false)
+    expect(underWay(blocked, mine)).toBe(false)
   })
 })
 

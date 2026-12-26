@@ -7,7 +7,7 @@ import { mayBecomeAthlete } from '@/lib/onboarding'
 import { fetchAthleteAge } from '@/lib/athlete-private'
 import { bangkokToday } from '@/lib/public-tournaments'
 import { canSelfStart, getProgram, say } from '@/lib/training/content'
-import { fetchMyTraining } from '@/lib/training/data'
+import { fetchMyTraining, fetchTrainedOn } from '@/lib/training/data'
 import { endedProgrammes, newRoundStart } from '@/lib/training/programme-end'
 import { trainingToday } from '@/lib/training/today'
 import { fetchStartGate } from '@/lib/training/age-gate-data'
@@ -27,14 +27,15 @@ export default async function StartPage(props: { params: Promise<{ programId: st
   const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect(`/login?next=${encodeURIComponent(`/training/${program.id}/start`)}`)
-  const [t, locale, age, mine, athlete, profile, start] = await Promise.all([getTranslations('training'), getLocale(), fetchAthleteAge(supabase, user.id), fetchMyTraining(supabase, user.id),
+  const today = bangkokToday()
+  const [t, locale, age, mine, athlete, profile, start, trainedToday] = await Promise.all([getTranslations('training'), getLocale(), fetchAthleteAge(supabase, user.id), fetchMyTraining(supabase, user.id),
     supabase.from('athlete_profiles').select('user_id').eq('user_id', user.id).maybeSingle(),
     supabase.from('profiles').select('onboarding_persona, role').eq('id', user.id).maybeSingle(),
-    fetchStartGate(supabase, user.id)])
+    fetchStartGate(supabase, user.id), fetchTrainedOn(supabase, user.id, today)])
   const isAthlete = Boolean(athlete.data)
   if (!isAthlete && !mayBecomeAthlete(profile)) redirect(`/training/${program.id}`)
   if (!canSelfStart(program, age)) redirect(`/training/${program.id}`)
-  const view = trainingToday(mine, bangkokToday())
+  const view = trainingToday(mine, today)
   const ended = endedProgrammes(view).map(item => item.enrollmentId)
   // Already running: the session page, unless it would send them back here to wait for a guardian. One that
   // has ended is chosen here again, for a new round.
@@ -50,7 +51,7 @@ export default async function StartPage(props: { params: Promise<{ programId: st
           ? <p className="tr-note" role="alert">{t('gate.failed')}</p>
           : start.gate === 'waitGuardian'
           ? <GuardianWait programId={program.id} email={user.email ?? ''} requested={start.guardianRequested} />
-          : <ScheduleForm ended={ended} startDate={newRoundStart(view, bangkokToday())} asksBirthDate={start.gate === 'askBirthDate'} guardianAccepted={start.guardianAccepted} isAthlete={isAthlete} band={program.band} minutes={program.minutes} perWeek={program.perWeek} programId={program.id} today={bangkokToday()} userId={user.id} weeks={program.weeks} />}
+          : <ScheduleForm ended={ended} startDate={newRoundStart(view, today, trainedToday)} asksBirthDate={start.gate === 'askBirthDate'} guardianAccepted={start.guardianAccepted} isAthlete={isAthlete} band={program.band} minutes={program.minutes} perWeek={program.perWeek} programId={program.id} today={today} userId={user.id} weeks={program.weeks} />}
       </div>
     </main>
   )

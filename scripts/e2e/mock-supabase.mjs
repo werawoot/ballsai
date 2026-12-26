@@ -697,6 +697,8 @@ export function startMock(state, port = 54399) {
         if (born > eleven.toISOString().slice(0, 10) && !state.tables.guardian_links.some(row => row.athlete_id === me && row.status === 'accepted')) {
           return send(res, 400, { code: 'P0001', message: 'TRAINING_GUARDIAN_REQUIRED' })
         }
+        // sql/63: three running programmes at most.
+        if (rows.filter(row => row.athlete_id === me && row.status === 'active').length >= 3) return send(res, 400, { code: 'P0001', message: 'TRAINING_ACTIVE_LIMIT' })
       }
       const unique = UNIQUE[table]
       for (const item of items) {
@@ -731,7 +733,9 @@ export function startMock(state, port = 54399) {
           if (refused) return send(res, 400, { code: 'P0001', message: refused })
         }
       }
-      for (const row of hit) Object.assign(row, body)
+      // training_enrollments_limit (sql/63) stamps each change of status.
+      const stamp = table === 'training_enrollments' && 'status' in body ? { updated_at: new Date().toISOString() } : {}
+      for (const row of hit) Object.assign(row, body, stamp)
       state.writes.push(`update:${table}`)
       return send(res, 200, hit)
     }

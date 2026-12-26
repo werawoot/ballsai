@@ -37,6 +37,22 @@
 (ทางเลือกของเจ้าของ: เปิด Settings → Code security → Dependabot alerts, Secret scanning และ
 Push protection ใน GitHub เพื่อให้ GitHub บล็อก secret ตั้งแต่ตอน push)
 
+## 4. Header ความปลอดภัย (`next.config.js`, T73)
+
+ทุกคำตอบของเว็บ (หน้า, API, รูป, หน้า 404) ส่ง 4 ตัวนี้:
+
+| Header | ค่า | กันอะไร |
+| --- | --- | --- |
+| `Content-Security-Policy` | `frame-ancestors 'none'` | เว็บอื่นเอาหน้าเราไปฝังแล้วหลอกให้กดปุ่มที่มองไม่เห็น |
+| `X-Frame-Options` | `DENY` | เรื่องเดียวกัน สำหรับเบราว์เซอร์เก่า |
+| `X-Content-Type-Options` | `nosniff` | เบราว์เซอร์เดาชนิดไฟล์เอง แล้วรันไฟล์ที่คนอัปโหลดเป็นสคริปต์ |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | เว็บอื่นรู้ว่ามาจากหน้าของนักกีฬาคนไหน (ได้แค่ชื่อโดเมน) |
+
+ตามคำแนะนำของ [OWASP HTTP Headers](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html)
+ยังไม่ได้จำกัดที่มาของสคริปต์ (`script-src`) เพราะต้องใส่ nonce ทุกหน้า เป็นงานแยก
+
+ตรวจเว็บจริง: `BASE_URL=https://doensai.com npm run smoke:public` (ไม่ผ่านถ้าขาดตัวใดตัวหนึ่ง)
+
 ## สถานะ 29 ก.ย. 2026
 
 | รายการ | ก่อน | หลัง |

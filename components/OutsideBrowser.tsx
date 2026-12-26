@@ -1,13 +1,11 @@
 'use client'
 
-import { useSyncExternalStore } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { InAppBrowser } from '@/lib/in-app-browser'
 import { holdsTry, tabStore } from '@/lib/training/first-try'
+import { useInBrowser } from '@/lib/use-in-browser'
 import './outside-browser.css'
-
-const nothingChanges = () => () => {}
 
 // Shown only to someone who opened the page inside another app (owner, 25 Dec 2026;
 // docs/research/in-app-browsers-2026-12-25.md). LINE follows a link that asks for the phone's own
@@ -17,7 +15,7 @@ const nothingChanges = () => () => {}
 // told that the email code, not the way out, keeps it.
 export default function OutsideBrowser({ app, href, tried, why }: { app: InAppBrowser; href: string; tried: boolean; why: 'login' | 'try' }) {
   const t = useTranslations('inApp')
-  const holds = useSyncExternalStore(nothingChanges, () => holdsTry(tabStore), () => false)
+  const holds = useInBrowser(() => holdsTry(tabStore))
   return <aside className="ob" aria-labelledby="ob-title">
     <p className="ob-title" id="ob-title">{t(`title.${app}`)}</p>
     <p>{t(`why.${why}`)}</p>

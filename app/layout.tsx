@@ -20,6 +20,7 @@ import '@fontsource/ibm-plex-sans-thai/700.css'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import ClientText from '@/components/ClientText'
+import KeepInstallPrompt from '@/components/KeepInstallPrompt'
 import SiteNav from '@/components/SiteNav'
 import { siteUrl } from '@/lib/seo'
 import './globals.css'
@@ -39,6 +40,8 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(siteUrl()),
     openGraph: { type: 'website', siteName: 'DOENSAI.com', locale: locale === 'en' ? 'en_US' : 'th_TH' },
     twitter: { card: 'summary_large_image' },
+    // The name under the icon on an iPhone's home screen, whatever page it was added from (app/manifest.ts).
+    appleWebApp: { title: 'DOENSAI' },
   }
 }
 
@@ -61,6 +64,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
           <SiteNav />
         </ClientText>
+        <KeepInstallPrompt />
         <Analytics />
         <SpeedInsights />
       </body>

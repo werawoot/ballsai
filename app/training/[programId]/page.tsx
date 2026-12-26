@@ -13,12 +13,15 @@ import { bangkokToday } from '@/lib/public-tournaments'
 import { fetchMyTraining } from '@/lib/training/data'
 import { endedProgrammes } from '@/lib/training/programme-end'
 import { trainingToday } from '@/lib/training/today'
+import { tournamentDateRange } from '@/lib/tournament-dates'
+import StopProgramme from './StopProgramme'
 import '../training.css'
 import '../../glass.css'
 import '../training-detail-glass.css'
 
 // One programme: what it is, every exercise with our own picture, and where it comes
-// from. One primary action at the thumb: start, go to today's session, or sign in.
+// from. One primary action at the thumb: start, go to today's session, or sign in. Someone on it also sees
+// where they stand, and can stop it (StopProgramme).
 
 export default async function ProgramPage(props: { params: Promise<{ programId: string }> }) {
   const { programId } = await props.params
@@ -36,8 +39,10 @@ export default async function ProgramPage(props: { params: Promise<{ programId: 
   ])
   // No athlete profile yet: confirming the schedule makes one, unless the account has another role.
   const isAthlete = Boolean(athlete?.data) || (profile !== null && mayBecomeAthlete(profile))
-  const enrollment = mine?.enrollments.find(item => item.program_id === program.id)
-  const ended = mine ? endedProgrammes(trainingToday(mine, bangkokToday())).find(item => item.program.id === program.id) : undefined
+  const today = bangkokToday()
+  const view = mine && trainingToday(mine, today)
+  const ended = view ? endedProgrammes(view).find(item => item.program.id === program.id) : undefined
+  const running = ended ? undefined : view?.programs.find(item => item.program.id === program.id)
   const solo = sessionDrills(program), partner = partnerDrills(program), coach = coachDrills(program)
   const locked = !canSelfStart(program, age)
   const drillRow = (id: string, name: string, dose: string, isLocked = false) => <li key={id}>
@@ -71,6 +76,14 @@ export default async function ProgramPage(props: { params: Promise<{ programId: 
           <div className="tr-fact"><b>{program.perWeek}</b><small>{t('perWeekLabel')}</small></div>
           <div className="tr-fact"><b>{program.minutes}</b><small>{t('minutesLabel')}</small></div>
         </div>
+
+        {user && <StopProgramme enrollmentId={running?.enrollment.id ?? null} today={today} userId={user.id}>
+          {running && <>
+            <h2 id="tr-mine">{t('enrolled')}</h2>
+            <p>{t('my.programLine', { done: running.progress.done, total: running.progress.total, week: running.progress.week, weeks: program.weeks })} · {t('selfCount')}</p>
+            <p>{t('stop.days', { days: [...running.enrollment.weekdays].sort().map(day => t(`schedule.daysLong.d${day as 0 | 1 | 2 | 3 | 4 | 5 | 6}`)).join(' · ') })}</p>
+          </>}
+        </StopProgramme>}
 
         {locked
           ? <section className="tr-section"><div className="tr-locked"><Lock size={18} aria-hidden="true" /><span><b>{t('coachOnly')}</b>{t('coachOnlyText')}</span></div></section>
@@ -110,8 +123,11 @@ export default async function ProgramPage(props: { params: Promise<{ programId: 
             ? <><p className="tr-dock-hint">{t('needAthlete')}</p><Link className="ui-btn ui-btn-ghost" href="/profile">{t('needAthleteCta')}</Link></>
             : ended
               ? <><p className="tr-dock-hint">{t(`my.endedLine.${ended.end}`, { done: ended.done, total: ended.total })} · {t('selfCount')}</p><Link className="ui-btn ui-btn-primary" href={`/training/${program.id}/start`}>{t('startAgain')}</Link></>
-            : enrollment
-              ? <Link className="ui-btn ui-btn-primary" href={`/training/${program.id}/session`}>{t('goToday')}</Link>
+            : running
+              // Chosen on a day already trained: its first day is still to come (newRoundStart).
+              ? running.enrollment.start_date > today
+                ? <><p className="tr-dock-hint">{t('firstSession', { date: tournamentDateRange(locale, running.progress.next ?? running.enrollment.start_date) })}</p><Link className="ui-btn ui-btn-ghost" href="/today">{t('done.backToToday')}</Link></>
+                : <Link className="ui-btn ui-btn-primary" href={`/training/${program.id}/session`}>{t('goToday')}</Link>
               : mine && !mine.available
                 ? <p className="tr-dock-hint" role="status">{t('notReady')}</p>
                 : <Link className="ui-btn ui-btn-primary" href={`/training/${program.id}/start`}>{t('start')}</Link>}

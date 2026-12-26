@@ -87,7 +87,7 @@ loading screen, error pages, cards, share text, admin pages and training program
 `tests/brand-name.test.ts` keeps it that way. The brand mark is the owner's own logo file
 (a green and white "D" on a dark rounded square, sent 24 Oct 2026): `public/brand/doensai-mark.webp`
 through `components/BrandMark.tsx`, and `app/icon.png` / `app/apple-icon.png` for the browser tab and
-phone home screen. The mark is shared, so pages still on the old dark look (career, hall of
+phone home screen (Android's icons, `public/brand/app-*.png`, are made from it by `scripts/make-app-icons.mjs`). The mark is shared, so pages still on the old dark look (career, hall of
 fame, admin) show the new logo too; that is deliberate (owner: every logo in the app).
 Not moved yet, on purpose, each needing the owner:
 

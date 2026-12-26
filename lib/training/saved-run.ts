@@ -79,6 +79,12 @@ export function readRun(open: OpenStore, of: SessionOf, plans: Plans): SavedRun 
   return fits(run, steps) && worth(run, steps) ? { ...choice, ended: row.ended === true, run } : null
 }
 
+/** A session of this day started here and not ended yet: nothing of it is in the database. */
+export function underWay(open: OpenStore, of: SessionOf): boolean {
+  const row = held(open, of.date)[slot(of)]
+  return row?.userId === of.userId && row.ended !== true
+}
+
 /** This person's ended sessions that never reached the database, the oldest first. */
 export function unsavedRuns(open: OpenStore, userId: string, today: string): Unsaved[] {
   return Object.values(held(open, today))

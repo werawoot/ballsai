@@ -12,6 +12,8 @@ import { LoginConsent } from "./LoginConsent";
 import { LoginJourney } from "./LoginJourney";
 import type { LoginStat } from "@/lib/home-stats";
 import type { InAppBrowser } from "@/lib/in-app-browser";
+import { onIphoneHomeScreen } from "@/lib/install-app";
+import { useInBrowser } from "@/lib/use-in-browser";
 import TurnstileWidget from "@/components/TurnstileWidget";
 import BrandMark from "@/components/BrandMark";
 import BrandWordmark from "@/components/BrandWordmark";
@@ -53,8 +55,14 @@ export default function LoginPanel({ adminEntry, nextPath, stats = [], toTrainin
   const tp = useTranslations("loginPage");
   const inApp = useTranslations("inApp");
   const locale = useLocale();
-  // Inside another app there is no Google button to go back to.
-  const rateLimited = outside ? inApp("rateLimited") : t("errors.rateLimited");
+  // Opened from an iPhone's home screen, where the person signs in again (the icon has its own cookies) and
+  // coming back from Google or Facebook is not proven to reach it: the email code always does
+  // (docs/research/home-screen-install-2026-12-26.md).
+  const fromIcon = useInBrowser(onIphoneHomeScreen);
+  const iconWords = useTranslations("installApp");
+  const codeOnly = Boolean(outside) || fromIcon;
+  // Where only the code works there is no Google button to go back to.
+  const rateLimited = outside ? inApp("rateLimited") : fromIcon ? iconWords("rateLimited") : t("errors.rateLimited");
   // T19: with a Turnstile site key set, each request that sends a code or checks a password
   // carries a fresh single-use token; the widget is reset after every such request.
   const siteKey = captchaSiteKey();
@@ -219,7 +227,7 @@ export default function LoginPanel({ adminEntry, nextPath, stats = [], toTrainin
               </div>
               <h1 className="lg-sr">{tp("title")}</h1>
               {outside && <OutsideBrowser {...outside} why="login" />}
-              <p className="lg-sub">{outside ? inApp("emailOnly") : mode === "signup" ? tp("signUpSub") : tp("sub")}</p>
+              <p className="lg-sub">{fromIcon && mode === "signin" ? iconWords("signIn") : codeOnly ? inApp("emailOnly") : mode === "signup" ? tp("signUpSub") : tp("sub")}</p>
               <label className="lg-input" htmlFor="email">
                 <Mail aria-hidden="true" size={19} />
                 <span className="lg-sr">{tp("emailLabel")}</span>
@@ -228,7 +236,7 @@ export default function LoginPanel({ adminEntry, nextPath, stats = [], toTrainin
               <LoginConsent accepted={acceptedTerms} missing={consentMissing} missingText={tp("consentNeeded")} onChange={(accepted) => { setAcceptedTerms(accepted); if (accepted) setConsentMissing(false); }}>{consentText}</LoginConsent>
               {captcha}
               <button className="ui-btn ui-btn-primary" disabled={loading || !email || captchaMissing} onClick={() => sendOtp()} type="button">{loading ? tp("sending") : tp("email")}<ChevronRight size={18} /></button>
-              {!outside && <>
+              {!codeOnly && <>
               <p className="lg-or"><span>{mode === "signup" ? tp("orSignUpWith") : tp("orWith")}</span></p>
               <div className="lg-socials">
               <button className="ui-btn ui-btn-white" disabled={loading} onClick={signInWithGoogle} type="button">
@@ -262,7 +270,7 @@ export default function LoginPanel({ adminEntry, nextPath, stats = [], toTrainin
               {resendWait === 0 && captcha}
               <button className="lg-resend" disabled={loading || resendWait > 0 || captchaMissing} onClick={() => sendOtp(true)} type="button">{resendWait > 0 ? t("resendIn", { seconds: resendWait }) : t("resend")}</button>
               <p className="lg-note" role="status">{resent ? t("resent") : t("onlyLatest")}</p>
-              <OtpHelp onUseGoogle={outside ? undefined : () => go("start")} />
+              <OtpHelp onUseGoogle={codeOnly ? undefined : () => go("start")} />
             </>
           )}
 

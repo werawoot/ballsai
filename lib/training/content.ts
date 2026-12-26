@@ -10,8 +10,8 @@ export type Access = 'solo' | 'partner' | 'coach_guided' | 'restricted'
 export type Text = { th: string; en: string }
 export type Source = {
   title: string; author: string; url: string; doi: string | null; license: string
-  commercialUse: boolean; adaptationAllowed: boolean; attribution: string; sourceMediaLicense: string
-  evidenceLevel: string; licenseVerifiedAt: string; licenseVerificationMethod: string
+  commercialUse: boolean; adaptationAllowed: boolean; attribution: Text; sourceMediaLicense: string
+  evidenceLevel: Text; licenseVerifiedAt: string; licenseVerificationMethod: string
 }
 export type Drill = { id: string; access: Access; seconds: number; source: string; name: Text; how: Text; dose: Text }
 export type Program = {

@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { ChevronRight, Play } from 'lucide-react'
+import InstallApp from '@/components/InstallApp'
 import PageHeader from '@/components/PageHeader'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { fetchAthleteAge, thaiDate } from '@/lib/athlete-private'
@@ -66,6 +67,8 @@ export default async function TodayPage() {
   // What a session kept on this phone is called (UnsavedSession): the programmes being followed.
   const titles = Object.fromEntries(training.enrollments.flatMap(item => { const program = getProgram(item.program_id); return program ? [[item.id, say(program.title, locale)]] : [] }))
   const week = summary.week
+  // Offered once there is something to come back for, and never beside the start button.
+  const offerInstall = summary.state !== 'train' && Object.values(training.checkins).some(days => days.length > 0)
   const line = week && weekLine(week, summary.state === 'rest')
   const sessions = week && t('ringTitle', { done: week.done, planned: week.planned })
 
@@ -130,6 +133,7 @@ export default async function TodayPage() {
 
           {summary.state !== 'noProgramme' && summary.state !== 'unavailable' && <Link href="/training?tab=programs" className="td-all">{t('allTraining')}</Link>}
         </section>
+        {offerInstall && <InstallApp />}
       </div>
     </main>
   )

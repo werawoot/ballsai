@@ -75,7 +75,7 @@ describe('middleware skips the Supabase round trip where it adds nothing', () =>
 
   it('never runs for the page photos or other static files', () => {
     const pattern = new RegExp(`^${everyPage().source}$`)
-    for (const path of ['/photos/head-net-dark.webp', '/icon.svg', '/apple-touch-icon.png', '/fonts/x.woff2']) expect(pattern.test(path), path).toBe(false)
+    for (const path of ['/photos/head-net-dark.webp', '/icon.svg', '/apple-touch-icon.png', '/fonts/x.woff2', '/manifest.webmanifest']) expect(pattern.test(path), path).toBe(false)
     for (const path of ['/', '/tournaments', '/profile/edit', '/api/health', '/players/abc']) expect(pattern.test(path), path).toBe(true)
   })
 

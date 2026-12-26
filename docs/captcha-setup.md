@@ -52,9 +52,10 @@ Supabase จำกัดการขอรหัสต่ออีเมล แ�
 ตรวจ token ด้วย เอกสาร Turnstile Privacy Addendum ของ Cloudflare อ่านจากเครื่องมือของเราไม่ได้ จึงยังไม่ได้
 ยืนยันว่าเก็บข้อมูลอะไรและนานเท่าไร — ให้ DPO/นักกฎหมายอ่านและเพิ่มในนโยบายความเป็นส่วนตัว (ห้ามแปลเอง)
 
-## ถ้าเพิ่ม Content-Security-Policy ในอนาคต
+## ถ้าจำกัดที่มาของสคริปต์ใน Content-Security-Policy ในอนาคต
 
-ต้องอนุญาต `https://challenges.cloudflare.com` ทั้ง `script-src` และ `frame-src` (ตอนนี้ยังไม่มี CSP)
+ต้องอนุญาต `https://challenges.cloudflare.com` ทั้ง `script-src` และ `frame-src`
+ตอนนี้ CSP มีแค่ `frame-ancestors 'none'` (`next.config.js`, 26 ธ.ค. 2026) ซึ่งห้ามเว็บอื่นฝังหน้าเรา ไม่กระทบ Turnstile ที่ฝังอยู่ในหน้าเรา
 
 ## ผลทดสอบ
 
