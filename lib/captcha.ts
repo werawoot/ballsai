@@ -13,3 +13,14 @@ export function withCaptcha<T extends object>(options: T | undefined, token: str
   if (!token) return options
   return { ...(options ?? ({} as T)), captchaToken: token }
 }
+
+// Why the box did not pass, as far as the person in front of it can do something about it: 'site' is ours to put right
+// (this address or key is not known to Cloudflare), 'blocked' is the connection or an ad blocker, 'check' is all the
+// rest, where another try helps. The codes: Cloudflare's docs, turnstile/troubleshooting/client-side-errors/error-codes.
+export type CaptchaTrouble = 'site' | 'blocked' | 'check'
+
+export function captchaTrouble(code: unknown): CaptchaTrouble {
+  const text = String(code)
+  if (text === 'render' || /^(1101|1102|4000)/.test(text)) return 'site'
+  return text === '200500' || text === 'load' ? 'blocked' : 'check'
+}

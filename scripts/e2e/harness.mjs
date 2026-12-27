@@ -6,6 +6,9 @@ import { readFileSync, mkdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { createState, startMock } from './mock-supabase.mjs'
 
+// Cloudflare's script as far as the app uses it: `then` is what it does once drawn, with the app's `options`.
+export const turnstile = then => `window.turnstile = { render: (box, options) => { box.textContent = 'Turnstile'; setTimeout(() => { ${then} }, 50); return 'w1' }, reset() {}, remove() {} }`
+
 // options: rows a flow seeds in the test double (createState), e.g. { tournaments: [...] }.
 export async function createHarness(options = {}) {
   const BASE = process.env.E2E_BASE_URL || 'http://localhost:3100'
@@ -53,6 +56,8 @@ export async function createHarness(options = {}) {
     // A browser with no session. Options are Playwright's, e.g. { userAgent } for one inside another app.
     async guest(options = {}) {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'th-TH', extraHTTPHeaders: { 'x-real-ip': clientAddress }, ...options })
+      // The login page's box from Cloudflare, stood in for: it passes at once. A flow may route it otherwise.
+      await context.route('https://challenges.cloudflare.com/**', route => route.fulfill({ contentType: 'text/javascript', body: turnstile('options.callback("e2e-token")') }))
       const tab = h.watch(await context.newPage())
       if (!h.main) { h.main = tab; h.current = tab }
       return tab
@@ -121,9 +126,17 @@ export async function createHarness(options = {}) {
       ]))
       await tab.addScriptTag({ content: AXE })
       const found = await tab.evaluate(async () => {
-        const report = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } })
+        const report = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, rules: { 'label-content-name-mismatch': { enabled: false } } })
+        // That rule (on since axe-core 4.14) compares word by word, and Thai has no spaces between words: it fails
+        // "กลับไปฝึกซ้อม" over "ฝึกซ้อม". WCAG 2.5.3 asks that the name contains the text that is seen, so that is what is asked here.
+        // Latin letters are still compared as whole words: "EN" is not in "English".
+        const plain = text => text.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim()
+        const says = (name, text) => /[^\x00-\x7f]/.test(text) ? name.replaceAll(' ', '').includes(text.replaceAll(' ', '')) : ` ${name} `.includes(` ${text} `)
+        const seen = node => node.nodeType === 3 ? node.data : node.nodeType !== 1 || node.getAttribute('aria-hidden') === 'true' || getComputedStyle(node).display === 'none' ? '' : [...node.childNodes].map(seen).join(' ')
+        const misnamed = [...document.querySelectorAll('a[aria-label], button[aria-label], [role=button][aria-label], [role=tab][aria-label]')]
+          .filter(element => element.checkVisibility() && plain(seen(element)) && !says(plain(element.getAttribute('aria-label')), plain(seen(element))))
         return {
-          violations: report.violations.map(item => ({ id: item.id, impact: item.impact, help: item.help, nodes: item.nodes.length, target: item.nodes[0]?.target?.join(' '), detail: item.nodes[0]?.any?.[0]?.message ?? '' })),
+          violations: [...report.violations, ...misnamed.map(element => ({ id: 'name-without-its-text', impact: 'serious', help: `"${seen(element).trim()}" is seen, "${element.getAttribute('aria-label')}" is the name (WCAG 2.5.3)`, nodes: [{ target: [element.className || element.tagName] }] }))].map(item => ({ id: item.id, impact: item.impact, help: item.help, nodes: item.nodes.length, target: item.nodes[0]?.target?.join(' '), detail: item.nodes[0]?.any?.[0]?.message ?? '' })),
           // Text over a photo or a gradient: axe cannot measure it and lists it as "incomplete".
           unmeasured: report.incomplete.filter(item => item.id === 'color-contrast').reduce((sum, item) => sum + item.nodes.length, 0),
         }

@@ -1728,6 +1728,14 @@
     },
     "captchaNeeded": "Wait for the not-a-bot check to finish, then press the button.",
     "captchaLabel": "Not-a-bot check",
+    "captchaTrouble": {
+      "site": "The not-a-bot check has a problem on our side, not on your phone. A code cannot be sent by email right now. Try again later.",
+      "blocked": "The not-a-bot check could not load. Check your connection, turn off any ad blocker or VPN, then press Try again.",
+      "check": "The check did not pass. See that the date and time on your phone are right, then press Try again. If it still fails, use another browser.",
+      "google": "Or use Google below: it does not need this check.",
+      "again": "Try again",
+      "code": "Problem code {code}"
+    },
     "noEmailTitle": "No email?",
     "noEmailBody": "Codes usually arrive within 1–2 minutes. Check your Spam or Promotions folder, and check the address above is right.",
     "useGoogle": "Use Google instead"

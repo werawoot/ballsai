@@ -25,7 +25,8 @@ Supabase จำกัดการขอรหัสต่ออีเมล แ�
    **`ballsai-staging.vercel.app` (โดเมนหลักของ Staging)** และโดเมน Preview ของ Staging ที่ใช้ทดสอบ
    (ผูกกับ branch: ถ้าทดสอบ branch อื่นต้องเพิ่มชื่อนั้นด้วย, สูงสุด 10 ชื่อ)
    (แก้ 7 พ.ย. 2569: เดิมเขียน `ballsai-teal.vercel.app` ซึ่งไม่ใช่โดเมนหลักแล้ว) โหมด **Managed** → ได้ **Site key** (เปิดเผยได้) และ **Secret key** (ห้ามเปิดเผย)
-   โดเมนที่ไม่อยู่ในรายการ: กล่อง Cloudflare ขึ้นแถบดำ "ยืนยันไม่ได้" และปุ่มส่งรหัสกดไม่ได้ ล็อกอินไม่ได้เลย
+   โดเมนที่ไม่อยู่ในรายการ: กล่อง Cloudflare ขึ้นแถบดำ "ไม่สามารถเชื่อมต่อกับเว็บไซต์ได้" ปุ่มส่งรหัสกดไม่ได้
+   (ตั้งแต่ 27 ธ.ค. 2026 ใต้กล่องบอกสาเหตุ ทางไปต่อ และรหัสปัญหา `110200`)
 2. Vercel → โปรเจกต์ **ballsai-staging** (ต่อกับ Supabase Staging) → Settings → Environment Variables:
    `NEXT_PUBLIC_TURNSTILE_SITE_KEY` = Site key → Redeploy (ยังไม่ตั้งในโปรเจกต์ `ballsai` ที่ต่อกับ Production)
 3. เปิดเว็บ Staging → `/login` → ใช้อีเมล: ต้องเห็นช่องยืนยันของ Cloudflare และปุ่ม "ส่งรหัสให้ฉัน"

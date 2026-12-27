@@ -30,6 +30,12 @@
 
 ## 3. Dependabot (`.github/dependabot.yml`)
 
+- 27 ธ.ค. 2026: รวมอัปเดตของ PR #184 และ #166 เข้ามาครั้งเดียว ไฟล์ล็อกสร้างด้วย `npx npm@11.6.2 install --package-lock-only --before=<วันนี้ลบ 7 วัน>`
+  เพราะ npm 10 ที่มากับ Node 22 ล้มเมื่อคำนวณ `vitest` 4.1.12 (`Cannot read properties of null (reading 'edgesOut')`) แต่ `npm ci` จากไฟล์ล็อกนี้ใช้ได้ทั้งสองรุ่น
+  และ `--before` กันรุ่นที่เพิ่งออกไม่ถึงสัปดาห์
+- `three` ค้างที่ 0.169.0 โดยตั้งใจ: ใช้วาดภาพท่าฝึกเท่านั้น (`scripts/training-art`) เปลี่ยนรุ่นแล้วภาพใหม่อาจไม่เหมือนภาพเดิม
+- `eslint-plugin-react-hooks` ตรึงไว้ที่ 7.0.1 ใน `overrides` จนกว่าจะทำ T80
+
 ทุกวันจันทร์ GitHub เปิด PR อัปเดต dependency รุ่น minor/patch รวมเป็น PR เดียว และ GitHub Actions
 เดือนละครั้ง รุ่น major ไม่เปิดอัตโนมัติ เพราะต้องแก้โค้ด ทุก PR ยังต้อง CI ผ่านและต้องได้คำสั่ง merge
 จากเจ้าของเหมือนเดิม

@@ -18,7 +18,7 @@
     "smoke:public": "node scripts/smoke-public-pages.mjs",
     "test:concurrency": "node scripts/concurrency-checks.mjs",
     "test:load": "node scripts/load-test.mjs",
-    "build:e2e": "NEXT_PUBLIC_SUPABASE_URL=http://localhost:54399 NEXT_PUBLIC_SUPABASE_ANON_KEY=e2e NEXT_PUBLIC_SELF_TESTS=true NEXT_DIST_DIR=.next-e2e next build",
+    "build:e2e": "NEXT_PUBLIC_SUPABASE_URL=http://localhost:54399 NEXT_PUBLIC_SUPABASE_ANON_KEY=e2e NEXT_PUBLIC_SELF_TESTS=true NEXT_PUBLIC_TURNSTILE_SITE_KEY=e2e NEXT_DIST_DIR=.next-e2e next build",
     "test:e2e": "node scripts/e2e/run.mjs"
   },
   "dependencies": {
@@ -28,32 +28,33 @@
     "@fontsource/oswald": "5.3.1",
     "@fontsource/sarabun": "5.3.1",
     "@supabase/ssr": "^0.12.7",
-    "@supabase/supabase-js": "^2.117.2",
+    "@supabase/supabase-js": "^2.120.1",
     "@vercel/analytics": "^2.0.1",
-    "@vercel/speed-insights": "^2.0.0",
+    "@vercel/speed-insights": "^2.1.1",
     "lucide-react": "^0.577.0",
     "next": "^16.5.3",
-    "next-intl": "^4.14.7",
+    "next-intl": "^4.17.4",
     "qrcode": "^1.5.4",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.3.3",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^20.19.43",
     "@types/qrcode": "^1.5.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "axe-core": "4.11.1",
+    "axe-core": "4.14.1",
     "eslint": "^9",
-    "eslint-config-next": "^16.3.6",
+    "eslint-config-next": "^16.5.3",
     "playwright": "1.63.0",
-    "tailwindcss": "^4.3.3",
+    "tailwindcss": "^4.3.5",
     "three": "0.169.0",
     "typescript": "^5",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   },
   "overrides": {
+    "eslint-plugin-react-hooks": "7.0.1",
     "next": {
       "postcss": "^8.5.23"
     }

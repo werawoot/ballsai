@@ -26,42 +26,51 @@ function loadTurnstile(): Promise<TurnstileApi> {
   if (!scriptLoad) {
     scriptLoad = new Promise((resolve, reject) => {
       const script = document.createElement('script')
+      // Forgotten, so another try asks for it again.
+      const failed = (why: string) => { scriptLoad = null; script.remove(); reject(new Error(`turnstile ${why}`)) }
       script.src = TURNSTILE_SCRIPT
       script.async = true
-      script.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error('turnstile missing')))
-      script.onerror = () => { scriptLoad = null; reject(new Error('turnstile load failed')) }
+      script.onload = () => (window.turnstile ? resolve(window.turnstile) : failed('missing'))
+      script.onerror = () => failed('load failed')
       document.head.appendChild(script)
     })
   }
   return scriptLoad
 }
 
-export default function TurnstileWidget({ siteKey, language, label, onToken, resetSignal }: {
+export default function TurnstileWidget({ siteKey, language, label, onToken, onTrouble, resetSignal }: {
   siteKey: string
   language: string
   label: string
   onToken: (token: string | null) => void
+  // Cloudflare's code for what went wrong, 'load' when its script never came, or 'render' when it refused what we gave
+  // it. It tries again by itself, so this can be called many times, and a token can still follow.
+  onTrouble: (code: string) => void
   resetSignal: number
 }) {
   const container = useRef<HTMLDivElement>(null)
   const widgetId = useRef<string | null>(null)
-  // The latest callback, so the widget is rendered once and never re-created on re-render.
+  // The latest callbacks, so the widget is rendered once and never re-created on re-render.
   const tokenHandler = useRef(onToken)
-  useEffect(() => { tokenHandler.current = onToken }, [onToken])
+  const troubleHandler = useRef(onTrouble)
+  useEffect(() => { tokenHandler.current = onToken; troubleHandler.current = onTrouble }, [onToken, onTrouble])
 
   useEffect(() => {
     let cancelled = false
-    loadTurnstile().then(api => {
+    const trouble = (code: unknown) => { tokenHandler.current(null); troubleHandler.current(String(code)) }
+    loadTurnstile().catch(() => null).then(api => {
       if (cancelled || !container.current) return
+      if (!api) { trouble('load'); return }
       widgetId.current = api.render(container.current, {
         sitekey: siteKey,
         language,
         size: 'flexible',
         callback: (token: string) => tokenHandler.current(token),
         'expired-callback': () => tokenHandler.current(null),
-        'error-callback': () => tokenHandler.current(null),
+        'error-callback': (code: unknown) => { trouble(code); return true },
+        'unsupported-callback': () => trouble('unsupported'),
       })
-    }).catch(() => tokenHandler.current(null))
+    }).catch(() => trouble('render'))
     return () => {
       cancelled = true
       if (widgetId.current && window.turnstile) window.turnstile.remove(widgetId.current)

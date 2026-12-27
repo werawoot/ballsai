@@ -8,13 +8,13 @@ import { createClient } from "@/lib/supabase";
 import { OTP_MAX_LENGTH, canSubmitOtp, otpSlotCount, normalizeEmail, normalizeOtp, otpErrorKey, resendWaitSeconds } from "@/lib/otp";
 import { captchaSiteKey, withCaptcha } from "@/lib/captcha";
 import { OtpHelp } from "./OtpHelp";
+import { CaptchaCheck } from "./CaptchaCheck";
 import { LoginConsent } from "./LoginConsent";
 import { LoginJourney } from "./LoginJourney";
 import type { LoginStat } from "@/lib/home-stats";
 import type { InAppBrowser } from "@/lib/in-app-browser";
 import { onIphoneHomeScreen } from "@/lib/install-app";
 import { useInBrowser } from "@/lib/use-in-browser";
-import TurnstileWidget from "@/components/TurnstileWidget";
 import BrandMark from "@/components/BrandMark";
 import BrandWordmark from "@/components/BrandWordmark";
 import LanguageSwitch from "@/components/LanguageSwitch";
@@ -70,7 +70,7 @@ export default function LoginPanel({ adminEntry, nextPath, stats = [], toTrainin
   const [captchaReset, setCaptchaReset] = useState(0);
   const captchaMissing = siteKey !== null && !captchaToken;
   const captcha = siteKey && (
-    <TurnstileWidget label={t("captchaLabel")} language={locale} onToken={setCaptchaToken} resetSignal={captchaReset} siteKey={siteKey} />
+    <CaptchaCheck google={step === "start" && !codeOnly} language={locale} onToken={setCaptchaToken} resetSignal={captchaReset} siteKey={siteKey} />
   );
   // When the last code was requested, for the resend countdown; the clock ticks each second.
   const [sentAt, setSentAt] = useState<number | null>(null);

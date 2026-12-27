@@ -18,6 +18,7 @@ GitHub runs every flow on each commit of a pull request, and on `main` after a m
 | `tap` | A tapped link that answers at once on a slow connection, and the printed card on `/card` (26 Dec 2026) |
 | `days` | Other training days for a running programme, with nothing trained lost (27 Dec 2026) |
 | `reminder` | The training reminder: offered, on, changed, paused, off, a guardian's, and signing out; a real push to the real service worker (27 Dec 2026) |
+| `captcha` | The not-a-bot box on `/login` when it does not pass, and the other try (27 Dec 2026) |
 | `slow-page` | Somebody who comes back on a slow connection (26 Dec 2026; "Findings") |
 | `coach` | A coach's own team (15 Nov 2026, below) |
 | `registration` | Entering a tournament, paying and being confirmed (19 Nov 2026, below) |
@@ -51,7 +52,8 @@ The athlete flow, in order:
 Clicks wait until React has attached its handlers to the element, then click once; a click that
 does nothing fails. On every page axe-core runs the WCAG 2.1 A/AA rules once animations that end
 have ended (at most 2 seconds), and the run fails on any serious or critical finding. Moderate and
-minor findings are printed, not failed. Text over a photo or a gradient cannot be measured by axe
+minor findings are printed, not failed. One rule is asked our own way (`harness.mjs`, 27 Dec 2026): that a button's name
+contains the text on it (WCAG 2.5.3), because axe compares word by word and Thai has no spaces between words. Text over a photo or a gradient cannot be measured by axe
 ("incomplete"); the run prints how many such elements it saw (60 on 13 Nov 2026), and those need a
 person's eye.
 
@@ -278,6 +280,9 @@ npm run test:e2e -- coach signup     # only these
 `scripts/e2e/run.mjs` finds the flows by their names (`*-flow.mjs`), so a new one runs in CI from its first commit.
 It starts and stops the app for each on port 3100, always from `.next-e2e`, the build whose database is the
 mock, and runs all of them even when one fails.
+
+The build for these flows has a made-up Turnstile site key, so `/login` shows the not-a-bot box, and the harness stands in
+for Cloudflare's script, which passes at once. Production has no key yet (T19) and shows no box.
 
 Playwright and `axe-core` are pinned dev dependencies; Dependabot brings newer ones, and with them a newer
 browser, as a pull request that runs the flows. On a computer without the browser, once:
