@@ -7,10 +7,12 @@ import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { ChevronRight, Play } from 'lucide-react'
 import InstallApp from '@/components/InstallApp'
+import TrainingReminder from '@/components/TrainingReminder'
 import PageHeader from '@/components/PageHeader'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { fetchAthleteAge, thaiDate } from '@/lib/athlete-private'
 import { fetchMyTraining, lastEffort } from '@/lib/training/data'
+import { fetchReminder } from '@/lib/training/reminder'
 import { trainingToday } from '@/lib/training/today'
 import { drillImage, drillMotion, getProgram, say, sessionDrills } from '@/lib/training/content'
 import { sessionPlans, stepMinutes } from '@/lib/training/guided-run'
@@ -41,7 +43,7 @@ export default async function TodayPage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login?next=/today')
 
-  const [t, locale, training] = await Promise.all([getTranslations('todayPage'), getLocale(), fetchMyTraining(supabase, user.id)])
+  const [t, locale, training, reminder] = await Promise.all([getTranslations('todayPage'), getLocale(), fetchMyTraining(supabase, user.id), fetchReminder(supabase, user.id)])
   const today = thaiDate(new Date())
   const summary = todaySummary(training.available ? trainingToday(training, today) : null)
   // The plan the session opens with, easier after "very hard".
@@ -69,8 +71,8 @@ export default async function TodayPage() {
   // What a session kept on this phone is called (UnsavedSession): the programmes being followed.
   const titles = Object.fromEntries(training.enrollments.flatMap(item => { const program = getProgram(item.program_id); return program ? [[item.id, say(program.title, locale)]] : [] }))
   const week = summary.week
-  // Offered once there is something to come back for, and never beside the start button.
-  const offerInstall = summary.state !== 'train' && Object.values(training.checkins).some(days => days.length > 0)
+  // The reminder, or the home screen: offered once there is something to come back for, and never beside the start button.
+  const offer = summary.state !== 'train' && Object.values(training.checkins).some(days => days.length > 0)
   // A rest day has one question about the next session's drills, in the place of the picture.
   const quiz = summary.state === 'rest' && summary.next ? restQuestion(summary.next.program, today) : null
   const line = week && weekLine(week, summary.state === 'rest')
@@ -139,7 +141,7 @@ export default async function TodayPage() {
 
           {summary.state !== 'noProgramme' && summary.state !== 'unavailable' && <Link href="/training?tab=programs" className="td-all">{t('allTraining')}</Link>}
         </section>
-        {offerInstall && <InstallApp />}
+        <TrainingReminder athleteId={user.id} offer={offer && summary.state !== 'ended'} reminder={reminder} userId={user.id}>{offer && <InstallApp />}</TrainingReminder>
       </div>
     </main>
   )

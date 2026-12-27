@@ -19,3 +19,9 @@ keywords = ["sb_secret_"]
 [[allowlists]]
 description = "Fake team join-link token in tests and the QA mock"
 regexes = ['''\b0123456789abcdef0123456789abcdef\b''']
+
+# Two keys in the tests of the training reminder (ADR-017 decision 21), neither of them a secret: the example private key
+# printed in RFC 6979, appendix A.2.5, and a public key for the browser flow. The real one is made inside the database.
+[[allowlists]]
+description = "RFC 6979's example key, and a public key, in the reminder tests"
+regexes = ['''\bc9afa9d845ba75166b5c215767b1d6934e50c3db36e89b127b8a622b120f6721\b''', '''\bBGD-1LolWp0xyWHrdMY1bWjASbiSO2H6bOZpYi5g8p-2eQP-EAi4vJmkGunpVii8ZPLxsgwtfp9Rd6PClNRGIpk\b''']

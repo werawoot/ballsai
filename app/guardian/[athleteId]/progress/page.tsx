@@ -8,10 +8,13 @@ import { fetchAcceptedChild } from '@/lib/guardian-child'
 import { fetchTrainingHistory } from '@/lib/training/progress-data'
 import { fetchGoalOf } from '@/lib/training/goal-data'
 import { fetchSelfTestResults } from '@/lib/training/self-test-data'
+import { fetchReminder } from '@/lib/training/reminder'
 import { programmeEnd } from '@/lib/training/programme-end'
 import { progressView } from '@/lib/training/progress'
 import { say } from '@/lib/training/content'
 import { selfTestsEnabled } from '@/lib/training/self-tests'
+import InstallApp from '@/components/InstallApp'
+import TrainingReminder from '@/components/TrainingReminder'
 import SelfTestSummaryList from '@/components/SelfTestSummaryList'
 import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
 import WeeksChart from '@/components/WeeksChart'
@@ -35,9 +38,9 @@ export default async function GuardianChildProgressPage({ params }: { params: Pr
   if (!child) notFound()
 
   const showTests = selfTestsEnabled()
-  const [t, tp, tr, ts, locale, history, goal, tests] = await Promise.all([
+  const [t, tp, tr, ts, locale, history, goal, reminder, tests] = await Promise.all([
     getTranslations('guardianProgress'), getTranslations('progressPage'), getTranslations('training'), getTranslations('selfTests'), getLocale(),
-    fetchTrainingHistory(supabase, child.athleteId), fetchGoalOf(supabase, child.athleteId),
+    fetchTrainingHistory(supabase, child.athleteId), fetchGoalOf(supabase, child.athleteId), fetchReminder(supabase, child.athleteId),
     showTests ? fetchSelfTestResults(supabase, child.athleteId) : Promise.resolve({ ready: false, rows: [] }),
   ])
   const today = thaiDate(new Date())
@@ -60,6 +63,8 @@ export default async function GuardianChildProgressPage({ params }: { params: Pr
           {!history.available && <p className="pf-note" role="status">{t('notReady')}</p>}
           {history.available && !history.complete && <p className="pf-note" role="alert">{tp('incomplete')}</p>}
         </section>
+
+        <TrainingReminder athleteId={child.athleteId} offer={view.sessions > 0 && view.programmes.some(item => !programmeEnd(item.progress))} reminder={reminder} userId={user.id}>{reminder?.key && reminder.role === 'guardian' && !reminder.at && <InstallApp />}</TrainingReminder>
 
         <section className="pf-card" aria-labelledby="gp-goal">
           <h2 id="gp-goal" className="pf-card-title">{t('goalTitle')}</h2>

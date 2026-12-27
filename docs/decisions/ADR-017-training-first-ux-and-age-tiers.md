@@ -108,7 +108,7 @@ session by itself: that rule waits for a coach (`docs/training/coach-review-pack
     - *On the home screen.* `app/manifest.ts`, so Android and iPhone can keep DOENSAI like an app. It opens where
       signing in does: `/profile` is each role's own first page and sends an athlete in training mode on to `/today`. It
       is offered on `/today` once the day's training is behind the person, never beside the start button, and never again once
-      closed. No service worker. Opened from an iPhone's icon, sign-in is by the email code only, until Google is proven to
+      closed. No service worker (until decision 21, which has one that only shows reminders). Opened from an iPhone's icon, sign-in is by the email code only, until Google is proven to
       come back there (`docs/research/home-screen-install-2026-12-26.md`).
 19. **The drill moves** (owner, 26 Dec 2026: "ท่าชุดซ้อม ไม่สวยเลย", "ทำเป็นท่า ขยับตามท่าที่กำลังฝึกด้วยดีไหม", then
     "ทำเลยคับ" after seeing three samples). First the nine drills of "บอลติดเท้า + คล่องตัว" (PR #251); the other 29
@@ -130,7 +130,7 @@ session by itself: that rule waits for a coach (`docs/training/coach-review-pack
     - The speed and the form are the assistant's reading of the written instructions. A licensed coach has not
       checked them (`docs/training/coach-review-pack.md` asks for it, with a link to each), and the drill pages keep "ร่าง · รอโค้ชตรวจ".
 20. **A real card, a tap that answers, a reason to look in on a rest day** (owner, 26 Dec 2026: "จัดไปคับ" to a list of
-    five; the 29 more moving drills followed on 27 Dec, decision 19, and reminders come next). The owner agrees to the details by merging.
+    five; the 29 more moving drills followed on 27 Dec, decision 19, and reminders are decision 21). The owner agrees to the details by merging.
     - *The printed season card* is told on `/card` as "เร็ว ๆ นี้": free after 5 matches (the assistant's number) confirmed by the organizer in a
       season, or ordered as a print of one's own card. No button, price or order exists. Buying never raises a rating,
       and the section says so. Before any card is printed: who pays, how it is handed over, and a guardian's consent to
@@ -141,6 +141,23 @@ session by itself: that rule waits for a coach (`docs/training/coach-review-pack
     - *"ทายท่า" on a rest day*: one question about a drill of the next session, from the programme's own pictures and
       words. Skipping it costs nothing, nothing is scored or sent, and the answer stays on the device. The three
       self-tests were not used: they wait for a coach's sign-off and are meant for every fourth week.
+21. **A reminder on training days** (owner, 27 Dec 2026: "ทำแจ้งเตือนวันซ้อมแบบปรับ 3 จุดเลยครับ"; T71, SQL129,
+    `docs/research/training-reminders-2026-12-27.md`). Agreed with the owner:
+    - Once a day, only on a training day with no session yet, at the time the person chose: 17:00 unless changed, and never
+      between 20:00 and 07:00.
+    - From 11 the athlete turns it on for themselves. **Under 11 the reminder goes to the guardian's phone**, turned on by
+      the guardian on the child's page; the child's own page says who can.
+    - **Asked after the first session**, never at sign-up or beside the start button: a phone that has been told no cannot be asked again.
+    - **Three reminders in a row with no training and it pauses itself**, and the app asks whether to go on.
+    The assistant chose the rest; the owner agrees by merging:
+    - *Nothing about anyone is sent.* The push is empty; the words are on the phone and name nobody. So it cannot say how many minutes, and it
+      says the same to an athlete and to a guardian. A tap opens the training still to do: one's own, then the child's page.
+    - *An iPhone* gets it only once DOENSAI is on its home screen; there the page says so, and in LINE's browser it says to open Chrome or Safari.
+    - *One phone, two accounts*: the last to turn it on is reminded. Signing out stops the reminders on that phone.
+    - *A child who turns 11* can turn on their own; the guardian's goes on until the guardian turns it off.
+    - *A reminder that reached no phone* does not count towards the three.
+    - *Turned off, or the profile erased*: the time and the phones' addresses are deleted.
+    - A failed push is not tried again: one missed is better than two.
 
 ## Proposed (the assistant's reading; to confirm with the owner)
 
@@ -242,8 +259,8 @@ session → result + sign up → privacy → reminders.
 ## Nationwide (AGENTS.md five questions)
 
 Each part answers them in its own PR. Known now: the guardian step for under-11s must not become a task
-an admin does by hand per child (the guardian confirms in the app); phone reminders on an iPhone may need the web app
-added to the home screen (to be checked before building); the age checks are per row in RLS, so they
+an admin does by hand per child (the guardian confirms in the app); phone reminders on an iPhone need the web app
+added to the home screen (decision 21); the age checks are per row in RLS, so they
 do not grow with the number of users.
 
 ## Sources

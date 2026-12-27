@@ -36,8 +36,9 @@ jobs:
         run: npm ci
 
       - name: Install the browser
+        # Both the small headless browser and the full one: only the full one shows notifications (reminder-flow.mjs).
         # The one package-lock.json's Playwright asks for, so a new browser arrives as a Dependabot pull request.
-        run: npx playwright install --with-deps --only-shell chromium
+        run: npx playwright install --with-deps chromium
 
       - name: Build the app for the mock
         run: npm run build:e2e
