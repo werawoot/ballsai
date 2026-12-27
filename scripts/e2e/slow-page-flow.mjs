@@ -13,8 +13,8 @@ const SLOW = 'http://localhost:3101'
 
 // The app through a slow connection: all as it is, but the page itself waits after `stopAfter` pieces until goOn().
 // First comes everything up to the script that starts React; each data script after that is one piece. Next 16 puts all of
-// the page's data into one script when the server has it at once; a server still at work sends it in several, so it is cut
-// here into that many, line by line, as the stream itself may be cut.
+// the page's data into one script when the server has it at once; a server still at work sends it in several. So it is cut here
+// into as many as Next 15.5 sent after the first, at the ends of its lines, where the stream itself may be cut.
 const PIECES = 16
 const cut = script => {
   const [, json] = /^<script>self\.__next_f\.push\((\[1,"[\s\S]*"\])\)<\/script>$/.exec(script) ?? []
@@ -47,7 +47,7 @@ const day = bangkokToday()
 state.tables.training_enrollments = [{ id: 'e1', athlete_id: E2E_ATHLETE, program_id: 'u10-foundation-01', weekdays: [0, 2, 4], start_date: day, status: 'active', created_at: day }]
 state.tables.training_checkins = [{ id: 'c1', enrollment_id: 'e1', athlete_id: E2E_ATHLETE, session_date: day, drills_done: 7, seconds_trained: 600, effort: 2, created_at: day }]
 const tab = await h.signedIn(E2E_ATHLETE)
-const reactStarted = () => tab.waitForFunction(() => Object.keys(document).some(key => key.startsWith('__reactContainer')), null, { timeout: 700 }).then(() => true, () => false)
+const reactStarted = () => tab.waitForFunction(() => Object.keys(document).some(key => key.startsWith('__reactContainer')), null, { timeout: 2000 }).then(() => true, () => false)
 const takenOver = () => tab.waitForFunction(() => Object.keys(document.querySelector('main a, main button') ?? {}).some(key => key.startsWith('__reactProps')), null, { timeout: 10000 })
 
 for (const path of ['/training/u10-foundation-01', '/progress']) {

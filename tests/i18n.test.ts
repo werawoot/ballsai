@@ -71,7 +71,7 @@ describe('which language a request gets', () => {
     expect(request).toContain('withFallback(en, th)')
     expect(read('next.config.js')).toContain("createNextIntlPlugin('./i18n/request.ts')")
     const layout = read('app/layout.tsx')
-    expect(layout).toContain('<html lang={locale}>')
+    expect(layout).toMatch(/<html lang=\{locale\}[ >]/)
     expect(layout).toMatch(/<ClientText locale=\{locale\}>[\s\S]*<SiteNav \/>[\s\S]*<\/ClientText>/)
   })
 })

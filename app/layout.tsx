@@ -59,8 +59,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // The language the person chose (i18n/request.ts). ClientText gives client components the same
   // locale and the same message files, so a client string can never disagree with the page.
   const locale = await getLocale()
+  // data-scroll-behavior: where a page scrolls smoothly (team-hub.css), going to another page still jumps to its top.
   return (
-    <html lang={locale}>
+    <html lang={locale} data-scroll-behavior="smooth">
       <body>
         <ClientText locale={locale}>
           {children}
