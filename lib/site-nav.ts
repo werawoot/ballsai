@@ -317,6 +317,19 @@ export function linkNavigationTarget(
 }
 
 /**
+ * The address a tapped link leads to inside the site, or null when the tap stays on this very address (a #section
+ * too), leaves the site or opens elsewhere. Unlike linkNavigationTarget it counts a change of the query alone.
+ */
+export function tappedUrl(click: Parameters<typeof isPlainPrimaryClick>[0], link: LinkAttributes, current: string): string | null {
+  if (!isPlainPrimaryClick(click) || link.href === null || link.download || link.noProgress) return null
+  if (link.target && link.target.toLowerCase() !== '_self') return null
+  try {
+    const from = new URL(current), to = new URL(link.href, from)
+    return to.origin === from.origin && to.pathname + to.search !== from.pathname + from.search ? to.pathname + to.search : null
+  } catch { return null }
+}
+
+/**
  * The path a navigation to `href` lands on, or null when it stays on this page (only the query
  * changes) or leaves the site. Shared by tapped links and navigations started by code.
  */

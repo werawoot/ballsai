@@ -94,7 +94,30 @@ await step('a rest day has a reason to look in, and no start button', async () =
   await visible('ดูท่าของครั้งหน้า')
   expect(await page.getByText('เริ่มฝึก', { exact: true }).count() === 0, 'a start button on a rest day')
   await audit('/today (rest)')
-  await fits('rest')
+})
+
+await step('the rest day asks one question, keeps the answer on this phone and sends nothing', async () => {
+  const choices = page.locator('.td-quiz-choices button')
+  await page.waitForTimeout(300)
+  expect(await choices.count() === 3, `${await choices.count()} choices`)
+  for (const [width, height] of [[390, 844], [320, 568]]) {
+    await page.setViewportSize({ width, height })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}: scrolls sideways`)
+    for (const box of await Promise.all((await choices.all()).map(choice => choice.boundingBox()))) expect(box.height >= 44, `a choice is ${box.height} high`)
+    if (width === 390) expect((await choices.last().boundingBox()).y + (await choices.last().boundingBox()).height <= (await page.locator('.bds-nav').boundingBox()).y, 'the last choice is under the bar')
+    await shot(`rest-${width}`)
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
+  const writes = state.trace.filter(entry => entry[1] === 'mock' && entry[2] !== 'GET').length
+  await tap(choices.first())
+  await visible('จำไว้ใช้ครั้งหน้า')
+  expect(await page.evaluate(() => document.activeElement?.className) === 'td-quiz-result', 'focus was lost with the button')
+  expect(await page.locator('.td-quiz-result .is-right').count() === 1, 'no right answer shown')
+  await audit('/today (answered)')
+  await shot('rest-answered')
+  expect(state.trace.filter(entry => entry[1] === 'mock' && entry[2] !== 'GET').length === writes, 'the answer was sent')
+  await go('/today')
+  await visible('จำไว้ใช้ครั้งหน้า')
 })
 
 await h.finish()

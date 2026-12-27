@@ -12,12 +12,14 @@ import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { fetchAthleteAge, thaiDate } from '@/lib/athlete-private'
 import { fetchMyTraining, lastEffort } from '@/lib/training/data'
 import { trainingToday } from '@/lib/training/today'
-import { getProgram, say, sessionDrills } from '@/lib/training/content'
+import { drillImage, drillMotion, getProgram, say, sessionDrills } from '@/lib/training/content'
 import { sessionPlans, stepMinutes } from '@/lib/training/guided-run'
+import { restQuestion } from '@/lib/training/rest-quiz'
 import { programmeAfter } from '@/lib/training/programme-end'
 import { todaySummary, weekLine, type TodaySession } from '@/lib/training/today-page'
 import { tryClock } from '@/lib/training/try'
 import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
+import RestQuiz from './RestQuiz'
 import UnsavedSession from './UnsavedSession'
 import '../glass.css'
 import './today.css'
@@ -69,6 +71,8 @@ export default async function TodayPage() {
   const week = summary.week
   // Offered once there is something to come back for, and never beside the start button.
   const offerInstall = summary.state !== 'train' && Object.values(training.checkins).some(days => days.length > 0)
+  // A rest day has one question about the next session's drills, in the place of the picture.
+  const quiz = summary.state === 'rest' && summary.next ? restQuestion(summary.next.program, today) : null
   const line = week && weekLine(week, summary.state === 'rest')
   const sessions = week && t('ringTitle', { done: week.done, planned: week.planned })
 
@@ -76,8 +80,8 @@ export default async function TodayPage() {
     <main className="td gl gl-scene" style={glassSceneStyle(PAGE_PHOTOS.training)}>
       <PageHeader />
       <div className="td-shell">
-        <div className="td-hero"><Pitch pose={summary.state === 'allDone' || ended?.end === 'completed' ? 'win' : 'today'} label={t('illustration')} /></div>
-        <section className="td-card" aria-labelledby="td-title">
+        {!quiz && <div className="td-hero"><Pitch pose={summary.state === 'allDone' || ended?.end === 'completed' ? 'win' : 'today'} label={t('illustration')} /></div>}
+        <section className={quiz ? 'td-card is-quiz' : 'td-card'} aria-labelledby="td-title">
           <UnsavedSession userId={user.id} today={today} titles={titles} />
           {week && line && sessions && <div className="td-week">
             <WeekRing done={week.done} planned={week.planned} title={line.left <= 0 ? t('ringFull') : sessions} note={`${line.left <= 0 ? sessions : t(line.key, { left: line.left })} · ${t('ringNote')}`} />
@@ -120,9 +124,11 @@ export default async function TodayPage() {
 
           {summary.state === 'rest' && <>
             <h1 id="td-title">{t('rest')}</h1>
-            <p>{t('restBody')}{nextLine && <><br />{nextLine}</>}</p>
+            <p>{!quiz && t('restBody')}{nextLine && <>{!quiz && <br />}{nextLine}</>}</p>
+            {quiz && <RestQuiz key={today + quiz.drill.id} streakSafe={!summary.makeUp} userId={user.id} day={today} asks={quiz.asks} choices={quiz.choices.map(drill => ({ id: drill.id, name: say(drill.name, locale), image: drillImage(drill.id) }))}
+              drill={{ id: quiz.drill.id, name: say(quiz.drill.name, locale), how: say(quiz.drill.how, locale), image: drillImage(quiz.drill.id), motion: drillMotion(quiz.drill.id) }} />}
             {summary.makeUp && <Link href={`/training/${summary.makeUp.programId}/session`} className="td-go is-line">{t('makeUp')}</Link>}
-            {summary.next && <Link href={`/training/${summary.next.programId}`} className="td-go is-line">{t('preview')}</Link>}
+            {summary.next && <Link href={`/training/${summary.next.programId}`} className={quiz ? 'td-all' : 'td-go is-line'}>{t('preview')}</Link>}
           </>}
 
           {alsoEnded && <div className="td-later">

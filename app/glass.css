@@ -135,7 +135,7 @@ body:has(.gl) .bds-nav {
   --nav-gold: #0F7A3F;
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
-  background: rgba(255, 255, 255, .82);
+  background: rgba(255, 255, 255, .9); /* its words stay readable over a dark section (4.5:1) */
   border-top: 1px solid rgba(11, 18, 32, .08);
   box-shadow: 0 -8px 24px rgba(11, 18, 32, .08);
 }

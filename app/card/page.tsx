@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import PlayerCardBuilder, { type CardAction } from './PlayerCardBuilder'
+import SeasonCards from './SeasonCards'
 import { CollectionTile, RarityFilter } from './CardCollection'
 import { ChevronRight, ChevronsUp, TrendingUp } from 'lucide-react'
 import { RARITIES, collectionView, parseCardTab, type CardTab, type Rarity } from '@/lib/card-collection'
@@ -97,6 +98,7 @@ export default async function PlayerCardPage(props: { searchParams?: Promise<{ t
     {(['mine', 'collection', 'special'] as const).map(item => <Link key={item} href={tabHref(item)} aria-current={item === tab ? 'page' : undefined} className={item === tab ? 'is-on' : undefined} scroll={false}>{t(`views.${item}`)}</Link>)}
   </nav>
   const summary = <div className="pc-summary">
+    <SeasonCards />
     <div className="pc-level">
       {xp > 0 ? <>
         <div className="pc-level-row"><b>{t('summary.level', { level })}</b><span>{t('summary.xp', { xp: xp.toLocaleString('en-US'), target: levelInfo.nextFloor.toLocaleString('en-US') })}</span></div>

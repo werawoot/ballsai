@@ -68,6 +68,18 @@ The photographer of photo-1556056504 is not recorded because the Unsplash photo 
 not be opened from the build machine. The Unsplash Licence does not require credit; to add
 the name later, find the image on unsplash.com and fill in the row.
 
+## Season cards · 2026-12-26
+
+`season-cards-th.webp` and `season-cards-en.webp` (`SeasonCards` on `/card`): a sample of the printed card of a
+season, drawn by `scripts/season-cards/make.mjs`. Three photos by RDNE Stock project on Pexels, of one adult model:
+[7187829](https://www.pexels.com/photo/7187829/), [7187824](https://www.pexels.com/photo/7187824/) and
+[7187816](https://www.pexels.com/photo/7187816/); the pitch is `head-pitch-floodlit.webp`, above. The person is not
+altered: the photos are only cropped and framed. Pexels Licence as reported by a search of its licence and help pages
+on 26 Dec 2026 (the pages themselves refuse the build machine): free for commercial use, may be edited, credit not
+required; a recognisable person must not be shown in a bad light or as endorsing us. So the card says "ชื่อของคุณ"
+and "ตัวอย่าง", never a name, and the picture is used nowhere else. The photographer credit of the first and third
+photo is taken from the shoot (7187832 names RDNE Stock project); check each page before any print or advert.
+
 ## Stadium V2 · 2026-12-15
 
 `public/training/stadium.webp` is a generated three-panel illustration for the owner-approved DOENSAI stadium concept (OpenAI ImageGen). The fictional adult player is decorative. Actual drill instructions retain their own illustrations. The site loads one panel at a time, cut from it by `scripts/make-small-photos.mjs`: `stadium-today.webp`, `stadium-run.webp`, `stadium-win.webp`. The same approval and limits apply to them.

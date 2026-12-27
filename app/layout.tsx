@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import type { Metadata, Viewport } from 'next'
 import { getLocale, getTranslations } from 'next-intl/server'
 import '@fontsource/sarabun/300.css'
@@ -22,6 +23,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 import ClientText from '@/components/ClientText'
 import KeepInstallPrompt from '@/components/KeepInstallPrompt'
 import SiteNav from '@/components/SiteNav'
+import TapMark from '@/components/TapMark'
 import { siteUrl } from '@/lib/seo'
 import './globals.css'
 import './ui.css'
@@ -64,6 +66,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
           <SiteNav />
         </ClientText>
+        <Suspense fallback={null}><TapMark /></Suspense>
         <KeepInstallPrompt />
         <Analytics />
         <SpeedInsights />

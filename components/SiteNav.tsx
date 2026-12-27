@@ -96,7 +96,6 @@ export default function SiteNav() {
   // Listened for in the capture phase: next/link calls preventDefault() on each click it
   // routes itself, so by the bubble phase every in-app link would look already handled.
   useEffect(() => {
-    if (!visible) return
     const onClick = (event: MouseEvent) => {
       const anchor = event.target instanceof Element ? event.target.closest('a') : null
       if (!(anchor instanceof HTMLAnchorElement)) return
@@ -112,11 +111,10 @@ export default function SiteNav() {
     }
     document.addEventListener('click', onClick, true)
     return () => document.removeEventListener('click', onClick, true)
-  }, [pathname, visible])
+  }, [pathname])
 
   // A navigation started by code after a write (announceNavigation) gets the same feedback.
   useEffect(() => {
-    if (!visible) return
     const onStart = (event: Event) => {
       const href = (event as CustomEvent<unknown>).detail
       const destination = typeof href === 'string' ? navigationTarget(href, window.location.href) : null
@@ -126,7 +124,7 @@ export default function SiteNav() {
     }
     window.addEventListener(NAVIGATION_START_EVENT, onStart)
     return () => window.removeEventListener(NAVIGATION_START_EVENT, onStart)
-  }, [pathname, visible])
+  }, [pathname])
 
   // The unread badge is read in the browser. Fetching it in the root layout would make
   // every page read cookies and so stop the statically rendered ones being static. The
@@ -192,19 +190,21 @@ export default function SiteNav() {
     return () => window.removeEventListener(APP_MODE_EVENT, onMode)
   }, [])
 
-  if (!visible || guest === null) return null
-
+  const loading = phase === 'loading'
   const tabs = navItemsFor(kind, mode)
   const items = guest ? tabs.filter(item => item.id !== 'notifications' && item.id !== 'profile') : tabs
   const active = activeNavItem(pathname, items)
   const badge = unreadBadge(unread)
-  const loading = phase === 'loading'
   // The training app's floating pill (owner, 4 Dec 2026); every other bar keeps its look.
   const pill = kind === 'athlete' && mode === 'training' ? ' is-pill' : ''
   const bellTab = unreadBadgeTab(items)
 
   return <>
+    {/* On every page, the ones without a bar too (a session, the first try, signing in): a tap there loads as slowly.
+        Always first in one shape, so it finishes its run when the bar comes or goes. */}
     <div className={`bds-route-progress${loading ? ' is-loading' : phase === 'done' ? ' is-done' : ''}`} aria-hidden="true" />
+    <span className="sr-only" role="status" aria-live="polite">{loading ? t('loading') : ''}</span>
+    {visible && guest !== null && <>
     {/* Holds the page's last line of content clear of the fixed bar, on exactly the routes
         that have one. It replaces the old blanket `body { padding-bottom: 80px }`. */}
     <div className={`bds-nav-spacer${pill}`} aria-hidden="true" />
@@ -235,6 +235,6 @@ export default function SiteNav() {
         <span className="bds-nav-label">{home('login')}</span>
       </Link>}
     </nav>
-    <span className="sr-only" role="status" aria-live="polite">{loading ? t('loading') : ''}</span>
+    </>}
   </>
 }
