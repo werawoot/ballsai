@@ -16,6 +16,7 @@ GitHub runs every flow on each commit of a pull request, and on `main` after a m
 | `leave-and-install` | Leaving a programme, and the app on the home screen (26 Dec 2026, below) |
 | `moving-drill` | The drill that moves with the timer, and the still picture where it cannot (26 Dec 2026) |
 | `tap` | A tapped link that answers at once on a slow connection, and the printed card on `/card` (26 Dec 2026) |
+| `days` | Other training days for a running programme, with nothing trained lost (27 Dec 2026) |
 | `reminder` | The training reminder: offered, on, changed, paused, off, a guardian's, and signing out; a real push to the real service worker (27 Dec 2026) |
 | `slow-page` | Somebody who comes back on a slow connection (26 Dec 2026; "Findings") |
 | `coach` | A coach's own team (15 Nov 2026, below) |
@@ -346,8 +347,9 @@ the page-data requests (`rsc`, `prefetch`) and what became of them (`headers`, `
 - **A coach's answer to the last join request went away with the request.** "รับ … เข้าทีมแล้ว" stood on the page only
   until the page was read again, about 45 ms in the trace, and one run of the coach flow missed it. It stays now
   (`JoinRequestsPanel.tsx`), and the flow checks that it does.
-- **Open:** five lists still drop such an answer with their last row: `StaffInvitesPanel`, `MyEntriesPanel`,
-  `AthleteSkillInbox`, `AthleteAttestationInbox` and `MyCoachNotesPanel` (`app/team-members`). No flow walks them.
+- The five other lists that dropped such an answer with their last row (`StaffInvitesPanel`, `MyEntriesPanel`,
+  `AthleteSkillInbox`, `AthleteAttestationInbox`, `MyCoachNotesPanel`) keep it since 27 Dec 2026. No flow walks them;
+  `tests/last-row-message.test.ts` fails for any list that could do it again.
 - The ten flows were run as if on each day of the week, 26 December to 1 January (the clock moved in the app, the mock
   and the browser), four at a time on the final code: 70 of 70 passed. None depends on the day.
 - On GitHub the ten take three and a half minutes, and the whole job five and a half (first run, 26 Dec 2026).

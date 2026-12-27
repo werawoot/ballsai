@@ -2,7 +2,7 @@ import { thaiDate } from '../athlete-private'
 import { getProgram } from './content'
 import type { Enrollment } from './data'
 import type { HistoryCheckin } from './progress'
-import { sessionDates, trainingProgress } from './schedule'
+import { plannedDays, planOf, trainingProgress } from './schedule'
 
 // What the programmes an athlete chose asked of them, day by day. The calendar on /progress and the days in a
 // row (lib/athlete-home.ts) read the same answer, so changing programme never looks different on two pages.
@@ -22,16 +22,17 @@ export function daysTrained(checkins: HistoryCheckin[]): Record<string, string[]
  * by mistake. A stopped one asks for nothing from the day it was stopped, unless that day was trained. Once
  * every session is recorded, one done before its planned day stands in for that day, so a completed programme
  * leaves no missed day behind. */
-export function askedDays({ start_date: start, weekdays, status, updated_at: changed }: Enrollment, weeks: number, checkins: string[]): string[] {
+export function askedDays(enrollment: Enrollment, weeks: number, checkins: string[]): string[] {
+  const { start_date: start, status, updated_at: changed } = enrollment
   if (status !== 'active' && checkins.length === 0) return []
-  const dates = sessionDates(start, weekdays, weeks)
+  const dates = plannedDays(enrollment, weeks)
   if (status === 'stopped') {
     const stop = thaiDate(new Date(changed ?? start))
     return dates.filter(day => day < stop || checkins.includes(day))
   }
   const last = [...checkins].sort().at(-1) ?? ''
   const early = dates.filter(day => day > last)
-  if (early.length === 0 || !last || trainingProgress({ start, weekdays, weeks, checkins, today: last }).done < dates.length) return dates
+  if (early.length === 0 || !last || trainingProgress({ ...planOf(enrollment), weeks, checkins, today: last }).done < dates.length) return dates
   const instead = [...new Set(checkins)].filter(day => !dates.includes(day)).sort().slice(-early.length)
   return [...dates.filter(day => day <= last), ...instead]
 }

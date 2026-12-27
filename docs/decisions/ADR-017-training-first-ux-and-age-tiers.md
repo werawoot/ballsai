@@ -131,8 +131,9 @@ session by itself: that rule waits for a coach (`docs/training/coach-review-pack
       checked them (`docs/training/coach-review-pack.md` asks for it, with a link to each), and the drill pages keep "ร่าง · รอโค้ชตรวจ".
 20. **A real card, a tap that answers, a reason to look in on a rest day** (owner, 26 Dec 2026: "จัดไปคับ" to a list of
     five; the 29 more moving drills followed on 27 Dec, decision 19, and reminders are decision 21). The owner agrees to the details by merging.
-    - *The printed season card* is told on `/card` as "เร็ว ๆ นี้": free after 5 matches (the assistant's number) confirmed by the organizer in a
-      season, or ordered as a print of one's own card. No button, price or order exists. Buying never raises a rating,
+    - *The printed season card* is told on `/card` as "ฟังก์ชันนี้จะมาเร็ว ๆ นี้" (owner, 27 Dec 2026): a card for each season, or a print of
+      one's own. It said "free after 5 matches" for a day; that is gone until the owner has decided who pays and how it is
+      sent. No button, price or order exists. Buying never raises a rating,
       and the section says so. Before any card is printed: who pays, how it is handed over, and a guardian's consent to
       print a minor's name and photo, with the lawyer. Printing and handing over cards one by one grows with the number
       of players, so it is not ready for nationwide use until an organizer or a printer takes it in bulk (T78).
@@ -158,6 +159,15 @@ session by itself: that rule waits for a coach (`docs/training/coach-review-pack
     - *A reminder that reached no phone* does not count towards the three.
     - *Turned off, or the profile erased*: the time and the phones' addresses are deleted.
     - A failed push is not tried again: one missed is better than two.
+22. **Other training days without starting again** (owner, 27 Dec 2026: "จัดไปคับ"; T76, SQL130). From the programme's page.
+    The assistant chose the details; the owner agrees by merging:
+    - Every session trained stays, and so do the days in a row: the weeks before this one stay planned as they were.
+    - Of this week only what was trained is kept. A day of it that was missed is not held against the new days, so someone
+      who chose wrong on Monday is not a day short on Wednesday.
+    - The new days count from today, or from tomorrow once today is trained. The week of the change never asks for more
+      sessions than the programme does, and the whole plan keeps its number of sessions, so it may end a little later.
+    - The number of days a week does not change, and the rest days are kept by the same rule as at the start.
+    - The reminder (decision 21) follows the new days by itself.
 
 ## Proposed (the assistant's reading; to confirm with the owner)
 

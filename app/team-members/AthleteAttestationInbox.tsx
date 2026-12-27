@@ -18,7 +18,8 @@ export default function AthleteAttestationInbox({ attestations }: { attestations
   const [pending, setPending] = useState<string | null>(null)
   const [feedback, setFeedback] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
 
-  if (attestations.length === 0) return null
+  // Kept on screen when the answer took the last one off the list.
+  if (attestations.length === 0 && !feedback) return null
 
   const respond = async (id: string, status: 'accepted' | 'declined') => {
     if (!shouldStartAction(pending)) return

@@ -10,7 +10,7 @@ import { drillImage, drillMotion, getProgram, say, sessionDrills } from '@/lib/t
 import { fetchMyTraining, lastEffort } from '@/lib/training/data'
 import { fetchStartGate } from '@/lib/training/age-gate-data'
 import { programmeEnd } from '@/lib/training/programme-end'
-import { trainingProgress } from '@/lib/training/schedule'
+import { planOf, trainingProgress } from '@/lib/training/schedule'
 import { tournamentDateRange } from '@/lib/tournament-dates'
 import SessionRunner from './SessionRunner'
 import '../../training.css'
@@ -36,11 +36,11 @@ export default async function SessionPage(props: { params: Promise<{ programId: 
   // Chosen on a day already trained: its first day is tomorrow (newRoundStart), and that page says so.
   if (enrollment.start_date > today) redirect(`/training/${program.id}`)
   const checkins = mine.checkins[enrollment.id] ?? []
-  const progress = trainingProgress({ start: enrollment.start_date, weekdays: enrollment.weekdays, weeks: program.weeks, checkins, today })
+  const progress = trainingProgress({ ...planOf(enrollment), weeks: program.weeks, checkins, today })
   // Its sessions are over: training on starts a new round. On the day of the last one its result still shows.
   if (programmeEnd(progress) && !progress.doneToday) redirect(`/training/${program.id}/start`)
   // What "Done" will show: the same numbers once today's check-in is in.
-  const after = trainingProgress({ start: enrollment.start_date, weekdays: enrollment.weekdays, weeks: program.weeks, checkins: [...checkins, today], today })
+  const after = trainingProgress({ ...planOf(enrollment), weeks: program.weeks, checkins: [...checkins, today], today })
 
   // The week's ring as it stands once this session is saved, across every active programme (as /today).
   const saved = { ...mine, checkins: { ...mine.checkins, [enrollment.id]: [...new Set([...checkins, today])] } }

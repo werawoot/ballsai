@@ -270,7 +270,7 @@ function rpc(state, me, name, body) {
         pending_guardian: own('guardian_links').filter(row => row.status === 'pending').length,
         memberships: myMemberships(t, me, 5),
         training: {
-          enrollments: active.map(row => pick(row, ['id', 'program_id', 'weekdays', 'start_date', 'status'])),
+          enrollments: active.map(row => pick(row, ['id', 'program_id', 'weekdays', 'start_date', 'status', 'days_from', 'kept_dates'])),
           checkins: firstStart ? own('training_checkins').filter(row => row.session_date >= firstStart).map(row => pick(row, ['enrollment_id', 'session_date'])) : [],
         },
       } }

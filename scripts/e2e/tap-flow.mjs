@@ -35,7 +35,7 @@ await step('the printed season card is told as coming, a sample, with nothing to
   const card = page.locator('.sc')
   await card.scrollIntoViewIfNeeded()
   await page.waitForFunction(() => document.querySelector('.sc img')?.naturalWidth > 0)
-  for (const part of ['เร็ว ๆ นี้', 'ภาพตัวอย่าง', 'ครบ 5 นัดที่ผู้จัดยืนยัน', 'การซื้อการ์ดไม่ทำให้คะแนนเพิ่ม']) expect((await card.innerText()).includes(part), part)
+  for (const part of ['เร็ว ๆ นี้', 'ภาพตัวอย่าง', 'ฟังก์ชันนี้จะมาเร็ว ๆ นี้', 'การซื้อการ์ดไม่ทำให้คะแนนเพิ่ม']) expect((await card.innerText()).includes(part), part)
   expect(await card.locator('a, button').count() === 0, 'something to press')
   await audit('/card (printed card)', page)
   await card.screenshot({ path: `${OUT}season-cards.png` })

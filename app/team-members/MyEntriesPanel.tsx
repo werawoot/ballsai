@@ -15,7 +15,8 @@ export default function MyEntriesPanel({ rows, viewerId }: { rows: EntryRosterRo
   const router = useRouter()
   const [busy, setBusy] = useState<string | null>(null)
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
-  if (!rows.length) return null
+  // Kept on screen when the answer took the last one off the list.
+  if (!rows.length && !message) return null
 
   const withdraw = async (row: EntryRosterRow) => {
     if (busy) return

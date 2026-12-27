@@ -436,9 +436,10 @@
       "alt": "Three sample printed cards of one made-up player: season 2026 rated 61, season 2027 rated 73 and season 2028 rated 86",
       "title": "This card will be a real card of yours",
       "lead": "The card changes with your form each season, and there will be a printed one to collect",
-      "earn": "Play {count} matches confirmed by the organizer and get the season's card free",
-      "buy": "Or order a print of your own card to keep",
-      "fair": "Buying a card never raises a rating"
+      "earn": "A card for each season, for athletes who really play",
+      "buy": "Order a print of your own card to keep",
+      "fair": "Buying a card never raises a rating",
+      "coming": "This feature is coming soon"
     }
   },
   "profileShare": {
@@ -2410,6 +2411,20 @@
       "accept": "See the guardian request",
       "check": "My guardian has sent it",
       "wrongDate": "Wrong birth date? Change it in the profile"
+    },
+    "days": {
+      "open": "Change training days",
+      "title": "Change training days",
+      "intro": "Tap a day off, then tap a new one, until you have {count}",
+      "next": "Next session",
+      "kept": "Trained so far",
+      "keptValue": "{done} of {total} sessions, all kept",
+      "same": "Still the same days",
+      "save": "Save new days",
+      "keep": "Keep these days",
+      "done": "Training days changed.",
+      "nextIs": "Next session {date}",
+      "failed": "The days did not change and are as they were. Check your connection and try again."
     }
   },
   "guardianSteps": {

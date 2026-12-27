@@ -18,7 +18,8 @@ export default function StaffInvitesPanel({ rows }: { rows: MyStaffTeamRow[] }) 
   const [adult, setAdult] = useState<Record<string, boolean>>({})
   const [busy, setBusy] = useState<string | null>(null)
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
-  if (!rows.length) return null
+  // Kept on screen when the answer took the last one off the list.
+  if (!rows.length && !message) return null
   const pending = rows.filter(row => row.status === 'pending')
   const accepted = rows.filter(row => row.status === 'accepted')
 

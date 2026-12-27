@@ -82,6 +82,8 @@ export default async function ProgramPage(props: { params: Promise<{ programId: 
             <h2 id="tr-mine">{t('enrolled')}</h2>
             <p>{t('my.programLine', { done: running.progress.done, total: running.progress.total, week: running.progress.week, weeks: program.weeks })} · {t('selfCount')}</p>
             <p>{t('stop.days', { days: [...running.enrollment.weekdays].sort().map(day => t(`schedule.daysLong.d${day as 0 | 1 | 2 | 3 | 4 | 5 | 6}`)).join(' · ') })}</p>
+            {/* sql/130 keeps what was planned before; until it is applied there is nothing to press. */}
+            {'days_from' in running.enrollment && <Link className="tr-quiet tr-quiet-link" href={`/training/${program.id}/days`}>{t('days.open')}</Link>}
           </>}
         </StopProgramme>}
 
