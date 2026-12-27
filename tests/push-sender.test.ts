@@ -31,8 +31,12 @@ describe('the pass for a push service (RFC 8292)', () => {
   it('knocks with no content, and tells the dead phones from the ones that failed', async () => {
     const calls: [string, RequestInit][] = []
     const post = vi.fn(async (url: string, init: RequestInit) => { calls.push([url, init]); if (url === WINDOWS) throw new Error('no line'); return { status: url === FCM ? 201 : 410 } })
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
     const answer = await sendPushes(KEY, [FCM, APPLE, WINDOWS], { 'https://fcm.googleapis.com': 'kept' }, SITE, post as never)
     expect(answer).toEqual({ publicKey: publicKeyOf(KEY), sent: 1, gone: [1], failed: [2] })
+    expect(log.mock.calls.join()).toContain('push_failed')
+    expect(log.mock.calls.join()).not.toContain('https://')
+    log.mockRestore()
     for (const [, init] of calls) expect(init).toMatchObject({ method: 'POST', redirect: 'error', headers: { Topic: 'training', Urgency: 'high' } })
     expect(calls.every(([, init]) => init.body === undefined)).toBe(true)
     expect((calls[0][1].headers as Record<string, string>).Authorization).toBe(`vapid t=kept, k=${publicKeyOf(KEY)}`)

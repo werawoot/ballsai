@@ -46,7 +46,7 @@ export function keepFor(now = Date.now()): number {
 /** Knocks on every phone once. Nothing is tried twice: a reminder missed is better than two.
  * `gone` and `failed` are places in the list. */
 export async function sendPushes(privateKey: string, endpoints: string[], passes: Passes, site: string, post: typeof fetch = fetch): Promise<PushAnswer> {
-  const publicKey = publicKeyOf(privateKey), known = { ...passes }, ttl = String(keepFor())
+  const publicKey = publicKeyOf(privateKey), known = { ...passes }, ttl = String(keepFor()), refused = new Set<number>()
   const answer: PushAnswer = { publicKey, sent: 0, gone: [], failed: [] }
   let next = 0
   const work = async () => {
@@ -60,10 +60,12 @@ export async function sendPushes(privateKey: string, endpoints: string[], passes
         })
         if (status >= 200 && status < 300) answer.sent += 1
         else if (status === 404 || status === 410) answer.gone.push(index)
-        else answer.failed.push(index)
+        else { answer.failed.push(index); refused.add(status) }
       } catch { answer.failed.push(index) }
     }
   }
   await Promise.all(Array.from({ length: Math.min(AT_ONCE, endpoints.length) }, work))
+  // The codes say what is wrong (403 is our pass, 429 is too many); the addresses stay out of the log.
+  if (answer.failed.length > 0) console.error(JSON.stringify({ level: 'error', event: 'push_failed', failed: answer.failed.length, of: endpoints.length, codes: [...refused] }))
   return answer
 }
