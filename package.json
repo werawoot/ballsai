@@ -32,7 +32,7 @@
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
     "lucide-react": "^0.577.0",
-    "next": "^15.5.28",
+    "next": "^16.5.3",
     "next-intl": "^4.14.7",
     "qrcode": "^1.5.4",
     "react": "^19.3.0",
@@ -57,5 +57,12 @@
     "next": {
       "postcss": "^8.5.23"
     }
-  }
+  },
+  "browserslist": [
+    "chrome 64",
+    "edge 79",
+    "firefox 67",
+    "opera 51",
+    "safari 12"
+  ]
 }

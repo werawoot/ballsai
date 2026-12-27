@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     return apiError('requestInvalid', 400)
   }
   // A revoke closes the organizer's open tournaments; the public lists should say so now.
-  if (rpc === 'revoke_organizer_access') revalidateTag('public-tournaments')
+  if (rpc === 'revoke_organizer_access') revalidateTag('public-tournaments', { expire: 0 })
   logServerEvent({ event: 'admin_organizer_decided', userId: user.id, route: '/api/admin/organizers', metadata: { rpc, result: String(data) } })
   return NextResponse.json({ ok: true, result: data })
 }

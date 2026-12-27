@@ -1,4 +1,3 @@
-import { fileURLToPath } from 'node:url'
 import createNextIntlPlugin from 'next-intl/plugin'
 
 // Points next-intl at i18n/request.ts, which picks the language for each request.
@@ -14,20 +13,14 @@ const SECURITY_HEADERS = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
 ]
 
-// Keep the local dev compiler separate from production builds. Running `next build`
-// while `next dev` is open otherwise replaces dev CSS artifacts under the shared
-// `.next` directory and can leave localhost temporarily unstyled.
+// NEXT_DIST_DIR keeps the browser flows' build (.next-e2e) and the dev server (.next-dev) out of `.next`: a build
+// into a folder that a running server still reads from would take its files away.
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
+  // AGENTS.md is the owner's: without these two, Next 16 adds its own text for AI agents to it when the dev server starts.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   headers: async () => [{ source: '/:path*', headers: SECURITY_HEADERS }],
-  // A page that arrives in pieces is not drawn twice. Goes with the update to Next 16.2 or later.
-  webpack: (config, { isServer }) => {
-    if (!isServer) config.module.rules.push({
-      test: /next[\\/]dist[\\/]compiled[\\/]react-dom[\\/]cjs[\\/]react-dom-client\.production\.js$/,
-      loader: fileURLToPath(new URL('./scripts/patch-react-hydration.cjs', import.meta.url)),
-    })
-    return config
-  },
 }
 
 export default withNextIntl(nextConfig)

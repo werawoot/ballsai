@@ -8,9 +8,10 @@ export const contentType = 'image/png'
 
 type Player = { player_name: string; position: string; team: string; province: string; ovr: number; pts: number; pac: number | null; sho: number | null; pas: number | null; dri: number | null; def: number | null }
 
-export default async function OpenGraphImage({ params }: { params: { id: string } }) {
+export default async function OpenGraphImage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } })
-  const { data } = await supabase.from('player_ranks').select('player_name, position, team, province, ovr, pts, pac, sho, pas, dri, def').eq('id', params.id).maybeSingle()
+  const { data } = await supabase.from('player_ranks').select('player_name, position, team, province, ovr, pts, pac, sho, pas, dri, def').eq('id', id).maybeSingle()
   const player = data as Player | null
   const name = player?.player_name || 'DOENSAI ATHLETE'
   const position = player?.position || 'PLAYER'

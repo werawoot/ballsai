@@ -444,7 +444,7 @@ export async function POST(request: Request) {
     metadata: { matchResultId, tournamentId: body.tournamentId, performanceCount: preview.length },
   })
 
-  revalidateTag('public-ranking')
+  revalidateTag('public-ranking', { expire: 0 })
 
   return NextResponse.json({ ok: true, mode: 'confirm', matchResultId, preview })
 }
