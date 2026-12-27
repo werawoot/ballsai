@@ -41,9 +41,9 @@ export async function POST(request: Request) {
   // A hide takes the athlete off the cached public ranking, player and directory pages at once,
   // not after their 60 s cache (lib/public-data.ts); an unhide brings the rank rows back.
   if (action === 'hide' || action === 'unhide') {
-    revalidateTag('public-ranking')
-    revalidateTag('public-athletes')
-    revalidateTag('public-player')
+    revalidateTag('public-ranking', { expire: 0 })
+    revalidateTag('public-athletes', { expire: 0 })
+    revalidateTag('public-player', { expire: 0 })
   }
   return NextResponse.json({ ok: true, action })
 }

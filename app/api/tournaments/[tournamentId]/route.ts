@@ -157,7 +157,7 @@ export async function PATCH(request: Request, props: { params: Promise<{ tournam
     metadata: { tournamentId: params.tournamentId, fields: Object.keys(update) },
   })
 
-  revalidateTag('public-tournaments')
+  revalidateTag('public-tournaments', { expire: 0 })
 
   return NextResponse.json({ ok: true })
 }

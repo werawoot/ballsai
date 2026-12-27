@@ -78,7 +78,7 @@ export async function POST(request: Request, props: { params: Promise<{ matchRes
     metadata: { matchResultId: params.matchResultId, revertedPerformances: reverted },
   })
 
-  revalidateTag('public-ranking')
+  revalidateTag('public-ranking', { expire: 0 })
 
   return NextResponse.json({ ok: true, revertedPerformances: reverted })
 }

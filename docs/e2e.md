@@ -326,8 +326,12 @@ the page-data requests (`rsc`, `prefetch`) and what became of them (`headers`, `
   [react#37584](https://github.com/react/react/issues/37584) and
   [AutoGPT#17564](https://github.com/Significant-Gravitas/AutoGPT/pull/17564)). Next has the fix from 16.2.0; 16.1.7
   and the newest 15.5 (15.5.31) do not.
-- `scripts/patch-react-hydration.cjs` puts those lines of React 19.3 into the browser's scripts while the app is built,
-  and stops the build when the code it replaces has changed. It goes with the update to Next 16 (T77).
+- Until 27 Dec 2026 a rule in `next.config.js` put those lines of React 19.3 into the browser's scripts while the app was
+  built. Next.js 16.5.3 (T77) brings a React that has them, so the rule and its file are gone.
+- **Since Next 16 the flow no longer proves that fix.** Next 16 sends a page's data in one script when the server has it at
+  once, where 15.5 sent 17. `slow-page-flow.mjs` cuts it up again as a slow server would, and with React's fix taken out of
+  a scratch build no page was drawn twice either (253 stops on four pages). It stays because what it checks is what
+  matters: wherever a page stops on the way, it is never drawn again and nothing typed is lost.
 - Measured on a busy machine with the scripts in the cache, loads that were drawn twice, before and after:
 
   | Page | Before | After |

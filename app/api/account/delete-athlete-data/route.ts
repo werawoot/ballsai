@@ -117,8 +117,8 @@ export async function POST(request: Request) {
     },
   })
 
-  revalidateTag('public-athletes')
-  revalidateTag('public-ranking')
+  revalidateTag('public-athletes', { expire: 0 })
+  revalidateTag('public-ranking', { expire: 0 })
 
   return NextResponse.json({
     ok: true,
