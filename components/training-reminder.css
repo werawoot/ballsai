@@ -1,0 +1,21 @@
+/* The training reminder (TrainingReminder). Glass pages only (.gl). */
+.gl .rm { background: var(--gl-white); border: 1px solid var(--gl-line); border-radius: 22px; color: var(--gl-text); display: grid; gap: 10px; margin: 14px max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); padding: 16px; }
+.gl .rm h2 { align-items: center; color: var(--gl-navy); display: flex; font: 700 18px/1.35 var(--gl-font); gap: 8px; margin: 0; }
+.gl .rm p { font-size: 15px; line-height: 1.5; margin: 0; }
+.gl .rm svg { color: var(--gl-green-ink); flex: none; }
+.gl .rm-time { align-items: center; display: flex; font-size: 16px; gap: 12px; justify-content: space-between; }
+.gl .rm-time select { background: #fff; border: 1.5px solid #6B7785; border-radius: 12px; color: var(--gl-navy); font: 600 17px/1.2 var(--gl-font); min-height: 48px; padding: 0 12px; }
+.gl .rm-two { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gl .rm.is-on { gap: 6px; padding: 4px 6px 4px 16px; }
+.gl .rm-on { align-items: center; display: flex; gap: 8px; }
+.gl .rm-on span { flex: 1; }
+.gl .rm-more { display: grid; gap: 8px; padding: 4px 10px 8px 0; }
+.gl .rm-quiet { align-items: center; background: none; border: 0; border-radius: 12px; color: var(--gl-green-ink); cursor: pointer; display: inline-flex; font: 600 15px/1.3 var(--gl-font); gap: 6px; justify-content: center; min-height: 44px; padding: 0 12px; }
+.gl .rm-quiet.is-stop { color: var(--gl-text-2); }
+.gl .rm-line { color: var(--gl-text-2); font-size: 15px; line-height: 1.5; margin: 10px 20px 0; text-align: center; }
+.gl .rm-said:empty { display: none; }
+.gl .rm-said { color: var(--gl-green-ink); font-weight: 600; }
+.gl .rm.is-on > .rm-said, .gl .rm.is-on > p:not(.rm-on) { padding: 0 10px 8px 0; }
+.gl .rm-said.is-bad { color: #991B1B; }
+.gl .rm button:focus-visible, .gl .rm-line button:focus-visible, .gl .rm select:focus-visible { outline: 3px solid var(--gl-green-ink); outline-offset: 2px; }
+.gl .pf-shell .rm { margin: 0; }

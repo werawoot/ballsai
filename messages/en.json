@@ -4209,6 +4209,47 @@
       "install": "Choose \"Add to Home screen\" or \"Install app\""
     },
     "signIn": "Use the email you signed up with. We send a code to it; no password to set.",
-    "rateLimited": "Too many code requests. Wait a moment and try again."
+    "rateLimited": "Too many code requests. Wait a moment and try again.",
+    "thenRemind": "You can then turn on training reminders on iPhone too"
+  },
+  "reminder": {
+    "title": "Training reminder",
+    "time": "Time",
+    "clock": "{time}",
+    "on": "Training reminder at {time}",
+    "change": "Change",
+    "less": "Hide",
+    "save": "Save time",
+    "stop": "Stop reminding",
+    "busy": "One moment",
+    "alsoHere": "Remind on this phone too",
+    "phoneDenied": "Notifications from DOENSAI are off on this phone. Turn them on in the phone's notification settings.",
+    "childWaits": "Want a reminder on training days? Your guardian can turn it on from the guardian page on their phone.",
+    "offer": {
+      "title": "Shall we remind you on training days?",
+      "guardian": "Shall we remind you on your child's training days?",
+      "body": "Once a day, only on a training day that has no session yet",
+      "go": "Turn on",
+      "no": "No thanks"
+    },
+    "paused": {
+      "title": "Still want reminders?",
+      "body": "Three reminders went by without training, so we paused them. Come back whenever you like.",
+      "guardian": "Three reminders went by without your child training, so we paused them.",
+      "go": "Keep reminding",
+      "stop": "Stop reminding"
+    },
+    "said": {
+      "on": "Reminders are on",
+      "off": "Reminders are off",
+      "changed": "Time changed",
+      "denied": "This phone does not allow notifications yet. Turn them on in the phone's notification settings.",
+      "failed": "That did not work. Please try again."
+    },
+    "push": {
+      "title": "Training today",
+      "self": "Tap to see the plan and start",
+      "guardian": "Your child has not trained yet today. Tap to look"
+    }
   }
 }

@@ -15,6 +15,7 @@ import TrainingCard from './TrainingCard'
 import { CardOverview, HomeHero, MissionsCard, NextTraining, Opportunity, SelfTestDue, WeekProgress, type HomeTournament } from './AthleteHome'
 import { selfTestReminder, selfTestsEnabled } from '@/lib/training/self-tests'
 import { fetchSelfTestResults } from '@/lib/training/self-test-data'
+import SignOutForm from '@/components/SignOutForm'
 import PageHeader from '@/components/PageHeader'
 import RoleHomeCard, { RoleLoadFailed } from '@/components/RoleHomeCard'
 import { countTrainingCheckins, fetchTrainingHistory } from '@/lib/training/progress-data'
@@ -314,9 +315,9 @@ export default async function ProfilePage() {
             <div className="pf-card-head"><h2 id="pf-account" className="pf-card-title">{t('account.title')}</h2></div>
             <div className="pf-account">
               <div style={{ minWidth: 0 }}><small>{t('account.signedInAs')}</small><b>{user.email}</b></div>
-              <form action="/auth/signout" method="POST">
+              <SignOutForm>
                 <button type="submit" className="pf-btn pf-btn-line pf-btn-sm"><LogOut size={15} aria-hidden="true" />{t('account.signOut')}</button>
-              </form>
+              </SignOutForm>
             </div>
           </section>
 

@@ -72,8 +72,8 @@ describe('every signed-in API route counts per account', () => {
 
   it.each(limited.map(path => [path.split('/app/api/')[1], path]))('%s', (_name, path) => {
     const source = readFileSync(path, 'utf8')
-    if (path.endsWith('/client-errors/route.ts')) {
-      // No sign-in there: it stays per address.
+    if (path.endsWith('/client-errors/route.ts') || path.endsWith('/push/route.ts')) {
+      // No sign-in there: it stays per address. /api/push is called by our database (sql/129).
       expect(source).toContain('checkRateLimit(request')
       return
     }

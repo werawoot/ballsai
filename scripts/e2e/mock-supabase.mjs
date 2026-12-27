@@ -34,7 +34,7 @@ const READ_ONLY = new Set(['tournaments'])
 const TABLES = ['measurement_consent', 'measurement_access', 'profiles', 'tournaments', 'payments', 'athlete_profiles', 'guardian_links', 'training_enrollments', 'training_checkins', 'athlete_training_goals', 'athlete_self_tests', 'teams', 'team_members', 'team_join_links', 'team_join_requests', 'team_staff', 'run_logs', 'run_goals', 'athlete_profile_holds']
 // Read by the bottom bar (notifications), the training pages (team_members), /career and the
 // /team-members inboxes; this athlete has no rows in any of them.
-const EMPTY_BY_DESIGN = new Set(['coach_attestations', 'coach_skill_assessments', 'coach_athlete_notes', 'team_training_plans', 'team_announcements', 'team_events', 'team_match_minutes', 'team_match_minute_entries', 'notifications', 'player_ranks', 'match_results', 'athlete_highlights', 'athlete_videos', 'athlete_progress', 'player_ratings', 'athlete_xp_events', 'athlete_badges'])
+const EMPTY_BY_DESIGN = new Set(['athlete_skill_assessments', 'coach_attestations', 'coach_skill_assessments', 'coach_athlete_notes', 'team_training_plans', 'team_announcements', 'team_events', 'team_match_minutes', 'team_match_minute_entries', 'notifications', 'player_ranks', 'match_results', 'athlete_highlights', 'athlete_videos', 'athlete_progress', 'player_ratings', 'athlete_xp_events', 'athlete_badges'])
 
 export function createState({ athleteBirthDate = '2012-03-04', tournaments = [] } = {}) {
   const users = {
@@ -213,11 +213,34 @@ const MOCK_DELAY_MS = Number(process.env.E2E_MOCK_DELAY_MS) || 0
 // A request from the browser tab (mock-b in the trace) rather than from the app's server render.
 const fromBrowser = req => /Mozilla/.test(req.headers['user-agent'] ?? '')
 
+function reminderOf(state, me, athleteId) {
+  const t = state.tables, born = t.athlete_profiles.find(row => row.user_id === athleteId)?.birth_date
+  const alone = born && born <= `${Number(bangkokToday().slice(0, 4)) - 11}${bangkokToday().slice(4)}`
+  const row = (t.training_reminders ?? []).find(item => item.user_id === me && item.athlete_id === athleteId)
+  const linked = (t.guardian_links ?? []).some(link => link.guardian_id === me && link.athlete_id === athleteId && link.status === 'accepted')
+  const role = !born ? 'none' : athleteId === me ? (alone ? 'self' : 'guardian_first') : linked && (!alone || row) ? 'guardian' : 'none'
+  return { role, key: state.pushKey ?? null, at: row?.send_at ?? null, paused: Boolean(row?.paused_at) }
+}
+
 function rpc(state, me, name, body) {
   const today = bangkokToday()
   const t = state.tables
   const athlete = t.athlete_profiles.find(row => row.user_id === me)
   switch (name) {
+    // The training reminder (sql/129), in short: who may, the time, the pause and the phones. Seed state.pushKey to offer it.
+    case 'push_public_key': return { status: 200, body: state.pushKey ?? null }
+    case 'my_training_reminder': return { status: 200, body: reminderOf(state, me, body.p_athlete_id) }
+    case 'save_training_reminder': {
+      if (!['self', 'guardian'].includes(reminderOf(state, me, body.p_athlete_id).role)) return { status: 403, body: { code: '42501', message: 'REMINDER_NOT_ALLOWED' } }
+      const rows = t.training_reminders ??= [], row = rows.find(item => item.user_id === me && item.athlete_id === body.p_athlete_id)
+      if (row) Object.assign(row, { send_at: body.p_at, paused_at: null })
+      else rows.push({ user_id: me, athlete_id: body.p_athlete_id, send_at: body.p_at, paused_at: null })
+      if (body.p_endpoint) t.push_devices = [...(t.push_devices ?? []).filter(item => item.endpoint !== body.p_endpoint), { endpoint: body.p_endpoint, user_id: me }]
+      return { status: 200, body: reminderOf(state, me, body.p_athlete_id) }
+    }
+    case 'stop_training_reminder':
+      t.training_reminders = (t.training_reminders ?? []).filter(item => !(item.user_id === me && item.athlete_id === body.p_athlete_id))
+      return { status: 200, body: reminderOf(state, me, body.p_athlete_id) }
     // my_team_memberships (sql/82): the caller's own team_members rows, newest first, at most 100.
     case 'my_team_memberships': return { status: 200, body: myMemberships(t, me, body.p_limit ?? 50) }
     // my_team_hub (sql/92): the ten lists of /team-members and /guardian in one call. Only the
@@ -637,6 +660,7 @@ export function startMock(state, port = 54399) {
     const body = raw ? JSON.parse(raw) : {}
     const me = caller(state, req)
     state.trace.push([Date.now(), fromBrowser(req) ? 'mock-b' : 'mock', req.method, url.pathname.replace('/rest/v1/', '') + (url.search ? '?' + decodeURIComponent(url.search.slice(1)).slice(0, 80) : '')])
+    if (url.pathname === '/auth/v1/logout') return send(res, 204, null)
     if (url.pathname === '/auth/v1/user') return me ? send(res, 200, state.users[me]) : send(res, 401, { message: 'invalid token' })
     if (url.pathname.startsWith('/rest/v1/rpc/')) {
       const result = rpc(state, me, url.pathname.slice('/rest/v1/rpc/'.length), body)

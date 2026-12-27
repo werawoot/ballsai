@@ -9,6 +9,7 @@ import {
   BadgeCheck, Bell, Building2, ChevronRight, Compass, Dumbbell, Eye, EyeOff, Handshake, IdCard, LayoutDashboard, LogOut,
   MapPin, PencilLine, Route, ShieldCheck, Trophy, UsersRound, type LucideIcon,
 } from 'lucide-react'
+import SignOutForm from '@/components/SignOutForm'
 import PageHeader from '@/components/PageHeader'
 import CardGuide from '@/components/CardGuide'
 import PublicProfileShare from '@/app/profile/PublicProfileShare'
@@ -221,9 +222,9 @@ export default async function MePage() {
             <div className="pf-card-head"><h2 id="pf-account" className="pf-card-title">{p('account.title')}</h2></div>
             <div className="pf-account">
               <div style={{ minWidth: 0 }}><small>{p('account.signedInAs')}</small><b>{user.email}</b></div>
-              <form action="/auth/signout" method="POST">
+              <SignOutForm>
                 <button type="submit" className="pf-btn pf-btn-line pf-btn-sm"><LogOut size={15} aria-hidden="true" />{p('account.signOut')}</button>
-              </form>
+              </SignOutForm>
             </div>
           </section>
 
