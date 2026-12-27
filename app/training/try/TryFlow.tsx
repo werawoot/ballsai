@@ -18,7 +18,7 @@ import { thaiDate } from '@/lib/athlete-private'
 import { keepTry, tabStore } from '@/lib/training/first-try'
 import { skipRun, startRun, tickRun, tryClock, type Run } from '@/lib/training/try'
 
-type TryDrill = { id: string; image: string; motion: string | null; name: string; dose: string; how: string; seconds: number }
+type TryDrill = { id: string; image: string; motion: string; name: string; dose: string; how: string; seconds: number }
 export type TryProgram = { id: string; title: string; minutes: number; drills: TryDrill[] }
 export type TryBand = { key: string; band: Band; ages: string; note: string }
 type Stage = 'band' | 'goal' | 'ready' | 'run' | 'done'
@@ -174,7 +174,7 @@ export default function TryFlow({ bands, goals, choice, programs, notice }: {
     <h1 id="ty-drill" className="ty-h2" ref={heading} tabIndex={-1}>{drill.name}</h1>
     <p className="ty-sr" aria-live="polite">{run.index > 0 ? t('try.nowDrill', { name: drill.name }) : ''}</p>
     <p className="ty-dose">{t('try.oneSetDose', { dose: drill.dose })}</p>
-    <DrillDemo drill={drill} label={t('illustration')} moving={!held} />
+    <DrillDemo drill={drill} moving={!held} />
     <FlipClock left={run.left} label={t('try.secondsLeft', { count: run.left })} remaining={100 - ring} />
     <ol className="ty-dots" aria-hidden="true">{drills.map((item, index) => <li key={item.id} className={index < run.index ? 'is-done' : index === run.index ? 'is-on' : undefined} />)}</ol>
     <div className="ty-controls">

@@ -82,6 +82,6 @@ photo is taken from the shoot (7187832 names RDNE Stock project); check each pag
 
 ## Stadium V2 · 2026-12-15
 
-`public/training/stadium.webp` is a generated three-panel illustration for the owner-approved DOENSAI stadium concept (OpenAI ImageGen). The fictional adult player is decorative. Actual drill instructions retain their own illustrations. The site loads one panel at a time, cut from it by `scripts/make-small-photos.mjs`: `stadium-today.webp`, `stadium-run.webp`, `stadium-win.webp`. The same approval and limits apply to them.
+`public/training/stadium.webp` is a generated three-panel illustration for the owner-approved DOENSAI stadium concept (OpenAI ImageGen). The fictional adult player is decorative. Actual drill instructions retain their own illustrations. The site loads one panel at a time, cut from it by `scripts/make-small-photos.mjs`: `stadium-today.webp`, `stadium-win.webp` (the middle one left the timer's screen on 27 Dec 2026, when every drill got its own moving picture). The same approval and limits apply to them.
 
 Approved by the owner on 20 Dec 2026 as the second exception to AGENTS.md rule 7: shown only on `/`, `/today`, `/progress`, `/training/try` and the guided session, always with the visible label "ภาพประกอบ" / "Illustration" (`Pitch` in `app/training/Stadium.tsx`), and never as a real athlete. No real person.

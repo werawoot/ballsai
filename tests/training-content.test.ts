@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { joints as placesOf } from '@/scripts/training-art/body.mjs'
 import { MOTIONS } from '@/scripts/training-art/motions.mjs'
 import { TRAINING_PROGRAMS, TRAINING_SOURCES, bandForAge, canSelfStart, coachDrills, drillImage, drillMotion, findDrill, namedLicence, sessionDrills } from '@/lib/training/content'
 
@@ -56,27 +57,54 @@ describe('every drill can say where it comes from (rule 1)', () => {
 })
 
 describe('drills that move (owner, 26 Dec 2026)', () => {
-  const moving = drills.map(({ drill }) => drill.id).filter(id => drillMotion(id))
-
-  it('has a loop for every drill it says moves, none left over, and each light enough for a phone', () => {
-    expect(moving.map(id => `${id}.mp4`).sort()).toEqual(readdirSync(`${root}/training/drills`).filter(file => file.endsWith('.mp4')).sort())
-    for (const id of moving) expect(statSync(`${root}${drillMotion(id)}`).size, id).toBeLessThan(120_000)
-  })
-
-  it('moves a whole programme or none of it, so a session never mixes two kinds of picture', () => {
-    for (const program of TRAINING_PROGRAMS) expect([0, program.drills.length], program.id).toContain(program.drills.filter(drill => drillMotion(drill.id)).length)
+  it('is every drill of every programme, none left over, and each light enough for a phone', () => {
+    const files = drills.map(({ drill }) => drill.id).sort()
+    expect(readdirSync(`${root}/training/drills`).filter(file => file.endsWith('.mp4')).sort()).toEqual(files.map(id => `${id}.mp4`))
+    expect(Object.keys(MOTIONS).sort()).toEqual(files)
+    for (const id of files) expect(statSync(`${root}${drillMotion(id)}`).size, id).toBeLessThan(120_000)
   })
 
   // A knee that cannot be worked out would draw a leg that is not there.
-  it.each(Object.entries(MOTIONS))('%s bends every joint to a real angle, and ends where it began', (id, { at }) => {
-    expect(drillMotion(id)).not.toBeNull()
+  it.each(Object.entries(MOTIONS))('%s bends every joint to a real angle, and ends where it began', (id, { at, ...drill }) => {
     const joints = (t: number) => at(t).players.flatMap((one: Record<'left' | 'right', { turn: number[]; knee: number }>) => [one.left, one.right].flatMap(side => [...side.turn, side.knee]))
     for (let t = 0; t < 1; t += 0.02) for (const angle of joints(t)) expect(Number.isFinite(angle) && Math.abs(angle) < 180, `${t}: ${angle}`).toBe(true)
     // No boot inside the ball: the toes, or the sole of a foot on top of it, only ever touch it.
-    for (let t = 0; t < 1; t += 0.01) for (const { at: [bx, by, bz] } of (at(t) as { balls?: { at: number[] }[] }).balls ?? []) for (const { feet } of at(t).players) for (const [x, up, z] of id === 'b8-juggling' ? [] : feet)
+    for (let t = 0; t < 1; t += 0.01) for (const { at: [bx, by, bz] } of (at(t) as { balls?: { at: number[] }[] }).balls ?? []) for (const { feet } of at(t).players as { feet: (number[] | null)[] }[]) for (const [x, up, z] of id === 'b8-juggling' ? [] : feet.filter(foot => foot !== null))
       for (const along of [0, .06, .12, .18]) expect(Math.hypot(x - bx, up + .035 - by, z + (z > 1 ? -along : along) - bz), `${t.toFixed(2)}: a foot is in the ball`).toBeGreaterThan(.112)
-    // The start after a wait on one knee is a cut, not a circle.
-    if (id !== 'b5-reaction-start') joints(0.9999).forEach((angle: number, i: number) => expect(Math.abs(angle - joints(0)[i]), `joint ${i}`).toBeLessThan(6))
+    // A loop that starts over says so.
+    if (!('cut' in drill)) joints(0.9999).forEach((angle: number, i: number) => expect(Math.abs(angle - joints(0)[i]), `joint ${i}`).toBeLessThan(6))
+  })
+
+  // Children copy what they see: faults a review found in the first drawings.
+  const at = (id: keyof typeof MOTIONS, t: number, who = 0) => placesOf(MOTIONS[id].at(t).players[who])
+  const height = (part: unknown[]) => (part[0] as number[])[1]
+
+  it.each(Object.entries(MOTIONS))('%s keeps the player on the pitch, not in it', (_, drill) => {
+    for (let t = 0; t < 1; t += 0.02) for (const player of drill.at(t).players) {
+      const { hips, head, left, right } = placesOf(player)
+      for (const [name, [place, thick]] of [['hips', hips], ['head', head], ...Object.entries(left), ...Object.entries(right)] as [string, [number[], number]][])
+        // The toe of a running boot may dip into the grass as it pushes off.
+        expect(place[1] - thick, `${t.toFixed(2)}: ${name}`).toBeGreaterThan(name === 'toes' ? -0.09 : -0.035)
+    }
+  })
+
+  it('shows the drill the words ask for where a wrong picture could hurt', () => {
+    // The helper of the nordic holds the ankles.
+    for (const t of [0, 0.3, 0.7]) for (const side of ['left', 'right'] as const) {
+      const hand = at('c13-nordic', t, 1)[side].hand[0], ankle = at('c13-nordic', t)[side].ankle[0]
+      expect(Math.hypot(...hand.map((v: number, i: number) => v - ankle[i]))).toBeLessThan(0.12)
+    }
+    // Each cut is made off the outside foot: the right one going left, then the left one going right.
+    for (const [t, outside, inside] of [[0, 'right', 'left'], [0.5, 'left', 'right']] as const) {
+      expect(height(at('c11-plant-cut', t)[outside].ankle)).toBeLessThan(0.1)
+      expect(height(at('c11-plant-cut', t)[inside].ankle)).toBeGreaterThan(0.15)
+    }
+    // Hands and feet carry the crawl, not the knees.
+    for (let t = 0; t < 1; t += 0.05) for (const side of ['left', 'right'] as const) expect(height(at('a6-spider-crawl', t)[side].knee)).toBeGreaterThan(0.1)
+    // The safe fall ends on the feet.
+    const up = at('a7-falling', 0.95)
+    expect(height(up.head)).toBeGreaterThan(1.6)
+    for (const side of ['left', 'right'] as const) expect(height(up[side].ankle)).toBeLessThan(0.1)
   })
 })
 

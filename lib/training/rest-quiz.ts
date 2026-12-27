@@ -1,4 +1,4 @@
-import { drillMotion, sessionDrills, type Drill, type Program } from './content'
+import { sessionDrills, type Drill, type Program } from './content'
 
 // "ทายท่า", the one question of a rest day on /today (owner, 26 Dec 2026): something to come back for that lets the
 // body rest. It asks about a drill of the next session, from the pictures and words the programme already has, so it
@@ -6,15 +6,21 @@ import { drillMotion, sessionDrills, type Drill, type Program } from './content'
 // the same day. Nothing is scored, sent or counted: the answer stays on this device.
 
 export type RestQuestion = {
-  /** picture: which drill is this picture; pictures: which picture is done as written; words: which name. */
-  asks: 'picture' | 'pictures' | 'words'
+  /** picture: which drill is this picture; pictures: which picture is done as written (the words often hold the name). */
+  asks: 'picture' | 'pictures'
   drill: Drill
   choices: Drill[]
 }
 
-// Pairs whose pictures could each be called by the other's name: dribbling past cones is a zigzag too.
-const ALIKE = [['b2-cone-gates', 'b6-zigzag'], ['b4-fake-and-go', 'b6-zigzag']]
-const alike = (a: string, b: string) => ALIKE.some(pair => pair.includes(a) && pair.includes(b))
+// Drills whose pictures could be taken for one another's, never offered together: two ways of running look the same in
+// a still picture, and dribbling past cones is a zigzag too.
+const ALIKE = [
+  ['a2-skater-hops', 'a5-single-leg-hops'], ['a1-react-jog', 'a5-single-leg-hops'],
+  ['b2-cone-gates', 'b6-zigzag'], ['b4-fake-and-go', 'b6-zigzag'], ['b2-cone-gates', 'b4-fake-and-go'],
+  ['c1-jog', 'c3-forward-back', 'c9-runs', 'c10-bounding', 'c11-plant-cut'],
+  ['d1-half-turn', 'd2-scan-pass'], ['d3-1v1-gate', 'd8-varied-dribble'], ['d5-acceleration', 'd6-shuttle'],
+]
+const alike = (a: string, b: string) => ALIKE.some(group => group.includes(a) && group.includes(b))
 const dayNumber = (day: string) => Math.floor(Date.parse(`${day}T00:00:00Z`) / 864e5)
 
 /** Today's question, or null for a programme with too few drills to choose from. */
@@ -27,10 +33,7 @@ export function restQuestion(program: Program, day: string): RestQuestion | null
   if (others.length < 2) return null
   const first = (n * 5 + round) % others.length, second = (first + 1 + (round % (others.length - 1))) % others.length
   const wrong = [others[first], others[second]], place = (n * 7 + Math.floor(n / 3)) % 3
-  // The still pictures of two running drills look alike, so only drills that move are asked by picture. The words of a
-  // drill often hold its name, so where there are good pictures they are matched to a picture, not to a name.
-  const moves = [drill, ...wrong].every(item => drillMotion(item.id))
-  return { asks: !moves ? 'words' : round % 2 === 0 ? 'picture' : 'pictures', drill, choices: [...wrong.slice(0, place), drill, ...wrong.slice(place)] }
+  return { asks: round % 2 === 0 ? 'picture' : 'pictures', drill, choices: [...wrong.slice(0, place), drill, ...wrong.slice(place)] }
 }
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>

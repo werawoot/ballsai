@@ -8,7 +8,6 @@
 }
 .tag { position:absolute; top:8px; left:8px; padding:2px 8px; border-radius:999px; background:rgba(255,255,255,.88); color:#0B1220; font-size:12px; font-weight:600; line-height:1.5; }
 .today { --pose: url('/training/stadium-today.webp') }
-.run { --pose: url('/training/stadium-run.webp') }
 .win { --pose: url('/training/stadium-win.webp'); border-radius:22px; max-width: min(100%, 34svh); margin: auto; }
 .clock { width: min(100%, 390px); margin: 10px auto; container-type: inline-size; }
 .tiles { display:flex; align-items:center; gap:1.4%; font: 900 24cqw/1 Arial,sans-serif; color:#111820; justify-content:center; }
@@ -33,31 +32,3 @@
 .week li { font-size:12px; font-weight:700; min-width:0; }
 .week li div { background:linear-gradient(#565e68,#16191f); border-radius:6px; margin:4px auto; width:68%; min-height:1px }
 .week li:last-child div { background:#11d969 }
-:global(.ty-run) .run {
-  height:clamp(140px,26svh,320px);
-  aspect-ratio:1;
-  width:auto;
-  max-width:100%;
-  margin:0 auto;
-  mask-image:radial-gradient(ellipse 56% 65%, black 72%,transparent 100%);
-}
-@media(max-height:720px) { :global(.ty-run) .run { display:none; } }
-@media(min-height:721px) {
-  :global(.ty-run) .run {
-    position:relative;
-    width:calc(100% + 32px);
-    max-width:none;
-    margin-inline:-16px;
-    background:none;
-    overflow:hidden;
-    mask-image:linear-gradient(transparent,black 12%,black 88%,transparent);
-  }
-  :global(.ty-run) .run::before, :global(.ty-run) .run::after {
-    content:'';
-    position:absolute;
-    inset:0;
-    background:var(--pose) center / 100% auto no-repeat;
-  }
-  :global(.ty-run) .run::before { filter:blur(10px); transform:scale(1.12); background-size:100% 100%; }
-  :global(.ty-run) .run::after { aspect-ratio:1; height:100%; margin:auto; mask-image:linear-gradient(90deg,transparent,black 10%,black 90%,transparent); }
-}

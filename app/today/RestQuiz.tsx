@@ -14,7 +14,7 @@ const never = () => () => {}
 // One question on a rest day (lib/training/rest-quiz.ts). A wrong answer costs nothing: it shows the right one and
 // how it is done, which is the point.
 export default function RestQuiz({ userId, day, asks, drill, choices, streakSafe }: {
-  userId: string; day: string; asks: RestQuestion['asks']; drill: Choice & { how: string; motion: string | null }; choices: Choice[]
+  userId: string; day: string; asks: RestQuestion['asks']; drill: Choice & { how: string; motion: string }; choices: Choice[]
   /** False when a session was missed this week: then a rest is not what keeps the days in a row. */
   streakSafe: boolean
 }) {
@@ -31,7 +31,7 @@ export default function RestQuiz({ userId, day, asks, drill, choices, streakSafe
   const picked = choices.find(choice => choice.id === answer)
 
   return <section className="td-quiz" aria-labelledby="td-quiz">
-    <div className="td-quiz-top"><h2 id="td-quiz">{t(asks === 'picture' ? 'askPicture' : asks === 'pictures' ? 'askPictures' : 'askWords')}</h2><small>{t('label')}</small></div>
+    <div className="td-quiz-top"><h2 id="td-quiz">{t(asks === 'picture' ? 'askPicture' : 'askPictures')}</h2><small>{t('label')}</small></div>
     {(answer || asks === 'picture') && <div className="td-quiz-img">{/* Whoever cannot see the picture is asked by the drill's words. */}
       <DrillMotion alt={drill.how} compact image={drill.image} motion={drill.motion} sizes="(max-width: 480px) 90vw, 420px" /></div>}
     {!answer && asks !== 'picture' && <p className="td-quiz-words">{drill.how}</p>}

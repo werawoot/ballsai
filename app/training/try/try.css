@@ -46,10 +46,6 @@
 .ty.gl .ty-controls { align-items: center; display: flex; gap: 12px; margin-top: 18px; }
 .ty.gl .ty-play { flex: 1; font-size: 18px; gap: 8px; min-height: 58px; }
 .ty.gl .ty-next { color: var(--gl-text-2); font-size: 14px; margin: 12px 0 0; text-align: center; }
-.ty.gl .ty-demo { background: var(--gl-card-bg-solid); border: 1px solid var(--gl-card-border); border-radius: 22px; margin: 18px 0 0; overflow: hidden; }
-.ty.gl .ty-demo-img { aspect-ratio: 16 / 10; background: var(--gl-green-surface); display: block; position: relative; }
-.ty.gl .ty-demo-img img { object-fit: contain; }
-.ty.gl .ty-demo figcaption { color: var(--gl-text); font-size: 15px; line-height: 1.6; padding: 14px 16px; }
 .ty.gl .ty-run .ty-link { display: block; margin-left: auto; margin-right: auto; }
 
 /* Done: the minutes, big. */
@@ -82,15 +78,10 @@
 
 .ty.gl .ty-run { padding-top: 10px; }
 .ty.gl .ty-run .ty-h2 { margin-top: 6px; }
-.ty.gl .ty-run .ty-demo { margin-top: 10px; }
-.ty.gl .ty-run .ty-demo-img { height: clamp(100px, 20svh, 210px); width: 100%; }
-.ty.gl .ty-run .ty-demo figcaption { padding: 8px 12px; line-height: 1.4; }
 .ty.gl .ty-run .ty-controls { margin-top: 10px; }
 
 @media (max-height: 640px) {
   .ty.gl .ty-run { padding-top: 4px; }
-  .ty.gl .ty-run .ty-demo-img { height: 96px; }
-  .ty.gl .ty-run .ty-demo figcaption { padding: 5px 10px; }
   .ty.gl .ty-run .ty-controls { margin-top: 6px; }
 }
 
@@ -99,9 +90,6 @@
 .ty.gl .ty-adult .ty-link { margin: 0; padding: 0; }
 
 @media (max-height: 760px) and (min-width: 300px) {
-  .ty.gl .ty-run .ty-demo { grid-column: 1; margin: 6px 0; border-radius: 14px; }
-  .ty.gl .ty-run .ty-demo-img { height: clamp(70px, 14svh, 106px); }
-  .ty.gl .ty-run .ty-demo figcaption { padding: 5px 8px; font-size: 14px; }
   .ty.gl .ty-run .ty-next, .ty.gl .ty-run .ty-link, .ty.gl .ty-run .ty-dots, .ty.gl .ty-run .gd-set-done { margin-top: 4px; }
 }
 
@@ -113,19 +101,14 @@
   box-shadow:0 12px 28px #07182824;
 }
 .ty.gl .ty-run { display:block; text-align:center; }
-.ty.gl .ty-run .ty-demo {
-  display:flex; align-items:center; text-align:start; background:white;
-  border-radius:16px; box-shadow:0 4px 12px #0b122011; margin:6px 0;
-}
-.ty.gl .ty-run .ty-demo-img { flex:0 0 27%; height:clamp(64px,9svh,100px); }
-.ty.gl .ty-run .ty-demo figcaption { font-size:14px; padding:7px 10px; }
-/* A drill that moves is the picture of the screen: over its words on a tall phone, beside them on a short one. */
-.ty.gl .ty-run .is-moving { --demo: clamp(150px, 30svh, 340px); display: block; margin: 10px auto; max-width: calc(var(--demo) * 1.4); }
-.ty.gl .ty-run .is-moving .ty-demo-img { aspect-ratio: auto; height: var(--demo); overflow: hidden; }
-.ty.gl .ty-run .is-moving .ty-demo-img img { object-fit: cover; }
+/* The drill is the picture of the timer's screen: over its words on a tall phone, beside them on a short one. */
+.ty.gl .ty-demo { --demo: clamp(150px, 30svh, 340px); background: #fff; border-radius: 16px; box-shadow: 0 4px 12px #0b122011; margin: 10px auto; max-width: calc(var(--demo) * 1.4); overflow: hidden; text-align: start; }
+.ty.gl .ty-demo-img { background: var(--gl-green-surface); display: block; height: var(--demo); overflow: hidden; position: relative; }
+.ty.gl .ty-demo-img img { object-fit: cover; }
+.ty.gl .ty-demo figcaption { color: var(--gl-text); font-size: 14px; line-height: 1.4; padding: 7px 10px; }
 @media (max-height: 720px) {
-  .ty.gl .ty-run .is-moving { --demo: clamp(96px, 20svh, 130px); display: flex; margin: 6px 0; max-width: none; }
-  .ty.gl .ty-run .is-moving .ty-demo-img { align-self: stretch; flex: 0 0 min(45%, calc(var(--demo) * 1.35)); height: auto; min-height: var(--demo); }
+  .ty.gl .ty-demo { --demo: clamp(96px, 20svh, 130px); align-items: center; display: flex; margin: 6px 0; max-width: none; }
+  .ty.gl .ty-demo-img { align-self: stretch; flex: 0 0 min(45%, calc(var(--demo) * 1.35)); height: auto; min-height: var(--demo); }
 }
 .ty.gl .ty-controls .ty-play { background:#16e06e; color:#08180d; border-radius:40px; box-shadow:0 5px 12px #0e903440; }
 .ty.gl .ty-controls .ty-round { box-shadow:0 5px 12px #10182022; }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { TRAINING_PROGRAMS, drillMotion, sessionDrills } from '@/lib/training/content'
+import { TRAINING_PROGRAMS, sessionDrills } from '@/lib/training/content'
 import { keepAnswer, readAnswer, restQuestion } from '@/lib/training/rest-quiz'
 
 const day = (n: number) => new Date(Date.UTC(2026, 11, 26) + n * 864e5).toISOString().slice(0, 10)
@@ -27,15 +27,14 @@ describe('the question of a rest day (owner, 26 Dec 2026)', () => {
     }
   })
 
-  it('asks by picture only where all three move, both ways round, and never offers two that look alike', () => {
-    const ways = new Set<string>()
-    for (const program of solo) for (let n = 0; n < 120; n++) {
-      const { asks, drill, choices } = restQuestion(program, day(n))!
-      ways.add(asks)
-      if (asks !== 'words') for (const choice of choices) expect(drillMotion(choice.id)).not.toBeNull()
-      if (['b2-cone-gates', 'b4-fake-and-go'].includes(drill.id)) expect(choices.map(choice => choice.id)).not.toContain('b6-zigzag')
-    }
-    expect(ways.has('picture') && ways.has('pictures')).toBe(true)
+  it('asks both ways round, and never offers two that look alike', () => {
+    const together = (program: string, a: string, b: string) => Array.from({ length: 240 }, (_, n) => restQuestion(TRAINING_PROGRAMS.find(item => item.id === program)!, day(n))!)
+      .some(({ drill, choices }) => [a, b].includes(drill.id) && [a, b].every(id => choices.some(choice => choice.id === id)))
+    for (const program of solo) expect(new Set(Array.from({ length: 60 }, (_, n) => restQuestion(program, day(n))!.asks))).toEqual(new Set(['picture', 'pictures']))
+    expect(together('u10-ball-mastery-01', 'b4-fake-and-go', 'b6-zigzag')).toBe(false)
+    expect(together('u14-prevention-01', 'c1-jog', 'c9-runs')).toBe(false)
+    expect(together('u10-foundation-01', 'a1-react-jog', 'a5-single-leg-hops')).toBe(false)
+    expect(together('u14-prevention-01', 'c4-plank', 'c12-lunge')).toBe(true)
   })
 
   it('has none for a programme with fewer than three drills to do alone', () => {
