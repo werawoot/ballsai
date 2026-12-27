@@ -10,11 +10,12 @@
 -- owner on a training day that has no session yet, once, at the time they chose (17:00 unless changed).
 --   Who: from 11 the athlete turns it on for themselves. Under 11 only an accepted guardian can, on their own phone.
 --   When: 07:00 to 20:00 Thailand time. A reminder more than two hours late is not sent.
+--   A child who turns 11 may turn on their own; the guardian's goes on until the guardian turns it off.
 --   Enough: after three reminders in a row with no training it pauses, and the app asks whether to go on.
 --   What is sent: nothing but a knock. The words live on the phone (public/push-sw.js), so neither the push
 --   service (Google, Apple, Mozilla, Microsoft) nor our own request carries a name, an age or a programme.
--- How: once a minute send_training_reminders() decides for each reminder that has come due, once a day whatever happens,
--- and hands the devices to the app's /api/push in batches. The answer, read on the next run, removes dead devices.
+-- How: once a minute send_training_reminders() decides on each reminder that has come due, once a day (one turned off and
+-- on again is a new one), and hands the devices to the app's /api/push in batches. The answer, read on the next run, removes dead devices.
 -- Safe to run twice.
 
 begin;
@@ -126,6 +127,10 @@ as $$
     'role', public.training_reminder_role(p_athlete_id),
     'key', (select s.public_key from public.push_sender s),
     'at', (select to_char(r.send_at, 'HH24:MI') from public.training_reminders r where r.user_id = auth.uid() and r.athlete_id = p_athlete_id),
+    -- A child under 11 is not told to ask for what the guardian has already turned on.
+    'guarded', p_athlete_id = auth.uid() and exists (select 1 from public.training_reminders r where r.athlete_id = p_athlete_id and r.user_id <> p_athlete_id),
+    -- When it was turned on: a phone given to an earlier one is given again (lib/training/reminder.ts).
+    'since', (select r.created_at from public.training_reminders r where r.user_id = auth.uid() and r.athlete_id = p_athlete_id),
     'paused', coalesce((select r.paused_at is not null from public.training_reminders r where r.user_id = auth.uid() and r.athlete_id = p_athlete_id), false))
 $$;
 
@@ -204,6 +209,42 @@ drop trigger if exists push_devices_follow_reminders on public.training_reminder
 create trigger push_devices_follow_reminders after delete on public.training_reminders
 for each row execute function public.push_devices_follow_reminders();
 
+-- A birth date put right to under 11: the child's own reminder ends, and the guardian can turn on theirs.
+create or replace function public.training_reminders_follow_birth_date()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.birth_date is null or new.birth_date > (public.training_today() - interval '11 years')::date then
+    delete from public.training_reminders r where r.user_id = new.user_id and r.athlete_id = new.user_id;
+  end if;
+  return null;
+end;
+$$;
+drop trigger if exists training_reminders_follow_birth_date on public.athlete_profiles;
+create trigger training_reminders_follow_birth_date after update of birth_date on public.athlete_profiles
+for each row execute function public.training_reminders_follow_birth_date();
+
+-- A guardian link that ends takes the reminder with it.
+create or replace function public.training_reminders_follow_link()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if tg_op = 'DELETE' or new.status <> 'accepted' then
+    delete from public.training_reminders r where r.user_id = old.guardian_id and r.athlete_id = old.athlete_id;
+  end if;
+  return null;
+end;
+$$;
+drop trigger if exists training_reminders_follow_link on public.guardian_links;
+create trigger training_reminders_follow_link after update of status or delete on public.guardian_links
+for each row execute function public.training_reminders_follow_link();
+
 -- An account closed on request but kept locked (sql/119) keeps no reminder: a guardian's row hangs on no athlete profile.
 create or replace function public.training_reminders_follow_deletion()
 returns trigger
@@ -220,8 +261,9 @@ drop trigger if exists training_reminders_follow_deletion on public.account_dele
 create trigger training_reminders_follow_deletion after insert or update of completed_at on public.account_deletion_requests
 for each row execute function public.training_reminders_follow_deletion();
 
--- Whether today is a planned day with nothing trained yet, as lib/training/schedule.ts plans it: every programme runs
--- 8 weeks (tests/training-reminders-sql.test.ts holds the content file to that), so weeks x days sessions from the start.
+-- Whether today is a planned day with nothing trained yet, by the plan of lib/training/schedule.ts: every programme runs
+-- 8 weeks (tests/training-reminder.test.ts holds the content file to that), so 8 x days sessions from the start. In its
+-- last week a programme whose every week is already kept is over, though a planned day is left.
 create or replace function public.training_due_today(p_athlete_id uuid)
 returns boolean
 language sql
@@ -231,16 +273,40 @@ set search_path = ''
 as $$
   select exists (
     select 1 from public.training_enrollments e
+    cross join lateral (
+      select count(*) as nth from generate_series(0, least(public.training_today() - e.start_date, 70)) n
+      where (extract(isodow from e.start_date + n)::integer - 1) = any (e.weekdays)) t
     where e.athlete_id = p_athlete_id and e.status = 'active'
       and public.training_today() between e.start_date and e.start_date + 70
       and (extract(isodow from public.training_today())::integer - 1) = any (e.weekdays)
-      and (select count(*) from generate_series(0, public.training_today() - e.start_date) n
-           where (extract(isodow from e.start_date + n)::integer - 1) = any (e.weekdays)) <= 8 * cardinality(e.weekdays))
+      and t.nth <= 8 * cardinality(e.weekdays)
+      and (t.nth <= 7 * cardinality(e.weekdays) or exists (
+        select 1 from (
+          select date_trunc('week', p.d)::date as monday, count(*) as planned
+          from (select e.start_date + n as d from generate_series(0, 70) n
+                where (extract(isodow from e.start_date + n)::integer - 1) = any (e.weekdays)
+                order by n limit 8 * cardinality(e.weekdays)) p
+          group by 1) w
+        where w.planned > (select count(*) from public.training_checkins c
+          where c.enrollment_id = e.id and c.session_date between w.monday and w.monday + 6))))
   and not exists (
     select 1 from public.training_checkins c where c.athlete_id = p_athlete_id and c.session_date = public.training_today())
 $$;
 
--- Reads the answers to the last batches: the key and passes at first, then which devices are gone.
+-- Whose training a tap on the reminder opens: still to do today first, then one's own.
+create or replace function public.my_reminded_athlete()
+returns uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select r.athlete_id from public.training_reminders r where r.user_id = auth.uid()
+  order by public.training_due_today(r.athlete_id) desc, (r.athlete_id = r.user_id) desc, r.send_at, r.athlete_id limit 1
+$$;
+
+-- Reads the answers to the last batches: the key and passes at first, then which devices are gone or failed. A person none
+-- of whose devices was reached was not reminded: that day does not count towards the pause.
 create or replace function public.collect_push_answers()
 returns void
 language plpgsql
@@ -251,7 +317,7 @@ declare
   v record;
   v_answer jsonb;
   v_gone text[];
-  v_failed integer;
+  v_failed text[];
 begin
   for v in
     select q.request_id, q.endpoints, q.created_at, a.id as answered, a.status_code, a.content
@@ -260,7 +326,7 @@ begin
   loop
     -- No answer in ten minutes is a failure; nothing is sent again, so nobody is reminded twice.
     continue when v.answered is null and v.created_at > now() - interval '10 minutes';
-    v_gone := '{}'; v_failed := cardinality(v.endpoints);
+    v_gone := '{}'; v_failed := v.endpoints;
     if v.status_code = 200 then
       begin
         v_answer := v.content::jsonb;
@@ -269,15 +335,20 @@ begin
         end if;
         select coalesce(array_agg(v.endpoints[i::integer + 1]), '{}') into v_gone
           from jsonb_array_elements_text(v_answer -> 'gone') i where v.endpoints[i::integer + 1] is not null;
-        v_failed := coalesce((v_answer ->> 'failed')::integer, v_failed);
+        select coalesce(array_agg(v.endpoints[i::integer + 1]), '{}') into v_failed
+          from jsonb_array_elements_text(v_answer -> 'failed') i where v.endpoints[i::integer + 1] is not null;
       exception when data_exception or invalid_parameter_value then
-        v_gone := '{}'; v_failed := cardinality(v.endpoints);
+        v_gone := '{}'; v_failed := v.endpoints;
       end;
     end if;
+    update public.training_reminders r set last_sent_on = null
+    where r.last_sent_on = (v.created_at at time zone 'Asia/Bangkok')::date and r.user_id in (
+      select d.user_id from public.push_devices d where d.endpoint = any (v.endpoints)
+      group by d.user_id having bool_and(d.endpoint = any (v_gone || v_failed)));
     delete from public.push_devices d where d.endpoint = any (v_gone);
     if cardinality(v.endpoints) > 0 then
       insert into public.push_days as p (day, sent, gone, failed)
-      values (public.training_today(), cardinality(v.endpoints) - cardinality(v_gone) - v_failed, cardinality(v_gone), v_failed)
+      values (public.training_today(), cardinality(v.endpoints) - cardinality(v_gone) - cardinality(v_failed), cardinality(v_gone), cardinality(v_failed))
       on conflict (day) do update set sent = p.sent + excluded.sent, gone = p.gone + excluded.gone, failed = p.failed + excluded.failed;
     elsif v.status_code is distinct from 200 then
       raise warning 'push sender did not answer: status %', v.status_code;
@@ -369,13 +440,17 @@ revoke all on function public.collect_push_answers() from public, anon, authenti
 revoke all on function public.send_training_reminders() from public, anon, authenticated;
 revoke all on function public.push_devices_follow_reminders() from public, anon, authenticated;
 revoke all on function public.training_reminders_follow_deletion() from public, anon, authenticated;
+revoke all on function public.training_reminders_follow_birth_date() from public, anon, authenticated;
+revoke all on function public.training_reminders_follow_link() from public, anon, authenticated;
 revoke all on function public.my_training_reminder(uuid) from public, anon;
+revoke all on function public.my_reminded_athlete() from public, anon;
 revoke all on function public.save_training_reminder(uuid, time, text) from public, anon;
 revoke all on function public.stop_training_reminder(uuid) from public, anon;
 revoke all on function public.push_public_key() from public;
 grant execute on function public.my_training_reminder(uuid) to authenticated;
 grant execute on function public.save_training_reminder(uuid, time, text) to authenticated;
 grant execute on function public.stop_training_reminder(uuid) to authenticated;
+grant execute on function public.my_reminded_athlete() to authenticated;
 grant execute on function public.push_public_key() to anon, authenticated;
 
 commit;

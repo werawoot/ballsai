@@ -4209,8 +4209,7 @@
       "install": "Choose \"Add to Home screen\" or \"Install app\""
     },
     "signIn": "Use the email you signed up with. We send a code to it; no password to set.",
-    "rateLimited": "Too many code requests. Wait a moment and try again.",
-    "thenRemind": "You can then turn on training reminders on iPhone too"
+    "rateLimited": "Too many code requests. Wait a moment and try again."
   },
   "reminder": {
     "title": "Training reminder",
@@ -4237,19 +4236,24 @@
       "body": "Three reminders went by without training, so we paused them. Come back whenever you like.",
       "guardian": "Three reminders went by without your child training, so we paused them.",
       "go": "Keep reminding",
-      "stop": "Stop reminding"
+      "stop": "Stop reminding",
+      "line": "Training reminders are paused."
     },
     "said": {
       "on": "Reminders are on",
       "off": "Reminders are off",
       "changed": "Time changed",
       "denied": "This phone does not allow notifications yet. Turn them on in the phone's notification settings.",
-      "failed": "That did not work. Please try again."
+      "failed": "That did not work. Please try again.",
+      "default": "Not allowed yet. Tap \"Turn on\", then choose Allow"
     },
     "push": {
       "title": "Training today",
-      "self": "Tap to see the plan and start",
-      "guardian": "Your child has not trained yet today. Tap to look"
+      "body": "Tap to see today's plan"
+    },
+    "cannot": {
+      "iphone": "On an iPhone, keep DOENSAI on your home screen and open it from its icon to turn on training reminders",
+      "inApp": "For training reminders, open this page in Chrome or Safari"
     }
   }
 }

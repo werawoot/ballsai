@@ -150,9 +150,12 @@ session by itself: that rule waits for a coach (`docs/training/coach-review-pack
     - **Asked after the first session**, never at sign-up or beside the start button: a phone that has been told no cannot be asked again.
     - **Three reminders in a row with no training and it pauses itself**, and the app asks whether to go on.
     The assistant chose the rest; the owner agrees by merging:
-    - *Nothing about anyone is sent.* The push is empty; the words are on the phone and name nobody. So it cannot say how many minutes.
-    - *An iPhone* gets it only once DOENSAI is on its home screen; there, the card that offers that says so.
+    - *Nothing about anyone is sent.* The push is empty; the words are on the phone and name nobody. So it cannot say how many minutes, and it
+      says the same to an athlete and to a guardian. A tap opens the training still to do: one's own, then the child's page.
+    - *An iPhone* gets it only once DOENSAI is on its home screen; there the page says so, and in LINE's browser it says to open Chrome or Safari.
     - *One phone, two accounts*: the last to turn it on is reminded. Signing out stops the reminders on that phone.
+    - *A child who turns 11* can turn on their own; the guardian's goes on until the guardian turns it off.
+    - *A reminder that reached no phone* does not count towards the three.
     - *Turned off, or the profile erased*: the time and the phones' addresses are deleted.
     - A failed push is not tried again: one missed is better than two.
 

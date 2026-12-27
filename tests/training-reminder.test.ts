@@ -25,9 +25,9 @@ describe('the rules the database and the app share (sql/129)', () => {
     expect(new Set(TRAINING_PROGRAMS.map(program => program.weeks))).toEqual(new Set([8]))
   })
 
-  it('closes every table and lets users call only their own three functions', () => {
+  it('closes every table and lets users call only their own functions', () => {
     const granted = [...sql.matchAll(/grant execute on function public\.(\w+)\([^)]*\) to ([\w, ]+);/g)].map(match => `${match[1]}: ${match[2]}`)
-    expect(granted).toEqual(['my_training_reminder: authenticated', 'save_training_reminder: authenticated', 'stop_training_reminder: authenticated', 'push_public_key: anon, authenticated'])
+    expect(granted).toEqual(['my_training_reminder: authenticated', 'save_training_reminder: authenticated', 'stop_training_reminder: authenticated', 'my_reminded_athlete: authenticated', 'push_public_key: anon, authenticated'])
     for (const [, table] of sql.matchAll(/create table if not exists public\.(\w+)/g)) expect(sql).toContain(`alter table public.${table} enable row level security`)
     expect(sql).not.toMatch(/create policy/)
   })
@@ -57,18 +57,11 @@ describe('the phone, when a push comes (public/push-sw.js)', () => {
     return { on, showNotification, openWindow }
   }
   it('shows the words it was given, names nobody, and opens the page', () => {
-    const { on, showNotification, openWindow } = phone(String(new URLSearchParams({ title: th.reminder.push.title, body: th.reminder.push.self, lang: 'th', to: '/today' })))
+    const { on, showNotification, openWindow } = phone(String(new URLSearchParams({ title: th.reminder.push.title, body: th.reminder.push.body, lang: 'th' })))
     on.push({ waitUntil: () => {} })
-    expect(showNotification).toHaveBeenCalledWith('วันนี้มีซ้อมนะ', expect.objectContaining({ body: 'แตะเพื่อดูแผนและเริ่มซ้อม', tag: 'training' }))
+    expect(showNotification).toHaveBeenCalledWith('วันนี้มีซ้อมนะ', expect.objectContaining({ body: 'แตะเพื่อดูแผนของวันนี้', tag: 'training', renotify: true }))
     on.notificationclick({ notification: { close: () => {} }, waitUntil: () => {} })
-    expect(openWindow).toHaveBeenCalledWith('/today')
-  })
-  it('opens only our own pages, and keeps no page', () => {
-    for (const to of ['https://evil.com', '//evil.com', '/\\evil.com', '']) {
-      const { on, openWindow } = phone(String(new URLSearchParams({ to })))
-      on.notificationclick({ notification: { close: () => {} }, waitUntil: () => {} })
-      expect(openWindow).toHaveBeenCalledWith('/today')
-      expect(Object.keys(on)).not.toContain('fetch')
-    }
+    expect(openWindow).toHaveBeenCalledWith('/reminded')
+    expect(Object.keys(on)).not.toContain('fetch')
   })
 })

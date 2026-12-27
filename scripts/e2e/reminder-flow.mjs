@@ -93,7 +93,7 @@ await step('a push with nothing in it shows the words, and nobody is named', asy
       for (let i = 0; i < 50; i++) { const [one] = await registration.getNotifications(); if (one) return [one.title, one.body, one.tag]; await new Promise(done => setTimeout(done, 100)) }
       return []
     })
-    expect(shown.join('|') === 'วันนี้มีซ้อมนะ|แตะเพื่อดูแผนและเริ่มซ้อม|training', shown.join('|') || 'nothing was shown')
+    expect(shown.join('|') === 'วันนี้มีซ้อมนะ|แตะเพื่อดูแผนของวันนี้|training', shown.join('|') || 'nothing was shown')
   } finally { await full.close() }
 })
 
@@ -113,6 +113,17 @@ await step('the time can be changed on any day, and a phone lost to the database
   expect(rows()[0].send_at === '07:00', rows()[0].send_at)
 })
 
+await step('a tap on it opens today, and paused on a training day it stays one quiet line', async () => {
+  await go('/reminded', page)
+  await page.waitForURL(`${BASE}/today`)
+  rows()[0].paused_at = today
+  await go('/today', page)
+  await visible('หยุดเตือนวันซ้อมไว้ก่อน', page)
+  expect(await page.locator('.rm').count() === 0, 'a question beside the start button')
+  await audit('/today (reminder paused, training day)', page)
+  state.tables.training_checkins = [session(today)]
+})
+
 await step('paused, it asks; "keep reminding" goes on, and "stop" leaves nothing', async () => {
   rows()[0].paused_at = today
   await go('/today', page)
@@ -121,6 +132,7 @@ await step('paused, it asks; "keep reminding" goes on, and "stop" leaves nothing
   await page.locator('.rm').screenshot({ path: `${OUT}reminder-paused.png` })
   await tap(page.getByRole('button', { name: 'เตือนต่อ' }))
   await visible('เตือนวันซ้อม 07:00 น.', page)
+  expect(await page.evaluate(() => document.activeElement?.textContent) === 'เปิดเตือนแล้ว', 'focus did not follow the result')
   expect(rows()[0].paused_at === null, 'still paused')
   await page.context().setOffline(true)
   await tap(page.getByRole('button', { name: 'เปลี่ยน', exact: true }))
@@ -157,7 +169,21 @@ await step('under 11 the child is told who can, and the guardian turns it on', a
   await tap(parent.getByRole('button', { name: 'เปิดเตือน' }))
   await visible('เตือนวันซ้อม 17:00 น.', parent)
   expect(rows().length === 1 && rows()[0].user_id === E2E_GUARDIAN && rows()[0].athlete_id === E2E_ATHLETE, JSON.stringify(rows()))
+  await go('/reminded', parent)
+  await parent.waitForURL(`${BASE}/guardian/${E2E_ATHLETE}/progress`)
+  await go('/today', page)
+  await page.waitForTimeout(300)
+  expect(!(await page.locator('main').innerText()).includes('ให้ผู้ปกครองเปิดได้'), 'the child is still told to ask')
   await parent.context().close()
+  state.tables.training_reminders = []
+  // A parent on an iPhone, and one inside LINE, are told what it takes.
+  for (const [userAgent, words] of [['Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1', 'บน iPhone ต้องเก็บ DOENSAI ไว้บนหน้าจอโฮมก่อน'], ['Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36 Chrome/137.0 Mobile Safari/537.36 Line/15.0.0', 'ให้เปิดหน้านี้ใน Chrome หรือ Safari']]) {
+    const none = await h.signedIn(E2E_GUARDIAN, { userAgent })
+    await none.addInitScript(() => { delete window.PushManager })
+    await go(`/guardian/${E2E_ATHLETE}/progress`, none)
+    await visible(words, none)
+    await none.context().close()
+  }
   state.tables.training_reminders = []
   athlete.birth_date = born
 })

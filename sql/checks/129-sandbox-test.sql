@@ -18,14 +18,14 @@ create function public.at(p text) returns void language sql as $$ select set_con
 create function public.be(n integer) returns void language sql as $$ select set_config('request.jwt.claim.sub', case when n is null then '' else '00000000-0000-4000-8000-00000012900' || n end, true) $$;
 create function public.u(n integer) returns uuid language sql as $$ select ('00000000-0000-4000-8000-00000012900' || n)::uuid $$;
 -- The site's answer to everything still waiting.
-create function public.answer(p_gone jsonb default '[]', p_failed integer default 0) returns void language sql as $$
+create function public.answer(p_gone jsonb default '[]', p_failed jsonb default '[]') returns void language sql as $$
   insert into net._http_response select q.request_id, 200, case when cardinality(q.endpoints) = 0
-    then '{"publicKey":"PUB","passes":{"https://fcm.googleapis.com":"t"},"sent":0,"gone":[],"failed":0}'
+    then '{"publicKey":"PUB","passes":{"https://fcm.googleapis.com":"t"},"sent":0,"gone":[],"failed":[]}'
     else jsonb_build_object('publicKey', 'PUB', 'gone', p_gone, 'failed', p_failed)::text end
   from public.push_requests q where not exists (select 1 from net._http_response a where a.id = q.request_id) $$;
 -- Some minutes of a day: a run asks for new passes when they are old, the site answers, the next run sends.
 create function public.minutes() returns integer language plpgsql as $$ declare n integer; begin
-  n := public.send_training_reminders(); perform public.answer(); return n + public.send_training_reminders(); end $$;
+  n := public.send_training_reminders(); perform public.answer(); n := n + public.send_training_reminders(); perform public.answer(); return n; end $$;
 create function public.batches() returns bigint language sql as $$ select count(*) from net.sent where jsonb_array_length(body -> 'endpoints') > 0 $$;
 
 -- 1 an athlete of 14; 2 a child of 9 with guardian 3; 4 a child of 9 alone; 5 an athlete without a birth date; 6 a stranger.
@@ -40,7 +40,7 @@ insert into public.training_enrollments (athlete_id, program_id, weekdays, start
 -- Who may turn it on.
 set local role authenticated;
 select public.be(1);
-insert into result select 'not_offered_before_the_sender_is_ready', public.my_training_reminder(public.u(1)) = '{"role":"self","key":null,"at":null,"paused":false}';
+insert into result select 'not_offered_before_the_sender_is_ready', public.my_training_reminder(public.u(1)) = '{"role":"self","key":null,"at":null,"guarded":false,"since":null,"paused":false}';
 select public.be(2);
 insert into result select 'under_11_waits_for_a_guardian', public.my_training_reminder(public.u(2)) ->> 'role' = 'guardian_first';
 select public.be(3);
@@ -82,6 +82,7 @@ select public.at('2027-01-04 17:00');
 insert into result select 'both_at_five', public.send_training_reminders() = 2 and public.batches() = 1;
 insert into result select 'never_twice_a_day', public.send_training_reminders() = 0 and public.batches() = 1;
 insert into result select 'nothing_about_anyone_is_sent', (select body - 'key' - 'passes' from net.sent order by id desc limit 1) = '{"endpoints":["https://fcm.googleapis.com/fcm/send/one","https://web.push.apple.com/three"]}';
+select public.answer();
 select public.be(1); select public.save_training_reminder(public.u(1), '18:00');
 select public.at('2027-01-04 18:00');
 insert into result select 'a_later_time_the_same_day_is_not_a_second_reminder', public.send_training_reminders() = 0;
@@ -117,13 +118,16 @@ select public.at('2027-01-25 20:00');
 insert into result select 'never_at_night', public.minutes() = 0;
 update public.training_reminders set send_at = '17:00';
 
--- A guardian whose link ended, and a suspended account.
-update public.guardian_links set status = 'revoked' where athlete_id = public.u(2);
+-- A suspended account, and a guardian whose link ended: the reminder and the phone go with it.
 update auth.users set banned_until = '2999-12-31' where id = public.u(1);
 update public.training_reminders set unanswered = 0, last_sent_on = null;
+select public.at('2027-01-26 12:00');
+update public.guardian_links set status = 'revoked' where athlete_id = public.u(2);
+insert into result select 'a_link_that_ends_leaves_nothing', not exists (select 1 from public.training_reminders where user_id = public.u(3)) and not exists (select 1 from public.push_devices where user_id = public.u(3));
 select public.at('2027-01-27 17:00');
-insert into result select 'nothing_after_a_link_ends_or_a_suspension', public.minutes() = 0;
+insert into result select 'nothing_to_a_suspended_account', public.minutes() = 0;
 update public.guardian_links set status = 'accepted' where athlete_id = public.u(2);
+select public.be(3); select public.save_training_reminder(public.u(2), '17:00', 'https://web.push.apple.com/three'); select public.be(1);
 update auth.users set banned_until = null;
 
 -- The last session of the plan is the sixteenth: Wednesday 24 February. Nothing the Monday after.
@@ -135,11 +139,39 @@ select public.at('2027-03-01 17:00');
 insert into result select 'quiet_after_the_programme', public.minutes() = 0;
 update public.training_enrollments set status = 'stopped' where athlete_id = public.u(1);
 
+-- Every week kept, the last one by Tuesday: over, though Wednesday was planned (lib/training/schedule.ts agrees).
+update public.training_enrollments set status = 'active' where athlete_id = public.u(1);
+delete from public.training_checkins;
+insert into public.training_checkins (enrollment_id, athlete_id, session_date, drills_done)
+  select id, athlete_id, date '2027-01-04' + 7 * w + d, 7 from public.training_enrollments, generate_series(0, 7) w, generate_series(0, 1) d where athlete_id = public.u(1);
+select public.at('2027-02-24 12:00');
+insert into result select 'over_when_every_week_is_kept', not public.training_due_today(public.u(1));
+delete from public.training_checkins where session_date = '2027-01-05';
+insert into result select 'not_over_with_a_week_missed', public.training_due_today(public.u(1));
+delete from public.training_checkins;
+
+-- Where a tap leads: what is still to do, one's own first.
+select public.at('2027-01-11 12:00');
+insert into public.training_reminders (user_id, athlete_id) values (public.u(1), public.u(2));
+insert into result select 'a_tap_opens_ones_own_first', public.my_reminded_athlete() = public.u(1);
+insert into public.training_checkins (enrollment_id, athlete_id, session_date, drills_done) select id, athlete_id, '2027-01-11', 7 from public.training_enrollments where athlete_id = public.u(1);
+insert into result select 'then_the_child_still_to_train', public.my_reminded_athlete() = public.u(2);
+delete from public.training_reminders where user_id = public.u(1) and athlete_id = public.u(2); delete from public.training_checkins;
+select public.at('2027-03-01 17:00');
+
+-- Not reached is not a reminder: it does not count towards the pause.
+update public.training_reminders set last_sent_on = '2027-03-01', unanswered = 2;
+delete from public.push_requests;
+insert into public.push_requests (request_id, endpoints, created_at) values (8001, array['https://fcm.googleapis.com/fcm/send/one'], public.clock()), (8002, array['https://web.push.apple.com/three'], public.clock());
+insert into net._http_response values (8001, 502, 'x'), (8002, 200, '{"publicKey":"PUB","sent":1,"gone":[],"failed":[]}');
+select public.collect_push_answers();
+insert into result select 'not_reached_does_not_count', (select last_sent_on is null from public.training_reminders where user_id = public.u(1)) and (select last_sent_on = '2027-03-01' from public.training_reminders where user_id = public.u(3));
+
 -- Dead devices, an answer that is not one, and none at all.
 delete from public.push_requests; delete from public.push_days;
 insert into public.push_requests (request_id, endpoints, created_at) values (9001, array['https://web.push.apple.com/three', 'https://fcm.googleapis.com/fcm/send/one', 'https://fcm.googleapis.com/fcm/send/two'], public.clock()),
   (9002, array['https://fcm.googleapis.com/fcm/send/one'], public.clock()), (9003, array['https://fcm.googleapis.com/fcm/send/one'], public.clock() - interval '11 minutes'), (9004, array['https://fcm.googleapis.com/fcm/send/one'], public.clock());
-insert into net._http_response values (9001, 200, '{"publicKey":"PUB","sent":1,"gone":[0,7],"failed":1}'), (9002, 200, '<html>');
+insert into net._http_response values (9001, 200, '{"publicKey":"PUB","sent":1,"gone":[0,7],"failed":[2]}'), (9002, 200, '<html>');
 select public.collect_push_answers();
 insert into result select 'gone_device_removed', not exists (select 1 from public.push_devices where endpoint like '%apple%') and exists (select 1 from public.push_devices where endpoint like '%/one');
 insert into result select 'the_day_adds_up', (select sent = 1 and gone = 1 and failed = 3 from public.push_days);
@@ -151,12 +183,18 @@ select public.be(3); select public.save_training_reminder(public.u(2), '17:00', 
 insert into result select 'a_shared_phone_has_one_owner', (select user_id from public.push_devices where endpoint like '%/one') = public.u(3);
 select public.at('2027-03-02 10:00'); select public.save_training_reminder(public.u(2), '17:00', 'https://fcm.googleapis.com/fcm/send/n' || n) from generate_series(1, 12) n;
 insert into result select 'ten_devices_at_most', (select count(*) from public.push_devices where user_id = public.u(3)) = 10;
-select public.stop_training_reminder(public.u(2));
+select public.be(2);
+insert into result select 'the_child_is_not_told_to_ask_again', public.my_training_reminder(public.u(2)) ->> 'guarded' = 'true';
+select public.be(3); select public.stop_training_reminder(public.u(2));
 insert into result select 'off_leaves_nothing', not exists (select 1 from public.training_reminders where user_id = public.u(3)) and not exists (select 1 from public.push_devices where user_id = public.u(3));
 select public.save_training_reminder(public.u(2), '17:00', 'https://fcm.googleapis.com/fcm/send/g');
 insert into public.account_deletion_requests (user_id) values (public.u(3));
 insert into result select 'a_deletion_request_leaves_nothing', not exists (select 1 from public.push_devices where user_id = public.u(3));
 select public.be(1); select public.save_training_reminder(public.u(1), '17:00', 'https://fcm.googleapis.com/fcm/send/a');
+update public.athlete_profiles set birth_date = '2018-01-01' where user_id = public.u(1);
+insert into result select 'put_right_to_under_11_ends_it', not exists (select 1 from public.push_devices where user_id = public.u(1));
+update public.athlete_profiles set birth_date = '2012-06-01' where user_id = public.u(1);
+select public.save_training_reminder(public.u(1), '17:00', 'https://fcm.googleapis.com/fcm/send/a');
 delete from public.athlete_profiles where user_id = public.u(1);
 insert into result select 'an_erased_profile_leaves_nothing', not exists (select 1 from public.push_devices where user_id = public.u(1));
 

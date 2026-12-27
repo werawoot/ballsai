@@ -14,7 +14,7 @@ const STEPS = { ios: ['share', 'add', 'open'], menu: ['menu', 'install'] } as co
 // The steps open below the fold, behind the bottom bar: bring them up as they appear.
 const bringUp = (steps: HTMLOListElement | null) => { steps?.scrollIntoView({ block: 'center' }) }
 
-export default function InstallApp({ reminds = false }: { reminds?: boolean }) {
+export default function InstallApp() {
   const t = useTranslations('installApp')
   const way = useSyncExternalStore(watchInstall, currentInstallWay, () => null)
   const [open, setOpen] = useState(false)
@@ -23,7 +23,7 @@ export default function InstallApp({ reminds = false }: { reminds?: boolean }) {
     <BrandMark size={44} />
     <div className="ia-text">
       <p id="ia-title"><b>{t('title')}</b></p>
-      <p>{t('body')}{reminds && way === 'ios' && <> {t('thenRemind')}</>}</p>
+      <p>{t('body')}</p>
     </div>
     <button aria-label={t('hide')} className="ia-close" onClick={hideInstall} type="button"><X size={20} aria-hidden="true" /></button>
     {way === 'prompt'

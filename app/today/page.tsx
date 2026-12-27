@@ -141,7 +141,7 @@ export default async function TodayPage() {
 
           {summary.state !== 'noProgramme' && summary.state !== 'unavailable' && <Link href="/training?tab=programs" className="td-all">{t('allTraining')}</Link>}
         </section>
-        <TrainingReminder athleteId={user.id} offer={offer && summary.state !== 'ended'} reminder={reminder} userId={user.id}>{offer && <InstallApp reminds={Boolean(reminder?.key) && reminder?.role === 'self' && !reminder.at} />}</TrainingReminder>
+        <TrainingReminder athleteId={user.id} offer={offer && summary.state !== 'ended'} reminder={reminder} userId={user.id}>{offer && <InstallApp />}</TrainingReminder>
       </div>
     </main>
   )

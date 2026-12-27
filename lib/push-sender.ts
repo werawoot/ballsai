@@ -14,7 +14,7 @@ export const PUSH_ADDRESS = /^https:\/\/(fcm\.googleapis\.com|([a-z0-9-]+\.)+pus
 const USUAL = ['https://fcm.googleapis.com', 'https://web.push.apple.com', 'https://updates.push.services.mozilla.com']
 
 export type Passes = Record<string, string>
-export type PushAnswer = { publicKey: string; passes?: Passes; sent: number; gone: number[]; failed: number }
+export type PushAnswer = { publicKey: string; passes?: Passes; sent: number; gone: number[]; failed: number[] }
 
 /** The public half of the key, as the browser and the push services want it. */
 export function publicKeyOf(privateKey: string): string {
@@ -43,10 +43,11 @@ export function keepFor(now = Date.now()): number {
   return Math.min(7200, Math.max(60, 20 * 3600 - seconds))
 }
 
-/** Knocks on every phone once. Nothing is tried twice: a reminder missed is better than two. */
+/** Knocks on every phone once. Nothing is tried twice: a reminder missed is better than two.
+ * `gone` and `failed` are places in the list. */
 export async function sendPushes(privateKey: string, endpoints: string[], passes: Passes, site: string, post: typeof fetch = fetch): Promise<PushAnswer> {
   const publicKey = publicKeyOf(privateKey), known = { ...passes }, ttl = String(keepFor())
-  const answer: PushAnswer = { publicKey, sent: 0, gone: [], failed: 0 }
+  const answer: PushAnswer = { publicKey, sent: 0, gone: [], failed: [] }
   let next = 0
   const work = async () => {
     while (next < endpoints.length) {
@@ -59,8 +60,8 @@ export async function sendPushes(privateKey: string, endpoints: string[], passes
         })
         if (status >= 200 && status < 300) answer.sent += 1
         else if (status === 404 || status === 410) answer.gone.push(index)
-        else answer.failed += 1
-      } catch { answer.failed += 1 }
+        else answer.failed.push(index)
+      } catch { answer.failed.push(index) }
     }
   }
   await Promise.all(Array.from({ length: Math.min(AT_ONCE, endpoints.length) }, work))

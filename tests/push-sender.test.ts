@@ -32,7 +32,7 @@ describe('the pass for a push service (RFC 8292)', () => {
     const calls: [string, RequestInit][] = []
     const post = vi.fn(async (url: string, init: RequestInit) => { calls.push([url, init]); if (url === WINDOWS) throw new Error('no line'); return { status: url === FCM ? 201 : 410 } })
     const answer = await sendPushes(KEY, [FCM, APPLE, WINDOWS], { 'https://fcm.googleapis.com': 'kept' }, SITE, post as never)
-    expect(answer).toEqual({ publicKey: publicKeyOf(KEY), sent: 1, gone: [1], failed: 1 })
+    expect(answer).toEqual({ publicKey: publicKeyOf(KEY), sent: 1, gone: [1], failed: [2] })
     for (const [, init] of calls) expect(init).toMatchObject({ method: 'POST', redirect: 'error', headers: { Topic: 'training', Urgency: 'high' } })
     expect(calls.every(([, init]) => init.body === undefined)).toBe(true)
     expect((calls[0][1].headers as Record<string, string>).Authorization).toBe(`vapid t=kept, k=${publicKeyOf(KEY)}`)
@@ -49,7 +49,7 @@ describe('/api/push', () => {
     db.limited = true
     expect((await ask({ key: '11'.repeat(32), endpoints: [FCM] })).status).toBe(429)
     expect(post).not.toHaveBeenCalled()
-    expect(await (await ask({ key: KEY, endpoints: [FCM, APPLE], passes: {} })).json()).toMatchObject({ sent: 2, gone: [], failed: 0 })
+    expect(await (await ask({ key: KEY, endpoints: [FCM, APPLE], passes: {} })).json()).toMatchObject({ sent: 2, gone: [], failed: [] })
   })
 
   it('before the first key gives a key and passes, and sends nothing', async () => {

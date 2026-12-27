@@ -219,7 +219,7 @@ function reminderOf(state, me, athleteId) {
   const row = (t.training_reminders ?? []).find(item => item.user_id === me && item.athlete_id === athleteId)
   const linked = (t.guardian_links ?? []).some(link => link.guardian_id === me && link.athlete_id === athleteId && link.status === 'accepted')
   const role = !born ? 'none' : athleteId === me ? (alone ? 'self' : 'guardian_first') : linked && (!alone || row) ? 'guardian' : 'none'
-  return { role, key: state.pushKey ?? null, at: row?.send_at ?? null, paused: Boolean(row?.paused_at) }
+  return { role, key: state.pushKey ?? null, at: row?.send_at ?? null, since: row?.created_at ?? null, guarded: athleteId === me && (t.training_reminders ?? []).some(item => item.athlete_id === me && item.user_id !== me), paused: Boolean(row?.paused_at) }
 }
 
 function rpc(state, me, name, body) {
@@ -229,12 +229,13 @@ function rpc(state, me, name, body) {
   switch (name) {
     // The training reminder (sql/129), in short: who may, the time, the pause and the phones. Seed state.pushKey to offer it.
     case 'push_public_key': return { status: 200, body: state.pushKey ?? null }
+    case 'my_reminded_athlete': return { status: 200, body: (t.training_reminders ?? []).filter(row => row.user_id === me).sort((a, b) => Number(b.athlete_id === me) - Number(a.athlete_id === me))[0]?.athlete_id ?? null }
     case 'my_training_reminder': return { status: 200, body: reminderOf(state, me, body.p_athlete_id) }
     case 'save_training_reminder': {
       if (!['self', 'guardian'].includes(reminderOf(state, me, body.p_athlete_id).role)) return { status: 403, body: { code: '42501', message: 'REMINDER_NOT_ALLOWED' } }
       const rows = t.training_reminders ??= [], row = rows.find(item => item.user_id === me && item.athlete_id === body.p_athlete_id)
       if (row) Object.assign(row, { send_at: body.p_at, paused_at: null })
-      else rows.push({ user_id: me, athlete_id: body.p_athlete_id, send_at: body.p_at, paused_at: null })
+      else rows.push({ user_id: me, athlete_id: body.p_athlete_id, send_at: body.p_at, paused_at: null, created_at: new Date().toISOString() })
       if (body.p_endpoint) t.push_devices = [...(t.push_devices ?? []).filter(item => item.endpoint !== body.p_endpoint), { endpoint: body.p_endpoint, user_id: me }]
       return { status: 200, body: reminderOf(state, me, body.p_athlete_id) }
     }

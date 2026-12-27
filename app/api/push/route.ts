@@ -10,14 +10,16 @@ import { BATCH, PUSH_ADDRESS, publicKeyOf, sendPushes, usualPasses, type Passes 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
-let published: string | null = null
+// Kept five minutes, so a new key takes over by itself; "none yet" half a minute, so no caller makes us ask for each call.
+let published: { key: string | null; until: number } | null = null
 async function publishedKey() {
-  if (published) return published
+  if (published && published.until > Date.now()) return published.key
   const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false, autoRefreshToken: false } })
   const { data, error } = await db.rpc('push_public_key')
   if (error) throw new Error(error.code)
-  published = typeof data === 'string' ? data : null
-  return published
+  const key = typeof data === 'string' ? data : null
+  published = { key, until: Date.now() + (key ? 300_000 : 30_000) }
+  return key
 }
 
 const refuse = (status: number) => NextResponse.json({ error: 'refused' }, { status })
@@ -36,8 +38,8 @@ export async function POST(request: Request) {
     const { allowed } = await checkRateLimit(request, { scope: 'push', limit: 10, windowSeconds: 60 })
     return refuse(allowed ? 403 : 429)
   }
-  if (endpoints.length === 0) return NextResponse.json({ publicKey: mine, passes: usualPasses(key, siteUrl()), sent: 0, gone: [], failed: 0 })
+  if (endpoints.length === 0) return NextResponse.json({ publicKey: mine, passes: usualPasses(key, siteUrl()), sent: 0, gone: [], failed: [] })
   const answer = await sendPushes(key, endpoints, passes, siteUrl())
-  if (answer.failed > 0) console.error(JSON.stringify({ level: 'error', event: 'push_failed', failed: answer.failed, of: endpoints.length }))
+  if (answer.failed.length > 0) console.error(JSON.stringify({ level: 'error', event: 'push_failed', failed: answer.failed.length, of: endpoints.length }))
   return NextResponse.json(answer)
 }

@@ -10,7 +10,9 @@
 create extension if not exists pg_cron with schema pg_catalog;
 create extension if not exists pg_net with schema extensions;
 
--- The private key never leaves Vault but for our own site, over HTTPS; nobody reads or copies it.
+-- The private key stays in Vault. It goes to our own site only, over HTTPS, and while it waits it is in pg_net's queue, which
+-- only a role that can log in to the database reads (no app user can). It can do one thing: knock on phones that said yes.
+-- Nobody reads or copies it. To replace it: the down file, then both files again; everyone turns their reminder on again.
 do $$
 begin
   if not exists (select 1 from vault.secrets where name = 'training_push_key') then
@@ -19,6 +21,7 @@ begin
 end;
 $$;
 
--- UTC 0 to 12 = 07:00 to 19:59 in Thailand. The jobs' own log is kept a week.
+-- UTC 0 to 12 = 07:00 to 19:59 in Thailand. This job's own log is kept a week.
 select cron.schedule('training-reminders', '* 0-12 * * *', 'select public.send_training_reminders()');
-select cron.schedule('cron-log-week', '30 20 * * *', $$delete from cron.job_run_details where end_time < now() - interval '7 days'$$);
+select cron.schedule('training-reminders-log', '30 20 * * *',
+  $$delete from cron.job_run_details where end_time < now() - interval '7 days' and jobid in (select jobid from cron.job where jobname like 'training-reminders%')$$);
