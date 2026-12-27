@@ -73,7 +73,7 @@ describe('a phone gets small photos', () => {
   it('loads one pose of the training illustration, not all three', () => {
     const css = readFileSync(`${root}app/training/stadium.module.css`, 'utf8')
     expect(css).not.toContain('/training/stadium.webp')
-    for (const pose of ['today', 'run', 'win']) {
+    for (const pose of ['today', 'win']) {
       expect(css).toContain(`/training/stadium-${pose}.webp`)
       expect(size(`/training/stadium-${pose}.webp`)).toBeLessThan(60 * 1024)
     }

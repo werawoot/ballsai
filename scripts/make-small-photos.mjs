@@ -31,11 +31,11 @@ for (const file of heads) {
   report(PHOTOS + file, out)
 }
 
-// The illustration is three pictures side by side: today, run, win. Same size in pixels, one file a pose.
+// The illustration is three pictures side by side: today, run (not shown any more), win. Same size in pixels, one file a pose.
 const sheet = 'public/training/stadium.webp'
 const { width, height } = await sharp(sheet).metadata()
 const pose = Math.floor(width / 3)
-for (const [index, name] of ['today', 'run', 'win'].entries()) {
+for (const [index, name] of [[0, 'today'], [2, 'win']]) {
   const out = `public/training/stadium-${name}.webp`
   await sharp(sheet).extract({ left: index * pose, top: 0, width: pose, height }).webp({ quality: 78, effort: 6 }).toFile(out)
   report(sheet, out)

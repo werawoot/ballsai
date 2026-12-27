@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { Pause, Play } from 'lucide-react'
-import { Pitch } from './Stadium'
 import styles from './drill-motion.module.css'
 
 // A drill that moves (owner, 26 Dec 2026: "ขยับตามท่าที่กำลังฝึก"): a short silent loop over its still picture,
@@ -12,7 +11,7 @@ import styles from './drill-motion.module.css'
 // signal, battery saver), and for a person whose device asks for less motion: they are not even sent the loop.
 // The button stops and starts it (WCAG 2.2.2); a phone that starts no video by itself starts one from a tap.
 export default function DrillMotion({ image, motion, moving = true, alt = '', sizes, priority, compact }: {
-  image: string; motion: string | null; moving?: boolean; alt?: string; sizes: string; priority?: boolean
+  image: string; motion: string; moving?: boolean; alt?: string; sizes: string; priority?: boolean
   /** The button shows its sign only. */
   compact?: boolean
 }) {
@@ -42,7 +41,7 @@ export default function DrillMotion({ image, motion, moving = true, alt = '', si
 
   return <>
     <Image alt={alt} fill priority={priority} sizes={sizes} src={image} unoptimized />
-    {motion && !failed && <>
+    {!failed && <>
       <video aria-hidden="true" className={shown ? `${styles.loop} ${styles.shown}` : styles.loop} loop muted playsInline preload="none" ref={video} src={motion} tabIndex={-1}
         onError={() => setFailed(true)} onPause={() => setPlaying(false)} onPlay={() => setPlaying(true)} onPlaying={() => setShown(true)} />
       <button aria-label={compact ? label : undefined} className={compact ? `${styles.button} ${styles.small}` : styles.button} onClick={() => want(Boolean(video.current?.paused))} type="button">
@@ -52,15 +51,10 @@ export default function DrillMotion({ image, motion, moving = true, alt = '', si
   </>
 }
 
-/** The drill on a timer's screen. One that moves is the big picture; one that does not yet keeps the illustration
- * above and its still beside the words. */
-export function DrillDemo({ drill, moving, label }: { drill: { id: string; image: string; motion: string | null; how: string }; moving: boolean; label: string }) {
-  const { motion } = drill
-  return <>
-    {!motion && <Pitch pose="run" label={label} />}
-    <figure className={motion ? 'ty-demo is-moving' : 'ty-demo'}>
-      <span className="ty-demo-img"><DrillMotion compact image={drill.image} key={drill.id} motion={motion} moving={moving} sizes="(max-width: 560px) 100vw, 520px" /></span>
-      <figcaption>{drill.how}</figcaption>
-    </figure>
-  </>
+/** The drill on a timer's screen: the big picture, over its words. */
+export function DrillDemo({ drill, moving }: { drill: { id: string; image: string; motion: string; how: string }; moving: boolean }) {
+  return <figure className="ty-demo">
+    <span className="ty-demo-img"><DrillMotion compact image={drill.image} key={drill.id} motion={drill.motion} moving={moving} sizes="(max-width: 560px) 100vw, 520px" /></span>
+    <figcaption>{drill.how}</figcaption>
+  </figure>
 }

@@ -111,18 +111,20 @@ session by itself: that rule waits for a coach (`docs/training/coach-review-pack
       closed. No service worker. Opened from an iPhone's icon, sign-in is by the email code only, until Google is proven to
       come back there (`docs/research/home-screen-install-2026-12-26.md`).
 19. **The drill moves** (owner, 26 Dec 2026: "ท่าชุดซ้อม ไม่สวยเลย", "ทำเป็นท่า ขยับตามท่าที่กำลังฝึกด้วยดีไหม", then
-    "ทำเลยคับ" after seeing three samples). First the nine drills of "บอลติดเท้า + คล่องตัว"; the other 29 follow
-    once the owner has tried these on a phone. The assistant chose the details below; the owner agrees by merging.
+    "ทำเลยคับ" after seeing three samples). First the nine drills of "บอลติดเท้า + คล่องตัว" (PR #251); the other 29
+    followed on 27 Dec 2026 ("จัดไปคับ"), so all 38 move. The assistant chose the details below; the owner agrees by merging.
     - *The player.* A cartoon in the app's green with a simple face, drawn by our own 3D scene
       (`scripts/training-art/player.js`), nobody real. It replaces the faceless red mannequin, and "คลึงบอล" now has the
       sole on the ball, which the old picture did not.
     - *On the timer.* The moving drill is the big picture, in the place of the illustration, which showed another
       movement than the one being trained. It moves before the set starts and while the timer runs, and stands still on
       a pause or a rest. Lists keep still pictures.
+    - The nordic shows the person who holds the ankles, and stays for sessions with a coach only.
     - *When it cannot move.* The still picture stays: no signal, a phone that cannot play it, or a device that asks for
       less motion, which is not sent the loop at all. A button on the picture stops and starts it.
-    - *Not all of the words are shown yet*: "เลี้ยงบอลผ่านประตู" does not show each part of the foot, "ออกตัว" starts
-      only from one knee, and "ซิกแซก" is the half without the ball. The words beside the picture still say the rest.
+    - *Not all of the words are shown*: a loop shows one way of doing a drill. "เลี้ยงบอลผ่านประตู" does not show each part
+      of the foot, "ออกตัว" starts only from one knee, "ซิกแซก" is the half without the ball, and the body-weight circuit
+      shows two of its five exercises. The words beside the picture still say the rest.
     - The speed and the form are the assistant's reading of the written instructions. A licensed coach has not
       checked them, and the drill pages keep "ร่าง · รอโค้ชตรวจ".
 20. **A real card, a tap that answers, a reason to look in on a rest day** (owner, 26 Dec 2026: "จัดไปคับ" to a list of

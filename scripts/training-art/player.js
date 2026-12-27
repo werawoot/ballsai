@@ -1,7 +1,6 @@
-// The 3D scene behind the moving drills on /training (owner, 26 Dec 2026): a cartoon footballer who is nobody
+// The 3D scene behind the drills on /training (owner, 26 Dec 2026): a cartoon footballer who is nobody
 // real, on a pitch, with ball, cones and wall. motions.mjs says where every joint is at each moment; the scene
-// is drawn offline by render-motion.mjs and the app ships only the files. The drills that do not move yet are
-// still drawn by scene.js.
+// is drawn offline by render.mjs and the app ships only the files.
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
@@ -124,7 +123,7 @@ function arm(torso, side, turn, elbow, m) {
   put(lower, sphere, m.skin, [0, -.312, .012], [.021, .03, .03])
 }
 
-// The lengths (hip .1 out and .05 down, thigh .39, shin .42, ankle .074 above the ground) are motions.mjs's too.
+// The lengths (hip .1 out and .05 down, thigh .39, shin .42, ankle .074 above the ground) are body.mjs's too.
 function leg(root, side, { turn, knee, ankle }, m) {
   const upper = group(root, [side * .1, -.05, 0], turn), lower = group(upper, [0, -.39, 0], [knee, 0, 0]), foot = group(lower, [0, -.42, 0], [ankle, 0, 0])
   put(upper, lathe([[0, .1], [.08, .07], [.106, 0], [.108, -.12], [.112, -.25]]), m.shorts)
@@ -142,7 +141,7 @@ function leg(root, side, { turn, knee, ankle }, m) {
 function player(scene, kit, pose) {
   const c = KITS[kit]
   const m = { skin: matt(c.skin, .6), shirt: matt(c.shirt, .8), trim: matt(c.trim, .8), shorts: matt(c.shorts, .85), hem: matt(c.hem, .7), sock: matt('#fbfbfb', .9), boot: matt('#151a24', .35), sole: matt('#16E06E', .5), hair: matt(c.hair, .75) }
-  const root = group(scene, pose.root, [0, pose.yaw, 0])
+  const root = group(scene, pose.root, pose.turn)
   put(root, sphere, m.shorts, [0, 0, 0], [.185, .15, .135])
   const torso = group(root, [0, 0, 0], pose.torso)
   put(torso, lathe([[.158, -.03], [.162, .08], [.176, .26], [.19, .4], [.178, .5], [.12, .565], [.066, .585]]), m.shirt, [0, 0, 0], [1.08, 1, .72])
@@ -189,10 +188,11 @@ export function render(canvas, { width, height, camera: [from, at, fov], tile = 
   for (const { kit = 'green', ...pose } of players) player(scene, kit, pose)
   for (const { at: [x, y, z], turn = 0 } of balls) put(scene, sphere, new THREE.MeshStandardMaterial({ map: textures.leather, roughness: .35 }), [x, y, z], [.112, .112, .112], [turn, .4, .2])
   const orange = matt('#ff6a13', .5)
-  for (const [x, z] of cones) {
-    put(scene, new THREE.CylinderGeometry(.022, .1, .26, 32), orange, [x, .145, z])
+  for (const [x, z, colour] of cones) {
+    const plastic = colour ? matt(colour, .5) : orange
+    put(scene, new THREE.CylinderGeometry(.022, .1, .26, 32), plastic, [x, .145, z])
     put(scene, new THREE.CylinderGeometry(.054, .077, .065, 32), matt('#ffffff', .5), [x, .165, z])
-    put(scene, new THREE.CylinderGeometry(.14, .15, .02, 32), orange, [x, .01, z])
+    put(scene, new THREE.CylinderGeometry(.14, .15, .02, 32), plastic, [x, .01, z])
   }
   if (wall) put(scene, new THREE.BoxGeometry(3.4, 1.3, .2), matt('#f1ece2'), [0, .65, wall + .1])
   renderer.render(scene, camera)

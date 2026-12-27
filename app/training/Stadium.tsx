@@ -5,7 +5,7 @@ import styles from './stadium.module.css'
 
 // A generated picture of a person: allowed by the owner (AGENTS.md rule 7, 20 Dec 2026) only
 // with the visible label, so it is never taken for a real athlete. Keep the label.
-export function Pitch({ pose, label }: { pose: 'today' | 'run' | 'win'; label: string }) {
+export function Pitch({ pose, label }: { pose: 'today' | 'win'; label: string }) {
   return <div aria-hidden="true" className={styles.pitch + ' ' + styles[pose]}>
     {/* The first picture of / and /today; the other poses come later in a visit. */}
     {pose === 'today' && <link as="image" fetchPriority="high" href="/training/stadium-today.webp" rel="preload" />}
