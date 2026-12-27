@@ -347,3 +347,19 @@
 @media (min-width: 900px) { .card-page .pc-intro, .card-page .pc-panel { align-self: start; } }
 /* The collection and special views sit on one glass panel, so their words never lie on the photo. */
 .card-page .cd-page { -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); background: rgba(255,255,255,.88); border: 1px solid rgba(255,255,255,.7); border-radius: 24px; box-shadow: 0 18px 50px rgba(11,18,32,.12); margin: 20px auto 24px; width: calc(100% - 24px); }
+
+/* The printed season card, before it exists (SeasonCards.tsx). */
+.card-page .sc { background: #0B1220; border-radius: 20px; color: #fff; overflow: hidden; }
+.card-page .sc-picture { position: relative; }
+.card-page .sc-picture img { display: block; height: auto; width: 100%; }
+.card-page .sc-picture span { border-radius: 99px; font-size: 14px; font-weight: 700; padding: 3px 12px; position: absolute; top: 10px; }
+.card-page .sc-soon { background: #16E06E; color: #0B1220; left: 10px; }
+.card-page .sc-sample { background: #fff; color: #0B1220; right: 10px; }
+.card-page .sc-words { padding: 14px 16px 16px; }
+.card-page .sc-words h2 { color: #fff; font: 700 20px/1.35 var(--font-sarabun), sans-serif; margin: 0; }
+.card-page .sc-words p, .card-page .sc-words li { color: #dbe7e0; font-size: 15px; line-height: 1.55; }
+.card-page .sc-words p { margin: 4px 0 0; }
+.card-page .sc-words ul { margin: 8px 0 0; padding-left: 20px; }
+.card-page .sc-words .sc-fair { border-top: 1px solid rgba(255,255,255,.16); font-size: 14px; margin-top: 12px; padding-top: 10px; }
+/* White on the pale scene was 2.4:1; the bar is a darker glass, as on /today. */
+.card-page.gl .card-page-header { background: rgba(11,18,32,.72); }

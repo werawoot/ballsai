@@ -38,3 +38,26 @@ body:has(.td.gl-scene) { background: #DDEFE0; }
 .td a:focus-visible { outline: 3px solid var(--gl-green-ink); outline-offset: 2px; }
 @media (min-width: 600px) { .td-hero { border-radius: 28px; margin-top: 20px; } }
 @media (prefers-reduced-motion: no-preference) { .td-go { transition: transform .15s ease; } .td-go:active { transform: scale(.98); } }
+
+/* A rest day's question (RestQuiz.tsx) takes the place of the picture above. */
+.td-card.is-quiz { margin-top: 16px; }
+.td-quiz { background: var(--gl-green-surface); border-radius: 20px; margin-top: 14px; padding: 12px; }
+.td-quiz-top { align-items: baseline; display: flex; gap: 10px; justify-content: space-between; margin: 0 2px 8px; }
+.td-quiz h2 { color: var(--gl-navy); font: 700 17px/1.35 var(--gl-font); margin: 0; }
+.td-quiz small, .td-quiz .td-quiz-foot { color: var(--gl-text-2); font-size: 14px; }
+.td-quiz small { flex: none; }
+.td-quiz-img { border-radius: 14px; height: clamp(150px, 24svh, 230px); overflow: hidden; position: relative; }
+.td-quiz-img img { object-fit: cover; }
+.td-quiz p { margin: 0; }
+.td-quiz .td-quiz-words { background: #fff; border-radius: 14px; color: var(--gl-text); font-size: 17px; line-height: 1.6; padding: 12px 14px; }
+.td-quiz-choices button { background: #fff; border: 1.5px solid var(--gl-line); border-radius: 14px; box-sizing: border-box; color: var(--gl-navy); cursor: pointer; display: block; font: 600 16px/1.35 var(--gl-font); margin-top: 8px; min-height: 48px; padding: 8px 14px; text-align: left; width: 100%; }
+.td-quiz-choices button:active { background: var(--gl-green); border-color: var(--gl-green); }
+.td-quiz .td-quiz-result { display: grid; font-size: 16px; gap: 6px; margin-top: 10px; outline: none; }
+.td-quiz-result b { color: var(--gl-navy); font-size: 18px; }
+.td-quiz-result span { align-items: center; border-radius: 12px; color: var(--gl-navy); display: flex; font-weight: 600; gap: 8px; line-height: 1.35; min-height: 44px; padding: 4px 12px; }
+.td-quiz-result svg { flex: none; }
+.td-quiz-result .is-right { background: var(--gl-green); }
+.td-quiz-result .is-wrong { background: #fff; border: 1.5px solid var(--gl-line); }
+.td-quiz .td-quiz-how { color: var(--gl-text); font-size: 16px; line-height: 1.55; margin: 10px 2px 0; }
+.td-quiz-how b { color: var(--gl-navy); display: block; }
+.td-quiz .td-quiz-foot { margin-top: 10px; text-align: center; }

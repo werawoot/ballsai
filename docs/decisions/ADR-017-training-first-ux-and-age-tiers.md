@@ -125,6 +125,17 @@ session by itself: that rule waits for a coach (`docs/training/coach-review-pack
       only from one knee, and "ซิกแซก" is the half without the ball. The words beside the picture still say the rest.
     - The speed and the form are the assistant's reading of the written instructions. A licensed coach has not
       checked them, and the drill pages keep "ร่าง · รอโค้ชตรวจ".
+20. **A real card, a tap that answers, a reason to look in on a rest day** (owner, 26 Dec 2026: "จัดไปคับ" to a list of
+    five; the other two, 29 more moving drills and reminders, come next). The owner agrees to the details by merging.
+    - *The printed season card* is told on `/card` as "เร็ว ๆ นี้": free after 5 matches confirmed by the organizer in a
+      season, or ordered as a print of one's own card. No button, price or order exists. Buying never raises a rating,
+      and the section says so. Before any card is printed: who pays, how it is handed over, and a guardian's consent to
+      print a minor's name and photo, with the lawyer.
+    - *A tap answers at once.* The tapped link dims until its page arrives, on every page and for a tab that changes only
+      the query. The line at the top is thicker, green, below a phone's notch, and also on the pages without a bar.
+    - *"ทายท่า" on a rest day*: one question about a drill of the next session, from the programme's own pictures and
+      words. Skipping it costs nothing, nothing is scored or sent, and the answer stays on the device. The three
+      self-tests were not used: they wait for a coach's sign-off and are meant for every fourth week.
 
 ## Proposed (the assistant's reading; to confirm with the owner)
 

@@ -15,6 +15,7 @@ GitHub runs every flow on each commit of a pull request, and on `main` after a m
 | `keep-going` | What would make a person stop (25 Dec 2026, below) |
 | `leave-and-install` | Leaving a programme, and the app on the home screen (26 Dec 2026, below) |
 | `moving-drill` | The drill that moves with the timer, and the still picture where it cannot (26 Dec 2026) |
+| `tap` | A tapped link that answers at once on a slow connection, and the printed card on `/card` (26 Dec 2026) |
 | `slow-page` | Somebody who comes back on a slow connection (26 Dec 2026; "Findings") |
 | `coach` | A coach's own team (15 Nov 2026, below) |
 | `registration` | Entering a tournament, paying and being confirmed (19 Nov 2026, below) |

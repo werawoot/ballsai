@@ -429,6 +429,16 @@
       "ovr": "OVR and PAC SHO PAS DRI DEF: a coach of your team assesses your skills, then you accept",
       "level": "Level: XP from matches an organizer confirmed (plus the starting XP for creating your profile)",
       "versions": "New card editions: earned with each badge; see the collection"
+    },
+    "printed": {
+      "soon": "Coming soon",
+      "sample": "Sample picture",
+      "alt": "Three sample printed cards of one made-up player: season 2026 rated 61, season 2027 rated 73 and season 2028 rated 86",
+      "title": "This card will be a real card of yours",
+      "lead": "The card changes with your form each season. When the season ends it is printed for you to keep.",
+      "earn": "Play {count} matches confirmed by the organizer and get the season's card free",
+      "buy": "Or order a print of your own card to keep",
+      "fair": "Buying a card never raises a rating. Ratings come only from real match results."
     }
   },
   "profileShare": {
@@ -3936,6 +3946,16 @@
     "unsaved": {
       "title": "This session is not saved yet",
       "save": "Save it now"
+    },
+    "quiz": {
+      "askPicture": "Which drill is this?",
+      "askWords": "Which drill is done like this?",
+      "label": "Guess the drill · 1 question",
+      "optional": "Skip it if you like. Your streak is safe.",
+      "right": "Correct!",
+      "wrong": "Not quite. It is this one",
+      "remember": "Remember it for next time",
+      "again": "A new one waits on your next rest day"
     }
   },
   "wrappedPage": {
