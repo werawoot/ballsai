@@ -98,6 +98,7 @@ await step('a rest day has a reason to look in, and no start button', async () =
 
 await step('the rest day asks one question, keeps the answer on this phone and sends nothing', async () => {
   const choices = page.locator('.td-quiz-choices button')
+  await page.waitForTimeout(300)
   expect(await choices.count() === 3, `${await choices.count()} choices`)
   for (const [width, height] of [[390, 844], [320, 568]]) {
     await page.setViewportSize({ width, height })

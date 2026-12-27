@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { TRAINING_PROGRAMS, drillMotion, getProgram, sessionDrills } from '@/lib/training/content'
+import { TRAINING_PROGRAMS, drillMotion, sessionDrills } from '@/lib/training/content'
 import { keepAnswer, readAnswer, restQuestion } from '@/lib/training/rest-quiz'
 
 const day = (n: number) => new Date(Date.UTC(2026, 11, 26) + n * 864e5).toISOString().slice(0, 10)
@@ -16,22 +16,26 @@ describe('the question of a rest day (owner, 26 Dec 2026)', () => {
     }
   })
 
-  it('asks another drill the next day, comes to all of them, and puts the answer in every place', () => {
+  it('asks another drill the next day, and on one weekday comes to every drill, with the answer in every place', () => {
     for (const program of solo) {
-      const asked = Array.from({ length: 60 }, (_, n) => restQuestion(program, day(n))!)
-      asked.slice(1).forEach((question, i) => expect(question.drill.id).not.toBe(asked[i].drill.id))
-      expect(new Set(asked.map(question => question.drill.id)).size).toBe(sessionDrills(program).length)
+      const asked = Array.from({ length: 120 }, (_, n) => restQuestion(program, day(n))!)
+      asked.slice(1).forEach((question, i) => expect(question.drill.id, `${program.id} ${day(i + 1)}`).not.toBe(asked[i].drill.id))
+      // Whoever rests only on Sundays still meets them all.
+      const sundays = asked.filter((_, n) => n % 7 === 1)
+      expect(new Set(sundays.map(question => question.drill.id)).size, program.id).toBe(sessionDrills(program).length)
       expect(new Set(asked.map(question => question.choices.indexOf(question.drill))).size).toBe(3)
     }
   })
 
-  it('asks by picture only for a drill that moves, and by words the next time round', () => {
-    for (const program of solo) for (let n = 0; n < 60; n++) {
-      const question = restQuestion(program, day(n))!
-      if (question.asks === 'picture') expect(drillMotion(question.drill.id)).not.toBeNull()
+  it('asks by picture only where all three move, both ways round, and never offers two that look alike', () => {
+    const ways = new Set<string>()
+    for (const program of solo) for (let n = 0; n < 120; n++) {
+      const { asks, drill, choices } = restQuestion(program, day(n))!
+      ways.add(asks)
+      if (asks !== 'words') for (const choice of choices) expect(drillMotion(choice.id)).not.toBeNull()
+      if (['b2-cone-gates', 'b4-fake-and-go'].includes(drill.id)) expect(choices.map(choice => choice.id)).not.toContain('b6-zigzag')
     }
-    const ball = getProgram('u10-ball-mastery-01')!, round = sessionDrills(ball).length
-    expect(restQuestion(ball, day(0))!.asks).not.toBe(restQuestion(ball, day(round))!.asks)
+    expect(ways.has('picture') && ways.has('pictures')).toBe(true)
   })
 
   it('has none for a programme with fewer than three drills to do alone', () => {

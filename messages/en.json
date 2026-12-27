@@ -413,7 +413,7 @@
       "earnedOn": "Earned {date}",
       "earned": "Earned",
       "locked": "Not yet",
-      "rules": "Every card comes from something recorded: your profile, badges from matches an organizer confirmed, and the seasons you played. No random packs, nothing to buy",
+      "rules": "Every card comes from something recorded: your profile, badges from matches an organizer confirmed, and the seasons you played. No random packs, and no card in the app can be bought",
       "rulesRarity": "Common: a profile, and a season card · Rare: each first · Special: player of the match, and 10 matches · Legend: Power Rating 1,500",
       "empty": "No card in this group yet",
       "toEarn": "Cards still waiting for you",
@@ -435,10 +435,10 @@
       "sample": "Sample picture",
       "alt": "Three sample printed cards of one made-up player: season 2026 rated 61, season 2027 rated 73 and season 2028 rated 86",
       "title": "This card will be a real card of yours",
-      "lead": "The card changes with your form each season. When the season ends it is printed for you to keep.",
+      "lead": "The card changes with your form each season, and there will be a printed one to collect",
       "earn": "Play {count} matches confirmed by the organizer and get the season's card free",
       "buy": "Or order a print of your own card to keep",
-      "fair": "Buying a card never raises a rating. Ratings come only from real match results."
+      "fair": "Buying a card never raises a rating"
     }
   },
   "profileShare": {
@@ -3955,7 +3955,9 @@
       "right": "Correct!",
       "wrong": "Not quite. It is this one",
       "remember": "Remember it for next time",
-      "again": "A new one waits on your next rest day"
+      "again": "A new one waits on your next rest day",
+      "skip": "Skip it if you like",
+      "askPictures": "Which picture is done like this?"
     }
   },
   "wrappedPage": {

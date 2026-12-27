@@ -134,7 +134,7 @@ describe('/card collection (owner, 3 Nov 2026: earned by real results only)', ()
     expect(page.indexOf('นักกีฬายอดเยี่ยมครั้งแรก')).toBeLessThan(page.indexOf('นัดแรก'))
     expect(page).toContain('การ์ดที่ยังรอให้คุณทำได้')
     expect(page).toContain('ดาวรุ่ง')
-    expect(page).toContain('ไม่มีการสุ่ม และซื้อไม่ได้')
+    expect(page).toContain('ไม่มีการสุ่ม และการ์ดในแอปซื้อไม่ได้')
   })
 
   it('filters by rarity', async () => {

@@ -6,28 +6,31 @@ import { drillMotion, sessionDrills, type Drill, type Program } from './content'
 // the same day. Nothing is scored, sent or counted: the answer stays on this device.
 
 export type RestQuestion = {
-  /** What is shown: the drill's picture, or its written instruction. */
-  asks: 'picture' | 'words'
+  /** picture: which drill is this picture; pictures: which picture is done as written; words: which name. */
+  asks: 'picture' | 'pictures' | 'words'
   drill: Drill
   choices: Drill[]
 }
 
+// Pairs whose pictures could each be called by the other's name: dribbling past cones is a zigzag too.
+const ALIKE = [['b2-cone-gates', 'b6-zigzag'], ['b4-fake-and-go', 'b6-zigzag']]
+const alike = (a: string, b: string) => ALIKE.some(pair => pair.includes(a) && pair.includes(b))
 const dayNumber = (day: string) => Math.floor(Date.parse(`${day}T00:00:00Z`) / 864e5)
 
 /** Today's question, or null for a programme with too few drills to choose from. */
 export function restQuestion(program: Program, day: string): RestQuestion | null {
-  const drills = sessionDrills(program)
-  if (drills.length < 3) return null
-  const n = dayNumber(day), index = n % drills.length, round = Math.floor(n / drills.length)
-  const drill = drills[index]
-  // Steps of 1 to length-1 from the answer never meet it; two different steps give two different drills.
-  const first = 1 + (n * 5 + round) % (drills.length - 1), second = 1 + (first - 1 + 1 + (round % (drills.length - 2))) % (drills.length - 1)
-  const wrong = [drills[(index + first) % drills.length], drills[(index + second) % drills.length]]
-  const place = (n * 7 + Math.floor(n / 3)) % 3
-  // Still pictures of two running drills look alike, so only a drill that moves is asked by its picture; every other
-  // round asks the same drills by their words, so the second time is a new question.
-  const asks = drillMotion(drill.id) && round % 2 === 0 ? 'picture' : 'words'
-  return { asks, drill, choices: [...wrong.slice(0, place), drill, ...wrong.slice(place)] }
+  const drills = sessionDrills(program), today = dayNumber(day)
+  // Rest days fall on the same weekdays every week, so each week starts four drills further on: with the 7, 8 and 12
+  // drills of our programmes a weekday comes to every one of them (tests/rest-quiz.test.ts).
+  const n = today + 4 * Math.floor(today / 7), drill = drills[n % drills.length], round = Math.floor(n / drills.length)
+  const others = drill ? drills.filter(other => other !== drill && !alike(other.id, drill.id)) : []
+  if (others.length < 2) return null
+  const first = (n * 5 + round) % others.length, second = (first + 1 + (round % (others.length - 1))) % others.length
+  const wrong = [others[first], others[second]], place = (n * 7 + Math.floor(n / 3)) % 3
+  // The still pictures of two running drills look alike, so only drills that move are asked by picture. The words of a
+  // drill often hold its name, so where there are good pictures they are matched to a picture, not to a name.
+  const moves = [drill, ...wrong].every(item => drillMotion(item.id))
+  return { asks: !moves ? 'words' : round % 2 === 0 ? 'picture' : 'pictures', drill, choices: [...wrong.slice(0, place), drill, ...wrong.slice(place)] }
 }
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>

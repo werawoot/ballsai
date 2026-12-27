@@ -2,7 +2,7 @@
    IDEA one look: how the week stands, what today is, one button
    PICTURE the labelled training illustration on the pitch, its foot fading into the card
    COLOUR navy ink, green #16E06E for done and go, white card on pale pitch green
-   LAYOUT one column at every width; on a phone it all fits one screen */
+   LAYOUT one column at every width; on a phone it all fits one screen, but for a rest day's question on a short one */
 .td.gl.gl-scene::before { background: linear-gradient(#c7e6ff, #DDEFE0 60%); }
 /* White on the pale sky fails contrast; the bar is a darker glass here. */
 .td.gl .bds-page-header { background: rgba(11,18,32,.72); }
@@ -51,6 +51,10 @@ body:has(.td.gl-scene) { background: #DDEFE0; }
 .td-quiz p { margin: 0; }
 .td-quiz .td-quiz-words { background: #fff; border-radius: 14px; color: var(--gl-text); font-size: 17px; line-height: 1.6; padding: 12px 14px; }
 .td-quiz-choices button { background: #fff; border: 1.5px solid var(--gl-line); border-radius: 14px; box-sizing: border-box; color: var(--gl-navy); cursor: pointer; display: block; font: 600 16px/1.35 var(--gl-font); margin-top: 8px; min-height: 48px; padding: 8px 14px; text-align: left; width: 100%; }
+/* Three pictures to choose from: side by side, cropped to the player. */
+.td-quiz-choices.is-pictures { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 10px; }
+.td-quiz-choices.is-pictures button { margin: 0; overflow: hidden; padding: 0; }
+.td-quiz-choices.is-pictures img { aspect-ratio: 3 / 4; display: block; height: auto; object-fit: cover; width: 100%; }
 .td-quiz-choices button:active { background: var(--gl-green); border-color: var(--gl-green); }
 .td-quiz .td-quiz-result { display: grid; font-size: 16px; gap: 6px; margin-top: 10px; outline: none; }
 .td-quiz-result b { color: var(--gl-navy); font-size: 18px; }

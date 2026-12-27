@@ -125,7 +125,7 @@ export default async function TodayPage() {
           {summary.state === 'rest' && <>
             <h1 id="td-title">{t('rest')}</h1>
             <p>{!quiz && t('restBody')}{nextLine && <>{!quiz && <br />}{nextLine}</>}</p>
-            {quiz && <RestQuiz userId={user.id} day={today} asks={quiz.asks} choices={quiz.choices.map(drill => ({ id: drill.id, name: say(drill.name, locale) }))}
+            {quiz && <RestQuiz key={today + quiz.drill.id} streakSafe={!summary.makeUp} userId={user.id} day={today} asks={quiz.asks} choices={quiz.choices.map(drill => ({ id: drill.id, name: say(drill.name, locale), image: drillImage(drill.id) }))}
               drill={{ id: quiz.drill.id, name: say(quiz.drill.name, locale), how: say(quiz.drill.how, locale), image: drillImage(quiz.drill.id), motion: drillMotion(quiz.drill.id) }} />}
             {summary.makeUp && <Link href={`/training/${summary.makeUp.programId}/session`} className="td-go is-line">{t('makeUp')}</Link>}
             {summary.next && <Link href={`/training/${summary.next.programId}`} className={quiz ? 'td-all' : 'td-go is-line'}>{t('preview')}</Link>}

@@ -127,10 +127,11 @@ session by itself: that rule waits for a coach (`docs/training/coach-review-pack
       checked them, and the drill pages keep "ร่าง · รอโค้ชตรวจ".
 20. **A real card, a tap that answers, a reason to look in on a rest day** (owner, 26 Dec 2026: "จัดไปคับ" to a list of
     five; the other two, 29 more moving drills and reminders, come next). The owner agrees to the details by merging.
-    - *The printed season card* is told on `/card` as "เร็ว ๆ นี้": free after 5 matches confirmed by the organizer in a
+    - *The printed season card* is told on `/card` as "เร็ว ๆ นี้": free after 5 matches (the assistant's number) confirmed by the organizer in a
       season, or ordered as a print of one's own card. No button, price or order exists. Buying never raises a rating,
       and the section says so. Before any card is printed: who pays, how it is handed over, and a guardian's consent to
-      print a minor's name and photo, with the lawyer.
+      print a minor's name and photo, with the lawyer. Printing and handing over cards one by one grows with the number
+      of players, so it is not ready for nationwide use until an organizer or a printer takes it in bulk (T78).
     - *A tap answers at once.* The tapped link dims until its page arrives, on every page and for a tab that changes only
       the query. The line at the top is thicker, green, below a phone's notch, and also on the pages without a bar.
     - *"ทายท่า" on a rest day*: one question about a drill of the next session, from the programme's own pictures and

@@ -191,13 +191,6 @@ export default function SiteNav() {
   }, [])
 
   const loading = phase === 'loading'
-  // On every page, the ones without a bar too (a session, the first try, signing in): a tap there loads as slowly.
-  const line = <>
-    <div className={`bds-route-progress${loading ? ' is-loading' : phase === 'done' ? ' is-done' : ''}`} aria-hidden="true" />
-    <span className="sr-only" role="status" aria-live="polite">{loading ? t('loading') : ''}</span>
-  </>
-  if (!visible || guest === null) return line
-
   const tabs = navItemsFor(kind, mode)
   const items = guest ? tabs.filter(item => item.id !== 'notifications' && item.id !== 'profile') : tabs
   const active = activeNavItem(pathname, items)
@@ -207,7 +200,11 @@ export default function SiteNav() {
   const bellTab = unreadBadgeTab(items)
 
   return <>
-    {line}
+    {/* On every page, the ones without a bar too (a session, the first try, signing in): a tap there loads as slowly.
+        Always first in one shape, so it finishes its run when the bar comes or goes. */}
+    <div className={`bds-route-progress${loading ? ' is-loading' : phase === 'done' ? ' is-done' : ''}`} aria-hidden="true" />
+    <span className="sr-only" role="status" aria-live="polite">{loading ? t('loading') : ''}</span>
+    {visible && guest !== null && <>
     {/* Holds the page's last line of content clear of the fixed bar, on exactly the routes
         that have one. It replaces the old blanket `body { padding-bottom: 80px }`. */}
     <div className={`bds-nav-spacer${pill}`} aria-hidden="true" />
@@ -238,5 +235,6 @@ export default function SiteNav() {
         <span className="bds-nav-label">{home('login')}</span>
       </Link>}
     </nav>
+    </>}
   </>
 }
