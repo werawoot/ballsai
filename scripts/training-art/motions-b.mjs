@@ -1,5 +1,5 @@
 // "บอลติดเท้า + คล่องตัว", 10 to 13 years (b1 to b9).
-import { BALL, FOLLOW, FRONT, TAU, arms, between, body, dribbled, ease, mix, passing, runner, through } from './body.mjs'
+import { BALL, FOLLOW, FRONT, TAU, arc, arms, between, body, dribbled, ease, mix, passing, runner, through } from './body.mjs'
 
 // Two rolls under the right sole, then four light taps on top, one foot and then the other.
 function soleRolls(t) {
@@ -25,7 +25,7 @@ function soleRolls(t) {
 }
 
 const GATES = 5.2
-export const throughGates = z => .42 * Math.sin(TAU * z / GATES)
+const throughGates = z => .42 * Math.sin(TAU * z / GATES)
 function coneGates(t) {
   const run = runner({ t, length: GATES, strides: 5, path: throughGates, lean: 12, lift: .15 })
   const gates = [[.42, GATES / 4], [-.42, GATES * 3 / 4]].flatMap(([x, z]) => [[x - .5, z], [x + .5, z]])
@@ -54,15 +54,19 @@ export function wallPass(t, { open = 0, look = 0, ...scene } = {}) {
 
 // Slow towards the cone, a step and a lean one way, then a burst past it on the other. Next cone, other side.
 const CONES = 7.2
-export function feint(z) {
+function feint(z) {
   const cone = CONES / 2, lap = Math.floor(z / cone), u = z / cone - lap, side = ((lap % 2) + 2) % 2 ? -1 : 1
   return side * through(u, [[0, 0], [.17, 0], [.36, .24], [.6, -.44], [.78, -.36], [1, 0]])
 }
-export const slowThenFast = u => u + .29 / TAU * (Math.sin(TAU * 2 * u + 2.4) - Math.sin(2.4))
-function fakeAndGo(t) {
+const slowThenFast = u => u + .29 / TAU * (Math.sin(TAU * 2 * u + 2.4) - Math.sin(2.4))
+function feintPast(t, cones, head) {
   const run = runner({ t, length: CONES, strides: 6, path: feint, lean: 14, lift: .16, pace: slowThenFast })
-  return { camera: FOLLOW, line: 'beside', tile: CONES, rolled: run.here, cones: passing([[0, CONES * .3], [0, CONES * .8]], CONES, run.here), balls: [dribbled(run, feint, 6)], players: [{ ...run.pose, head: [10, 0, 0] }] }
+  return { camera: FOLLOW, line: 'beside', tile: CONES, rolled: run.here, cones: passing(cones, CONES, run.here), balls: [dribbled(run, feint, 6)], players: [{ ...run.pose, head }] }
 }
+const fakeAndGo = t => feintPast(t, [[0, CONES * .3], [0, CONES * .8]], [10, 0, 0])
+// The same against a gate of two cones: a feint, a change of pace, and through.
+const GATE_CONES = [.32, .82].flatMap(share => [-.5, .5].map(side => [feint(CONES * share) + side, CONES * share]))
+export const feintThroughGate = t => feintPast(t, GATE_CONES, [-4, 0, 0])
 
 // Waits on one knee, gets up on the signal and sprints out of the picture; then waits again.
 export function reactionStart(t, low = .52) {
@@ -99,7 +103,7 @@ function zigzag(t) {
 function lowHops(t) {
   const corners = [[-.2, -.12], [-.2, .26], [.2, .26], [.2, -.12]], hop = Math.floor(t * 4), u = t * 4 - hop
   const from = corners[hop], to = corners[(hop + 1) % 4], air = Math.min(1, Math.max(0, (u - .3) / .5)), fly = u > .3 && u < .8
-  const x = mix(from[0], to[0], air), z = mix(from[1], to[1], air), up = fly ? .13 * 4 * air * (1 - air) : 0
+  const x = mix(from[0], to[0], air), z = mix(from[1], to[1], air), up = fly ? .13 * arc(air) : 0
   const bend = through(u, [[0, .06], [.12, .1], [.3, 0], [.8, 0], [1, .06]])
   const foot = side => [[x + side * .085, up, z], fly ? 28 * Math.sin(Math.PI * air) : 0]
   const swing = through(u, [[0, 16], [.12, 24], [.45, -26], [.8, 0], [1, 16]])

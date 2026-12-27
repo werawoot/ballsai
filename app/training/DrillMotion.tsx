@@ -6,9 +6,13 @@ import { useTranslations } from 'next-intl'
 import { Pause, Play } from 'lucide-react'
 import styles from './drill-motion.module.css'
 
+/** The device asks for less motion, or for less data (Android's data saver; an iPhone does not say). */
+const wantsStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  || Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)
+
 // A drill that moves (owner, 26 Dec 2026: "ขยับตามท่าที่กำลังฝึก"): a short silent loop over its still picture,
 // which is the loop's first frame. The still is what shows until the loop can play, when it cannot (an old phone, no
-// signal, battery saver), and for a person whose device asks for less motion: they are not even sent the loop.
+// signal, battery saver), and when the device asks for less motion or less data: it is not even sent the loop.
 // The button stops and starts it (WCAG 2.2.2); a phone that starts no video by itself starts one from a tap.
 export default function DrillMotion({ image, motion, moving = true, alt = '', sizes, priority, compact }: {
   image: string; motion: string; moving?: boolean; alt?: string; sizes: string; priority?: boolean
@@ -31,7 +35,7 @@ export default function DrillMotion({ image, motion, moving = true, alt = '', si
     loop.muted = true
     loop.play().catch(() => {})
   }, [])
-  useEffect(() => { want(moving && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) }, [moving, want])
+  useEffect(() => { want(moving && !wantsStill()) }, [moving, want])
   useEffect(() => {
     const back = () => { if (document.visibilityState === 'visible' && wanted.current) want(true) }
     document.addEventListener('visibilitychange', back)

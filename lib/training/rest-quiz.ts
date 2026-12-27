@@ -15,7 +15,7 @@ export type RestQuestion = {
 // Drills whose pictures could be taken for one another's, never offered together: two ways of running look the same in
 // a still picture, and dribbling past cones is a zigzag too.
 const ALIKE = [
-  ['a2-skater-hops', 'a5-single-leg-hops'],
+  ['a2-skater-hops', 'a5-single-leg-hops'], ['a1-react-jog', 'a5-single-leg-hops'],
   ['b2-cone-gates', 'b6-zigzag'], ['b4-fake-and-go', 'b6-zigzag'], ['b2-cone-gates', 'b4-fake-and-go'],
   ['c1-jog', 'c3-forward-back', 'c9-runs', 'c10-bounding', 'c11-plant-cut'],
   ['d1-half-turn', 'd2-scan-pass'], ['d3-1v1-gate', 'd8-varied-dribble'], ['d5-acceleration', 'd6-shuttle'],

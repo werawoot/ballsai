@@ -33,6 +33,7 @@ describe('the question of a rest day (owner, 26 Dec 2026)', () => {
     for (const program of solo) expect(new Set(Array.from({ length: 60 }, (_, n) => restQuestion(program, day(n))!.asks))).toEqual(new Set(['picture', 'pictures']))
     expect(together('u10-ball-mastery-01', 'b4-fake-and-go', 'b6-zigzag')).toBe(false)
     expect(together('u14-prevention-01', 'c1-jog', 'c9-runs')).toBe(false)
+    expect(together('u10-foundation-01', 'a1-react-jog', 'a5-single-leg-hops')).toBe(false)
     expect(together('u14-prevention-01', 'c4-plank', 'c12-lunge')).toBe(true)
   })
 

@@ -97,6 +97,16 @@ await step('a device that asks for less motion is not sent the loop until its ow
   await calm.context().close()
 })
 
+await step('a phone that saves data is not sent the loop by itself', async () => {
+  const saver = await h.signedIn(E2E_ATHLETE), asked = []
+  await saver.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }))
+  saver.on('request', request => { if (request.url().endsWith('.mp4')) asked.push(request.url()) })
+  await start(saver)
+  await saver.waitForTimeout(600)
+  expect(asked.length === 0, 'it was sent the loop')
+  await saver.context().close()
+})
+
 await step('a phone that cannot play the loop keeps the still picture and the session', async () => {
   const old = await h.signedIn(E2E_ATHLETE)
   await old.route(LOOPS, route => route.fulfill({ contentType: 'video/mp4', body: 'not a video' }))

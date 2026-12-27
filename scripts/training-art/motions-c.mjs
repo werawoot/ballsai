@@ -1,6 +1,5 @@
 // "วอร์มอัพป้องกันบาดเจ็บ (เยาวชน)", 14 to 17 years (c1 to c13).
-import { FOLLOW, FRONT, HIP, SHIN, SOLE, TAU, THIGH, arms, between, body, ease, leg, matrix, mix, passing, runner, through } from './body.mjs'
-import { FLOOR } from './motions-a.mjs'
+import { FLOOR, FOLLOW, FRONT, HIP, SHIN, SOLE, TAU, THIGH, arc, arms, between, body, ease, leg, matrix, mix, passing, runner, through } from './body.mjs'
 
 const JOG = 4.4
 function jog(t) {
@@ -8,21 +7,21 @@ function jog(t) {
   return { camera: FOLLOW, line: 'beside', tile: JOG, rolled: run.here, players: [run.pose] }
 }
 
-// The knee comes up in front and opens to the side, then the other one; on the way back it comes in again.
+// One knee comes up in front and opens to the side; the other comes up at the side and closes to the front.
 function hipCircles(t) {
-  const half = t < .5 ? 0 : 1, u = t * 2 - half, s = half ? -1 : 1
-  const up = through(u, [[.05, 0], [.3, 1], [.7, 1], [.95, 0]]), out = through(u, [[.3, 0], [.55, 1], [.74, 1], [.95, 0]])
+  const half = t < .5 ? 0 : 1, s = half ? -1 : 1, u = half ? 2 - t * 2 : t * 2
+  const up = through(u, [[.05, 0], [.3, 1], [.7, 1], [.95, 0]]), out = through(u, [[.3, 0], [.55, 1], [.74, 1], [.95, .6]])
   const root = [s * -.05 * Math.sin(Math.PI * u), .905, 0], stand = [[-s * .09, 0, 0]], down = leg(s, root, [0, 0, 0], matrix([0, 0, 0]), [s * .09, 0, 0])
   const raised = { turn: [mix(down.turn[0], -84, up), 0, mix(down.turn[2], s * (2 + 52 * out), up)], knee: mix(down.knee, 92, up), ankle: mix(down.ankle, 0, up) }
-  return { camera: FRONT, players: [body({ root, torso: [2, s * 8 * out, 0], feet: s > 0 ? [raised, stand] : [stand, raised], arms: arms([0, 0, 42], [0, 0, -42], -40) })] }
+  return { camera: FRONT, players: [body({ root, torso: [2, s * 8 * out * up, 0], feet: s > 0 ? [raised, stand] : [stand, raised], arms: arms([0, 0, 42], [0, 0, -42], -40) })] }
 }
 
-// Fast to the cone, then back with small steps, upright.
+// Fast to the cone with long strides, then back with small steps, upright.
 const RUN = 3.4
 function forwardBack(t) {
-  const pace = u => through(u, [[0, 0], [.4, 1], [.5, 1], [.92, 0], [1, 0]])
-  const still = u => Math.max(through(u, [[.36, 0], [.42, 1], [.48, 1], [.54, 0]]), through(u, [[.88, 0], [.94, 1]]), through(u, [[0, 1], [.08, 0]]))
-  const run = runner({ t, length: RUN, strides: 3, lean: u => 16 * through(u, [[0, 0], [.1, 1], [.34, .7], [.42, -.2], [.5, 0], [1, 0]]), lift: .2, pace, still })
+  const out = t < .36, pace = u => through(u, [[0, 0], [.32, 1], [.4, 1], [.94, 0], [1, 0]])
+  const still = u => Math.max(through(u, [[.28, 0], [.34, 1], [.38, 1], [.44, 0]]), through(u, [[.9, 0], [.95, 1]]), through(u, [[0, 1], [.07, 0]]))
+  const run = runner({ t, length: RUN, strides: out ? 3 : 6, lean: u => 16 * through(u, [[0, 0], [.08, 1], [.26, .7], [.33, -.2], [.4, 0], [1, 0]]), lift: out ? .2 : .1, pace, still })
   return { camera: FOLLOW, line: 'beside', tile: 5.3, rolled: run.here, cones: [[-.6, -.25 - run.here], [.6, -.25 - run.here], [-.6, RUN + .25 - run.here], [.6, RUN + .25 - run.here]].filter(([, z]) => z < 2.9), players: [run.pose] }
 }
 
@@ -59,7 +58,7 @@ export function squat(t, toes = true) {
 }
 
 function highJump(t) {
-  const air = Math.min(1, Math.max(0, (t - .34) / .28)), fly = t > .34 && t < .62, up = fly ? .42 * 4 * air * (1 - air) : 0
+  const air = Math.min(1, Math.max(0, (t - .34) / .28)), fly = t > .34 && t < .62, up = fly ? .42 * arc(air) : 0
   const sink = through(t, [[0, 0], [.24, .27], [.34, 0], [.62, 0], [.72, .25], [1, 0]]), reach = through(t, [[0, 0], [.22, -.35], [.36, 1], [.56, 1], [.72, .1], [1, 0]])
   const foot = side => [[side * .13, up + (fly ? .02 : 0), 0], fly ? 40 * Math.sin(Math.PI * air) : 0]
   return {
@@ -77,7 +76,7 @@ function fastRuns(t) {
 // Long leaps from foot to foot with the front knee high.
 const LEAP = 4.4
 function bounding(t) {
-  const run = runner({ t, length: LEAP, strides: 2, lean: 9, lift: .4, stance: .24, base: .97, bounce: .085 })
+  const run = runner({ t, length: LEAP, strides: 2, lean: 9, lift: .4, stance: .24, base: .97, bounce: .085, toes: 16 })
   return { camera: [[-4.4, 1.35, .9], [0, .84, .05], 32], sun: [-3.5, 7, 4], line: 'beside', tile: LEAP, rolled: run.here, players: [run.pose] }
 }
 
@@ -85,7 +84,7 @@ function bounding(t) {
 const CUT = 5.6
 const zag = z => { const u = ((z / CUT) % 1 + 1) % 1, tip = v => v < .5 ? v * 4 - 1 : 3 - v * 4, soft = .06; return .75 * (tip((u + soft) % 1) + 2 * tip(u) + tip((u - soft + 1) % 1)) / 4 }
 function plantCut(t) {
-  const run = runner({ t, length: CUT, strides: 4, path: zag, lean: 13, lift: .2, stance: .4, base: .885 })
+  const run = runner({ t, length: CUT, strides: 5, path: zag, lean: 13, lift: .2, stance: .4, base: .87, lead: .7, inside: .82 })
   return { camera: FOLLOW, line: 'beside', tile: CUT, rolled: run.here, cones: passing([[-1.05, 0], [1.05, CUT / 2]], CUT, run.here), players: [run.pose] }
 }
 
@@ -100,15 +99,15 @@ function lunges(t) {
   return { camera: [[3.2, 1.4, 2.9], [0, .68, 0], 33], line: 'beside', tile: STEP * 2, rolled: here, players: [body({ root: [0, mix(.915, .53, low), 0], torso: [3, 0, 0], feet: s > 0 ? [front, back] : [back, front], arms: arms([30 * swing, 0, 10], [-30 * swing, 0, -10], -75) })] }
 }
 
-// Only with a coach: someone holds the ankles while the body leans forward in one line, slowly, and comes back.
+// Only with a coach: someone kneels behind and holds the ankles while the body leans forward in one line, slowly, and comes back.
 function nordic(t) {
   const lean = 44 * through(t, [[0, 0], [.62, 1], [.72, 1], [1, 0]]), angle = lean * Math.PI / 180, hip = THIGH + HIP.down
-  const root = [0, .07 + hip * Math.cos(angle), .1 + hip * Math.sin(angle)], foot = side => ({ turn: [0, 0, side * 2], knee: 90 - lean + 2, ankle: 62 })
+  const root = [0, .07 + hip * Math.cos(angle), .1 + hip * Math.sin(angle)], foot = side => ({ turn: [0, 0, side * 2], knee: 90 - lean + 2, ankle: 76 })
   return {
     camera: [[-3.9, 1.35, 1.5], [0, .5, -.15], 33], sun: [-3.5, 7, 4],
     players: [
       body({ root, turn: [lean, 0, 0], head: [-lean * .3, 0, 0], feet: [foot(1), foot(-1)], arms: arms([-62, 0, 14], [-62, 0, -14], -62) }),
-      body({ kit: 'blue', root: [0, .5, -.98], torso: [34, 0, 0], head: [-14, 0, 0], feet: [[[.2, .1, -1.38], 62], [[-.16, 0, -.62], 0]], hands: [[[.11, .16, -.3], 10], [[-.11, .16, -.3], 10]] }),
+      body({ kit: 'blue', root: [0, .4, -.95], torso: [66, 0, 0], head: [-40, 0, 0], feet: [[[.13, .03, -1.1], 75], [[-.13, .03, -1.1], 75]], hands: [[[.11, .15, -.32], 10], [[-.11, .15, -.32], 10]] }),
     ],
   }
 }
@@ -116,7 +115,7 @@ function nordic(t) {
 export const C = {
   'c1-jog': { seconds: 3, still: .1, at: jog },
   'c2-hip-out-in': { seconds: 4.4, still: .26, at: hipCircles },
-  'c3-forward-back': { seconds: 4.4, still: .2, at: forwardBack },
+  'c3-forward-back': { seconds: 5, still: .2, at: forwardBack },
   'c4-plank': { seconds: 3, still: 0, at: plank },
   'c5-side-plank': { seconds: 4.4, still: .4, at: sidePlank },
   'c6-single-leg-balance': { seconds: 6, still: .13, at: oneLegHold },

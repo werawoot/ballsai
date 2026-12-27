@@ -1,21 +1,12 @@
 // "เทคนิคในเกม + ความเร็ว/ความแข็งแรง", 14 to 17 years (d1 to d9).
-import { BALL, FOLLOW, TAU, arms, between, body, dribbled, mix, passing, runner, through } from './body.mjs'
-import { FLOOR } from './motions-a.mjs'
-import { feint, reactionStart, slowThenFast, wallPass } from './motions-b.mjs'
+import { BALL, FLOOR, FOLLOW, TAU, arms, between, body, dribbled, mix, passing, runner, through } from './body.mjs'
+import { feintThroughGate, reactionStart, wallPass } from './motions-b.mjs'
 import { squat } from './motions-c.mjs'
 
 // The wall gives the pass back; the body opens and the first touch goes away to the side.
 const halfTurn = t => wallPass(t, { open: 58 })
 // Between passes the player looks over a shoulder and names the colour of a cone.
 const scanPass = t => wallPass(t, { look: 68, cones: [[-1.5, -.6, '#2b62e3'], [.35, -1.5, '#f4c20d'], [-1.9, .5, '#ff6a13']] })
-
-// At a gate of two cones: a feint, a change of pace, and through.
-const GATE = 7.2
-function gate(t) {
-  const run = runner({ t, length: GATE, strides: 6, path: feint, lean: 14, lift: .16, pace: slowThenFast })
-  const gates = [[feint(GATE * .32), GATE * .32], [feint(GATE * .82), GATE * .82]].flatMap(([x, z]) => [[x - .5, z], [x + .5, z]])
-  return { camera: FOLLOW, line: 'beside', tile: GATE, rolled: run.here, cones: passing(gates, GATE, run.here), balls: [dribbled(run, feint, 6)], players: [run.pose] }
-}
 
 // Two steps and a shot between the cones with the right foot, then with the left. Each half starts with a new ball.
 function striking(t) {
@@ -38,13 +29,13 @@ const acceleration = t => reactionStart(t, .8)
 // From the middle cone to one side, back past it to the other side, and to the middle again.
 const LANE = 1.25
 function shuttle(t) {
-  const REACH = LANE - .2, STRIDES = 5, u = t
+  const REACH = LANE - .2, STRIDES = 5
   const across = v => through(v, [[0, 0], [.23, REACH], [.27, REACH], [.73, -REACH], [.77, -REACH], [1, 0]])
-  const heading = through(u, [[.2, 90], [.3, -90], [.7, -90], [.8, 90]]), side = Math.sign(heading) || 1
-  const low = Math.max(0, 1 - Math.abs(u - .25) / .08, 1 - Math.abs(u - .75) / .08), x = across(u)
+  const heading = through(t, [[.2, 90], [.3, -90], [.7, -90], [.8, 90]]), side = Math.sign(heading) || 1
+  const low = Math.max(0, 1 - Math.abs(t - .25) / .08, 1 - Math.abs(t - .75) / .08), x = across(t)
   // Feet stand on the pitch and step on to where the body will be.
-  const foot = (s, start) => { const k = Math.floor(u * STRIDES * 2 + start), part = u * STRIDES * 2 + start - k, v = between(part, .45, 1), at = n => across(Math.min(1, Math.max(0, (n + .22 - start + 1e-9) / (STRIDES * 2)))) ; return [[mix(at(k), at(k + 1), v), (.05 + .16 * (1 - low)) * Math.sin(Math.PI * v), -side * s * .09 * -1], 26 * Math.sin(Math.PI * v)] }
-  const swing = Math.cos(TAU * u * STRIDES)
+  const foot = (s, start) => { const k = Math.floor(t * STRIDES * 2 + start), part = t * STRIDES * 2 + start - k, v = between(part, .45, 1), at = n => across(Math.min(1, Math.max(0, (n + .22 - start + 1e-9) / (STRIDES * 2)))) ; return [[mix(at(k), at(k + 1), v), (.05 + .16 * (1 - low)) * Math.sin(Math.PI * v), side * s * .09], 26 * Math.sin(Math.PI * v)] }
+  const swing = Math.cos(TAU * t * STRIDES)
   return {
     camera: [[0, 1.9, 5], [0, .62, 0], 34], line: 'none', cones: [[-LANE - .1, .12], [0, -.45], [LANE + .1, .12]],
     players: [body({ root: [x * .97, .88 - .16 * low, 0], yaw: heading, torso: [16 + 14 * low, 0, 0], head: [-10, 0, 0], feet: [foot(1, 0), foot(-1, .5)], arms: arms([38 * swing, 0, 12], [-38 * swing, 0, -12], -80) })],
@@ -87,7 +78,7 @@ function twoAgainstTwo(t) {
 export const D = {
   'd1-half-turn': { seconds: 4.4, still: .36, at: halfTurn },
   'd2-scan-pass': { seconds: 5, still: .47, at: scanPass },
-  'd3-1v1-gate': { seconds: 4.4, still: .12, at: gate },
+  'd3-1v1-gate': { seconds: 4.4, still: .12, at: feintThroughGate },
   'd4-striking': { seconds: 4.4, still: .19, cut: true, at: striking },
   'd5-acceleration': { seconds: 2.8, still: .44, cut: true, at: acceleration },
   'd6-shuttle': { seconds: 3.6, still: .1, at: shuttle },

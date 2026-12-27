@@ -5,6 +5,8 @@ export const TAU = Math.PI * 2
 export const degrees = radians => radians * 180 / Math.PI
 export const mix = (a, b, share) => a + (b - a) * share
 export const ease = share => { const s = Math.min(1, Math.max(0, share)); return s * s * (3 - 2 * s) }
+/** How high a jump is, from 0 to 1 and down again, `air` of the way through it. */
+export const arc = air => 4 * air * (1 - air)
 /** The share of the way from `from` to `to`, eased. */
 export const between = (t, from, to) => ease((t - from) / (to - from))
 /** Eased through [time, value] points. */
@@ -22,12 +24,12 @@ const SHOULDER = { out: .225, up: .495 }, UPPER = .262, FOREARM = .29
 // Turns as three.js takes them: x, then y, then z, in degrees, each about the axes the one before left.
 const mul = (a, b) => a.map(row => [0, 1, 2].map(c => row[0] * b[0][c] + row[1] * b[1][c] + row[2] * b[2][c]))
 const flip = m => [0, 1, 2].map(r => [0, 1, 2].map(c => m[c][r]))
-export const apply = (m, v) => m.map(row => row[0] * v[0] + row[1] * v[1] + row[2] * v[2])
+const apply = (m, v) => m.map(row => row[0] * v[0] + row[1] * v[1] + row[2] * v[2])
 export function matrix([x, y, z]) {
   const [a, b, c] = [x, y, z].map(angle => angle * Math.PI / 180), [sa, ca, sb, cb, sc, cc] = [Math.sin(a), Math.cos(a), Math.sin(b), Math.cos(b), Math.sin(c), Math.cos(c)]
   return [[cb * cc, -cb * sc, sb], [ca * sc + sa * sb * cc, ca * cc - sa * sb * sc, -sa * cb], [sa * sc - ca * sb * cc, sa * cc + ca * sb * sc, ca * cb]]
 }
-export const angles = m => [Math.atan2(-m[1][2], m[2][2]), Math.asin(Math.max(-1, Math.min(1, m[0][2]))), Math.atan2(-m[0][1], m[0][0])].map(degrees)
+const angles = m => [Math.atan2(-m[1][2], m[2][2]), Math.asin(Math.max(-1, Math.min(1, m[0][2]))), Math.atan2(-m[0][1], m[0][0])].map(degrees)
 /** One turn after another, about the axes of the pitch. */
 export const turned = (...turns) => angles(turns.reduce((m, turn) => mul(matrix(turn), m), matrix([0, 0, 0])))
 const about = ([x, y, z], angle) => { // a turn about any axis
@@ -69,30 +71,55 @@ export function body({ root, yaw = 0, turn = [0, yaw, 0], torso = [0, 0, 0], hea
   return { root, turn, torso, head, feet: feet.map(foot => Array.isArray(foot) ? foot[0] : null), left: { ...legs[0], ...upper[0] }, right: { ...legs[1], ...upper[1] }, ...rest }
 }
 
+const plus = (a, b) => a.map((v, i) => v + b[i])
+/** Where a pose's joints are on the pitch, with how thick the player is there: [place, thickness]. */
+export function joints({ root, turn, torso, head, left, right }) {
+  const hips = matrix(turn), chest = mul(hips, matrix(torso)), neck = plus(root, apply(chest, [0, .62, 0]))
+  const limbs = (side, { turn: hip, knee: bend, ankle: tilt, arm, elbow: fold }) => {
+    const thigh = mul(hips, matrix(hip)), shin = mul(thigh, matrix([bend, 0, 0])), boot = mul(shin, matrix([tilt, 0, 0]))
+    const knee = plus(plus(root, apply(hips, [side * HIP.out, -HIP.down, 0])), apply(thigh, [0, -THIGH, 0])), ankle = plus(knee, apply(shin, [0, -SHIN, 0]))
+    const upper = mul(chest, matrix(arm)), shoulder = plus(root, apply(chest, [side * SHOULDER.out, SHOULDER.up, 0])), elbow = plus(shoulder, apply(upper, [0, -UPPER, 0]))
+    return {
+      knee: [knee, .055], ankle: [ankle, .05], heel: [plus(ankle, apply(boot, [0, -.05, -.05])), .02], toes: [plus(ankle, apply(boot, [0, -.05, .16])), .02],
+      shoulder: [shoulder, .07], elbow: [elbow, .04], hand: [plus(elbow, apply(mul(upper, matrix([fold, 0, 0])), [0, -FOREARM, 0])), .03],
+    }
+  }
+  return { hips: [root, .13], head: [plus(neck, apply(mul(chest, matrix(head)), [0, .155, 0])), .14], left: limbs(1, left), right: limbs(-1, right) }
+}
+/** How high the lowest part of a pose is above the pitch. */
+export const lowest = pose => { const { hips, head, left, right } = joints(pose); return Math.min(...[hips, head, ...Object.values(left), ...Object.values(right)].map(([place, thick]) => place[1] - thick)) }
+/** The same pose resting on the pitch, whatever part of the player it rests on. */
+export const resting = pose => ({ ...pose, root: [pose.root[0], pose.root[1] - lowest(pose), pose.root[2]] })
+
 export const FRONT = [[2.75, 1.6, 3.65], [0, .78, .15], 33]
 export const FOLLOW = [[2.7, 1.75, 4], [0, .72, .3], 34]
+/** For a drill done low, on hands or forearms. */
+export const FLOOR = [[2.5, 1.35, 2.5], [0, .3, .1], 33]
 
 /** A player running along `path` (x for a place on the pitch), `strides` steps of the same foot to a loop of `length` metres. The
- * camera follows, so places are given from where the player is. `pace` moves t, for a drill that slows and bursts. */
-export function runner({ t, length, strides, path = () => 0, lean = 8, lift = .2, stance = .42, pace = u => u, still = () => 0, base = .9, bounce = .022, elbows = -80 }) {
+ * camera follows, so places are given from where the player is. `pace` moves t, for a drill that slows and bursts; `lead` is how far
+ * into its step the left foot starts; `inside` keeps the hips that share of the way out, inside the feet; with `toes` the foot lands
+ * that many degrees toes down. */
+export function runner({ t, length, strides, path = () => 0, lean = 8, lift = .2, stance = .42, pace = u => u, still = () => 0, base = .9, bounce = .022, elbows = -80, lead = 0, inside = 1, toes = 0 }) {
   const u = pace(t), here = u * length, stride = length / strides, reach = stride * stance / 2
   const foot = (side, start) => {
-    const phase = ((u * strides + start) % 1 + 1) % 1
+    const phase = ((u * strides + lead + start) % 1 + 1) % 1
     // While it stands the pitch carries the foot back; then it swings forward to the next place.
     const stands = phase < stance, s = (phase - stance) / (1 - stance)
     const z = stands ? mix(reach, -reach, phase / stance) : mix(-reach, reach, ease(s))
     const height = stands ? 0 : lift * Math.sin(Math.PI * s) ** .8
-    const pitch = stands ? 22 * ease((phase / stance - .6) / .4) : mix(38, -8, ease(s * 1.2))
+    const pitch = stands ? mix(toes, toes ? 38 : 22, ease((phase / stance - .6) / .4)) : mix(38, toes || -8, ease(s * 1.2))
+    const heel = toes ? .13 * Math.sin(pitch * Math.PI / 180) : pitch > 0 && stands ? pitch * .0008 : 0
     // Standing still between two runs: the feet come down side by side.
     const calm = still(t), at = mix(z, start ? -.06 : .06, calm)
-    return [[path(here + at) + side * mix(.085, .11, calm), (height + (pitch > 0 && stands ? pitch * .0008 : 0)) * (1 - calm), at], pitch * (1 - calm)]
+    return [[path(here + at) + side * mix(.085, .11, calm), (height + heel) * (1 - calm), at], pitch * (1 - calm)]
   }
   const x = path(here), yaw = degrees(Math.atan2(path(here + .15) - path(here - .15), .3)) * .8
-  const swing = Math.cos(TAU * (u * strides + .02)) * (1 - .8 * still(t)), bend = path(here + .3) - 2 * path(here) + path(here - .3)
+  const swing = Math.cos(TAU * (u * strides + lead + .02)) * (1 - .8 * still(t)), bend = path(here + .3) - 2 * path(here) + path(here - .3)
   return {
     here, x, u,
     pose: body({
-      root: [x, mix(base + bounce * Math.cos(2 * TAU * u * strides + 2), .915, still(t)), 0], yaw,
+      root: [x * inside, mix(base + bounce * Math.cos(2 * TAU * (u * strides + lead) + 2), .915, still(t)), 0], yaw,
       torso: [typeof lean === 'function' ? lean(t) : lean, -6 * swing, -bend * 90], head: [-4, 0, 0],
       feet: [foot(1, 0), foot(-1, .5)], arms: arms([34 * swing, 0, 12], [-34 * swing, 0, -12], mix(elbows, -25, still(t))),
     }),
