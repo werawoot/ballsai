@@ -1,6 +1,6 @@
 import { getProgram, type Program } from './content'
 import type { Enrollment } from './data'
-import { trainingProgress, weekdayOf, type Progress } from './schedule'
+import { planOf, trainingProgress, weekdayOf, type Progress } from './schedule'
 import { EFFORT_PER_SESSION } from '@/lib/athlete-home'
 
 // The Progress tab (ADR-015, owner 8 Nov 2026). Only what the athlete recorded: sessions
@@ -60,7 +60,7 @@ export function progressView({ enrollments, checkins, today }: { enrollments: En
     const program = getProgram(enrollment.program_id)
     if (!program) continue
     const dates = sessions.filter(row => row.enrollment_id === enrollment.id).map(row => row.session_date)
-    programmes.push({ programId: program.id, program, progress: trainingProgress({ start: enrollment.start_date, weekdays: enrollment.weekdays, weeks: program.weeks, checkins: dates, today }) })
+    programmes.push({ programId: program.id, program, progress: trainingProgress({ ...planOf(enrollment), weeks: program.weeks, checkins: dates, today }) })
   }
 
   return { sessions: sessions.length, minutes, effort: sessions.length * EFFORT_PER_SESSION, weeks, programmes }

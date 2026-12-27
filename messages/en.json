@@ -436,9 +436,10 @@
       "alt": "Three sample printed cards of one made-up player: season 2026 rated 61, season 2027 rated 73 and season 2028 rated 86",
       "title": "This card will be a real card of yours",
       "lead": "The card changes with your form each season, and there will be a printed one to collect",
-      "earn": "Play {count} matches confirmed by the organizer and get the season's card free",
-      "buy": "Or order a print of your own card to keep",
-      "fair": "Buying a card never raises a rating"
+      "buy": "You will be able to order a print of your own card",
+      "fair": "Buying a card never raises a rating",
+      "coming": "This feature is coming soon",
+      "season": "A card for each season, for athletes who really play"
     }
   },
   "profileShare": {
@@ -2410,6 +2411,22 @@
       "accept": "See the guardian request",
       "check": "My guardian has sent it",
       "wrongDate": "Wrong birth date? Change it in the profile"
+    },
+    "days": {
+      "open": "Change training days",
+      "title": "Change training days",
+      "intro": "Clear the days that no longer suit you, then pick new ones until you have {count}",
+      "next": "Next session",
+      "kept": "Trained so far",
+      "keptValue": "{done} of {total} sessions, all kept",
+      "same": "Still the same days",
+      "save": "Save new days",
+      "keep": "Keep these days",
+      "done": "Training days changed.",
+      "nextIs": "Next session {date}",
+      "failed": "Not saved yet. Check your connection and press again.",
+      "newer": "Something changed since you opened this. Look at the days again, then save.",
+      "keptNone": "Nothing yet"
     }
   },
   "guardianSteps": {
@@ -3957,7 +3974,8 @@
       "again": "A new one waits on your next rest day",
       "skip": "Skip it if you like",
       "askPictures": "Which picture is done like this?"
-    }
+    },
+    "changeDays": "Change training days"
   },
   "wrappedPage": {
     "metaTitle": "Training recap",

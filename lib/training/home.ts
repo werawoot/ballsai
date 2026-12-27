@@ -1,6 +1,6 @@
 import { bandForAge, canSelfStart, getProgram, programsForBand, type Program } from './content'
 import type { Enrollment, MyTraining } from './data'
-import { trainingProgress, type Progress } from './schedule'
+import { planOf, trainingProgress, type Progress } from './schedule'
 
 /** The programme to suggest first: the athlete's own age band, one they may start alone. */
 export function recommendedProgram(age: number | null | undefined): Program | null {
@@ -24,7 +24,7 @@ export function trainingHome(training: MyTraining, today: string, age: number | 
   const enrollment = training.enrollments.find(item => getProgram(item.program_id))
   const program = enrollment ? getProgram(enrollment.program_id) : null
   if (!enrollment || !program) return { state: 'pick', recommended: recommendedProgram(age) }
-  const progress = trainingProgress({ start: enrollment.start_date, weekdays: enrollment.weekdays, weeks: program.weeks, checkins: training.checkins[enrollment.id] ?? [], today })
+  const progress = trainingProgress({ ...planOf(enrollment), weeks: program.weeks, checkins: training.checkins[enrollment.id] ?? [], today })
   return { state: 'enrolled', enrollment, program, progress, needsAction: Boolean(progress.today && !progress.doneToday) }
 }
 

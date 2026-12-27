@@ -1,6 +1,6 @@
 import { getProgram, type Program } from './content'
 import type { Enrollment, MyTraining } from './data'
-import { trainingProgress, weekdayOf, type Progress } from './schedule'
+import { planOf, trainingProgress, weekdayOf, type Progress } from './schedule'
 
 // /training "ตารางของฉัน" (second reference, owner 2 Nov 2026): the week across every active
 // programme and today's programmes with their drills. Check-ins are the athlete's own, one per
@@ -31,7 +31,7 @@ export function trainingToday(training: MyTraining, today: string): TrainingToda
   const programs = training.enrollments.flatMap(enrollment => {
     const program = getProgram(enrollment.program_id)
     if (!program) return []
-    const progress = trainingProgress({ start: enrollment.start_date, weekdays: enrollment.weekdays, weeks: program.weeks, checkins: training.checkins[enrollment.id] ?? [], today, seconds: training.seconds?.[enrollment.id] })
+    const progress = trainingProgress({ ...planOf(enrollment), weeks: program.weeks, checkins: training.checkins[enrollment.id] ?? [], today, seconds: training.seconds?.[enrollment.id] })
     return [{ enrollment, program, progress }]
   })
   const monday = new Date(`${today}T00:00:00Z`)

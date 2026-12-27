@@ -39,7 +39,5 @@ export async function POST(request: Request) {
     return refuse(allowed ? 403 : 429)
   }
   if (endpoints.length === 0) return NextResponse.json({ publicKey: mine, passes: usualPasses(key, siteUrl()), sent: 0, gone: [], failed: [] })
-  const answer = await sendPushes(key, endpoints, passes, siteUrl())
-  if (answer.failed.length > 0) console.error(JSON.stringify({ level: 'error', event: 'push_failed', failed: answer.failed.length, of: endpoints.length }))
-  return NextResponse.json(answer)
+  return NextResponse.json(await sendPushes(key, endpoints, passes, siteUrl()))
 }

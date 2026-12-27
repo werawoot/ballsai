@@ -2,7 +2,7 @@ import { getProgram, type Program } from './training/content'
 import type { Enrollment, MyTraining } from './training/data'
 import { askedDays, daysTrained } from './training/plan'
 import type { HistoryCheckin } from './training/progress'
-import { sessionDates, type Progress } from './training/schedule'
+import { plannedDays, type Progress } from './training/schedule'
 import type { TrainingTodayView } from './training/today'
 import { COACH_SKILL_KEYS, type CoachSkillKey } from './coach-skills'
 
@@ -131,7 +131,7 @@ export function nextSession(view: TrainingTodayView): NextSession | null {
   const today = view.week.find(day => day.isToday)?.date ?? ''
   const coming = view.programs
     .filter(item => item.progress.next !== null)
-    .map(item => ({ item, date: sessionDates(item.enrollment.start_date, item.enrollment.weekdays, item.program.weeks).find(day => day > today) ?? null }))
+    .map(item => ({ item, date: plannedDays(item.enrollment, item.program.weeks).find(day => day > today) ?? null }))
     .filter((entry): entry is { item: typeof entry.item; date: string } => Boolean(entry.date))
     .sort((a, b) => a.date.localeCompare(b.date))[0]
   return coming ? { date: coming.date, programId: coming.item.program.id, program: coming.item.program } : null

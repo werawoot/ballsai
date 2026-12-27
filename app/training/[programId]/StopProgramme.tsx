@@ -5,12 +5,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase'
-import { saveSession } from '@/lib/training/save-session'
-import { deviceStore, dropRun, underWay, unsavedRuns, type Unsaved } from '@/lib/training/saved-run'
-
-// What the database refuses however often it is asked (sql/63, sql/127): a day or an enrolment it no longer takes,
-// or an under-11 whose guardian link has ended. Any other error may pass the next time.
-const REFUSED = ['P0001', '23514', '42501']
+import { sendUnsaved } from '@/lib/training/save-session'
+import { deviceStore, underWay, unsavedRuns, type Unsaved } from '@/lib/training/saved-run'
 
 // Where the athlete stands on this programme, and the way out of it (owner, 26 Dec 2026; T75). Asked once
 // more, then the enrolment is marked stopped (sql/63): nothing recorded is deleted, and the days in a row stay
@@ -57,14 +53,9 @@ export default function StopProgramme({ enrollmentId, userId, today, children }:
     const db = createClient()
     // A session finished with no signal goes in first: the database takes none for a stopped programme. If that
     // fails nothing is stopped, and one it will never take is told first.
-    let lost = false
-    for (const session of unsaved) {
-      const saved = await saveSession(db, session, null)
-      if (saved.ok) dropRun(deviceStore, session)
-      else if (REFUSED.includes(saved.error.code ?? '')) lost = true
-      else return fail()
-    }
-    if (lost && !refused) { setStopping(false); setRefused(true); return }
+    const sent = await sendUnsaved(db, unsaved)
+    if (!sent) return fail()
+    if (sent.lost && !refused) { setStopping(false); setRefused(true); return }
     await db.from('training_enrollments').update({ status: 'stopped' }).eq('athlete_id', userId).eq('id', enrollmentId).eq('status', 'active')
     // Read back, because an update that finds no row is no error: another tab may have signed someone else in.
     const { data: row } = await db.from('training_enrollments').select('status').eq('athlete_id', userId).eq('id', enrollmentId).maybeSingle()

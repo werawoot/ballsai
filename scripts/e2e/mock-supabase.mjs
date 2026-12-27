@@ -108,7 +108,8 @@ function matches(row, key, raw) {
   const [op, ...rest] = raw.split('.')
   const arg = rest.join('.')
   switch (op) {
-    case 'eq': return String(value) === arg
+    // An array is written {0,2} in a filter, as Postgres does.
+    case 'eq': return (Array.isArray(value) ? `{${value}}` : String(value)) === arg
     case 'neq': return String(value) !== arg
     case 'is': return arg === 'null' ? value == null : String(value) === arg
     case 'lt': return value != null && String(value) < arg
@@ -229,6 +230,8 @@ function rpc(state, me, name, body) {
   switch (name) {
     // The training reminder (sql/129), in short: who may, the time, the pause and the phones. Seed state.pushKey to offer it.
     case 'push_public_key': return { status: 200, body: state.pushKey ?? null }
+    // respond_team_staff (sql/75), in short: the invitation is answered and leaves the list. Seed state.staffTeams.
+    case 'respond_team_staff': state.staffTeams = (state.staffTeams ?? []).filter(row => row.staff_id !== body.p_staff_id); return { status: 200, body: body.p_accept ? 'accepted' : 'declined' }
     case 'my_reminded_athlete': return { status: 200, body: (t.training_reminders ?? []).filter(row => row.user_id === me).sort((a, b) => Number(b.athlete_id === me) - Number(a.athlete_id === me))[0]?.athlete_id ?? null }
     case 'my_training_reminder': return { status: 200, body: reminderOf(state, me, body.p_athlete_id) }
     case 'save_training_reminder': {
@@ -248,7 +251,7 @@ function rpc(state, me, name, body) {
     // memberships are modelled; the other nine are empty in these flows, as their functions below.
     case 'my_team_hub': return { status: 200, body: {
       memberships: myMemberships(t, me, 100), entries: [], events: [], child_teams: [], news: [], plans: [],
-      notes: [], minutes: [], staff_teams: [], team_staff: [],
+      notes: [], minutes: [], staff_teams: state.staffTeams ?? [], team_staff: [],
     } }
     // my_profile_home (sql/91): /profile's own data in one call, under the caller's own rows.
     case 'my_profile_home': {
@@ -270,7 +273,7 @@ function rpc(state, me, name, body) {
         pending_guardian: own('guardian_links').filter(row => row.status === 'pending').length,
         memberships: myMemberships(t, me, 5),
         training: {
-          enrollments: active.map(row => pick(row, ['id', 'program_id', 'weekdays', 'start_date', 'status'])),
+          enrollments: active.map(row => pick(row, ['id', 'program_id', 'weekdays', 'start_date', 'status', 'days_from', 'kept_dates'])),
           checkins: firstStart ? own('training_checkins').filter(row => row.session_date >= firstStart).map(row => pick(row, ['enrollment_id', 'session_date'])) : [],
         },
       } }

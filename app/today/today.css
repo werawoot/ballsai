@@ -23,6 +23,7 @@ body:has(.td.gl-scene) { background: #DDEFE0; }
 .td-card > p small { display: block; font-size: 14px; }
 .td-go { align-items: center; background: var(--gl-green); border-radius: 999px; box-shadow: 0 8px 22px rgba(22,224,110,.35); color: var(--gl-navy); display: flex; font-size: 19px; font-weight: 700; gap: 8px; justify-content: center; line-height: 1.35; margin-top: 14px; min-height: 56px; padding: 8px 20px; text-align: center; text-decoration: none; }
 .td-go.is-line { background: #fff; border: 1.5px solid var(--gl-navy); box-shadow: none; font-size: 16px; font-weight: 600; margin-top: 10px; min-height: 46px; }
+.td-links { column-gap: 24px; display: flex; flex-wrap: wrap; justify-content: center; }
 .td-all { align-items: center; color: var(--gl-green-ink); display: flex; font-size: 15px; font-weight: 600; justify-content: center; margin: 6px 0 -8px; min-height: 44px; }
 /* A finished session this phone still holds: said first, saved with one tap. */
 .td-unsaved { background: var(--gl-green-surface); border: 1px solid rgba(22,224,110,.45); border-radius: 18px; margin-bottom: 16px; padding: 12px 14px 14px; }

@@ -203,13 +203,15 @@ export default async function TeamMembersPage(props: { searchParams?: Promise<{ 
       {loadFailed && <p role="alert" className="tp-alert">{t('loadFailed')}</p>}
       {attestationError && <p role="alert" className="tp-alert">{h('attestationsFailed')}</p>}
 
-      {hub.sections.includes('todo') && <section id="tm-todo" className="tm-section is-todo" aria-labelledby="tm-todo-title">
-        {head('todo', <BellRing size={18} aria-hidden="true" />, <span className="tm-count">{hub.waiting}</span>)}
+      {/* A list of these three that has just lost its last row still says what was done with it: the section stays in the
+          page, out of sight while it has nothing to say (team-hub.css). */}
+      <section data-empty={!hub.sections.includes('todo') || undefined} id="tm-todo" className="tm-section is-todo" aria-labelledby="tm-todo-title">
+        {head('todo', <BellRing size={18} aria-hidden="true" />, hub.waiting > 0 ? <span className="tm-count">{hub.waiting}</span> : null)}
         {pendingInvites.length > 0 && <TeamMembersClient teams={[]} invites={pendingInvites as never[]} counts={null} />}
         <StaffInvitesPanel rows={pendingStaff} />
         {!attestationError && <AthleteAttestationInbox attestations={attestations} />}
         <AthleteSkillInbox proposals={skillProposals} />
-      </section>}
+      </section>
 
       {hub.sections.includes('teams') && <section id="tm-teams" className="tm-section" aria-labelledby="tm-teams-title">
         {head('teams', <ShieldHalf size={18} aria-hidden="true" />, teams?.length ? <Link href="/match-plan" className="tm-head-link"><ClipboardPenLine size={15} aria-hidden="true" />{h('matchPlan')}</Link> : null)}
@@ -220,7 +222,7 @@ export default async function TeamMembersPage(props: { searchParams?: Promise<{ 
         <StaffInvitesPanel rows={acceptedStaff} />
       </section>}
 
-      {hub.sections.includes('mine') && <section id="tm-mine" className="tm-section" aria-labelledby="tm-mine-title">
+      <section data-empty={!hub.sections.includes('mine') || undefined} id="tm-mine" className="tm-section" aria-labelledby="tm-mine-title">
         {head('mine', <Users size={18} aria-hidden="true" />)}
         {acceptedInvites.length > 0 && <ul className="ui-card tm-mine">
           {acceptedInvites.map(row => {
@@ -234,7 +236,7 @@ export default async function TeamMembersPage(props: { searchParams?: Promise<{ 
             <LeaveTeamButton memberId={row.member_id} teamName={row.team_name} childName={row.athlete_name?.trim() || h('yourChild')} /></li>)}
         </ul>}
         <MyEntriesPanel rows={myEntries} viewerId={user.id} />
-      </section>}
+      </section>
 
       {hub.sections.includes('week') && <section id="tm-week" className="tm-section" aria-labelledby="tm-week-title">
         {head('week', <CalendarDays size={18} aria-hidden="true" />)}
@@ -242,11 +244,11 @@ export default async function TeamMembersPage(props: { searchParams?: Promise<{ 
         <MyTrainingPanel rows={myPlans} thisWeek={planDay.thisWeek} today={planDay.today} />
       </section>}
 
-      {hub.sections.includes('news') && <section id="tm-news" className="tm-section" aria-labelledby="tm-news-title">
+      <section data-empty={!hub.sections.includes('news') || undefined} id="tm-news" className="tm-section" aria-labelledby="tm-news-title">
         {head('news', <Megaphone size={18} aria-hidden="true" />)}
         <MyNewsPanel rows={myNews} />
         <MyCoachNotesPanel rows={coachNotes} viewerId={user.id} />
-      </section>}
+      </section>
 
       {hub.sections.includes('season') && <section id="tm-season" className="tm-section" aria-labelledby="tm-season-title">
         {head('season', <Timer size={18} aria-hidden="true" />)}

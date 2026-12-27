@@ -23,7 +23,8 @@ export default function MyCoachNotesPanel({ rows, viewerId }: { rows: MyNoteRow[
   const router = useRouter()
   const [busy, setBusy] = useState<string | null>(null)
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
-  if (!rows.length) return null
+  // Kept on screen when the answer took the last one off the list.
+  if (!rows.length && !message) return null
 
   const when = (iso: string) => { const at = eventTimeParts(iso); return t('when', { day: at.day, month: at.month }) }
   // The expiry is a year away: say which year.

@@ -4,8 +4,9 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 // ordered pages for long histories. Before SQL63 is applied the tables do not exist: the pages
 // then say training is not switched on, instead of failing.
 
-/** `updated_at` is when the status last changed (sql/63 stamps it), read only with the whole history. */
-export type Enrollment = { id: string; program_id: string; weekdays: number[]; start_date: string; status: string; updated_at?: string }
+/** `updated_at` is when the status last changed (sql/63 stamps it). `days_from` and `kept_dates` are there once sql/130 is
+ * applied: the rows are read whole, so nothing fails before it, and planOf (./schedule) reads them. */
+export type Enrollment = { id: string; program_id: string; weekdays: number[]; start_date: string; status: string; updated_at?: string; days_from?: string | null; kept_dates?: string[] }
 export type MyTraining = { seconds?: Record<string, Record<string, number>>; efforts?: Record<string, Record<string, number>>; available: boolean; enrollments: Enrollment[]; checkins: Record<string, string[]> }
 
 // PostgREST answers PGRST205 for a table it does not know; Postgres itself 42P01.
@@ -14,7 +15,7 @@ export const isMissingTable = (error: { code?: string } | null) => error?.code =
 export async function fetchMyTraining(client: SupabaseClient, userId: string, known?: MyTraining): Promise<MyTraining> {
   if (known) return withCheckins(client, userId, known.enrollments, known)
   const { data, error } = await client.from('training_enrollments')
-    .select('id, program_id, weekdays, start_date, status')
+    .select('*')
     .eq('athlete_id', userId).eq('status', 'active')
     .order('created_at', { ascending: false })
   if (error) {

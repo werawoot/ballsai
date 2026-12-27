@@ -14,6 +14,7 @@
 .tm-todo-pill:focus-visible, .tm-jump a:focus-visible, .tm-head-link:focus-visible, .tm-fold summary:focus-visible { outline: 3px solid var(--ui-gold); outline-offset: 2px; }
 
 .tm-section { display: grid; gap: 12px; margin-top: 26px; scroll-margin-top: 72px; }
+.tm-section[data-empty]:not(:has([role="status"], [role="alert"])) { display: none; }
 .tm-section > .ui-card, .tm-section > section { margin: 0 !important; }
 .tm-section-head { align-items: center; border-bottom: 1px solid var(--ui-line); display: flex; gap: 10px; justify-content: space-between; padding-bottom: 8px; }
 .tm-section-head h2 { align-items: center; color: var(--ui-text); display: flex; font: 800 18px var(--font-sarabun), sans-serif; gap: 8px; margin: 0; }

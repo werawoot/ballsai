@@ -33,8 +33,48 @@ export function firstSessionOnOrAfter(from: string, weekdays: number[]) {
  * today on has a place for it (trainingProgress caps each week by its planned days). */
 export const countsThisWeek = (weekdays: number[], today: string) => weekdays.some(day => day >= weekdayOf(today))
 
+/** Weekdays changed on the way (owner, 27 Dec 2026; sql/130): from this day on the new ones count, and what was planned
+ * before it stays as it stood. */
+export type DaysChange = { from: string; kept: string[] }
+export type Plan = { start: string; weekdays: number[]; change?: DaysChange | null }
+
+/** The columns of an enrolment row that make its timetable; the last two are there once sql/130 is applied. */
+export type PlanRow = { start_date: string; weekdays: number[]; days_from?: string | null; kept_dates?: string[] | null }
+/** Before sql/130 there is nowhere to keep the days already planned, so no change is offered. */
+export const canChangeDays = (row: PlanRow) => 'days_from' in row
+
+/** The timetable of an enrolment row. */
+export const planOf = (row: PlanRow): Plan =>
+  ({ start: row.start_date, weekdays: row.weekdays, change: row.days_from ? { from: row.days_from, kept: row.kept_dates ?? [] } : null })
+
+/** Every planned session date of an enrolment. */
+export const plannedDays = (row: PlanRow, weeks: number) => { const plan = planOf(row); return sessionDates(plan.start, plan.weekdays, weeks, plan.change) }
+
+/** What to keep when the weekdays change today: every week before this one as it was planned, and of this week as many
+ * days as were trained. They are the planned ones it stood in for where there are any, so a day another programme asked
+ * for too stays made up. The rest of this week's missed days are not held against the new ones. */
+export function changeDays({ start, weekdays, change, weeks, checkins, today }: Plan & { weeks: number; checkins: string[]; today: string }): DaysChange {
+  const monday = addDays(today, -weekdayOf(today)), next = checkins.includes(today) ? addDays(today, 1) : today
+  const from = next > start ? next : start
+  const dates = sessionDates(start, weekdays, weeks, change).filter(day => day < from)
+  const asked = dates.filter(day => day >= monday), trained = [...new Set(checkins)].filter(day => day >= monday && day >= start && day < from).sort()
+  const thisWeek = [...asked.filter(day => trained.includes(day)), ...asked.filter(day => !trained.includes(day)), ...trained.filter(day => !asked.includes(day))]
+  return { from, kept: [...dates.filter(day => day < monday), ...thisWeek.slice(0, Math.min(trained.length, weekdays.length)).sort()] }
+}
+
+/** The days after a change: the new weekdays, never more in the week of the change than the programme asks of a week. */
+function changedDates(weekdays: number[], weeks: number, { from, kept }: DaysChange): string[] {
+  const dates = [...kept].sort(), total = weeks * weekdays.length
+  const inWeek = new Map<string, number>()
+  const count = (day: string) => { const monday = addDays(day, -weekdayOf(day)), n = (inWeek.get(monday) ?? 0) + 1; if (n <= weekdays.length) inWeek.set(monday, n); return n }
+  dates.forEach(count)
+  if (weekdays.length > 0) for (let day = from; dates.length < total; day = addDays(day, 1)) if (weekdays.includes(weekdayOf(day)) && count(day) <= weekdays.length) dates.push(day)
+  return dates
+}
+
 /** Every planned session date: `weeks` weeks from the start date's week. */
-export function sessionDates(start: string, weekdays: number[], weeks: number): string[] {
+export function sessionDates(start: string, weekdays: number[], weeks: number, change?: DaysChange | null): string[] {
+  if (change) return changedDates(weekdays, weeks, change)
   const monday = addDays(start, -weekdayOf(start))
   const dates: string[] = []
   for (let w = 0; w < weeks; w++) for (const day of [...weekdays].sort((a, b) => a - b)) {
@@ -65,8 +105,8 @@ export type Progress = {
  * of that week is done. The streak is the run of kept weeks ending with the last full week
  * (or this week, once it is kept).
  */
-export function trainingProgress({ start, weekdays, weeks, checkins, today, seconds }: { seconds?: Record<string, number>; start: string; weekdays: number[]; weeks: number; checkins: string[]; today: string }): Progress {
-  const dates = sessionDates(start, weekdays, weeks)
+export function trainingProgress({ start, weekdays, change, weeks, checkins, today, seconds }: Plan & { seconds?: Record<string, number>; weeks: number; checkins: string[]; today: string }): Progress {
+  const dates = sessionDates(start, weekdays, weeks, change)
   const startMonday = addDays(start, -weekdayOf(start))
   const weekIndex = (day: string) => Math.floor((asDate(day).getTime() - asDate(startMonday).getTime()) / (7 * 86400000))
   const doneByWeek = new Map<number, number>()

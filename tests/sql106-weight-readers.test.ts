@@ -20,7 +20,7 @@ for (const file of numbered) {
 
 describe('functions that run as their caller do not read the private weight column', () => {
   it('finds the functions it guards, my_profile_home among them', () => {
-    expect(latest.get('public.my_profile_home')?.file).toBe('107-my-profile-home-weight-v1.sql')
+    expect(latest.get('public.my_profile_home')?.file).toBe('130-training-days-change-v1.sql')
   })
 
   it('has no invoker function reading weight_kg from a table', () => {

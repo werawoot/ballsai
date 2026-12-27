@@ -16,7 +16,8 @@ export default function AthleteSkillInbox({ proposals }: { proposals: SkillPropo
   const router = useRouter()
   const [busy, setBusy] = useState<string | null>(null)
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
-  if (!proposals.length) return null
+  // Kept on screen when the answer took the last one off the list.
+  if (!proposals.length && !message) return null
 
   const respond = async (id: string, status: 'accepted' | 'declined') => {
     if (busy) return

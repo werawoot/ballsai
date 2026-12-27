@@ -1,11 +1,9 @@
 import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
 
-/** Verified matches in a season that earn the printed card (owner, 26 Dec 2026). */
-export const SEASON_CARD_MATCHES = 5
-
 // The printed card of a season (owner, 26 Dec 2026: "การ์ดจริงเหมือนพรีเมียร์ลีก"), told before it exists: no button,
-// no price and nothing to sign up for. The picture is a sample and says so (AGENTS.md rule 8): one licensed photo
+// no price, no number of matches and nothing to sign up for, until the owner has decided who pays and how it is sent
+// (27 Dec 2026: "พิมพ์ว่าฟังก์ชันนี้จะมาเร็ว ๆ นี้"). The picture is a sample and says so (AGENTS.md rule 8): one licensed photo
 // model over three invented seasons (scripts/season-cards, docs/photo-credits.md).
 export default function SeasonCards() {
   const t = useTranslations('card.printed')
@@ -17,8 +15,9 @@ export default function SeasonCards() {
     </div>
     <div className="sc-words">
       <h2 id="sc-title">{t('title')}</h2>
+      <p><b>{t('coming')}</b></p>
       <p>{t('lead')}</p>
-      <ul><li>{t('earn', { count: SEASON_CARD_MATCHES })}</li><li>{t('buy')}</li></ul>
+      <ul><li>{t('season')}</li><li>{t('buy')}</li></ul>
       <p className="sc-fair">{t('fair')}</p>
     </div>
   </section>
