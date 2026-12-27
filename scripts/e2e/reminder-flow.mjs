@@ -76,24 +76,26 @@ await step('one tap turns it on at the time chosen, for this phone', async () =>
 })
 
 await step('a push with nothing in it shows the words, and nobody is named', async () => {
-  // The small headless browser of the other steps shows no notifications; the full one does.
+  // The small headless browser of the other steps shows no notifications; the full one does. Its own record of what it
+  // displayed is read, not the desktop's list: a computer with no desktop, as on GitHub, has none.
   const worker = await page.evaluate(async () => (await navigator.serviceWorker.ready).active.scriptURL)
   const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
-  const full = await chromium.launch({ channel: 'chromium' })
+  const full = await chromium.launch({ channel: 'chromium', args: ['--disable-features=SystemNotifications,NativeNotifications'] })
   try {
     const context = await full.newContext(), tab = await context.newPage()
     await context.grantPermissions(['notifications'], { origin: BASE })
     await tab.goto(`${BASE}/login`)
     await tab.evaluate(async url => { await navigator.serviceWorker.register(url); await navigator.serviceWorker.ready }, worker)
     const cdp = await context.newCDPSession(tab), found = new Promise(done => cdp.on('ServiceWorker.workerRegistrationUpdated', ({ registrations }) => registrations[0] && done(registrations[0].registrationId)))
+    const seen = []
+    cdp.on('ServiceWorker.workerErrorReported', ({ errorMessage }) => seen.push(`worker: ${errorMessage.errorMessage}`))
+    cdp.on('BackgroundService.backgroundServiceEventReceived', ({ backgroundServiceEvent: { eventName, eventMetadata } }) => seen.push([eventName, ...eventMetadata.map(({ key, value }) => `${key}: ${value}`).sort()].join(' | ')))
+    await cdp.send('BackgroundService.startObserving', { service: 'notifications' })
+    await cdp.send('BackgroundService.setRecording', { shouldRecord: true, service: 'notifications' })
     await cdp.send('ServiceWorker.enable')
     await cdp.send('ServiceWorker.deliverPushMessage', { origin: BASE, registrationId: await found, data: '' })
-    const shown = await tab.evaluate(async () => {
-      const registration = await navigator.serviceWorker.ready
-      for (let i = 0; i < 50; i++) { const [one] = await registration.getNotifications(); if (one) return [one.title, one.body, one.tag]; await new Promise(done => setTimeout(done, 100)) }
-      return []
-    })
-    expect(shown.join('|') === 'วันนี้มีซ้อมนะ|แตะเพื่อดูแผนของวันนี้|training', shown.join('|') || 'nothing was shown')
+    for (let i = 0; i < 100 && !seen.length; i++) await tab.waitForTimeout(100)
+    expect(seen[0] === 'Notification displayed | Body: แตะเพื่อดูแผนของวันนี้ | Title: วันนี้มีซ้อมนะ', `${await tab.evaluate(() => Notification.permission)}; ${seen.join(' // ') || 'nothing happened'}`)
   } finally { await full.close() }
 })
 
