@@ -28,11 +28,11 @@ describe('auth options with a captcha token', () => {
 // Cloudflare's (docs/research/supabase-captcha-turnstile-2026-09-29.md, finding 10).
 describe('why the box did not pass', () => {
   it('is ours to put right when the address or the key is not known to Cloudflare', () => {
-    for (const code of ['110100', '110110', '110200', '400020', '400021', '400070', 'render']) expect(captchaTrouble(code), code).toBe('site')
+    for (const code of ['110100', '110110', '110200', '400020', '400021', '400070']) expect(captchaTrouble(code), code).toBe('site')
   })
 
   it('is the connection when the box could not be fetched', () => {
-    for (const code of ['200500', 'load']) expect(captchaTrouble(code), code).toBe('blocked')
+    expect(captchaTrouble('200500')).toBe('blocked')
   })
 
   it('is worth another try in any other case, a code we do not know too', () => {

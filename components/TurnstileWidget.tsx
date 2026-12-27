@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { captchaTrouble, type CaptchaTrouble } from '@/lib/captcha'
 
 // T19. Cloudflare Turnstile, rendered explicitly. A token is single-use and lives 300 s,
 // so the parent bumps `resetSignal` after every auth request (sent, refused or failed)
@@ -43,9 +44,9 @@ export default function TurnstileWidget({ siteKey, language, label, onToken, onT
   language: string
   label: string
   onToken: (token: string | null) => void
-  // Cloudflare's code for what went wrong, 'load' when its script never came, or 'render' when it refused what we gave
-  // it. It tries again by itself, so this can be called many times, and a token can still follow.
-  onTrouble: (code: string) => void
+  // `code` is Cloudflare's own, when it gave one. It tries again by itself, so this can be called many times, and a
+  // token can still follow.
+  onTrouble: (trouble: CaptchaTrouble, code?: string) => void
   resetSignal: number
 }) {
   const container = useRef<HTMLDivElement>(null)
@@ -57,22 +58,26 @@ export default function TurnstileWidget({ siteKey, language, label, onToken, onT
 
   useEffect(() => {
     let cancelled = false
-    const trouble = (code: unknown) => { tokenHandler.current(null); troubleHandler.current(String(code)) }
+    const failed = (trouble: CaptchaTrouble, code?: string) => { tokenHandler.current(null); troubleHandler.current(trouble, code) }
+    // On a very slow line the script may still come after this, and then it goes on by itself.
+    const slow = window.setTimeout(() => failed('blocked'), 15000)
     loadTurnstile().catch(() => null).then(api => {
+      window.clearTimeout(slow)
       if (cancelled || !container.current) return
-      if (!api) { trouble('load'); return }
+      if (!api) { failed('blocked'); return }
       widgetId.current = api.render(container.current, {
         sitekey: siteKey,
         language,
         size: 'flexible',
         callback: (token: string) => tokenHandler.current(token),
         'expired-callback': () => tokenHandler.current(null),
-        'error-callback': (code: unknown) => { trouble(code); return true },
-        'unsupported-callback': () => trouble('unsupported'),
+        'error-callback': (code: unknown) => { failed(captchaTrouble(code), String(code)); return true },
+        'unsupported-callback': () => failed('unsupported'),
       })
-    }).catch(() => trouble('render'))
+    }).catch(() => failed('site')) // it refused the key itself
     return () => {
       cancelled = true
+      window.clearTimeout(slow)
       if (widgetId.current && window.turnstile) window.turnstile.remove(widgetId.current)
       widgetId.current = null
       tokenHandler.current(null)

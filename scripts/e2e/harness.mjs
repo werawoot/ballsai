@@ -9,6 +9,22 @@ import { createState, startMock } from './mock-supabase.mjs'
 // Cloudflare's script as far as the app uses it: `then` is what it does once drawn, with the app's `options`.
 export const turnstile = then => `window.turnstile = { render: (box, options) => { box.textContent = 'Turnstile'; setTimeout(() => { ${then} }, 50); return 'w1' }, reset() {}, remove() {} }`
 
+// Runs in the page: buttons, links and tabs whose aria-label lacks the text that is seen on them (WCAG 2.5.3), in the shape
+// of axe's violations. axe's own rule (label-content-name-mismatch, on since 4.14) compares word by word, and Thai has no
+// spaces between words: it fails "กลับไปฝึกซ้อม" over "ฝึกซ้อม". Latin letters are still compared as whole words here: "EN" is
+// not in "English".
+function namesWithoutTheirText() {
+  const plain = text => text.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim()
+  const hidden = element => element.getAttribute('aria-hidden') === 'true' || getComputedStyle(element).display === 'none'
+  const seenText = node => node.nodeType === Node.TEXT_NODE ? node.data : node.nodeType !== Node.ELEMENT_NODE || hidden(node) ? '' : [...node.childNodes].map(seenText).join(' ')
+  const contains = (name, text) => /[^\x00-\x7f]/.test(text) ? name.replaceAll(' ', '').includes(text.replaceAll(' ', '')) : ` ${name} `.includes(` ${text} `)
+  return [...document.querySelectorAll('a[aria-label], button[aria-label], [role=button][aria-label], [role=tab][aria-label]')].flatMap(element => {
+    const name = element.getAttribute('aria-label'), text = seenText(element).trim()
+    if (!element.checkVisibility() || !plain(text) || contains(plain(name), plain(text))) return []
+    return [{ id: 'name-without-its-text', impact: 'serious', help: `"${text}" is seen, "${name}" is the name (WCAG 2.5.3)`, nodes: [{ target: [element.className || element.tagName] }] }]
+  })
+}
+
 // options: rows a flow seeds in the test double (createState), e.g. { tournaments: [...] }.
 export async function createHarness(options = {}) {
   const BASE = process.env.E2E_BASE_URL || 'http://localhost:3100'
@@ -125,18 +141,12 @@ export async function createHarness(options = {}) {
         new Promise(resolve => setTimeout(resolve, 2000)),
       ]))
       await tab.addScriptTag({ content: AXE })
+      await tab.addScriptTag({ content: `window.namesWithoutTheirText = ${namesWithoutTheirText}` })
       const found = await tab.evaluate(async () => {
         const report = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, rules: { 'label-content-name-mismatch': { enabled: false } } })
-        // That rule (on since axe-core 4.14) compares word by word, and Thai has no spaces between words: it fails
-        // "กลับไปฝึกซ้อม" over "ฝึกซ้อม". WCAG 2.5.3 asks that the name contains the text that is seen, so that is what is asked here.
-        // Latin letters are still compared as whole words: "EN" is not in "English".
-        const plain = text => text.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim()
-        const says = (name, text) => /[^\x00-\x7f]/.test(text) ? name.replaceAll(' ', '').includes(text.replaceAll(' ', '')) : ` ${name} `.includes(` ${text} `)
-        const seen = node => node.nodeType === 3 ? node.data : node.nodeType !== 1 || node.getAttribute('aria-hidden') === 'true' || getComputedStyle(node).display === 'none' ? '' : [...node.childNodes].map(seen).join(' ')
-        const misnamed = [...document.querySelectorAll('a[aria-label], button[aria-label], [role=button][aria-label], [role=tab][aria-label]')]
-          .filter(element => element.checkVisibility() && plain(seen(element)) && !says(plain(element.getAttribute('aria-label')), plain(seen(element))))
+        const misnamed = window.namesWithoutTheirText()
         return {
-          violations: [...report.violations, ...misnamed.map(element => ({ id: 'name-without-its-text', impact: 'serious', help: `"${seen(element).trim()}" is seen, "${element.getAttribute('aria-label')}" is the name (WCAG 2.5.3)`, nodes: [{ target: [element.className || element.tagName] }] }))].map(item => ({ id: item.id, impact: item.impact, help: item.help, nodes: item.nodes.length, target: item.nodes[0]?.target?.join(' '), detail: item.nodes[0]?.any?.[0]?.message ?? '' })),
+          violations: [...report.violations, ...misnamed].map(item => ({ id: item.id, impact: item.impact, help: item.help, nodes: item.nodes.length, target: item.nodes[0]?.target?.join(' '), detail: item.nodes[0]?.any?.[0]?.message ?? '' })),
           // Text over a photo or a gradient: axe cannot measure it and lists it as "incomplete".
           unmeasured: report.incomplete.filter(item => item.id === 'color-contrast').reduce((sum, item) => sum + item.nodes.length, 0),
         }

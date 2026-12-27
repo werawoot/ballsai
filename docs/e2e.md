@@ -52,8 +52,8 @@ The athlete flow, in order:
 Clicks wait until React has attached its handlers to the element, then click once; a click that
 does nothing fails. On every page axe-core runs the WCAG 2.1 A/AA rules once animations that end
 have ended (at most 2 seconds), and the run fails on any serious or critical finding. Moderate and
-minor findings are printed, not failed. One rule is asked our own way (`harness.mjs`, 27 Dec 2026): that a button's name
-contains the text on it (WCAG 2.5.3), because axe compares word by word and Thai has no spaces between words. Text over a photo or a gradient cannot be measured by axe
+minor findings are printed, not failed. One rule is asked our own way (`harness.mjs`, 27 Dec 2026): that a button, link or tab
+with an `aria-label` has the text on it in that label (WCAG 2.5.3), because axe compares word by word and Thai has no spaces between words. Text over a photo or a gradient cannot be measured by axe
 ("incomplete"); the run prints how many such elements it saw (60 on 13 Nov 2026), and those need a
 person's eye.
 
@@ -282,7 +282,8 @@ It starts and stops the app for each on port 3100, always from `.next-e2e`, the 
 mock, and runs all of them even when one fails.
 
 The build for these flows has a made-up Turnstile site key, so `/login` shows the not-a-bot box, and the harness stands in
-for Cloudflare's script, which passes at once. Production has no key yet (T19) and shows no box.
+for Cloudflare's script, which passes at once. Production has no key yet (T19) and shows no box: **no flow walks
+its login page as it is today**, only the same page with the box on it.
 
 Playwright and `axe-core` are pinned dev dependencies; Dependabot brings newer ones, and with them a newer
 browser, as a pull request that runs the flows. On a computer without the browser, once:

@@ -1,6 +1,6 @@
 // The not-a-bot box on the login page (Cloudflare Turnstile, T19) when it does not pass (owner, 27 Dec 2026: it said only
-// "cannot connect to the website", over a grey button). What it says follows from Cloudflare's code, and another try is
-// one tap away. Cloudflare's script is stood in for (harness.mjs). Set-up as athlete-flow.mjs; docs/e2e.md.
+// "cannot connect to the website", over a grey button). What it says follows from Cloudflare's code, with
+// another try where that can help. Cloudflare's script is stood in for (harness.mjs). Set-up as athlete-flow.mjs; docs/e2e.md.
 import { createHarness, turnstile } from './harness.mjs'
 
 const h = await createHarness()
@@ -45,12 +45,32 @@ await step('a box that never loads: another try asks for it again, and then it p
   await tab.waitForFunction(() => !document.querySelector('.lg-panel .ui-btn-primary').disabled)
 })
 
+await step('a box that takes too long says so, and goes on when it comes', async () => {
+  const tab = await h.guest()
+  let come = () => {}
+  await tab.route(BOX, async route => { await new Promise(resolve => { come = resolve }); await route.fulfill({ contentType: 'text/javascript', body: turnstile('options.callback("e2e-token")') }) })
+  h.expectLoad()
+  await tab.goto(`${h.BASE}/login`, { waitUntil: 'domcontentloaded' })
+  await tab.getByText('โหลดช่องยืนยันไม่ได้').waitFor({ timeout: 20000 })
+  come()
+  await tab.waitForFunction(() => !document.querySelector('.lg-trouble:not(:empty)'))
+})
+
 await step('a check that fails and then passes by itself takes its words away', async () => {
   const tab = await h.guest()
   await answers(tab, 'options["error-callback"]("300030"); setTimeout(() => options.callback("e2e-token"), 1500)')
   await go('/login', tab)
   await visible('ยืนยันไม่สำเร็จ', tab)
   await tab.waitForFunction(() => !document.querySelector('.lg-trouble:not(:empty)'))
+})
+
+await step('a browser the box cannot run in: another one, not another try', async () => {
+  const tab = await h.guest()
+  await answers(tab, 'options["unsupported-callback"]()')
+  await go('/login', tab)
+  await visible('เบราว์เซอร์นี้ใช้ช่องยืนยันไม่ได้', tab)
+  const said = await words(tab)
+  expect(!said.includes('ลองใหม่') && !said.includes('รหัสปัญหา'), said)
 })
 
 await step('inside LINE, where Google does not work, it is not offered', async () => {

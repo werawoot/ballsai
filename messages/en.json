@@ -1729,9 +1729,10 @@
     "captchaNeeded": "Wait for the not-a-bot check to finish, then press the button.",
     "captchaLabel": "Not-a-bot check",
     "captchaTrouble": {
-      "site": "The not-a-bot check has a problem on our side, not on your phone. A code cannot be sent by email right now. Try again later.",
+      "site": "The not-a-bot check has a problem on our side, not on your device. You cannot sign in this way right now. Try again later.",
       "blocked": "The not-a-bot check could not load. Check your connection, turn off any ad blocker or VPN, then press Try again.",
-      "check": "The check did not pass. See that the date and time on your phone are right, then press Try again. If it still fails, use another browser.",
+      "unsupported": "This browser cannot run the not-a-bot check. Update it, or open this page in another browser.",
+      "check": "The check did not pass. See that the date and time on your device are right, then press Try again. If it still fails, use another browser.",
       "google": "Or use Google below: it does not need this check.",
       "again": "Try again",
       "code": "Problem code {code}"

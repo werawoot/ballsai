@@ -30,15 +30,20 @@
 
 ## 3. Dependabot (`.github/dependabot.yml`)
 
+ทุกวันจันทร์ GitHub เปิด PR อัปเดต dependency รุ่น minor/patch รวมเป็น PR เดียว และ GitHub Actions
+เดือนละครั้ง รุ่น major ไม่เปิดอัตโนมัติ เพราะต้องแก้โค้ด ทุก PR ยังต้อง CI ผ่านและต้องได้คำสั่ง merge
+จากเจ้าของเหมือนเดิม
+
+บันทึก:
+
 - 27 ธ.ค. 2026: รวมอัปเดตของ PR #184 และ #166 เข้ามาครั้งเดียว ไฟล์ล็อกสร้างด้วย `npx npm@11.6.2 install --package-lock-only --before=<วันนี้ลบ 7 วัน>`
   เพราะ npm 10 ที่มากับ Node 22 ล้มเมื่อคำนวณ `vitest` 4.1.12 (`Cannot read properties of null (reading 'edgesOut')`) แต่ `npm ci` จากไฟล์ล็อกนี้ใช้ได้ทั้งสองรุ่น
   และ `--before` กันรุ่นที่เพิ่งออกไม่ถึงสัปดาห์
 - `three` ค้างที่ 0.169.0 โดยตั้งใจ: ใช้วาดภาพท่าฝึกเท่านั้น (`scripts/training-art`) เปลี่ยนรุ่นแล้วภาพใหม่อาจไม่เหมือนภาพเดิม
 - `eslint-plugin-react-hooks` ตรึงไว้ที่ 7.0.1 ใน `overrides` จนกว่าจะทำ T80
-
-ทุกวันจันทร์ GitHub เปิด PR อัปเดต dependency รุ่น minor/patch รวมเป็น PR เดียว และ GitHub Actions
-เดือนละครั้ง รุ่น major ไม่เปิดอัตโนมัติ เพราะต้องแก้โค้ด ทุก PR ยังต้อง CI ผ่านและต้องได้คำสั่ง merge
-จากเจ้าของเหมือนเดิม
+- **อ่านส่วนต่างของไลบรารีล็อกอินทุกครั้งที่อัปเดต** (`@supabase/auth-js`): รุ่น 2.120 เปลี่ยนให้การออกจากระบบไม่ลบ session
+  ในเครื่องเมื่อเซิร์ฟเวอร์ตอบไม่ได้ เส้นทางในเบราว์เซอร์ทั้งหมดผ่านโดยไม่เห็น พบจากการรีวิว 27 ธ.ค. 2026 (`tests/sign-out.test.ts` กันไว้แล้ว)
+- รุ่นที่ Dependabot เสนอต้องออกมาแล้วอย่างน้อย 7 วัน (`cooldown`)
 
 (ทางเลือกของเจ้าของ: เปิด Settings → Code security → Dependabot alerts, Secret scanning และ
 Push protection ใน GitHub เพื่อให้ GitHub บล็อก secret ตั้งแต่ตอน push)
