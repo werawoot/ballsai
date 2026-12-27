@@ -348,8 +348,9 @@ the page-data requests (`rsc`, `prefetch`) and what became of them (`headers`, `
   until the page was read again, about 45 ms in the trace, and one run of the coach flow missed it. It stays now
   (`JoinRequestsPanel.tsx`), and the flow checks that it does.
 - The five other lists that dropped such an answer with their last row (`StaffInvitesPanel`, `MyEntriesPanel`,
-  `AthleteSkillInbox`, `AthleteAttestationInbox`, `MyCoachNotesPanel`) keep it since 27 Dec 2026. No flow walks them;
-  `tests/last-row-message.test.ts` fails for any list that could do it again.
+  `AthleteSkillInbox`, `AthleteAttestationInbox`, `MyCoachNotesPanel`) keep it since 27 Dec 2026, and so does the part of
+  the page around them. The `days` flow answers a last staff invitation; `tests/last-row-message.test.ts` guards the
+  lists themselves.
 - The ten flows were run as if on each day of the week, 26 December to 1 January (the clock moved in the app, the mock
   and the browser), four at a time on the final code: 70 of 70 passed. None depends on the day.
 - On GitHub the ten take three and a half minutes, and the whole job five and a half (first run, 26 Dec 2026).

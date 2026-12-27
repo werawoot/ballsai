@@ -12,7 +12,8 @@
 -- What: two columns on the athlete's own row. `days_from`: the day the present weekdays began, null when they never
 -- changed. `kept_dates`: the planned days before it, as they stood. The app reads them in lib/training/schedule.ts.
 -- my_profile_home is SQL107's word for word but for these two columns. training_due_today follows the same plan.
--- The athlete writes only their own row (the policies of SQL63); a wrong value there can mislead nobody else.
+-- The athlete writes only their own row (the policies of SQL63). Like the check-ins it is their own record: a wrong value
+-- there shows on their pages and to their guardian, and under 11 in the guardian's reminder.
 -- Safe to run twice.
 
 begin;

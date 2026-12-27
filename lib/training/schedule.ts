@@ -38,21 +38,28 @@ export const countsThisWeek = (weekdays: number[], today: string) => weekdays.so
 export type DaysChange = { from: string; kept: string[] }
 export type Plan = { start: string; weekdays: number[]; change?: DaysChange | null }
 
+/** The columns of an enrolment row that make its timetable; the last two are there once sql/130 is applied. */
+export type PlanRow = { start_date: string; weekdays: number[]; days_from?: string | null; kept_dates?: string[] | null }
+/** Before sql/130 there is nowhere to keep the days already planned, so no change is offered. */
+export const canChangeDays = (row: PlanRow) => 'days_from' in row
+
 /** The timetable of an enrolment row. */
-export const planOf = (row: { start_date: string; weekdays: number[]; days_from?: string | null; kept_dates?: string[] | null }): Plan =>
+export const planOf = (row: PlanRow): Plan =>
   ({ start: row.start_date, weekdays: row.weekdays, change: row.days_from ? { from: row.days_from, kept: row.kept_dates ?? [] } : null })
 
 /** Every planned session date of an enrolment. */
-export const plannedDays = (row: Parameters<typeof planOf>[0], weeks: number) => { const plan = planOf(row); return sessionDates(plan.start, plan.weekdays, weeks, plan.change) }
+export const plannedDays = (row: PlanRow, weeks: number) => { const plan = planOf(row); return sessionDates(plan.start, plan.weekdays, weeks, plan.change) }
 
-/** What to keep when the weekdays change today: every week before this one as it was planned, and of this week only what
- * was trained. A day of this week that was missed is not held against the new days, and a session is never taken back. */
+/** What to keep when the weekdays change today: every week before this one as it was planned, and of this week as many
+ * days as were trained. They are the planned ones it stood in for where there are any, so a day another programme asked
+ * for too stays made up. The rest of this week's missed days are not held against the new ones. */
 export function changeDays({ start, weekdays, change, weeks, checkins, today }: Plan & { weeks: number; checkins: string[]; today: string }): DaysChange {
   const monday = addDays(today, -weekdayOf(today)), next = checkins.includes(today) ? addDays(today, 1) : today
   const from = next > start ? next : start
-  const before = sessionDates(start, weekdays, weeks, change).filter(day => day < monday)
-  const trained = [...new Set(checkins)].filter(day => day >= monday && day >= start && day < from).sort().slice(0, weekdays.length)
-  return { from, kept: [...before, ...trained] }
+  const dates = sessionDates(start, weekdays, weeks, change).filter(day => day < from)
+  const asked = dates.filter(day => day >= monday), trained = [...new Set(checkins)].filter(day => day >= monday && day >= start && day < from).sort()
+  const thisWeek = [...asked.filter(day => trained.includes(day)), ...asked.filter(day => !trained.includes(day)), ...trained.filter(day => !asked.includes(day))]
+  return { from, kept: [...dates.filter(day => day < monday), ...thisWeek.slice(0, Math.min(trained.length, weekdays.length)).sort()] }
 }
 
 /** The days after a change: the new weekdays, never more in the week of the change than the programme asks of a week. */

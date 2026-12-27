@@ -159,11 +159,12 @@ session by itself: that rule waits for a coach (`docs/training/coach-review-pack
     - *A reminder that reached no phone* does not count towards the three.
     - *Turned off, or the profile erased*: the time and the phones' addresses are deleted.
     - A failed push is not tried again: one missed is better than two.
-22. **Other training days without starting again** (owner, 27 Dec 2026: "จัดไปคับ"; T76, SQL130). From the programme's page.
+22. **Other training days without starting again** (owner, 27 Dec 2026: "จัดไปคับ"; T76, SQL130). From the programme's page and
+    from `/today`.
     The assistant chose the details; the owner agrees by merging:
     - Every session trained stays, and so do the days in a row: the weeks before this one stay planned as they were.
-    - Of this week only what was trained is kept. A day of it that was missed is not held against the new days, so someone
-      who chose wrong on Monday is not a day short on Wednesday.
+    - Of this week as many days are kept as were trained. A day of it that was missed is not held against the new days, so
+      someone who chose wrong on Monday is not a day short on Wednesday.
     - The new days count from today, or from tomorrow once today is trained. The week of the change never asks for more
       sessions than the programme does, and the whole plan keeps its number of sessions, so it may end a little later.
     - The number of days a week does not change, and the rest days are kept by the same rule as at the start.

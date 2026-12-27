@@ -7,6 +7,7 @@ import { bangkokToday } from '@/lib/public-tournaments'
 import { getProgram, say } from '@/lib/training/content'
 import { fetchMyTraining } from '@/lib/training/data'
 import { programmeEnd } from '@/lib/training/programme-end'
+import { canChangeDays } from '@/lib/training/schedule'
 import { trainingToday } from '@/lib/training/today'
 import DaysForm from './DaysForm'
 import '../../training.css'
@@ -32,7 +33,7 @@ export default async function DaysPage(props: { params: Promise<{ programId: str
       <PageHeader back={{ href: `/training/${program.id}`, label: say(program.title, locale) }} />
       <div className="tr-wrap tr-session">
         {/* Before sql/130 there is nowhere to keep the days already planned. */}
-        {!('days_from' in running.enrollment)
+        {!canChangeDays(running.enrollment)
           ? <p className="tr-note" role="status">{t('notReady')}</p>
           : <DaysForm band={program.band} checkins={mine.checkins[running.enrollment.id] ?? []} enrollment={running.enrollment} perWeek={program.perWeek} programId={program.id} today={today} userId={user.id} weeks={program.weeks} />}
       </div>

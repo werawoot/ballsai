@@ -17,7 +17,7 @@ export default function SeasonCards() {
       <h2 id="sc-title">{t('title')}</h2>
       <p><b>{t('coming')}</b></p>
       <p>{t('lead')}</p>
-      <ul><li>{t('earn')}</li><li>{t('buy')}</li></ul>
+      <ul><li>{t('season')}</li><li>{t('buy')}</li></ul>
       <p className="sc-fair">{t('fair')}</p>
     </div>
   </section>

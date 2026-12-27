@@ -13,6 +13,7 @@ import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { fetchAthleteAge, thaiDate } from '@/lib/athlete-private'
 import { fetchMyTraining, lastEffort } from '@/lib/training/data'
 import { fetchReminder } from '@/lib/training/reminder'
+import { canChangeDays } from '@/lib/training/schedule'
 import { trainingToday } from '@/lib/training/today'
 import { drillImage, drillMotion, getProgram, say, sessionDrills } from '@/lib/training/content'
 import { sessionPlans, stepMinutes } from '@/lib/training/guided-run'
@@ -75,6 +76,9 @@ export default async function TodayPage() {
   const offer = summary.state !== 'train' && Object.values(training.checkins).some(days => days.length > 0)
   // A rest day has one question about the next session's drills, in the place of the picture.
   const quiz = summary.state === 'rest' && summary.next ? restQuestion(summary.next.program, today) : null
+  // Other training days (decision 22): of the one programme that runs, or the list to pick from.
+  const running = training.enrollments.filter(item => canChangeDays(item) && !summary.ended.some(over => over.enrollmentId === item.id))
+  const daysHref = running.length === 1 ? `/training/${running[0].program_id}/days` : running.length > 1 ? '/training?tab=mine' : null
   const line = week && weekLine(week, summary.state === 'rest')
   const sessions = week && t('ringTitle', { done: week.done, planned: week.planned })
 
@@ -139,7 +143,10 @@ export default async function TodayPage() {
             </Link>
           </div>}
 
-          {summary.state !== 'noProgramme' && summary.state !== 'unavailable' && <Link href="/training?tab=programs" className="td-all">{t('allTraining')}</Link>}
+          {summary.state !== 'noProgramme' && summary.state !== 'unavailable' && <div className="td-links">
+            {daysHref && <Link href={daysHref} className="td-all">{t('changeDays')}</Link>}
+            <Link href="/training?tab=programs" className="td-all">{t('allTraining')}</Link>
+          </div>}
         </section>
         <TrainingReminder athleteId={user.id} offer={offer && summary.state !== 'ended'} reminder={reminder} userId={user.id}>{offer && <InstallApp />}</TrainingReminder>
       </div>

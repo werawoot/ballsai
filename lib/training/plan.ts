@@ -48,7 +48,7 @@ export function calendar(today: string, enrollments: Enrollment[], checkins: His
     const days = trained[entry.id] ?? []
     const asked = askedDays(entry, program.weeks, days)
     const all = [...asked, ...days].sort()
-    return all.length ? [{ runs: entry.status === 'active', days, asked, first: all[0], last: all[all.length - 1] }] : []
+    return all.length ? [{ runs: entry.status === 'active', days, asked, first: entry.days_from ? [entry.start_date, all[0]].sort()[0] : all[0], last: all[all.length - 1] }] : []
   })
   const now = Date.parse(today)
   const monthAgo = isoDay(now - 29 * DAY)

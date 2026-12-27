@@ -1,6 +1,6 @@
 -- Rollback of SQL130, as postgres, on the project it was applied to. LOSES what was planned before a change of weekdays:
 -- for those athletes the app again works out every past day from the present weekdays. Check-ins are not touched. The app
--- stops offering the change by itself. After it, run sql/129-training-reminders-v1.sql again: it puts back its training_due_today.
+-- stops offering the change by itself. my_profile_home goes back to SQL107's and training_due_today to SQL129's.
 
 begin;
 create or replace function public.my_profile_home(p_sport text, p_season text)
@@ -46,6 +46,34 @@ as $$
                    from public.training_checkins c
                    where c.athlete_id = (select auth.uid()) and c.session_date >= (select min(ac.start_date) from active ac)))
   );
+$$;
+create or replace function public.training_due_today(p_athlete_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.training_enrollments e
+    cross join lateral (
+      select count(*) as nth from generate_series(0, least(public.training_today() - e.start_date, 70)) n
+      where (extract(isodow from e.start_date + n)::integer - 1) = any (e.weekdays)) t
+    where e.athlete_id = p_athlete_id and e.status = 'active'
+      and public.training_today() between e.start_date and e.start_date + 70
+      and (extract(isodow from public.training_today())::integer - 1) = any (e.weekdays)
+      and t.nth <= 8 * cardinality(e.weekdays)
+      and (t.nth <= 7 * cardinality(e.weekdays) or exists (
+        select 1 from (
+          select date_trunc('week', p.d)::date as monday, count(*) as planned
+          from (select e.start_date + n as d from generate_series(0, 70) n
+                where (extract(isodow from e.start_date + n)::integer - 1) = any (e.weekdays)
+                order by n limit 8 * cardinality(e.weekdays)) p
+          group by 1) w
+        where w.planned > (select count(*) from public.training_checkins c
+          where c.enrollment_id = e.id and c.session_date between w.monday and w.monday + 6))))
+  and not exists (
+    select 1 from public.training_checkins c where c.athlete_id = p_athlete_id and c.session_date = public.training_today())
 $$;
 alter table public.training_enrollments drop constraint if exists training_enrollments_days_change_check;
 alter table public.training_enrollments drop column if exists days_from;
