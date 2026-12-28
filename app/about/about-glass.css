@@ -1,0 +1,68 @@
+/* /about on the light glass design (ADR-014). Nothing here applies outside .ab. */
+
+.bds-page.ab { overflow-x: hidden; position: relative; }
+.ab.gl > .bds-page-header { left: 0; position: absolute; right: 0; top: 0; z-index: 3; }
+.ab-in { margin: 0 auto; max-width: 1080px; width: 100%; }
+.ab-hero { --ab-shade: rgba(11,18,32,.66); background-color: var(--gl-pitch); background-image: linear-gradient(100deg, rgba(11,18,32,.9) 0%, var(--ab-shade) 70%), var(--gl-stadium-photo); background-position: center 40%; background-size: cover; color: #fff; padding: calc(56px + env(safe-area-inset-top) + 28px) 16px 92px; }
+.ab-kicker { color: var(--gl-green); font: 700 16px/1.4 var(--gl-font); margin: 0 0 6px; }
+.ab-hero h1 { font: 800 clamp(34px, 8.6vw, 60px)/1.2 var(--gl-font); margin: 0; text-shadow: 0 4px 24px rgba(0,0,0,.4); }
+.ab-hero h1 span { display: inline-block; }
+.ab-lead { font-size: 17px; line-height: 1.65; margin: 12px 0 0; max-width: 560px; text-shadow: 0 2px 10px rgba(0,0,0,.45); }
+
+.ab .ab-body { display: grid; gap: 34px; margin-top: -56px; max-width: 1112px; padding: 0 16px; position: relative; }
+.ab-body > * { min-width: 0; }
+.ab h2 { color: var(--gl-navy); font: 700 24px/1.35 var(--gl-font); margin: 0 0 14px; }
+.ab h3 { color: var(--gl-navy); font: 700 18px/1.4 var(--gl-font); margin: 0; }
+.ab-body p { font-size: 16px; line-height: 1.65; margin: 6px 0 0; }
+.ab .gl-card { border-radius: 22px; box-shadow: 0 14px 40px rgba(11,18,32,.12); padding: 20px 18px; }
+
+/* Adapted from research, and our own: a share of one bar, said in words under it. */
+.ab .ab-sum { -webkit-backdrop-filter: none; backdrop-filter: none; background: #fff; }
+.ab-sum > p { align-items: baseline; display: flex; font-weight: 700; gap: 10px; margin: 0; }
+.ab-sum > p b { color: var(--gl-navy); font-size: 52px; line-height: 1; }
+.ab-bar { border-radius: 99px; display: flex; gap: 3px; height: 16px; margin: 14px 0; overflow: hidden; }
+.ab-bar i:first-child, .ab-sum .is-adapted { background: var(--gl-green); }
+.ab-bar i:last-child, .ab-sum .is-own { background: var(--gl-navy); }
+.ab-sum ul { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.ab-sum li { align-items: baseline; display: flex; font-size: 16px; gap: 10px; line-height: 1.5; }
+.ab-sum li i { border-radius: 4px; flex: none; height: 12px; width: 12px; }
+
+.ab-studies { display: grid; gap: 14px; }
+.ab-study { background: #fff; border-radius: 22px; box-shadow: 0 10px 28px rgba(11,18,32,.09); overflow: hidden; }
+.ab-pics { display: grid; gap: 2px; grid-template-columns: repeat(3, 1fr); }
+.ab-pics span { aspect-ratio: 1; background: var(--gl-green-surface); overflow: hidden; position: relative; }
+.ab-pics img { object-fit: cover; }
+.ab-study-text { padding: 16px 18px 18px; }
+.ab-by { color: var(--gl-text-2); }
+.ab-by b { color: var(--gl-text); }
+.ab-study a { align-items: center; color: var(--gl-green-ink); display: inline-flex; font: 700 16px var(--gl-font); gap: 6px; min-height: 48px; text-underline-offset: 4px; }
+.ab-study small { color: var(--gl-text-2); display: block; font-size: 13.5px; }
+.ab .ab-own { margin-top: 14px; }
+
+.ab-steps, .ab-safety { display: grid; gap: 18px; list-style: none; margin: 0; padding: 0; }
+.ab-steps li, .ab-safety li { display: flex; gap: 14px; }
+.ab-steps li > span { align-items: center; background: var(--gl-green); border-radius: 50%; color: var(--gl-navy); display: flex; flex: none; font: 800 18px var(--gl-font); height: 40px; justify-content: center; width: 40px; }
+.ab-steps b, .ab-safety b { color: var(--gl-navy); font-size: 17px; line-height: 1.4; }
+.ab-steps p, .ab-safety p { margin-top: 2px; }
+.ab-icon { align-items: center; background: var(--gl-green-surface); border-radius: 50%; color: var(--gl-green-ink); display: flex; flex: none; height: 44px; justify-content: center; width: 44px; }
+
+.ab-two { align-items: start; display: grid; gap: 14px; }
+.ab-two h2 { font-size: 20px; margin: 0; }
+.ab-two .gl-status + h2 { margin-top: 10px; }
+.ab-two ul { display: grid; font-size: 16px; gap: 8px; line-height: 1.55; margin: 10px 0 0; padding-left: 20px; }
+
+.ab-faq { border-top: 1px solid rgba(11,18,32,.14); margin-top: 20px; }
+.ab-faq details + details { border-top: 1px solid rgba(11,18,32,.14); }
+.ab-faq summary { color: var(--gl-navy); cursor: pointer; font: 700 16px/1.45 var(--gl-font); min-height: 48px; padding: 13px 0; }
+.ab-faq summary:focus-visible { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
+.ab-faq p { margin: 0 0 14px; }
+.ab .ab-cta { justify-self: center; min-width: 240px; }
+
+@media (min-width: 760px) {
+  .ab-studies, .ab-two, .ab-steps, .ab-safety { grid-template-columns: 1fr 1fr; }
+  .ab-two { align-items: stretch; }
+  .ab .gl-card { padding: 26px; }
+  .ab-sum ul { gap: 28px; grid-template-columns: auto auto; justify-content: start; }
+}
+/* Wide enough that the lead stops before the ball. */
+@media (min-width: 1000px) { .ab-hero { --ab-shade: rgba(11,18,32,.5); } }

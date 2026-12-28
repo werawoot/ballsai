@@ -116,6 +116,7 @@ export default async function ProgramPage(props: { params: Promise<{ programId: 
             </div>)}
           </div>
           <p className="tr-official">{t('notOfficial')}</p>
+          <Link className="tr-quiet" href="/about">{t('whereFrom')}</Link>
         </section>
       </div>
 

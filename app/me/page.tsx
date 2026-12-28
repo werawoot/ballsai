@@ -6,7 +6,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import {
-  BadgeCheck, Bell, Building2, ChevronRight, Compass, Dumbbell, Eye, EyeOff, Handshake, IdCard, LayoutDashboard, LogOut,
+  BadgeCheck, Bell, Building2, ChevronRight, Compass, Dumbbell, Eye, EyeOff, Handshake, IdCard, Info, LayoutDashboard, LogOut,
   MapPin, PencilLine, Route, ShieldCheck, Trophy, UsersRound, type LucideIcon,
 } from 'lucide-react'
 import SignOutForm from '@/components/SignOutForm'
@@ -53,7 +53,7 @@ type Membership = {
   teams: { id: string; name: string; status: string; tournaments: { name: string | null; location: string | null }[] | { name: string | null; location: string | null } | null } | null
 }
 type MenuKey = 'teamMembers' | 'card' | 'career' | 'venues' | 'sponsorships' | 'admin' | 'dashboard'
-type MenuItem = { href: string; icon: LucideIcon; shortcut?: MenuKey; own?: 'notifications' | 'training' | 'tournaments'; count?: number }
+type MenuItem = { href: string; icon: LucideIcon; shortcut?: MenuKey; own?: 'notifications' | 'training' | 'tournaments' | 'about'; count?: number }
 
 const KIND_ICONS: Record<HomeKind, LucideIcon> = { athlete: IdCard, guardian: UsersRound, coach: Compass, organizer: Trophy, venue: Building2, sponsor: Handshake }
 const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map(part => [...part][0] ?? '').join('').toUpperCase() || '?'
@@ -108,6 +108,7 @@ export default async function MePage() {
     { href: '/notifications', icon: Bell, own: 'notifications', count: unread ?? 0 },
     { href: '/venues', icon: Building2, shortcut: 'venues' },
     { href: '/sponsorships', icon: Handshake, shortcut: 'sponsorships' },
+    { href: '/about', icon: Info, own: 'about' },
   ]
   const statCells = stats && (stats.matches_played ?? 0) > 0 ? [
     { key: 'matches', value: stats.matches_played ?? 0 },

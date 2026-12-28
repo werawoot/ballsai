@@ -26,7 +26,7 @@
       "adaptationAllowed": true,
       "attribution": { "th": "ดัดแปลงโครงของการวอร์มอัพจาก Asgari et al. 2022 (CC BY) สิ่งที่เปลี่ยน: ใช้คำของเราเอง เลือกเฉพาะท่าที่ฝึกคนเดียวได้อย่างปลอดภัย ท่าที่ต้องมีคู่และท่านอร์ดิกให้โค้ชเป็นผู้พาทำ", "en": "Warm-up structure adapted from Asgari et al. 2022 (CC BY). Changes: our own words, solo-safe exercises only, partner and Nordic work left to a coach." },
       "sourceMediaLicense": "Not used; our own 3D pictures.",
-      "evidenceLevel": { "th": "การทดลองแบบสุ่มในผู้เล่นอายุ 16–19 ปี: บาดเจ็บส่วนขา 2.00 ครั้งต่อ 1,000 ชั่วโมงในกลุ่มที่วอร์มอัพแบบปรับ เทียบกับ 7.55 ครั้งในกลุ่มเปรียบเทียบ", "en": "Randomised trial, players aged 16–19: lower-limb injuries 2.00 per 1,000 h (modified warm-up) vs 7.55 (control)." },
+      "evidenceLevel": { "th": "การทดลองแบบสุ่มในนักกีฬาอายุ 16–19 ปี: บาดเจ็บส่วนขา 2.00 ครั้งต่อ 1,000 ชั่วโมงในกลุ่มที่วอร์มอัพแบบปรับ เทียบกับ 7.55 ครั้งในกลุ่มเปรียบเทียบ", "en": "Randomised trial, players aged 16–19: lower-limb injuries 2.00 per 1,000 h (modified warm-up) vs 7.55 (control)." },
       "licenseVerifiedAt": "2026-10-01",
       "licenseVerificationMethod": "Article licence statement, read by the owner on PubMed Central; not opened from the build environment (network policy)."
     },
@@ -96,7 +96,7 @@
       "adaptationAllowed": true,
       "attribution": { "th": "ดัดแปลงท่าเสริมความแข็งแรงและการเคลื่อนไหวของกล้ามเนื้อขาหนีบจาก Cotellessa et al., Healthcare 2023 (CC BY 4.0) ใช้ได้เมื่อโค้ชเป็นผู้มอบหมายเท่านั้น", "en": "Adductor strength and mobility exercises adapted from Cotellessa et al., Healthcare 2023 (CC BY 4.0). Coach-assigned only." },
       "sourceMediaLicense": "Not used; our own 3D pictures.",
-      "evidenceLevel": { "th": "การทดลองแบบสุ่มในผู้เล่นอายุราว 17 ปี: ปวดขาหนีบ 14.3% เทียบกับ 28.6% ซึ่งไม่ต่างกันอย่างมีนัยสำคัญทางสถิติ แต่กล้ามเนื้อขาหนีบแข็งแรงขึ้น", "en": "Randomised trial, players about 17: groin pain 14.3% vs 28.6%, not statistically significant; adductor strength improved." },
+      "evidenceLevel": { "th": "การทดลองแบบสุ่มในนักกีฬาอายุราว 17 ปี: ปวดขาหนีบ 14.3% เทียบกับ 28.6% ซึ่งไม่ต่างกันอย่างมีนัยสำคัญทางสถิติ แต่กล้ามเนื้อขาหนีบแข็งแรงขึ้น", "en": "Randomised trial, players about 17: groin pain 14.3% vs 28.6%, not statistically significant; adductor strength improved." },
       "licenseVerifiedAt": "2026-10-01",
       "licenseVerificationMethod": "Article licence statement, read by the owner on PubMed Central; not opened from the build environment (network policy)."
     }
@@ -260,7 +260,7 @@
       "code": "DOENSAI U14 Game Skills #01",
       "title": { "th": "เทคนิคในเกม + ความเร็ว/ความแข็งแรง", "en": "Game skills, speed & strength" },
       "goal": { "th": "ใช้เทคนิคได้ในสถานการณ์ที่เปลี่ยนไป ออกตัวเร็ว เปลี่ยนทิศเร็ว และแข็งแรงด้วยน้ำหนักตัว", "en": "Use technique as situations change, start and turn fast, and build bodyweight strength." },
-      "claim": { "th": "อิงงานวิจัยการฝึกแบบเปลี่ยนเงื่อนไขกับเกมเล็กในผู้เล่น U15/U17 ซึ่งพบว่าการเลี้ยง การยิง และการเปลี่ยนทิศดีขึ้น", "en": "Based on research on varied practice and small-sided games in U15/U17 players, where dribbling, shooting and change of direction improved." },
+      "claim": { "th": "อิงงานวิจัยการฝึกแบบเปลี่ยนเงื่อนไขกับเกมเล็กในนักกีฬา U15/U17 ซึ่งพบว่าการเลี้ยง การยิง และการเปลี่ยนทิศดีขึ้น", "en": "Based on research on varied practice and small-sided games in U15/U17 players, where dribbling, shooting and change of direction improved." },
       "weeks": 8, "perWeek": 3, "minutes": 40, "access": "solo", "cover": "d3-1v1-gate",
       "sources": ["enrichment", "youth-strength", "youth-development"],
       "drills": [

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import th from '@/messages/th.json'
 import en from '@/messages/en.json'
+import programs from '@/content/training/programs.json'
 
 // UX report 8, word table: one word for each product idea across the whole site, chosen so a
 // 12-year-old and an adult who is not good with the web read the same thing everywhere.
@@ -30,6 +31,10 @@ describe('Thai: the same idea has the same word everywhere', () => {
   ]
   it.each(retired)('%s', (_name, pattern) => {
     expect(hits(TH, pattern)).toEqual([])
+  })
+
+  it('says นักกีฬา in the training programmes and their sources too', () => {
+    expect(JSON.stringify(programs)).not.toMatch(/นักเตะ|ผู้เล่น/)
   })
 
   it('says ทุกคนเห็น / เห็นแค่ฉัน for the profile audience', () => {
@@ -103,7 +108,7 @@ describe('legal and consent wording is left as written', () => {
     expect(TH['profileEdit.privacy.toggle']).toBe('โปรไฟล์สาธารณะ')
     expect(TH['card.needPublicProfile']).toContain('โปรไฟล์สาธารณะ')
     expect(TH['profileEdit.privacy.minorWaiting']).toBe('นักกีฬาอายุต่ำกว่า 20 ปี เปิดสาธารณะได้หลังผู้ปกครองส่งคำขอเชื่อมบัญชี และคุณกดตอบรับที่หน้าผู้ปกครอง')
-    expect(TH['impact.safety.consent.copy']).toBeTruthy()
+    expect(TH['about.safety.rules.consent.copy']).toBeTruthy()
   })
 })
 

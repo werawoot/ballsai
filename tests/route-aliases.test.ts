@@ -13,4 +13,9 @@ describe('guessed addresses', () => {
     const { default: page } = await import('@/app/parent/page')
     expect(() => page()).toThrow('redirect /guardian')
   })
+  // Replaced on 28 Dec 2026; the old address is on other sites and in search results.
+  it('/impact goes to /about', async () => {
+    const { default: page } = await import('@/app/impact/page')
+    expect(() => page()).toThrow('redirect /about')
+  })
 })

@@ -12,7 +12,7 @@ describe('SEO: Google sees only what should be seen (users are minors)', () => {
   })
 
   it('lets public pages be crawled, and never mistakes a prefix for a match', () => {
-    for (const path of ['/', '/tournaments', '/tournaments/abc', '/venues', '/venues/abc', '/privacy', '/terms', '/impact', '/training', '/cardigan', '/venue-guide']) {
+    for (const path of ['/', '/tournaments', '/tournaments/abc', '/venues', '/venues/abc', '/privacy', '/terms', '/about', '/training', '/cardigan', '/venue-guide']) {
       expect(isPrivatePath(path), path).toBe(false)
     }
   })

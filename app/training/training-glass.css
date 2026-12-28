@@ -163,3 +163,6 @@
 .tg.gl .ui-btn-ghost { background: rgba(255,255,255,.88); border-color: var(--gl-line); color: var(--gl-navy); }
 .tg.gl .ui-btn-ghost:hover:not(:disabled) { border-color: var(--gl-navy); }
 .tg.gl .ui-btn:focus-visible { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
+
+/* Where the drills come from: the last line of the list, to /about. */
+.tg-from { align-items: center; color: var(--gl-green-ink); display: flex; font: 700 15px/1.4 var(--gl-font); gap: 8px; justify-content: center; margin-top: 16px; min-height: 48px; text-underline-offset: 4px; }

@@ -23,7 +23,6 @@ const OWN_HEADER = new Set([
   'app/career/page.tsx', // designed identity headers
   'app/card/page.tsx',
   'app/hall-of-fame/page.tsx',
-  'app/impact/page.tsx',
   'app/welcome/OnboardingFlow.tsx', // a task flow with its own single way forward
 ])
 

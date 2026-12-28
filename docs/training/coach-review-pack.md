@@ -88,7 +88,7 @@ DOENSAI เป็นแอปให้นักฟุตบอลเยาวช
 - ระยะเวลา: 8 สัปดาห์ · 3 วันต่อสัปดาห์ · ครั้งละ 40 นาที
 - ใครทำได้: ทำคนเดียวได้
 - เป้าหมาย: ใช้เทคนิคได้ในสถานการณ์ที่เปลี่ยนไป ออกตัวเร็ว เปลี่ยนทิศเร็ว และแข็งแรงด้วยน้ำหนักตัว
-- ที่แอปบอกผู้ใช้เรื่องหลักฐาน: อิงงานวิจัยการฝึกแบบเปลี่ยนเงื่อนไขกับเกมเล็กในผู้เล่น U15/U17 ซึ่งพบว่าการเลี้ยง การยิง และการเปลี่ยนทิศดีขึ้น
+- ที่แอปบอกผู้ใช้เรื่องหลักฐาน: อิงงานวิจัยการฝึกแบบเปลี่ยนเงื่อนไขกับเกมเล็กในนักกีฬา U15/U17 ซึ่งพบว่าการเลี้ยง การยิง และการเปลี่ยนทิศดีขึ้น
 
 | # | ท่าฝึก | วิธีทำ (ข้อความที่เด็กเห็น) | ปริมาณ | ใครทำได้ | ตัวจับเวลาในแอป (ต่อรอบ) | อ้างอิง | ความเห็นโค้ช |
 | ---: | --- | --- | --- | --- | --- | --- | --- |
@@ -145,12 +145,12 @@ _ยังไม่มีท่าฝึกในโปรแกรมนี้ 
 | รหัส | งานวิจัย | ผู้เขียน | สัญญาอนุญาต | ระดับหลักฐาน |
 | --- | --- | --- | --- | --- |
 | kids-rct | [Training Effects of the FIFA 11+ Kids on Physical Performance in Youth Football Players: A Randomized Control Trial](https://pmc.ncbi.nlm.nih.gov/articles/PMC5844920/) | Pomares-Noguera C. et al. (Frontiers in Pediatrics, 2018) | CC BY 4.0 | การทดลองแบบสุ่มที่มีกลุ่มเปรียบเทียบ (วัดสมรรถภาพร่างกาย) ส่วนผลเรื่องการบาดเจ็บของโปรแกรมเดียวกันมาจากงานที่รวมหลายการศึกษา PMC9566496: ความเสี่ยงบาดเจ็บรวมเป็น 0.52 เท่าของกลุ่มเปรียบเทียบ |
-| m11plus | [Effects of the FIFA 11+ and a modified warm-up programme on injury prevention and performance improvement among youth male football players](https://pmc.ncbi.nlm.nih.gov/articles/PMC9584367/) | Asgari M. et al. (2022) | CC BY | การทดลองแบบสุ่มในผู้เล่นอายุ 16–19 ปี: บาดเจ็บส่วนขา 2.00 ครั้งต่อ 1,000 ชั่วโมงในกลุ่มที่วอร์มอัพแบบปรับ เทียบกับ 7.55 ครั้งในกลุ่มเปรียบเทียบ |
+| m11plus | [Effects of the FIFA 11+ and a modified warm-up programme on injury prevention and performance improvement among youth male football players](https://pmc.ncbi.nlm.nih.gov/articles/PMC9584367/) | Asgari M. et al. (2022) | CC BY | การทดลองแบบสุ่มในนักกีฬาอายุ 16–19 ปี: บาดเจ็บส่วนขา 2.00 ครั้งต่อ 1,000 ชั่วโมงในกลุ่มที่วอร์มอัพแบบปรับ เทียบกับ 7.55 ครั้งในกลุ่มเปรียบเทียบ |
 | knee-control | [Implementation of the injury prevention exercise programme Knee Control+: a cross-sectional study after dissemination efforts within a football district](https://injuryprevention.bmj.com/content/29/5/399) | Lindblom H. et al. (Injury Prevention, 2023) | CC BY 4.0 | งานศึกษาการนำไปใช้จริง ส่วนการทดลอง Knee Control เดิมรายงานว่าการบาดเจ็บของเอ็นไขว้หน้าเข่า (ACL) น้อยลง 64% |
 | enrichment | [The effects of an enrichment training program for youth football attackers](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0199008) | Coutinho D. et al. (PLOS ONE, 2018) | CC BY 4.0 | งานศึกษาที่มีกลุ่มเปรียบเทียบ รุ่น U15 และ U17: หลัง 10 สัปดาห์ เปลี่ยนทิศ เลี้ยงบอล และยิงประตูได้ดีขึ้น |
 | youth-development | [The Youth Physical Development Model; national football association youth guidance (FA, Football Australia, DFB)](https://journals.lww.com/nsca-scj/fulltext/2012/06000/the_youth_physical_development_model__a_new.8.aspx) | Lloyd R.S. & Oliver J.L. (2012); The FA; Football Australia; DFB | Idea only. Text and media are not copied; methods and ideas are not protected (Thai Copyright Act B.E. 2537, s.6). | ความเห็นร่วมของผู้เชี่ยวชาญ และแนวทางของสมาคมฟุตบอลระดับชาติ |
 | youth-strength | [Resistance Training for Children and Adolescents (AAP clinical report, 2020)](https://publications.aap.org/pediatrics/article/145/6/e20201011/76942/Resistance-Training-for-Children-and-Adolescents) | American Academy of Pediatrics | Idea only. Text and media are not copied; dose guidance cited. | รายงานทางคลินิก (แนวทางจากผู้เชี่ยวชาญ) |
-| groin | [Effectiveness of a Preventative Program for Groin Pain Syndrome in Elite Youth Soccer Players: A Prospective, Randomized, Controlled, Single-Blind Study](https://pmc.ncbi.nlm.nih.gov/articles/PMC10486402/) | Cotellessa F. et al. (Healthcare, 2023) | CC BY 4.0 | การทดลองแบบสุ่มในผู้เล่นอายุราว 17 ปี: ปวดขาหนีบ 14.3% เทียบกับ 28.6% ซึ่งไม่ต่างกันอย่างมีนัยสำคัญทางสถิติ แต่กล้ามเนื้อขาหนีบแข็งแรงขึ้น |
+| groin | [Effectiveness of a Preventative Program for Groin Pain Syndrome in Elite Youth Soccer Players: A Prospective, Randomized, Controlled, Single-Blind Study](https://pmc.ncbi.nlm.nih.gov/articles/PMC10486402/) | Cotellessa F. et al. (Healthcare, 2023) | CC BY 4.0 | การทดลองแบบสุ่มในนักกีฬาอายุราว 17 ปี: ปวดขาหนีบ 14.3% เทียบกับ 28.6% ซึ่งไม่ต่างกันอย่างมีนัยสำคัญทางสถิติ แต่กล้ามเนื้อขาหนีบแข็งแรงขึ้น |
 
 ## การรับรอง
 

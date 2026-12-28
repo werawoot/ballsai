@@ -250,6 +250,7 @@ export default function LoginPanel({ adminEntry, nextPath, stats = [], toTrainin
               </>}
               <p className="lg-next">{tp(toTraining ? "nextTraining" : "next")}</p>
               <p className="lg-trust"><Shield size={15} /> ข้อมูลเด็กเปิดเผยได้เมื่อผู้ปกครองยินยอมเท่านั้น · ไม่ต้องตั้งรหัสผ่าน</p>
+              <p className="lg-next"><Link className="tap-44" href="/about">{tp("about")}</Link></p>
             </>
           )}
 

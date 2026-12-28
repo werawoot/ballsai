@@ -1,8 +1,8 @@
-// QA: house-rule checks for /impact and the public fixtures page, against the local mock
+// QA: house-rule checks for /about and the public fixtures page, against the local mock
 // (scripts/qa/fixtures-mock.mjs) or a Staging Preview. Exits 1 if any check fails.
 //
-//   node scripts/qa/fixtures-impact-check.mjs                 # http://localhost:3071
-//   QA_BASE_URL=https://<preview>.vercel.app QA_TOURNAMENT=<id> node scripts/qa/fixtures-impact-check.mjs
+//   node scripts/qa/fixtures-about-check.mjs                 # http://localhost:3071
+//   QA_BASE_URL=https://<preview>.vercel.app QA_TOURNAMENT=<id> node scripts/qa/fixtures-about-check.mjs
 //
 // Uses the Playwright installed in the cloud image; never run `playwright install`.
 const { chromium } = await import(process.env.QA_PLAYWRIGHT ?? '/opt/node-tools/node_modules/playwright/index.mjs')
@@ -21,7 +21,7 @@ for (const locale of ['th', 'en']) {
     const context = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile })
     await context.addCookies([{ name: 'NEXT_LOCALE', value: locale, url: base }])
     const page = await context.newPage()
-    for (const path of ['/impact', fixtures, `${fixtures}?view=tables`, `${fixtures}?view=bracket`]) {
+    for (const path of ['/about', fixtures, `${fixtures}?view=tables`, `${fixtures}?view=bracket`]) {
       await page.goto(base + path, { waitUntil: 'networkidle' })
       const result = await page.evaluate(() => {
         const visible = element => { const box = element.getBoundingClientRect(); return box.width > 0 && box.height > 0 && getComputedStyle(element).visibility !== 'hidden' }

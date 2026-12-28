@@ -25,7 +25,7 @@ export const STADIUM: StockPhoto | null = { src: '/photos/stadium-aerial-night.w
 const unsplash = (photographer: string, id: string) => `${photographer}, Unsplash, photo-${id}`
 const pexels = (photographer: string, id: string) => `${photographer}, Pexels, photo ${id}`
 
-export type PhotoPage = 'tournaments' | 'tournament' | 'login' | 'welcome' | 'ranking' | 'athletes' | 'hallOfFame' | 'player' | 'profile' | 'profileEdit' | 'teams' | 'join' | 'notifications' | 'matchPlan' | 'training'
+export type PhotoPage = 'tournaments' | 'tournament' | 'login' | 'welcome' | 'ranking' | 'athletes' | 'hallOfFame' | 'player' | 'profile' | 'profileEdit' | 'teams' | 'join' | 'notifications' | 'matchPlan' | 'training' | 'about'
 
 export const PAGE_PHOTOS: Readonly<Record<PhotoPage, StockPhoto>> = {
   tournaments: { src: '/photos/head-seats-colour.webp', credit: unsplash('Nico Smit', '1646801479598-6a00891d2039') },
@@ -45,6 +45,7 @@ export const PAGE_PHOTOS: Readonly<Record<PhotoPage, StockPhoto>> = {
   notifications: { src: '/photos/head-floodlight-pair.webp', credit: pexels('Toni Cuenca', '776805') },
   matchPlan: { src: '/photos/head-pitch-floodlit.webp', credit: pexels('Jonathan Petersson', '399187') },
   training: { src: '/photos/head-training-pitch.webp', credit: pexels('Jay Brand', '37628687') },
+  about: { src: '/photos/head-ball-dew.webp', credit: pexels('Tom Van Dyck', '15157518') },
 }
 
 // The one picture of people the site shows that no user uploaded (owner's decision, 23 Oct

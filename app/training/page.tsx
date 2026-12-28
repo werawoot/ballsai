@@ -2,7 +2,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import '@fontsource/kaushan-script/latin-400.css'
 import { getLocale, getTranslations } from 'next-intl/server'
-import { ArrowRightLeft, BookOpenCheck, CalendarDays, ChartColumn, Check, ChevronRight, CircleDot, Dumbbell, Footprints, Goal, Lock, MapPinned, Plus, Repeat, Route, Shapes, ShieldPlus, TriangleAlert, type LucideIcon } from 'lucide-react'
+import { ArrowRightLeft, BookOpen, BookOpenCheck, CalendarDays, ChartColumn, Check, ChevronRight, CircleDot, Dumbbell, Footprints, Goal, Lock, MapPinned, Plus, Repeat, Route, Shapes, ShieldPlus, TriangleAlert, type LucideIcon } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { fetchAthleteAge, thaiDate } from '@/lib/athlete-private'
@@ -238,6 +238,8 @@ export default async function TrainingPage(props: { searchParams: Promise<{ band
             </li>)}
           </ul>
           </>}
+
+          {tab !== 'run' && <Link className="tg-from" href="/about"><BookOpen size={18} aria-hidden="true" />{t('whereFrom')}<ChevronRight size={18} aria-hidden="true" /></Link>}
         </div>
       </div>
     </main>
