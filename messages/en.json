@@ -1728,6 +1728,15 @@
     },
     "captchaNeeded": "Wait for the not-a-bot check to finish, then press the button.",
     "captchaLabel": "Not-a-bot check",
+    "captchaTrouble": {
+      "site": "The not-a-bot check has a problem on our side, not on your device. You cannot sign in this way right now. Try again later.",
+      "blocked": "The not-a-bot check could not load. Check your connection, turn off any ad blocker or VPN, then press Try again.",
+      "unsupported": "This browser cannot run the not-a-bot check. Update it, or open this page in another browser.",
+      "check": "The check did not pass. See that the date and time on your device are right, then press Try again. If it still fails, use another browser.",
+      "google": "Or use Google below: it does not need this check.",
+      "again": "Try again",
+      "code": "Problem code {code}"
+    },
     "noEmailTitle": "No email?",
     "noEmailBody": "Codes usually arrive within 1–2 minutes. Check your Spam or Promotions folder, and check the address above is right.",
     "useGoogle": "Use Google instead"

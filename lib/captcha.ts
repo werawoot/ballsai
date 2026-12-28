@@ -13,3 +13,15 @@ export function withCaptcha<T extends object>(options: T | undefined, token: str
   if (!token) return options
   return { ...(options ?? ({} as T)), captchaToken: token }
 }
+
+// Why the box did not pass, as far as the person in front of it can do something about it: 'site' is ours to put right
+// (this address or key is not known to Cloudflare), 'blocked' is the connection or an ad blocker, 'unsupported' is a
+// browser Cloudflare cannot use, 'check' is all the rest, where another try helps.
+export type CaptchaTrouble = 'site' | 'blocked' | 'unsupported' | 'check'
+
+// Cloudflare's error codes (docs/research/supabase-captcha-turnstile-2026-09-29.md, finding 10).
+export function captchaTrouble(code: unknown): CaptchaTrouble {
+  const text = String(code)
+  if (/^(1101|1102|4000)/.test(text)) return 'site'
+  return text === '200500' ? 'blocked' : 'check'
+}

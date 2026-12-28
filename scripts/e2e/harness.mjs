@@ -6,6 +6,25 @@ import { readFileSync, mkdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { createState, startMock } from './mock-supabase.mjs'
 
+// Cloudflare's script as far as the app uses it: `then` is what it does once drawn, with the app's `options`.
+export const turnstile = then => `window.turnstile = { render: (box, options) => { box.textContent = 'Turnstile'; setTimeout(() => { ${then} }, 50); return 'w1' }, reset() {}, remove() {} }`
+
+// Runs in the page: buttons, links and tabs whose aria-label lacks the text that is seen on them (WCAG 2.5.3), in the shape
+// of axe's violations. axe's own rule (label-content-name-mismatch, on since 4.14) compares word by word, and Thai has no
+// spaces between words: it fails "กลับไปฝึกซ้อม" over "ฝึกซ้อม". Latin letters are still compared as whole words here: "EN" is
+// not in "English".
+function namesWithoutTheirText() {
+  const plain = text => text.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim()
+  const hidden = element => element.getAttribute('aria-hidden') === 'true' || getComputedStyle(element).display === 'none'
+  const seenText = node => node.nodeType === Node.TEXT_NODE ? node.data : node.nodeType !== Node.ELEMENT_NODE || hidden(node) ? '' : [...node.childNodes].map(seenText).join(' ')
+  const contains = (name, text) => /[^\x00-\x7f]/.test(text) ? name.replaceAll(' ', '').includes(text.replaceAll(' ', '')) : ` ${name} `.includes(` ${text} `)
+  return [...document.querySelectorAll('a[aria-label], button[aria-label], [role=button][aria-label], [role=tab][aria-label]')].flatMap(element => {
+    const name = element.getAttribute('aria-label'), text = seenText(element).trim()
+    if (!element.checkVisibility() || !plain(text) || contains(plain(name), plain(text))) return []
+    return [{ id: 'name-without-its-text', impact: 'serious', help: `"${text}" is seen, "${name}" is the name (WCAG 2.5.3)`, nodes: [{ target: [element.className || element.tagName] }] }]
+  })
+}
+
 // options: rows a flow seeds in the test double (createState), e.g. { tournaments: [...] }.
 export async function createHarness(options = {}) {
   const BASE = process.env.E2E_BASE_URL || 'http://localhost:3100'
@@ -53,6 +72,8 @@ export async function createHarness(options = {}) {
     // A browser with no session. Options are Playwright's, e.g. { userAgent } for one inside another app.
     async guest(options = {}) {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'th-TH', extraHTTPHeaders: { 'x-real-ip': clientAddress }, ...options })
+      // The login page's box from Cloudflare, stood in for: it passes at once. A flow may route it otherwise.
+      await context.route('https://challenges.cloudflare.com/**', route => route.fulfill({ contentType: 'text/javascript', body: turnstile('options.callback("e2e-token")') }))
       const tab = h.watch(await context.newPage())
       if (!h.main) { h.main = tab; h.current = tab }
       return tab
@@ -120,10 +141,12 @@ export async function createHarness(options = {}) {
         new Promise(resolve => setTimeout(resolve, 2000)),
       ]))
       await tab.addScriptTag({ content: AXE })
+      await tab.addScriptTag({ content: `window.namesWithoutTheirText = ${namesWithoutTheirText}` })
       const found = await tab.evaluate(async () => {
-        const report = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } })
+        const report = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, rules: { 'label-content-name-mismatch': { enabled: false } } })
+        const misnamed = window.namesWithoutTheirText()
         return {
-          violations: report.violations.map(item => ({ id: item.id, impact: item.impact, help: item.help, nodes: item.nodes.length, target: item.nodes[0]?.target?.join(' '), detail: item.nodes[0]?.any?.[0]?.message ?? '' })),
+          violations: [...report.violations, ...misnamed].map(item => ({ id: item.id, impact: item.impact, help: item.help, nodes: item.nodes.length, target: item.nodes[0]?.target?.join(' '), detail: item.nodes[0]?.any?.[0]?.message ?? '' })),
           // Text over a photo or a gradient: axe cannot measure it and lists it as "incomplete".
           unmeasured: report.incomplete.filter(item => item.id === 'color-contrast').reduce((sum, item) => sum + item.nodes.length, 0),
         }

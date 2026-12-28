@@ -198,6 +198,16 @@ read** (see finding 9).
    protection. The users are Thai minors, so this is a decision for the owner or legal,
    not something to assume.
 
+10. **When the box itself fails (added 27 Dec 2026).** `error-callback` gets a code; "If an error callback returns with a
+   non-falsy result, Turnstile will assume that the error callback handled the error". With `retry: auto`, the default, it
+   tries again by itself every 8 s, so the callback can come many times. `110100` invalid sitekey, `110110` sitekey not
+   found, `110200` "Domain not authorized", `400020` invalid sitekey, `400021` sitekey domain mismatch, `400070` sitekey
+   disabled: ours to put right. `200500` "The Turnstile iframe could not load": the connection or a blocker. `110600`,
+   `110620` timed out, `200100` clock or cache, `300*`, `600*` generic failure: another try. `unsupported-callback`: "invoked
+   when a given client/browser is not supported by Turnstile".
+   — cloudflare-docs, branch `production`, `src/content/docs/turnstile/troubleshooting/client-side-errors/index.mdx` and
+   `error-codes.mdx`, `get-started/client-side-rendering/widget-configurations.mdx`, read 27 Dec 2026.
+
 ## Affected call sites in this repo
 
 Searched `app/`, `lib/`, `components/` for `signInWithOtp`, `signInWithPassword`,

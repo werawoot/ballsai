@@ -11,10 +11,15 @@ updates:
       day: monday
       timezone: Asia/Bangkok
     open-pull-requests-limit: 5
+    # A version a week old: a bad release is usually found and taken back by then.
+    cooldown:
+      default-days: 7
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
     ignore:
+      # Draws the drill pictures only (scripts/training-art): another version could draw new ones unlike the old.
+      - dependency-name: three
       - dependency-name: '*'
         update-types: ['version-update:semver-major']
 
