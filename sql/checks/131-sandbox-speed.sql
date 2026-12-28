@@ -35,7 +35,7 @@ union all select 'coach: every payment they may see', pg_temp.best('p1500', 'sel
 union all select 'coach: every roster row they may see', pg_temp.best('p1500', 'select * from public.team_members')
 union all select 'coach: the roster of their team (5)', pg_temp.best('p1500', format('select * from public.team_members where team_id = %L', md5('m500')::uuid))
 union all select 'admin: every team', pg_temp.best('p1', 'select * from public.teams')
-union all select 'admin: every payment, newest first', pg_temp.best('p1', 'select count(*) from public.payments')
+union all select 'admin: how many payments', pg_temp.best('p1', 'select count(*) from public.payments')
 union all select 'anyone: match results (a public table)', pg_temp.best('p5000', 'select * from public.match_results')
 union all select 'anyone: performances (a public table)', pg_temp.best('p5000', 'select * from public.match_player_performances')
 union all select 'anyone: ratings (a public table)', pg_temp.best('p5000', 'select * from public.player_ratings')

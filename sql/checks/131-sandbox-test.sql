@@ -1,7 +1,7 @@
 -- Sandbox only for SQL131, after 131-sandbox-base.sql in a throwaway local database of its own (no speed rows). NEVER run on
--- Staging or Production. Ten people, one of each kind, try every row of 19 tables: read, change, delete, and add one like it.
--- What each of them could do must be the same before the main file, after it, and after the rollback; and a policy opened
--- by mistake must show. How to run it: 131-sandbox-base.sql.
+-- Staging or Production. Ten people, one of each kind, try every row of 19 tables: read it, delete it, add one
+-- like it, and give all rows of a table another owner, team or status. What each of them could do must be the same before
+-- the main file, after it, and after the rollback; and each half of each policy, opened by mistake, must show. How to run it: 131-sandbox-base.sql.
 \set ON_ERROR_STOP 1
 do $$ begin if current_database() not like 'd1%' then raise exception 'sandbox only: run in a throwaway local database'; end if; end $$;
 create schema test;
@@ -25,32 +25,41 @@ insert into public.data_anomaly_flags (note) values ('x');
 insert into public.venue_profiles values (test.id('v1'), test.id('venue'), true), (test.id('v2'), test.id('venue'), false);
 insert into public.venue_photos (venue_id, moderation_status) values (test.id('v1'), 'visible'), (test.id('v1'), 'hidden'), (test.id('v2'), 'visible');
 
--- What `p_who` can do with one row, tried for real and taken back.
+-- How many rows `p_who` reaches with a statement, tried for real and taken back.
 create function test.try(p_who text, p_sql text) returns text language plpgsql as $$
 declare v_rows integer; begin
   perform set_config('request.jwt.claims', case when p_who = 'signed out' then '' else json_build_object('sub', test.id(p_who), 'role', 'authenticated')::text end, true);
   begin
     if p_who = 'signed out' then set local role anon; else set local role authenticated; end if;
     execute p_sql; get diagnostics v_rows = row_count;
-    raise exception using errcode = 'P0TRY', message = case when v_rows = 1 then 'yes' else 'no' end;
-  exception when sqlstate 'P0TRY' then return sqlerrm; when insufficient_privilege then return 'refused'; when unique_violation then return 'yes, but twice'; end;
+    raise exception using errcode = 'P0TRY', message = v_rows::text;
+  exception when sqlstate 'P0TRY' then return sqlerrm; when insufficient_privilege then return 'refused'; when unique_violation then return 'reached, but twice'; end;
 end $$;
-create function test.everything() returns table (who text, tbl text, line text, act text, answer text) language plpgsql as $$
-declare t record; r record; w text; v_columns text; v_copy text; begin
-  for t in select distinct c.relname from pg_policy p join pg_class c on c.oid = p.polrelid where c.relnamespace = 'public'::regnamespace and c.relname <> 'venue_profiles' order by 1 loop
-    select string_agg(quote_ident(attname), ', ') into v_columns from pg_attribute where attrelid = ('public.' || t.relname)::regclass and attnum > 0;
-    for r in execute format('select id::text as id, to_jsonb(x) as j from public.%I x order by to_jsonb(x)::text', t.relname) loop
-      v_copy := format('insert into public.%I (%s) select %s from jsonb_populate_record(null::public.%I, %L)', t.relname, v_columns, v_columns, t.relname, r.j || jsonb_build_object('id', md5(r.id || 'copy')::uuid));
-      foreach w in array array['signed out', 'admin', 'organizer1', 'organizer2', 'coach1', 'coach2', 'athlete', 'member', 'venue', 'nobody'] loop
-        who := w; tbl := t.relname; line := r.id;
-        act := 'read'; answer := test.try(w, format('select 1 from public.%I where id = %L', t.relname, r.id)); return next;
-        act := 'change'; answer := test.try(w, format('update public.%I set id = id where id = %L', t.relname, r.id)); return next;
-        act := 'delete'; answer := test.try(w, format('delete from public.%I where id = %L', t.relname, r.id)); return next;
-        act := 'add'; answer := test.try(w, v_copy); return next;
-      end loop;
+-- Everybody, every table: read, delete and add each row, and give every row another owner, team or status, without a WHERE,
+-- so that only the policies decide which rows and to whom.
+-- p_only: one table's statements, for the many runs of the opened policies: a policy speaks for its own table.
+create function test.everything(p_only text default null) returns table (who text, act text, answer text) language plpgsql as $$
+declare v_acts text[]; v_sql text; w text; begin
+  select array_agg(a) into v_acts from (
+    select t, format('select 1 from public.%I where id = %L', t, id) as a from test.rows union all select t, format('delete from public.%I where id = %L', t, id) from test.rows
+    union all select t, format('insert into public.%1$I (%2$s) select %2$s from jsonb_populate_record(null::public.%1$I, %3$L)', t, (select string_agg(quote_ident(attname), ', ') from pg_attribute where attrelid = ('public.' || t)::regclass and attnum > 0), j || jsonb_build_object('id', md5(id || 'copy')::uuid)) from test.rows
+    union all select t, format('update public.%I set %I = %L', t, col, val) from test.values) x where p_only is null or x.t = p_only;
+  foreach v_sql in array v_acts loop
+    foreach w in array array['signed out', 'admin', 'organizer1', 'organizer2', 'coach1', 'coach2', 'athlete', 'member', 'venue', 'nobody'] loop
+      who := w; act := v_sql; answer := test.try(w, v_sql); return next;
     end loop;
   end loop;
 end $$;
+create table test.rows (t text, id text, j jsonb);
+do $$ declare t text; begin
+  for t in select distinct c.relname from pg_policy p join pg_class c on c.oid = p.polrelid where c.relnamespace = 'public'::regnamespace and c.relname <> 'venue_profiles' loop
+    execute format('insert into test.rows select %L, x.id::text, to_jsonb(x) from public.%I x', t, t);
+  end loop; end $$;
+-- Every value a column has anywhere, for that column: another tournament's id, another person's, another status.
+create table test.values as
+  with cells as (select t, e.key as col, e.value as val from test.rows, jsonb_each_text(j) e where e.key <> 'id' and e.value is not null)
+  select distinct c.t, c.col, v.val from (select distinct t, col from cells) c join cells v on case
+    when c.col in ('organizer_id', 'created_by', 'user_id', 'athlete_id', 'invited_by', 'player_id', 'submitted_by', 'opened_by') then v.col in ('organizer_id', 'created_by', 'athlete_id') else v.col = c.col end;
 grant usage on schema test to anon, authenticated; grant execute on all functions in schema test to anon, authenticated;
 create view test.written as select c.relname, p.polname, pg_get_expr(p.polqual, p.polrelid) as u, pg_get_expr(p.polwithcheck, p.polrelid) as w from pg_policy p join pg_class c on c.oid = p.polrelid;
 create table test.written_before as select * from test.written;
@@ -59,11 +68,18 @@ create table test.before as select * from test.everything();
 \ir :file
 \ir :file
 create table test.after as select * from test.everything();
--- A policy opened by mistake, and closed again.
-select u as kept from test.written where polname = 'teams_select_owner_organizer_admin' \gset
-alter policy teams_select_owner_organizer_admin on public.teams using (true);
-create table test.opened as select * from test.everything();
-alter policy teams_select_owner_organizer_admin on public.teams using (:kept);
+-- Each half of each policy opened by mistake, one at a time, and closed again: every one must show.
+create table test.opened (polname text, half text, shows bigint);
+do $$ declare v record; h record; begin
+  for v in select * from test.written_before b where exists (select 1 from test.written n where n.polname = b.polname and (n.u, n.w) is distinct from (b.u, b.w)) loop
+    for h in select x.half, x.words from (values ('using', v.u), ('with check', v.w)) x(half, words) where x.words is not null loop
+      execute format('alter policy %I on public.%I %s (true)', v.polname, v.relname, h.half);
+      insert into test.opened select v.polname, h.half, count(*) from (select * from test.everything(v.relname) except table test.before) d;
+      execute format('alter policy %I on public.%I %s (%s)', v.polname, v.relname, h.half, h.words);
+    end loop;
+  end loop; end $$;
+-- They were closed with the old words, so the file runs once more.
+\ir :file
 \ir :down
 create table test.back as select * from test.everything();
 
@@ -71,9 +87,9 @@ create function test.differ(p text) returns bigint language plpgsql as $$ declar
   execute format('select count(*) from ((table test.before except table test.%1$I) union all (table test.%1$I except table test.before)) d', p) into n; return n; end $$;
 select 'same_after' as check_name, test.differ('after') = 0 as ok
 union all select 'same_after_the_rollback', test.differ('back') = 0
-union all select 'an_opened_policy_shows', test.differ('opened') > 0
+union all select 'every_opened_half_shows', (select bool_and(shows > 0) from test.opened)
 union all select 'written_as_before_after_the_rollback', not exists ((table test.written_before except table test.written) union all (table test.written except table test.written_before))
-union all select 'many_tries', (select count(*) from test.before) > 1500
-union all select 'each_act_allowed_and_not', (select count(distinct (act, answer = 'no' or answer = 'refused')) from test.before) = 8
+union all select 'many_tries', (select count(*) from test.before) > 3000
 order by 2, 1;
-select act, answer, count(*) from test.before group by 1, 2 order by 1, 2;
+select polname, half, shows from test.opened where shows = 0;
+select split_part(act, ' ', 1) as act, count(*) as tries, count(*) filter (where answer not in ('0', 'refused')) as reached, count(*) filter (where answer = 'refused') as refused from test.before group by 1 order by 1;

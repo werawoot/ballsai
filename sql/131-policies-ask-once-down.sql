@@ -1,9 +1,10 @@
 -- Rollback for SQL131: the calls it wrapped go back to being asked for every row. Run as postgres, on the project where
 -- the main file ran. The postcheck's exact is then again what the precheck gave before the main file.
--- A policy that is not on this project is passed over.
+-- A policy that is not on this project is passed over. It knows the 24 of 28 Dec 2026: one added later and wrapped by the
+-- main file stays wrapped, which harms nothing.
 
 begin;
-set local lock_timeout = '5s';
+set local lock_timeout = '1s';
 set local search_path = '';
 
 do $$

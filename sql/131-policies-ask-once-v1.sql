@@ -12,17 +12,19 @@
 -- given its own words back with only those calls wrapped. Nothing is typed anew, because the two projects differ. Names,
 -- roles, commands and who sees or changes what stay the same: each policy, unwrapped again, must read as it did before,
 -- or the whole file is undone. No table, row, function or grant changes. The two policies on storage.objects that ask
--- is_admin() per file are left out: that schema is Supabase's.
+-- is_admin() per file (SQL44) are left for later.
+-- It holds each table it has changed until the end, some tens of milliseconds in all: run it when few people are on. If a
+-- table is busy for a second it gives up, nothing has changed, and it can be run again.
 -- Safe to run twice: the second time finds nothing to do.
 
 begin;
-set local lock_timeout = '5s';
+set local lock_timeout = '1s';
 -- So that Postgres writes the policies out with full names.
 set local search_path = '';
 
 do $$
 declare
-  v_bare constant text := '(?<!SELECT )(auth\.uid|public\.is_admin|public\.is_organizer)\(\)';
+  v_bare constant text := '(?<!SELECT )(?<!SELECT [a-z_.]+\()(auth\.uid|public\.is_admin|public\.is_organizer)\(\)';
   v_wrapped constant text := '\( SELECT (auth\.uid|public\.is_admin|public\.is_organizer)\(\) AS [a-z_]+\)';
   v record;
   v_after record;

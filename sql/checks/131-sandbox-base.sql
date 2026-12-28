@@ -1,6 +1,6 @@
 -- Sandbox only for SQL131. NEVER run on Staging or Production: it creates roles, schemas, tables and rows. The policies are
 -- Production's on the 19 tables SQL131 changes, read on 28 Dec 2026 (hivedzrwrrcnjrlirhtv); the tables have only the columns
--- those policies read. In an empty local database named d131:
+-- those policies read. For Staging's, which differ, run 131-sandbox-staging.sql after this file. In an empty local database named d131:
 --   psql -d d131 -f sql/checks/131-sandbox-base.sql
 --   psql -d d131 -v file=/path/to/sql/131-policies-ask-once-v1.sql -v down=/path/to/sql/131-policies-ask-once-down.sql -f sql/checks/131-sandbox-test.sql
 -- and for the time it takes with 100,000 people: sql/checks/131-sandbox-speed.sql, before and after the main file.
