@@ -103,7 +103,7 @@ describe('which tab is lit', () => {
   it('lights nothing on pages outside every tab rather than claiming a false location', () => {
     expect(activeNavItem('/terms')).toBeNull()
     expect(activeNavItem('/privacy')).toBeNull()
-    expect(activeNavItem('/impact')).toBeNull()
+    expect(activeNavItem('/about')).toBeNull()
   })
 
   it('matches by path segment, so a shared prefix cannot light the wrong tab', () => {

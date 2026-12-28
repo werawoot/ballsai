@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-// The four designed identity headers keep their own look (see PageHeader), but their links
+// The three designed identity headers keep their own look (see PageHeader), but their links
 // were 17-33px tall. An invisible pseudo-element grows only the area a finger can hit.
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -10,7 +10,6 @@ const read = (path: string) => readFileSync(`${root}${path}`, 'utf8')
 const css = read('app/globals.css')
 
 const LINKS: Record<string, string[]> = {
-  'app/impact/page.tsx': ['impact-back', 'impact-logo', 'impact-directory'],
   'app/career/page.tsx': ['career-logo', 'career-hall-link', 'career-card-link'],
   'app/card/page.tsx': ['card-page-logo', 'card-page-profile-link'],
   'app/hall-of-fame/page.tsx': ['hall-logo', 'hall-ranking-link'],

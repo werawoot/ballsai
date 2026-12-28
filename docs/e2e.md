@@ -20,6 +20,7 @@ GitHub runs every flow on each commit of a pull request, and on `main` after a m
 | `reminder` | The training reminder: offered, on, changed, paused, off, a guardian's, and signing out; a real push to the real service worker (27 Dec 2026) |
 | `captcha` | The not-a-bot box on `/login` when it does not pass, and the other try (27 Dec 2026) |
 | `slow-page` | Somebody who comes back on a slow connection (26 Dec 2026; "Findings") |
+| `about` | Where the training comes from: `/about` from the home page, the drills and the old `/impact` (28 Dec 2026) |
 | `coach` | A coach's own team (15 Nov 2026, below) |
 | `registration` | Entering a tournament, paying and being confirmed (19 Nov 2026, below) |
 

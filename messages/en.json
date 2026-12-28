@@ -865,139 +865,107 @@
     "guardianFirst": "Under 11, a guardian must confirm first. Go to Training, choose a programme and press start to see how.",
     "birthDateFirst": "Add your birth date to your profile first, then save again."
   },
-  "impact": {
+  "about": {
+    "metaTitle": "About us · DOENSAI",
     "back": "Home",
-    "directory": "Athletes",
-    "eyebrow": "Our story",
-    "hero": {
-      "line1": "Kids with a dream",
-      "line2": "shouldn't have to ",
-      "line3": "wait for a chance",
-      "body": "DOENSAI.com turns what young Thai footballers do on the pitch into a sports identity where every number says where it came from, built to be safe for children."
+    "title": "About us",
+    "heading1": "Every drill",
+    "heading2": "says where it comes from",
+    "lead": "DOENSAI turns what youth football researchers have learned into training plans that Thai athletes can open and follow straight away.",
+    "sum": {
+      "label": "Where the drills come from",
+      "total": "drills in the app",
+      "adapted": "adapted from {studies} research papers",
+      "own": "of our own, built on youth training principles",
+      "drills": "{count} drills"
     },
-    "trust": {
-      "consent": "Parents consent before a profile goes public",
-      "source": "Every value shows its source",
-      "delete": "Delete your data yourself"
-    },
-    "heroTags": {
-      "verified": "Verified by real matches",
-      "rating": "Power Rating · Player card"
-    },
-    "roles": {
-      "eyebrow": "Who it is for",
-      "title": "Everyone on a young player's path",
-      "body": "Pick your role and see where to start.",
-      "athlete": {
-        "title": "Athletes",
-        "a": "Your own player card",
-        "b": "Power Rating from verified matches",
-        "c": "Training programmes for your age",
-        "link": "Make a player card"
+    "whoTitle": "Whose knowledge it is",
+    "studies": {
+      "kids-rct": {
+        "name": "A warm-up for children",
+        "by": "Pomares-Noguera and colleagues",
+        "where": "Frontiers in Pediatrics, 2018",
+        "took": "balance, jumps and falling safely"
       },
-      "guardian": {
-        "title": "Parents",
-        "a": "Consent before your child's profile goes public",
-        "b": "Link accounts to follow their progress",
-        "c": "Delete your child's data at any time",
-        "link": "Parent page"
+      "m11plus": {
+        "name": "A warm-up for teenagers",
+        "by": "Asgari and colleagues",
+        "where": "2022",
+        "took": "runs, changes of direction and the order of a warm-up"
       },
-      "coach": {
-        "title": "Coaches",
-        "a": "Invite athletes to your team by email",
-        "b": "Send your team list to a tournament",
-        "c": "Plan before a match",
-        "link": "Manage your team"
+      "knee-control": {
+        "name": "Looking after knees and core",
+        "by": "Lindblom and colleagues",
+        "where": "Injury Prevention, 2023",
+        "took": "squats, lunges, planks and soft landings"
       },
-      "organizer": {
-        "title": "Organizers",
-        "a": "Open team registration and check payment slips",
-        "b": "Record results and preview the rating change first",
-        "c": "Confirmed results become each player's record",
-        "link": "Organizer dashboard"
+      "enrichment": {
+        "name": "Varied practice for attackers",
+        "by": "Coutinho and colleagues",
+        "where": "PLOS ONE, 2018",
+        "took": "receiving, dribbling and shooting, with a new task each round"
       }
     },
+    "used": "We use it for {count} drills: {what}",
+    "original": "Read the original",
+    "licence": "Used under the {licence} licence",
+    "own": {
+      "title": "Our own {count} drills",
+      "body": "They follow Lloyd and Oliver (2012), the youth guidance of the English, Australian and German football associations, and the advice of the American Academy of Pediatrics (2020). We used the principles only; no text or picture is copied."
+    },
+    "howTitle": "From research to our plans",
     "steps": {
-      "eyebrow": "How it works",
-      "title1": "From a small pitch",
-      "title2": "to bigger chances",
-      "profile": {
-        "title": "Create a profile",
-        "copy": "Add position, team and birth date. Players under 20 need a parent's consent before anyone else can see the profile."
+      "read": {
+        "title": "Read research that is open to reuse",
+        "body": "We pick papers whose authors allow others to adapt them, and link to the originals."
       },
-      "play": {
-        "title": "Play and train",
-        "copy": "Enter tournaments here and train with a programme made for your age, logging every session."
+      "choose": {
+        "title": "Choose what one person can do alone",
+        "body": "Drills that need another person are kept apart, for a coach or a friend."
       },
-      "grow": {
-        "title": "Real results become your identity",
-        "copy": "Results confirmed by the organizer build your Power Rating, XP, badges and your path to the Hall of Fame."
+      "write": {
+        "title": "Write each drill again, simply",
+        "body": "In our own words, with our own moving picture for every drill."
+      },
+      "plan": {
+        "title": "Make it an 8-week plan",
+        "body": "Which drills on which day and for how long, by age group."
       }
+    },
+    "checked": {
+      "status": "Looking for a coach",
+      "title": "Who has checked these plans",
+      "body": "No licensed coach has checked these plans yet. When one has, their name and the date will be here."
+    },
+    "not": {
+      "title": "What we do not claim",
+      "official": "This is not an official programme of FIFA or any association",
+      "endorsed": "The researchers did not take part in this app and do not endorse it",
+      "medical": "This is not medical advice. If something hurts, stop and tell an adult"
     },
     "safety": {
-      "eyebrow": "Safe for children",
-      "title": "Built for young athletes from day one",
-      "body": "Most of our users are young athletes, so these are rules of the system, not settings.",
-      "consent": {
-        "title": "Parents consent first",
-        "copy": "A profile of a player under 20 cannot be shown to the public until a parent consents."
-      },
-      "private": {
-        "title": "Photos and birth dates stay private",
-        "copy": "Athlete photos open through short-lived links after a permission check. Public profiles show age, never the birth date."
-      },
-      "health": {
-        "title": "No health data kept",
-        "copy": "The app does not ask about, interpret or record injuries or any health data. If something hurts during training, stop and tell a parent or coach."
-      },
-      "delete": {
-        "title": "Delete it yourself",
-        "copy": "Delete all athlete data from the profile page, as Thailand's Personal Data Protection Act allows."
+      "title": "Safe for children",
+      "rules": {
+        "consent": {
+          "title": "Parents consent first",
+          "copy": "A profile of a player under 20 cannot be shown to the public until a parent consents."
+        },
+        "private": {
+          "title": "Photos and birth dates stay private",
+          "copy": "Athlete photos open through short-lived links after a permission check. Public profiles show age, never the birth date."
+        },
+        "health": {
+          "title": "No health data kept",
+          "copy": "The app does not ask about, interpret or record injuries or any health data. If something hurts during training, stop and tell a parent or coach."
+        },
+        "delete": {
+          "title": "Delete it yourself",
+          "copy": "Delete all athlete data from the profile page, as Thailand's Personal Data Protection Act allows."
+        }
       }
     },
-    "levels": {
-      "title": "Every number shows its source",
-      "body": "Card data comes in three levels, so you can see at a glance how far to trust it. A value nobody has assessed shows as \"—\", never a guess.",
-      "self": {
-        "chip": "Self-reported",
-        "who": "Entered by the player or a parent,",
-        "copy": "such as position or height"
-      },
-      "coach": {
-        "chip": "Coach verified",
-        "who": "Confirmed by the team's coach,",
-        "copy": "with the player's consent"
-      },
-      "performance": {
-        "chip": "Match verified",
-        "who": "From results the organizer confirmed,",
-        "copy": "such as Power Rating"
-      }
-    },
-    "features": {
-      "eyebrow": "Ready today",
-      "title": "Start with what works right now",
-      "new": "New",
-      "card": {
-        "title": "Player card",
-        "copy": "Your own athlete card, shareable, with a source for every value"
-      },
-      "training": {
-        "title": "Training for your age",
-        "copy": "Programmes drawn from research, with a picture for every drill"
-      },
-      "tournaments": {
-        "title": "Tournaments",
-        "copy": "Find a tournament, register your team and send the slip in one place"
-      },
-      "ranking": {
-        "title": "Ranking and Hall of Fame",
-        "copy": "Ranked by verified results, not by votes"
-      }
-    },
+    "tryIt": "Try a session",
     "faq": {
-      "eyebrow": "Questions from parents",
-      "title": "Common questions",
       "who": {
         "q": "Who can see my child's data?",
         "a": "A profile stays private until you choose to open it. For players under 20, a parent must consent first. Once open, the public sees name, team, position, age and results, but not the birth date."
@@ -1006,22 +974,10 @@
         "q": "Where does Power Rating come from?",
         "a": "Only from results confirmed by the tournament organizer. A player without results gets a starter card, which says plainly that nothing is verified yet."
       },
-      "training": {
-        "q": "How reliable are the training programmes?",
-        "a": "They are drawn from research on injury prevention and skill development in youth football, with a source for every drill. They are still drafts awaiting review by a licensed coach."
-      },
       "delete": {
         "q": "How do I delete the data?",
         "a": "Open the profile page with your child's account and choose to delete athlete data. Everything about the athlete is erased and a request to close the account goes to our team."
       }
-    },
-    "action": {
-      "eyebrow": "Start with one profile",
-      "title1": "Your child's story",
-      "title2": "deserves to start today",
-      "body": "A profile takes only a few minutes.",
-      "create": "Create an athlete profile",
-      "browse": "Browse athletes"
     }
   },
   "pagination": {
@@ -2436,7 +2392,8 @@
       "failed": "Not saved yet. Check your connection and press again.",
       "newer": "Something changed since you opened this. Look at the days again, then save.",
       "keptNone": "Nothing yet"
-    }
+    },
+    "whereFrom": "Where these drills come from"
   },
   "guardianSteps": {
     "title": "Link with your child in 3 steps",
@@ -3559,6 +3516,10 @@
       "tournaments": {
         "label": "Tournaments",
         "hint": "Tournaments open for entries, and results"
+      },
+      "about": {
+        "label": "About us",
+        "hint": "Where the drills come from, and how we look after children's data"
       }
     },
     "mode": {

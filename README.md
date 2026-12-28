@@ -93,7 +93,7 @@ GitHub: [werawoot/ballsai](https://github.com/werawoot/ballsai)
 - หน้า Athlete discovery `/athletes`
 - Ranking `/ranking`
 - Hall of Fame `/hall-of-fame`
-- หน้า impact `/impact`, career `/career`, profile `/profile`, card `/card`
+- หน้าเกี่ยวกับเรา `/about` (แทน `/impact` เดิม), career `/career`, profile `/profile`, card `/card`
 - หน้า Terms และ Privacy/PDPA พร้อม checkbox ยอมรับก่อนเข้าสู่ระบบ
 - Error และ Not Found pages
 

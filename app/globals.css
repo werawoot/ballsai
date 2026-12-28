@@ -328,14 +328,12 @@ a[data-going] { animation:tap-going 1s ease-in-out infinite alternate; cursor:pr
 @media (max-width:720px) { .scout-layout { grid-template-columns:minmax(0,1fr); } }
 @media (max-width:560px) { .scout-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } .scout-filter-search { grid-column:1 / -1; } }
 
-/* Designed identity headers (impact, career, card, hall-of-fame) keep their look; only the
+/* Designed identity headers (career, card, hall-of-fame) keep their look; only the
    area a finger can hit grows. The pseudo-element is invisible and centred on the link,
    at least 44px each way (Apple HIG minimum), so a 12px text link is still easy to tap. */
-.impact-back, .impact-logo, .impact-directory,
 .career-logo, .career-hall-link, .career-card-link,
 .card-page-logo, .card-page-profile-link,
 .hall-logo, .hall-ranking-link { position:relative; }
-.impact-back::before, .impact-logo::before, .impact-directory::before,
 .career-logo::before, .career-hall-link::before, .career-card-link::before,
 .card-page-logo::before, .card-page-profile-link::before,
 .hall-logo::before, .hall-ranking-link::before { content:""; height:max(100%,44px); left:50%; position:absolute; top:50%; transform:translate(-50%,-50%); width:max(100%,44px); }

@@ -19,7 +19,7 @@ Five destinations, the ceiling in both Apple HIG and Material 3:
 A page reached from inside a tab keeps that tab lit (`NAV_ITEMS[].owns`, segment-aware):
 `/players/*`, `/ranking`, `/hall-of-fame`, `/scout` → ค้นหา; `/venues*`, `/sponsorships`,
 `/team-members`, `/career`, `/dashboard*` and similar → โปรไฟล์. `/terms`, `/privacy` and
-`/impact` light nothing.
+`/about` light nothing.
 
 Destinations that left the bar are one tap away: นักกีฬา / Ranking / Hall of Fame through
 the Discover switch; สนาม / โอกาส / สมาชิกทีม / Career through "เมนูของฉัน" on `/profile`

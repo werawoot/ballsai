@@ -10,7 +10,7 @@ const PHOTOS = 'public/photos/'
 // Full-page scenes are already blurred: few pixels, but smooth ones, or the blocks show.
 const BLURRED = /^(backdrop|page-login-scene)/
 // Where the subject of a photo is, when it is not the middle (0 left, 1 right).
-const SUBJECT = { 'head-corner-flag': 0.7 }
+const SUBJECT = { 'head-corner-flag': 0.7, 'head-ball-dew': 0.7 }
 // Wide on a phone too, with something to see at both ends: pitch lines, or a pair of floodlights.
 const WHOLE = /^(card-pitch-overhead|head-floodlight-pair|head-pitch-floodlit)/
 // Fill a phone's screen, or show people: more pixels.

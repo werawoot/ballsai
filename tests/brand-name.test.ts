@@ -72,7 +72,7 @@ describe('the brand mark', () => {
   })
 
   it('stands on every page that shows the brand, admin and the old-look pages included', () => {
-    for (const page of ['app/impact/page.tsx', 'app/career/page.tsx', 'app/hall-of-fame/page.tsx', 'app/admin/page.tsx', 'app/admin/create/page.tsx', 'app/admin/moderation/page.tsx', 'app/admin/infrastructure/page.tsx']) {
+    for (const page of ['app/career/page.tsx', 'app/hall-of-fame/page.tsx', 'app/admin/page.tsx', 'app/admin/create/page.tsx', 'app/admin/moderation/page.tsx', 'app/admin/infrastructure/page.tsx']) {
       const source = readFileSync(page, 'utf8')
       expect(source, page).toContain('<BrandMark')
       expect(source, page).not.toMatch(/<Trophy[^>]*\/>\s*DOENSAI\.com/)
