@@ -28,7 +28,7 @@ users of any web app like this.
 2. **Mockup first, code second.** Every change starts as an HTML mockup rendered to PNG (mobile
    and desktop) and a short Thai note: what changes, why, and what you would measure. The owner
    approves the mockup before anyone writes product code. (The lead's earlier mockups for
-   `/impact`, `/tournaments` and `/training` are the pattern.)
+   `/impact` (since replaced by `/about`), `/tournaments` and `/training` are the pattern.)
 3. **A spec the lead can build**: components and states (empty, loading, error, offline,
    too-long Thai text, 0 / 1 / 1,000 items), copy in Thai and English, and the design-system
    tokens to use. Write copy in plain words a 12-year-old understands.

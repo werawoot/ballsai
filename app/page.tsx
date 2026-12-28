@@ -160,7 +160,7 @@ export default async function Home() {
 
         <footer className="hm-foot">
           <span>{t('footName')}</span>
-          <span>{t('footPromise')} · <Link href="/about">{t('navAbout')}</Link> · <Link href="/privacy">{t('privacy')}</Link> · <Link href="/terms">{t('terms')}</Link></span>
+          <span>{t('footPromise')} · <Link href="/about" className="tap-44">{t('navAbout')}</Link> · <Link href="/privacy">{t('privacy')}</Link> · <Link href="/terms">{t('terms')}</Link></span>
         </footer>
       </div>
     </main>

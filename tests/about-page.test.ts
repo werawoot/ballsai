@@ -28,14 +28,16 @@ const adapted = studies.reduce((sum, item) => sum + item.count, 0)
 describe('the about page', () => {
   it('reads in English for an English reader', () => {
     // The language switch offers Thai in Thai.
-    expect(lines(render('en')).filter(line => THAI.test(line))).toEqual(['ไทย'])
+    expect(lines(render('en')).filter(line => THAI.test(line))).toEqual(['ไทย', expect.stringContaining('ลบข้อมูลของฉัน')])
   })
 
   it('counts the drills from the programmes themselves', () => {
     const text = words(render('th'))
     expect(text).toContain(`${drills.length} ท่าฝึกในแอป`)
-    expect(text).toContain(`${adapted} ท่า ดัดแปลงจากงานวิจัย ${studies.length} ชิ้น`)
+    expect(text).toContain(`${adapted} ท่า ต่อยอดจากงานวิจัย ${studies.length} ชิ้น`)
     expect(text).toContain(`${drills.length - adapted} ท่า เราออกแบบเอง`)
+    expect([...new Set(TRAINING_PROGRAMS.map(program => program.weeks))]).toEqual([8])
+    expect(text).toContain('จัดเป็นแผน 8 สัปดาห์')
   })
 
   it('names every study a drill comes from, how many drills, its licence and the original', () => {
@@ -62,8 +64,16 @@ describe('the about page', () => {
     for (const phrase of ['ไม่ใช่โปรแกรมทางการของ FIFA', 'ผู้วิจัยไม่ได้ร่วมทำหรือรับรอง', 'ไม่ใช่คำแนะนำทางการแพทย์']) expect(text).toContain(phrase)
   })
 
+  // /impact said that no health data is kept and that everything is deleted. A profile may hold a weight, and
+  // results of matches played stay without the name (DeleteMyDataSection), so the page says exactly that.
+  it('promises no more about children\'s data than the app does', () => {
+    for (const locale of ['th', 'en'] as const) expect(words(render(locale))).not.toMatch(/ไม่เก็บข้อมูลสุขภาพ|ข้อมูลนักกีฬาทั้งหมด|No health data|Everything about the athlete/)
+    expect(th.about.safety.rules.health.copy).toContain('น้ำหนักในโปรไฟล์')
+    expect(th.about.safety.rules.delete.copy).toContain('ผลแข่งที่เคยลงเล่นยังอยู่')
+  })
+
   it("keeps the four safety rules and the parents' questions of the page it replaced", () => {
-    const html = render('th')
+    const html = render('th').replaceAll('&quot;', '"')
     for (const rule of Object.values(th.about.safety.rules)) expect(html).toContain(rule.copy)
     expect(html.split('<details').length - 1).toBe(3)
   })

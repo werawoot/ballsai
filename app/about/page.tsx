@@ -33,6 +33,8 @@ const STUDIES = [
 ] as const
 const ADAPTED = STUDIES.reduce((sum, study) => sum + countFrom(study.key), 0)
 const OWN = DRILLS.length - ADAPTED
+// Every programme runs as long (tests/about-page.test.ts).
+const WEEKS = TRAINING_PROGRAMS[0].weeks
 
 const STEPS = ['read', 'choose', 'write', 'plan'] as const
 const NOT_CLAIMED = ['official', 'endorsed', 'medical'] as const
@@ -80,7 +82,7 @@ export default function AboutPage() {
                   <h3>{t(`studies.${study.key}.name`)}</h3>
                   <p className="ab-by"><b>{t(`studies.${study.key}.by`)}</b><br />{t(`studies.${study.key}.where`)}</p>
                   <p>{t('used', { count: countFrom(study.key), what: t(`studies.${study.key}.took`) })}</p>
-                  <a href={source.url} target="_blank" rel="noreferrer">{t('original')}<ExternalLink size={16} aria-hidden="true" /></a>
+                  <a aria-label={`${t('original')}: ${t(`studies.${study.key}.name`)}`} href={source.url} target="_blank" rel="noreferrer">{t('original')}<ExternalLink size={16} aria-hidden="true" /></a>
                   <small>{t('licence', { licence: namedLicence(source) ?? source.license })}</small>
                 </div>
               </article>
@@ -97,7 +99,7 @@ export default function AboutPage() {
           <ol className="ab-steps">
             {STEPS.map((step, index) => <li key={step}>
               <span className="gl-num" aria-hidden="true">{index + 1}</span>
-              <div><b>{t(`steps.${step}.title`)}</b><p>{t(`steps.${step}.body`)}</p></div>
+              <div><b>{t(`steps.${step}.title`, { weeks: WEEKS })}</b><p>{t(`steps.${step}.body`)}</p></div>
             </li>)}
           </ol>
         </section>

@@ -1,8 +1,8 @@
 // QA: house-rule checks for /about and the public fixtures page, against the local mock
 // (scripts/qa/fixtures-mock.mjs) or a Staging Preview. Exits 1 if any check fails.
 //
-//   node scripts/qa/fixtures-impact-check.mjs                 # http://localhost:3071
-//   QA_BASE_URL=https://<preview>.vercel.app QA_TOURNAMENT=<id> node scripts/qa/fixtures-impact-check.mjs
+//   node scripts/qa/fixtures-about-check.mjs                 # http://localhost:3071
+//   QA_BASE_URL=https://<preview>.vercel.app QA_TOURNAMENT=<id> node scripts/qa/fixtures-about-check.mjs
 //
 // Uses the Playwright installed in the cloud image; never run `playwright install`.
 const { chromium } = await import(process.env.QA_PLAYWRIGHT ?? '/opt/node-tools/node_modules/playwright/index.mjs')

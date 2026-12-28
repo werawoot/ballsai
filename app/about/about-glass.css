@@ -1,6 +1,6 @@
 /* /about on the light glass design (ADR-014). Nothing here applies outside .ab. */
 
-.bds-page.ab { overflow-x: hidden; padding-bottom: 130px; position: relative; }
+.bds-page.ab { overflow-x: hidden; position: relative; }
 .ab.gl > .bds-page-header { left: 0; position: absolute; right: 0; top: 0; z-index: 3; }
 .ab-in { margin: 0 auto; max-width: 1080px; width: 100%; }
 .ab-hero { --ab-shade: rgba(11,18,32,.66); background-color: var(--gl-pitch); background-image: linear-gradient(100deg, rgba(11,18,32,.9) 0%, var(--ab-shade) 70%), var(--gl-stadium-photo); background-position: center 40%; background-size: cover; color: #fff; padding: calc(56px + env(safe-area-inset-top) + 28px) 16px 92px; }
@@ -59,9 +59,10 @@
 .ab .ab-cta { justify-self: center; min-width: 240px; }
 
 @media (min-width: 760px) {
-  .ab-hero { --ab-shade: rgba(11,18,32,.5); } /* the words no longer reach across the ball */
   .ab-studies, .ab-two, .ab-steps, .ab-safety { grid-template-columns: 1fr 1fr; }
   .ab-two { align-items: stretch; }
   .ab .gl-card { padding: 26px; }
   .ab-sum ul { gap: 28px; grid-template-columns: auto auto; justify-content: start; }
 }
+/* Wide enough that the lead stops before the ball. */
+@media (min-width: 1000px) { .ab-hero { --ab-shade: rgba(11,18,32,.5); } }

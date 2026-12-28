@@ -875,7 +875,7 @@
     "sum": {
       "label": "Where the drills come from",
       "total": "drills in the app",
-      "adapted": "adapted from {studies} research papers",
+      "adapted": "built on {studies} research papers",
       "own": "of our own, built on youth training principles",
       "drills": "{count} drills"
     },
@@ -885,39 +885,39 @@
         "name": "A warm-up for children",
         "by": "Pomares-Noguera and colleagues",
         "where": "Frontiers in Pediatrics, 2018",
-        "took": "balance, jumps and falling safely"
+        "took": "such as single-leg hops, balance, crawls and learning to fall safely"
       },
       "m11plus": {
         "name": "A warm-up for teenagers",
         "by": "Asgari and colleagues",
         "where": "2022",
-        "took": "runs, changes of direction and the order of a warm-up"
+        "took": "such as runs with a change of direction, standing on one leg and the order of a warm-up"
       },
       "knee-control": {
         "name": "Looking after knees and core",
         "by": "Lindblom and colleagues",
         "where": "Injury Prevention, 2023",
-        "took": "squats, lunges, planks and soft landings"
+        "took": "grouped the way this paper does, such as squats, lunges, planks and soft landings"
       },
       "enrichment": {
         "name": "Varied practice for attackers",
         "by": "Coutinho and colleagues",
         "where": "PLOS ONE, 2018",
-        "took": "receiving, dribbling and shooting, with a new task each round"
+        "took": "our own drills on its idea of varied practice, such as receiving, passing, dribbling and shooting"
       }
     },
     "used": "We use it for {count} drills: {what}",
-    "original": "Read the original",
-    "licence": "Used under the {licence} licence",
+    "original": "Read the original (English)",
+    "licence": "The authors allow others to reuse it ({licence})",
     "own": {
       "title": "Our own {count} drills",
-      "body": "They follow Lloyd and Oliver (2012), the youth guidance of the English, Australian and German football associations, and the advice of the American Academy of Pediatrics (2020). We used the principles only; no text or picture is copied."
+      "body": "They follow three principles: move well first, keep practice short and varied, and play small-sided games. These come from Lloyd and Oliver (2012) and the youth guidance of the English, Australian and German football associations. The repetitions of bodyweight drills follow the advice of the American Academy of Pediatrics (2020). No text or picture is copied."
     },
     "howTitle": "From research to our plans",
     "steps": {
       "read": {
         "title": "Read research that is open to reuse",
-        "body": "We pick papers whose authors allow others to adapt them, and link to the originals."
+        "body": "We pick papers whose authors allow others to reuse them, and link to the originals."
       },
       "choose": {
         "title": "Choose what one person can do alone",
@@ -928,14 +928,14 @@
         "body": "In our own words, with our own moving picture for every drill."
       },
       "plan": {
-        "title": "Make it an 8-week plan",
-        "body": "Which drills on which day and for how long, by age group."
+        "title": "Make it a {weeks}-week plan",
+        "body": "Which drills to do each time and for how long, by age group. The athlete picks the days."
       }
     },
     "checked": {
       "status": "Looking for a coach",
       "title": "Who has checked these plans",
-      "body": "No licensed coach has checked these plans yet. When one has, their name and the date will be here."
+      "body": "No licensed coach has checked these plans yet. When one has, their name and the date will be on this page."
     },
     "not": {
       "title": "What we do not claim",
@@ -948,19 +948,19 @@
       "rules": {
         "consent": {
           "title": "Parents consent first",
-          "copy": "A profile of a player under 20 cannot be shown to the public until a parent consents."
+          "copy": "The profile of an athlete under 20 cannot be shown to the public until a parent consents."
         },
         "private": {
-          "title": "Photos and birth dates stay private",
-          "copy": "Athlete photos open through short-lived links after a permission check. Public profiles show age, never the birth date."
+          "title": "Birth dates are never shown to others",
+          "copy": "A profile that everyone can see gives only the age. The public sees a photo only once the profile is open."
         },
         "health": {
-          "title": "No health data kept",
-          "copy": "The app does not ask about, interpret or record injuries or any health data. If something hurts during training, stop and tell a parent or coach."
+          "title": "No questions about pain or injuries",
+          "copy": "The app does not ask about or record injuries. If something hurts during training, stop and tell a parent or coach. The weight on a profile is optional."
         },
         "delete": {
           "title": "Delete it yourself",
-          "copy": "Delete all athlete data from the profile page, as Thailand's Personal Data Protection Act allows."
+          "copy": "Press “ลบข้อมูลของฉัน” (delete my data) on the profile page: the profile, photos and videos go at once. Results of matches played stay, without the athlete’s name."
         }
       }
     },
@@ -968,15 +968,15 @@
     "faq": {
       "who": {
         "q": "Who can see my child's data?",
-        "a": "A profile stays private until you choose to open it. For players under 20, a parent must consent first. Once open, the public sees name, team, position, age and results, but not the birth date."
+        "a": "A profile stays private until you choose to open it. For athletes under 20, a parent must consent first. Once open, the public sees name, photo, age, province, team, position, height, highlights and results, but not the birth date."
       },
       "rating": {
-        "q": "Where does Power Rating come from?",
-        "a": "Only from results confirmed by the tournament organizer. A player without results gets a starter card, which says plainly that nothing is verified yet."
+        "q": "Where do the numbers on a card come from?",
+        "a": "Every value says so: entered by the athlete, confirmed by a coach, or confirmed by match results. Power Rating moves with results the organizer has confirmed. A value nobody has assessed shows “—”, and an athlete without results gets a starter card, which says plainly that nothing is verified yet."
       },
       "delete": {
         "q": "How do I delete the data?",
-        "a": "Open the profile page with your child's account and choose to delete athlete data. Everything about the athlete is erased and a request to close the account goes to our team."
+        "a": "Sign in to your child’s account, open the profile page and press the delete button. Deleted data cannot be brought back. An admin then closes the sign-in account."
       }
     }
   },
@@ -2636,7 +2636,8 @@
       "fee": "Sign-up fee",
       "free": "Free"
     },
-    "nextTraining": "Next: choose your training days and start."
+    "nextTraining": "Next: choose your training days and start.",
+    "about": "About us and where the drills come from"
   },
   "guardianPage": {
     "title": "Link to your child’s account",
