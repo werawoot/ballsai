@@ -21,8 +21,10 @@ describe('the active season', () => {
   })
 
   it('is not written as a year anywhere else in the app', () => {
-    const year = /season\w*['"]?\s*(?:[:=,]|===?|\?\?|\|\|)\s*['"]20\d\d['"]|คัพ 20\d\d/i
-    const offenders = sourceFiles(['app', 'lib', 'components']).filter(path => path !== 'lib/season.ts' && year.test(readFileSync(path, 'utf8')))
-    expect(offenders).toEqual([])
+    // Comments and full dates (2026-07-12, 23 Oct 2026) say when something was; any other year is a season.
+    const code = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[\s;{])\/\/.*$/gm, '$1')
+    const year = /(?<!(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) )\b202[5-9]\b(?!-\d)/
+    const offenders = sourceFiles(['app', 'lib', 'components']).filter(path => year.test(code(readFileSync(path, 'utf8'))))
+    expect(offenders).toEqual(['lib/season.ts'])
   })
 })

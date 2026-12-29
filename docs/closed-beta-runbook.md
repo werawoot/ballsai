@@ -34,8 +34,8 @@ Notes:
 
 - `NEXT_PUBLIC_ACTIVE_SPORT` and `NEXT_PUBLIC_ACTIVE_SEASON` define the competition
   window every ranking, result and card query uses (`lib/season.ts`). They are build-time
-  public values. A new season is the year in `lib/season.ts`, changed around New Year (2027 since
-  Dec 2026); leave the variable unset, because a value in Vercel wins over the file. Before a change,
+  public values. A new season is the year in `lib/season.ts`, changed on 1 January after 07:00 in
+  Thailand (the reason is in the file); leave the variable unset, because a value in Vercel wins over the file. Before a change,
   count the rows of the old season in `player_ranks`, `player_ratings`, `athlete_skill_assessments` and
   `hall_of_fame_entries` (all 0 on both projects on 29 Dec 2026): they stay, but the pages show the
   new season.

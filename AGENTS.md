@@ -199,7 +199,7 @@ Known manual seams, by design for now:
   add a service role key to the app without the owner deciding it.
 - Only one competition window is active at a time. `lib/season.ts` is the single source:
   `ACTIVE_SPORT` and `ACTIVE_SEASON`, from `NEXT_PUBLIC_ACTIVE_SPORT` /
-  `NEXT_PUBLIC_ACTIVE_SEASON`, defaulting to `football` / `2027`. Never write those
+  `NEXT_PUBLIC_ACTIVE_SEASON`, defaulting to `football` and the year in that file. Never write those
   literals into a query again — import from `lib/season.ts`. The sport picker in
   `/welcome` is a user choice and keeps its own list.
 

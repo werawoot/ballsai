@@ -316,7 +316,7 @@ NEXT_PUBLIC_TURNSTILE_SITE_KEY=
 
 หมายเหตุ:
 
-- `NEXT_PUBLIC_ACTIVE_SPORT` / `NEXT_PUBLIC_ACTIVE_SEASON` คือช่วงการแข่งขันที่ระบบใช้อยู่ (Ranking, Hall of Fame, บันทึกผล, Player Card, admin) ค่า default คือ `football` / `2027` ตามที่ [`lib/season.ts`](lib/season.ts) กำหนด เปลี่ยนฤดูกาลที่ไฟล์นี้ช่วงปีใหม่ และอย่าตั้งปีใน Vercel เพราะค่าใน Vercel ชนะค่าในไฟล์
+- `NEXT_PUBLIC_ACTIVE_SPORT` / `NEXT_PUBLIC_ACTIVE_SEASON` คือช่วงการแข่งขันที่ระบบใช้อยู่ (Ranking, Hall of Fame, บันทึกผล, Player Card, admin) ค่า default คือ `football` และปีที่เขียนไว้ใน [`lib/season.ts`](lib/season.ts) เปลี่ยนฤดูกาลที่ไฟล์นี้ในวันที่ 1 ม.ค. หลัง 07:00 น. และอย่าตั้งปีใน Vercel เพราะค่าใน Vercel ชนะค่าในไฟล์
 
 - Google OAuth Client ID/Secret ตั้งใน **Supabase Auth provider dashboard** ไม่ใช่ `.env.local` ของ client
 - `RESEND_API_KEY` จำเป็นเมื่อเปิดส่งอีเมลแจ้งสถานะทีม

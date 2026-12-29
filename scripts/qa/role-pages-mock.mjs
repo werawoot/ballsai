@@ -27,7 +27,7 @@ export function qaSessionCookie(role) {
   return 'base64-' + Buffer.from(JSON.stringify(session)).toString('base64url')
 }
 
-const tournament = { id: 't-1', name: 'BallDoenSai ทดสอบรอบแรก', organizer_id: 'u-organizer', location: 'สนามกีฬากลาง ขอนแก่น', start_date: '2026-10-24', end_date: '2026-10-24', fee: 0, status: 'open', sport: 'football', season: '2026', max_teams: 8 }
+const tournament = { id: 't-1', name: 'BallDoenSai ทดสอบรอบแรก', organizer_id: 'u-organizer', location: 'สนามกีฬากลาง ขอนแก่น', start_date: '2026-10-24', end_date: '2026-10-24', fee: 0, status: 'open', sport: 'football', season: '2027', max_teams: 8 }
 const teams = [
   { id: '7e57a000-0000-4000-8000-000000000001', name: 'ขอนแก่น U13', tournament_id: 't-1', status: 'pending', members: '', created_by: 'u-coach', created_at: '2026-10-09', tournaments: { name: tournament.name, organizer_id: 'u-organizer', fee: 0 } },
   { id: 'team-2', name: 'โคราช U13', tournament_id: 't-1', status: 'pending', members: '', created_by: 'u-other', created_at: '2026-10-09', tournaments: { name: tournament.name, organizer_id: 'u-organizer', fee: 0 } },
@@ -36,7 +36,7 @@ const teams = [
 // One public athlete for /players/p-1: a rank row, this season's verified numbers and the
 // rating events behind them (form and match-by-match tabs). PAC and DEF are not assessed.
 const athlete = { user_id: 'u-athlete', created_at: '2026-09-01T03:00:00Z', display_name: 'ด.ช. ทดสอบ ใจสู้', position: 'FW', province: 'ขอนแก่น', height_cm: 152, weight_kg: 41, current_team: 'ขอนแก่น U13', bio: null, profile_image_url: null, verification_level: 'performance_verified' }
-const rank = { id: 'p-1', player_id: 'u-athlete', player_name: athlete.display_name, team: athlete.current_team, province: 'ขอนแก่น', position: 'FW', sport: 'football', season: '2026', ovr: 68, pts: 1046, pac: null, sho: 71, pas: 64, dri: 69, def: null }
+const rank = { id: 'p-1', player_id: 'u-athlete', player_name: athlete.display_name, team: athlete.current_team, province: 'ขอนแก่น', position: 'FW', sport: 'football', season: '2027', ovr: 68, pts: 1046, pac: null, sho: 71, pas: 64, dri: 69, def: null }
 const rating = { id: 'r-1', power_rating: 1046, matches_played: 5, wins: 3, draws: 1, losses: 1, goals: 6, assists: 2, clean_sheets: 0, mvps: 1 }
 const ratingEvents = [
   { created_at: '2026-10-24T10:30:00Z', result: 'win', rating_after: 1046, rating_change: 18, goals: 2, assists: 1, mvp: true, clean_sheet: false },

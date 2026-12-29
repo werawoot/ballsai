@@ -222,7 +222,7 @@ export const samplePlayerRanks = [
 export const sampleTournaments = [
   {
     id: 'sample-tournament-1',
-    name: `BallDoenSai.com Youth Cup ${ACTIVE_SEASON}`,
+    name: 'BallDoenSai.com Youth Cup',
     description: 'รายการเยาวชนรุ่นอายุไม่เกิน 16 ปี ใช้ผลแข่งอัปเดต Power Rating',
     location: 'สนามกีฬาเฉลิมพระเกียรติ อยุธยา',
     start_date: '2026-07-12',
