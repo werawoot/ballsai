@@ -56,9 +56,11 @@
 .ab-faq summary { color: var(--gl-navy); cursor: pointer; font: 700 16px/1.45 var(--gl-font); min-height: 48px; padding: 13px 0; }
 .ab-faq summary:focus-visible { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
 .ab-faq p { margin: 0 0 14px; }
-.ab-maker { border-left: 4px solid var(--gl-green); margin: 18px 0 0; padding: 2px 0 2px 16px; }
-.ab-maker blockquote { color: var(--gl-navy); font: 700 18px/1.6 var(--gl-font); margin: 0; }
-.ab-maker figcaption { font-size: 15px; line-height: 1.5; margin-top: 6px; }
+.ab-maker, .ab-maker blockquote { margin: 0; }
+.ab-maker blockquote { max-width: 760px; }
+.ab-maker p { margin: 12px 0 0; }
+.ab-maker p:first-child { border-left: 4px solid var(--gl-green); color: var(--gl-navy); font: 700 clamp(21px, 5.4vw, 27px)/1.5 var(--gl-font); margin: 0 0 18px; padding-left: 16px; text-wrap: balance; }
+.ab-maker figcaption { font-size: 16px; line-height: 1.5; margin-top: 16px; }
 .ab-body .ab-note { color: var(--gl-text-2); font-size: 14.5px; margin-top: 14px; }
 .ab .ab-cta { justify-self: center; min-width: 240px; }
 

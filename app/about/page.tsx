@@ -134,12 +134,15 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* The owner's words (29 Dec 2026), lightly edited. A contact channel joins them when there is one. */}
+        {/* The owner's reasons, in their voice (29 Dec 2026). A contact channel joins them when there is one. */}
         <section className="gl-card" aria-labelledby="ab-us">
           <h2 id="ab-us">{t('us.title')}</h2>
-          <p>{t('us.body')}</p>
           <figure className="ab-maker">
-            <blockquote>{t('us.quote')}</blockquote>
+            <blockquote>
+              <p>{t('us.quote')}</p>
+              <p>{t('us.why')}</p>
+              <p>{t('us.now')}</p>
+            </blockquote>
             <figcaption><b>{t('us.name')}</b> · {t('us.role')}</figcaption>
           </figure>
           {/* "Seen all over the world" never stands without who decides it. */}
