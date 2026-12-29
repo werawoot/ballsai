@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { NextIntlClientProvider, createTranslator } from 'next-intl'
 import { describe, expect, it, vi } from 'vitest'
 import th from '@/messages/th.json'
+import { ACTIVE_SEASON } from '@/lib/season'
 
 // The database boundary for /career. player_ratings has one row per rank, sport and season
 // (ballsai-rating-v1.sql); maybeSingle() over more than one row is PostgREST's PGRST116
@@ -41,7 +42,7 @@ const rating = (season: string, power: number) => ({ id: `r-${season}`, player_i
 
 describe('/career reads this season\'s Power (lib/season.ts)', () => {
   it('shows this season\'s rating when the athlete also has an older season', async () => {
-    db.ratings = [rating('2025', 1111), rating('2026', 1234)]
+    db.ratings = [rating(String(Number(ACTIVE_SEASON) - 1), 1111), rating(ACTIVE_SEASON, 1234)]
     const html = await render()
     db.ratings = []
     expect(html).toContain('1,234')

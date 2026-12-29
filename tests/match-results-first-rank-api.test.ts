@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ACTIVE_SEASON } from '@/lib/season'
 
 // T32: /api/match-results accepts an athlete who has no rank row yet (key new:<athlete>).
 // The preview computes their rating from the starting point without writing anything;
@@ -60,8 +61,8 @@ beforeEach(() => {
     profiles: [{ id: ORGANIZER, role: 'organizer' }],
     tournaments: [{ id: TOURNAMENT, organizer_id: ORGANIZER }],
     teams: [{ id: TEAM_A, name: 'A', tournament_id: TOURNAMENT, status: 'confirmed' }, { id: TEAM_B, name: 'B', tournament_id: TOURNAMENT, status: 'confirmed' }],
-    player_ranks: [{ id: 'rank-1', player_id: RANKED, player_name: 'Ranked', sport: 'football', season: '2026', position: 'GK', pts: 1200 }],
-    player_ratings: [{ id: 'rating-1', player_rank_id: 'rank-1', sport: 'football', season: '2026', power_rating: 1200, matches_played: 4 }],
+    player_ranks: [{ id: 'rank-1', player_id: RANKED, player_name: 'Ranked', sport: 'football', season: ACTIVE_SEASON, position: 'GK', pts: 1200 }],
+    player_ratings: [{ id: 'rating-1', player_rank_id: 'rank-1', sport: 'football', season: ACTIVE_SEASON, power_rating: 1200, matches_played: 4 }],
     team_members: [
       { team_id: TEAM_A, athlete_id: RANKED, status: 'accepted' },
       { team_id: TEAM_A, athlete_id: FRESH, status: 'accepted' },
@@ -114,7 +115,7 @@ describe('an athlete\'s first verified match', () => {
     expect(response.status).toBe(200)
     const [name, params] = db.rpc.mock.calls[0]
     expect(name).toBe('record_match_result_first_rank')
-    expect(params).toMatchObject({ p_sport: 'football', p_season: '2026', p_tournament_id: TOURNAMENT })
+    expect(params).toMatchObject({ p_sport: 'football', p_season: ACTIVE_SEASON, p_tournament_id: TOURNAMENT })
     const items = params.p_performances as Row[]
     expect(items.find(item => item.athleteId === FRESH)).toMatchObject({ teamId: TEAM_A, ratingBefore: 1000 })
     expect(items.find(item => item.athleteId === FRESH)).not.toHaveProperty('playerRankId')
