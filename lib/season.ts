@@ -7,10 +7,10 @@
 //
 // A new season is the year below, changed on 1 January once it is 07:00 in Thailand (midnight UTC), not
 // before: a coach's skill assessment is stored under the calendar year in which it was accepted (default
-// of athlete_skill_assessments.season), and /me shows only this season's. NEXT_PUBLIC_ACTIVE_SEASON in
-// Vercel wins over the year here, so leave it unset, or a change here does nothing. The data of older
-// seasons stays in place: Hall of Fame keeps its own season filter, and `/ranking` can still be pointed
-// at another sport through its query string.
+// of athlete_skill_assessments.season), and /me shows only this season's. It is only here: until 29 Dec
+// 2026 NEXT_PUBLIC_ACTIVE_SEASON in Vercel won over this file, and Staging would have stayed in 2026. The
+// data of older seasons stays in place: Hall of Fame keeps its own season filter, and `/ranking` can still
+// be pointed at another sport through its query string.
 
 export const ACTIVE_SPORT = process.env.NEXT_PUBLIC_ACTIVE_SPORT?.trim() || 'football'
-export const ACTIVE_SEASON = process.env.NEXT_PUBLIC_ACTIVE_SEASON?.trim() || '2027'
+export const ACTIVE_SEASON = '2027'

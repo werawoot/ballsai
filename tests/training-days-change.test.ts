@@ -82,7 +82,7 @@ describe('changing the weekdays of a running programme', () => {
         expect(Math.max(...weeks.values()), label).toBeLessThanOrEqual(size)
       }
     }
-  })
+  }, 20_000) // 1,200 changes take 2.4 s alone, and more than the usual 5 s on a busy machine
 })
 
 describe('SQL130', () => {

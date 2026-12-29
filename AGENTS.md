@@ -198,8 +198,8 @@ Known manual seams, by design for now:
   strips its name and email when others' records point to it; no step by hand in Supabase. Do not
   add a service role key to the app without the owner deciding it.
 - Only one competition window is active at a time. `lib/season.ts` is the single source:
-  `ACTIVE_SPORT` and `ACTIVE_SEASON`, from `NEXT_PUBLIC_ACTIVE_SPORT` /
-  `NEXT_PUBLIC_ACTIVE_SEASON`, defaulting to `football` and the year in that file. Never write those
+  `ACTIVE_SPORT`, from `NEXT_PUBLIC_ACTIVE_SPORT` (default `football`), and `ACTIVE_SEASON`, the
+  year written in that file and nowhere else, not even in Vercel. Never write those
   literals into a query again — import from `lib/season.ts`. The sport picker in
   `/welcome` is a user choice and keeps its own list.
 

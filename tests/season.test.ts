@@ -3,21 +3,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { sourceFiles } from './source-files'
 
 // lib/season.ts is the one place that says which season it is (AGENTS.md).
-const season = async (value?: string) => {
-  vi.resetModules()
-  vi.stubEnv('NEXT_PUBLIC_ACTIVE_SEASON', value)
-  return (await import('@/lib/season')).ACTIVE_SEASON
-}
 afterEach(() => vi.unstubAllEnvs())
 
 describe('the active season', () => {
-  it('is 2027 where the environment names none, or leaves it empty', async () => {
-    expect(await season()).toBe('2027')
-    expect(await season(' ')).toBe('2027')
-  })
-
-  it('is the one the environment names, where it names one', async () => {
-    expect(await season('2026')).toBe('2026')
+  // Vercel still held 2026 for Staging on 29 Dec 2026, and a new season would not have reached it.
+  it('is the year in the file, whatever the environment says', async () => {
+    vi.stubEnv('NEXT_PUBLIC_ACTIVE_SEASON', '2026')
+    vi.resetModules()
+    expect((await import('@/lib/season')).ACTIVE_SEASON).toBe('2027')
   })
 
   it('is not written as a year anywhere else in the app', () => {
