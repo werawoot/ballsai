@@ -134,6 +134,16 @@ export default function AboutPage() {
           </div>
         </section>
 
+        {/* The owner's own words (29 Dec 2026). A contact channel joins them when there is one. */}
+        <section className="gl-card" aria-labelledby="ab-us">
+          <h2 id="ab-us">{t('us.title')}</h2>
+          <p>{t('us.body')}</p>
+          <figure className="ab-maker">
+            <blockquote>{t('us.quote')}</blockquote>
+            <figcaption><b>{t('us.name')}</b> · {t('us.role')}</figcaption>
+          </figure>
+        </section>
+
         <Link href="/training/try" className="gl-btn gl-btn-primary ab-cta">{t('tryIt')}<ArrowRight size={18} aria-hidden="true" /></Link>
       </div>
     </main>
