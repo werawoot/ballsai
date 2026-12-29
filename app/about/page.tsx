@@ -134,7 +134,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* The owner's own words (29 Dec 2026). A contact channel joins them when there is one. */}
+        {/* The owner's words (29 Dec 2026); the end of the quote is ours, for the owner to approve with the change. A contact channel joins them when there is one. */}
         <section className="gl-card" aria-labelledby="ab-us">
           <h2 id="ab-us">{t('us.title')}</h2>
           <p>{t('us.body')}</p>

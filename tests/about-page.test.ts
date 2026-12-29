@@ -76,6 +76,7 @@ describe('the about page', () => {
     const text = words(render('th'))
     for (const phrase of [th.about.us.title, th.about.us.body, th.about.us.quote, th.about.us.name]) expect(text).toContain(phrase)
     expect(text).not.toContain('บริษัท')
+    expect(words(render('en'))).not.toMatch(/\bcompany\b/i)
   })
 
   it("keeps the four safety rules and the parents' questions of the page it replaced", () => {
