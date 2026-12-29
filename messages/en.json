@@ -967,9 +967,10 @@
     "us": {
       "title": "Who we are",
       "body": "DOENSAI is a football training app made by Thais for Thai athletes. It began with a belief: every child can get better if they know what to train today. We are still a small team in a test period, and we want to hear every opinion so we can improve.",
-      "quote": "I want children in every province of Thailand to have good training plans, free to use, and a place to show coaches and scouts what they can do.",
+      "quote": "I want children in every province of Thailand to have good training plans, free to use. And I want children nobody has noticed before to show what they can do to coaches, scouts and people all over the world.",
       "name": "Top",
-      "role": "maker of DOENSAI"
+      "role": "maker of DOENSAI",
+      "note": "Others see only a profile that has been opened. Under 20, a parent must consent first."
     },
     "tryIt": "Try a session",
     "faq": {

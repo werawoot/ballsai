@@ -59,6 +59,7 @@
 .ab-maker { border-left: 4px solid var(--gl-green); margin: 18px 0 0; padding: 2px 0 2px 16px; }
 .ab-maker blockquote { color: var(--gl-navy); font: 700 18px/1.6 var(--gl-font); margin: 0; }
 .ab-maker figcaption { font-size: 15px; line-height: 1.5; margin-top: 6px; }
+.ab-body .ab-note { color: var(--gl-text-2); font-size: 14.5px; margin-top: 14px; }
 .ab .ab-cta { justify-self: center; min-width: 240px; }
 
 @media (min-width: 760px) {

@@ -74,7 +74,7 @@ describe('the about page', () => {
 
   it('says who makes DOENSAI, without a company that is not registered yet', () => {
     const text = words(render('th'))
-    for (const phrase of [th.about.us.title, th.about.us.body, th.about.us.quote, th.about.us.name]) expect(text).toContain(phrase)
+    for (const phrase of [th.about.us.title, th.about.us.body, th.about.us.quote, th.about.us.name, th.about.us.note]) expect(text).toContain(phrase)
     expect(text).not.toContain('บริษัท')
     expect(words(render('en'))).not.toMatch(/\bcompany\b/i)
   })

@@ -142,6 +142,8 @@ export default function AboutPage() {
             <blockquote>{t('us.quote')}</blockquote>
             <figcaption><b>{t('us.name')}</b> · {t('us.role')}</figcaption>
           </figure>
+          {/* "Seen all over the world" never stands without who decides it. */}
+          <p className="ab-note">{t('us.note')}</p>
         </section>
 
         <Link href="/training/try" className="gl-btn gl-btn-primary ab-cta">{t('tryIt')}<ArrowRight size={18} aria-hidden="true" /></Link>
