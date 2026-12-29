@@ -72,6 +72,13 @@ describe('the about page', () => {
     expect(th.about.safety.rules.delete.copy).toContain('ผลแข่งที่เคยลงเล่นยังอยู่')
   })
 
+  it('says who makes DOENSAI, without a company that is not registered yet', () => {
+    const text = words(render('th'))
+    for (const phrase of Object.values(th.about.us)) expect(text).toContain(phrase)
+    expect(text).not.toContain('บริษัท')
+    expect(words(render('en'))).not.toMatch(/\bcompany\b/i)
+  })
+
   it("keeps the four safety rules and the parents' questions of the page it replaced", () => {
     const html = render('th').replaceAll('&quot;', '"')
     for (const rule of Object.values(th.about.safety.rules)) expect(html).toContain(rule.copy)
