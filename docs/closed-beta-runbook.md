@@ -25,17 +25,19 @@ RESEND_FROM_EMAIL=BallDoenSai.com <verified-sender@your-domain.com>
 UPSTASH_REDIS_REST_URL=<upstash_redis_rest_url>
 UPSTASH_REDIS_REST_TOKEN=<upstash_redis_rest_token>
 
-# Optional. Defaults to football / 2026.
+# Optional. Empty means football.
 NEXT_PUBLIC_ACTIVE_SPORT=football
-NEXT_PUBLIC_ACTIVE_SEASON=2026
 ```
 
 Notes:
 
-- `NEXT_PUBLIC_ACTIVE_SPORT` and `NEXT_PUBLIC_ACTIVE_SEASON` define the competition
-  window every ranking, result and card query uses (`lib/season.ts`). They are build-time
-  public values, so rolling into a new season means setting the variable and
-  redeploying. Leave them unset during W1 to keep the current window.
+- `NEXT_PUBLIC_ACTIVE_SPORT` (a build-time public value) and the year in `lib/season.ts` define the
+  competition window every ranking, result and card query uses. A new season is that year, changed on
+  1 January after 07:00 in Thailand (the reason is in the file). A `NEXT_PUBLIC_ACTIVE_SEASON` still
+  set in Vercel does nothing since 29 Dec 2026 and can be removed. Before a change,
+  count the rows of the old season in `player_ranks`, `player_ratings`, `athlete_skill_assessments` and
+  `hall_of_fame_entries` (all 0 on both projects on 29 Dec 2026): they stay, but the pages show the
+  new season.
 
 - Demo data appears **only** when `NEXT_PUBLIC_SHOW_DEMO_DATA` is exactly `true`
   (`lib/sample-data.ts`). Leaving it unset behaves like `false`. Setting it

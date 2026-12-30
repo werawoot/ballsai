@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { goFresh } from '@/lib/fresh-navigation'
+import { ACTIVE_SEASON } from '@/lib/season'
 import { Trophy, MapPin, Calendar, Banknote, FileText, Phone, CheckCircle, Users } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
 import { useTranslations } from 'next-intl'
@@ -144,7 +145,7 @@ export default function CreateTournamentPage() {
           <div style={{ fontFamily: 'var(--font-oswald)', fontSize: 15, fontWeight: 700, color: '#CC0001', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 6 }}>
             <Trophy size={16} /> ข้อมูลรายการ
           </div>
-          <Field icon={<Trophy size={16} />} label="ชื่อรายการ" value={name} onChange={setName} placeholder="เช่น อยุธยา คัพ 2026" required />
+          <Field icon={<Trophy size={16} />} label="ชื่อรายการ" value={name} onChange={setName} placeholder={`เช่น อยุธยา คัพ ${ACTIVE_SEASON}`} required />
           <div style={{ marginBottom: 16 }}>
             <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#555', marginBottom: 6, letterSpacing: 0.5, textTransform: 'uppercase' }}>
               รายละเอียด

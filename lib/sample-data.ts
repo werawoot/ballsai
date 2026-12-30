@@ -1,3 +1,5 @@
+import { ACTIVE_SEASON } from './season'
+
 export const samplePlayerRanks = [
   {
     id: 'sample-player-1',
@@ -15,7 +17,7 @@ export const samplePlayerRanks = [
     def: 48,
     rank_change: 25,
     sport: 'football',
-    season: '2026',
+    season: ACTIVE_SEASON,
   },
   {
     id: 'sample-player-2',
@@ -33,7 +35,7 @@ export const samplePlayerRanks = [
     def: 65,
     rank_change: 18,
     sport: 'football',
-    season: '2026',
+    season: ACTIVE_SEASON,
   },
   {
     id: 'sample-player-3',
@@ -51,7 +53,7 @@ export const samplePlayerRanks = [
     def: 88,
     rank_change: 12,
     sport: 'football',
-    season: '2026',
+    season: ACTIVE_SEASON,
   },
   {
     id: 'sample-player-4',
@@ -69,7 +71,7 @@ export const samplePlayerRanks = [
     def: 86,
     rank_change: 8,
     sport: 'football',
-    season: '2026',
+    season: ACTIVE_SEASON,
   },
   {
     id: 'sample-player-5',
@@ -87,7 +89,7 @@ export const samplePlayerRanks = [
     def: 42,
     rank_change: -4,
     sport: 'football',
-    season: '2026',
+    season: ACTIVE_SEASON,
   },
   {
     id: 'sample-player-6',
@@ -105,7 +107,7 @@ export const samplePlayerRanks = [
     def: 60,
     rank_change: 5,
     sport: 'football',
-    season: '2026',
+    season: ACTIVE_SEASON,
   },
   {
     id: 'sample-player-7',
@@ -123,7 +125,7 @@ export const samplePlayerRanks = [
     def: 81,
     rank_change: 0,
     sport: 'football',
-    season: '2026',
+    season: ACTIVE_SEASON,
   },
   {
     id: 'sample-player-8',
@@ -141,7 +143,7 @@ export const samplePlayerRanks = [
     def: 39,
     rank_change: 14,
     sport: 'football',
-    season: '2026',
+    season: ACTIVE_SEASON,
   },
   {
     id: 'sample-player-9',
@@ -159,7 +161,7 @@ export const samplePlayerRanks = [
     def: 80,
     rank_change: -2,
     sport: 'football',
-    season: '2026',
+    season: ACTIVE_SEASON,
   },
   {
     id: 'sample-player-10',
@@ -177,7 +179,7 @@ export const samplePlayerRanks = [
     def: 58,
     rank_change: 3,
     sport: 'football',
-    season: '2026',
+    season: ACTIVE_SEASON,
   },
   {
     id: 'sample-player-11',
@@ -195,7 +197,7 @@ export const samplePlayerRanks = [
     def: 77,
     rank_change: 1,
     sport: 'football',
-    season: '2026',
+    season: ACTIVE_SEASON,
   },
   {
     id: 'sample-player-12',
@@ -213,14 +215,14 @@ export const samplePlayerRanks = [
     def: 36,
     rank_change: -7,
     sport: 'football',
-    season: '2026',
+    season: ACTIVE_SEASON,
   },
 ]
 
 export const sampleTournaments = [
   {
     id: 'sample-tournament-1',
-    name: 'BallDoenSai.com Youth Cup 2026',
+    name: 'BallDoenSai.com Youth Cup',
     description: 'รายการเยาวชนรุ่นอายุไม่เกิน 16 ปี ใช้ผลแข่งอัปเดต Power Rating',
     location: 'สนามกีฬาเฉลิมพระเกียรติ อยุธยา',
     start_date: '2026-07-12',
