@@ -31,7 +31,8 @@ no company is registered yet.
 - A **one-off fee per tournament, by size band**. Not per team, not a subscription for now;
   a yearly plan for associations may come later.
 - A tournament of **up to 8 teams is free, always**. Every organizer who joins during the
-  test period uses the platform free for the **2026 season**.
+  test period uses the platform free **until the end of the 2027 season** (owner, 30 Dec 2026; it was
+  the 2026 season, which ended before any organizer had joined).
 - Prices are set **after asking real W1 organizers** (a short questionnaire, `to-questionnaire`).
   Starting points to ask about, invented by the agent and not sourced: up to 16 teams
   490 THB, up to 32 teams 990 THB, over 32 teams 1,990 THB, per tournament.
