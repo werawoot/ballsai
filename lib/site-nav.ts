@@ -164,7 +164,8 @@ export const MAX_NAV_ITEMS = 5
 
 /**
  * Where the destinations that left the bar now live. Each one must stay reachable in one
- * tap from the Profile tab, or removing it from the bar would have deleted it.
+ * tap from the Profile tab of the people it is for (MENU_FOR), or removing it from the bar
+ * would have deleted it for them.
  */
 export const PROFILE_MENU = [
   { href: '/venues', label: 'จองสนาม', hint: 'หาสนามและดูคำขอจองของทีม' },
@@ -173,13 +174,14 @@ export const PROFILE_MENU = [
   { href: '/career', label: 'ประวัติการเล่นของฉัน', hint: 'เส้นทางและผลงานที่ยืนยันแล้ว' },
 ] as const
 
-// Pages about a person's own playing: nothing on them for someone with no athlete profile.
-const ATHLETE_ONLY: readonly string[] = ['/career']
+// Pages about a person's own playing, and the other roles that have a use for them: sponsorships are
+// applied for by an athlete, and their guardian may look. A page not named here is for everyone.
+const MENU_FOR: Partial<Record<string, readonly HomeKind[]>> = { '/career': [], '/sponsorships': ['guardian'] }
 
-/** The menu for this role. Sponsorships are applied for by an athlete, so only they and their guardian see them. */
+/** The menu for this role; everything for an athlete, and for anyone who also plays. */
 export function profileMenu(kind: HomeKind, hasAthleteProfile: boolean) {
   if (kind === 'athlete' || hasAthleteProfile) return [...PROFILE_MENU]
-  return PROFILE_MENU.filter(item => !ATHLETE_ONLY.includes(item.href) && (item.href !== '/sponsorships' || kind === 'guardian'))
+  return PROFILE_MENU.filter(item => MENU_FOR[item.href]?.includes(kind) ?? true)
 }
 
 /** The three views that used to be separate tabs, now one tab with a switch inside. */

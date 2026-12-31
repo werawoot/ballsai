@@ -161,9 +161,9 @@ export default async function TeamMembersPage(props: { searchParams?: Promise<{ 
   // Open on the team the profile card named (?team=), else on the one that needs the coach
   // most, by the card's own rule, so a ready roster is never behind the team picker.
   const requested = (await props.searchParams)?.team
-  const firstTeam = typeof requested === 'string' && draftTeams.some(team => team.id === requested)
+  const firstOf = (list: typeof draftTeams) => typeof requested === 'string' && list.some(team => team.id === requested)
     ? requested
-    : urgentTeamFirst(draftTeams.map(team => ({ ...team, accepted: countsByTeam[team.id]?.accepted ?? 0, pending: countsByTeam[team.id]?.pending ?? 0 })))[0]?.id
+    : urgentTeamFirst(list.map(team => ({ ...team, accepted: countsByTeam[team.id]?.accepted ?? 0, pending: countsByTeam[team.id]?.pending ?? 0 })))[0]?.id
   const hub = teamHub({
     coachTeams: teams?.length ?? 0,
     pendingTeamInvites: pendingInvites.length,
@@ -183,7 +183,7 @@ export default async function TeamMembersPage(props: { searchParams?: Promise<{ 
   })
   const loadFailed = Boolean(teamsError || invitesError)
   const h = await getTranslations('teamHub')
-  const inviteForm = (list: typeof draftTeams) => list.length > 0 && <div className="ui-card tm-invite"><TeamMembersClient teams={list} firstTeam={firstTeam} invites={[]} counts={rosterError ? null : countsByTeam} myName={myName} /></div>
+  const inviteForm = (list: typeof draftTeams) => list.length > 0 && <div className="ui-card tm-invite"><TeamMembersClient teams={list} firstTeam={firstOf(list)} invites={[]} counts={rosterError ? null : countsByTeam} myName={myName} /></div>
   const head = (id: TeamHubSection, icon: ReactNode, extra?: ReactNode) => <div className="tm-section-head">
     <h2 id={`tm-${id}-title`}>{icon}{h(`sections.${id}`)}</h2>{extra}
   </div>

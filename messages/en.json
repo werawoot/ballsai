@@ -2589,7 +2589,7 @@
       "inviteTeams": {
         "label": "Invite teams",
         "title": "Invite teams to enter",
-        "text": "No team is confirmed yet. Send your tournament to a LINE group so coaches can enter."
+        "text": "A match needs at least 2 confirmed teams. Send your tournament to a LINE group so coaches can enter."
       }
     },
     "loadFailed": {
@@ -2676,7 +2676,7 @@
     "badges": "Badges",
     "startTraining": "Choose training days",
     "revoke": "Unlink this account",
-    "revokeQuestion": "Unlink {name}? You will no longer see your child's progress or team news. If no other guardian is linked, your child's public profile is turned off at once."
+    "revokeQuestion": "Unlink {name}? You will no longer see your child's progress or get new team news. If no other guardian is linked, your child's public profile is turned off at once, and a child under 11 can no longer record training."
   },
   "careerPage": {
     "trending": "Trending",

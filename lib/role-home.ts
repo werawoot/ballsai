@@ -49,6 +49,7 @@ export type HomeFacts = {
   // Most urgent first (urgentTeamFirst). Only the first team decides the primary action.
   // ownTeams: SQL78 is in, so a coach can create their own team without a tournament.
   coach: { teams: CoachTeam[]; ownTeams?: boolean }
+  // confirmedTeams: in tournaments still on, or over for no more than RESULTS_DAYS (role-home-data).
   // openTournaments: open for registration and not over yet.
   organizer: { tournaments: number; pendingTeams: number; confirmedTeams: number; openTournaments: number }
   venue: { venues: number; pendingRequests: number }
@@ -96,16 +97,16 @@ function coachHome({ teams, ownTeams = false }: HomeFacts['coach']): RoleHome {
   return { primary, rows: without(rows, primary), tools: ownTeams ? [action('createTeam', '/team-members#create'), ...tools] : tools }
 }
 
-// A result can only be recorded between confirmed teams, so before there is one the organizer is
+// A result is recorded between two confirmed teams, so before there are two the organizer is
 // asked to invite teams, or to open registration when no tournament is open (owner, 31 Dec 2026).
 function organizerHome({ tournaments, pendingTeams, confirmedTeams, openTournaments }: HomeFacts['organizer']): RoleHome {
   const primary = pendingTeams > 0 ? action('reviewTeams', '/dashboard', pendingTeams)
     : tournaments === 0 ? action('createTournament', '/dashboard/create')
-    : confirmedTeams > 0 ? action('recordResults', '/dashboard/results')
+    : confirmedTeams > 1 ? action('recordResults', '/dashboard/results')
     : openTournaments > 0 ? action('inviteTeams', '/dashboard#my-tournaments') : action('myTournaments', '/dashboard')
   const rows = [
     action('createTournament', '/dashboard/create'),
-    ...(confirmedTeams > 0 ? [action('recordResults', '/dashboard/results')] : []),
+    ...(confirmedTeams > 1 ? [action('recordResults', '/dashboard/results')] : []),
     ...(tournaments > 0 ? [action('myTournaments', '/dashboard')] : []),
     action('myTeams', '/team-members'),
   ]

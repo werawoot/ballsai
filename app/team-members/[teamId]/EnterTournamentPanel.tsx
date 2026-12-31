@@ -2,8 +2,9 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { goFresh } from '@/lib/fresh-navigation'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { Trophy } from 'lucide-react'
+import { tournamentDateRange } from '@/lib/tournament-dates'
 import { ENTRY_ROSTER_MAX } from '@/lib/own-team'
 import { useApiErrorText } from '@/lib/use-api-error-text'
 
@@ -14,6 +15,7 @@ export type OpenTournament = { id: string; name: string; start_date: string | nu
 // entry then goes through the usual registration (team, slip, organizer review).
 export default function EnterTournamentPanel({ teamId, members, tournaments }: { teamId: string; members: { id: string; name: string }[]; tournaments: OpenTournament[] }) {
   const t = useTranslations('ownTeam')
+  const locale = useLocale()
   const errorText = useApiErrorText()
   const router = useRouter()
   const [open, setOpen] = useState(false)
@@ -42,7 +44,7 @@ export default function EnterTournamentPanel({ teamId, members, tournaments }: {
   return <div className="ui-card te-form">
     <label className="ui-field"><span>{t('tournamentLabel')}</span>
       <select value={tournamentId} onChange={event => setTournamentId(event.target.value)}>
-        {tournaments.map(item => <option key={item.id} value={item.id}>{item.name}{item.start_date ? ` · ${item.start_date}` : ''}</option>)}
+        {tournaments.map(item => <option key={item.id} value={item.id}>{item.name}{item.start_date ? ` · ${tournamentDateRange(locale, item.start_date)}` : ''}</option>)}
       </select>
     </label>
     <fieldset className="tm-pick">

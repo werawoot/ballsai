@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import th from '@/messages/th.json'
 import { roleHome } from '@/lib/role-home'
+import { bangkokToday } from '@/lib/public-tournaments'
+import { loadRoleHome } from '@/lib/role-home-data'
 import { PROFILE_MENU, profileMenu } from '@/lib/site-nav'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: () => {}, push: () => {}, replace: () => {} }) }))
@@ -49,8 +51,38 @@ describe('organizer', () => {
   it('is sent to open registration when nothing is open', () => {
     expect(roleHome('organizer', { ...facts, openTournaments: 0 }).primary).toEqual({ key: 'myTournaments', href: '/dashboard' })
   })
-  it('records results once a team is confirmed', () => {
-    expect(roleHome('organizer', { ...facts, confirmedTeams: 1 }).primary.key).toBe('recordResults')
+  it('records results once two teams are confirmed: one has nobody to play', () => {
+    expect(roleHome('organizer', { ...facts, confirmedTeams: 1 }).primary.key).toBe('inviteTeams')
+    expect(roleHome('organizer', { ...facts, confirmedTeams: 2 }).primary.key).toBe('recordResults')
+  })
+
+  // organizerFacts against rows, with the filters PostgREST would apply.
+  const day = (offset: number) => new Date(Date.parse(`${bangkokToday()}T00:00:00Z`) + offset * 864e5).toISOString().slice(0, 10)
+  const cup = (id: string, end: number, status = 'open') => ({ id, organizer_id: 'org', status, end_date: day(end) })
+  const load = async (cups: ReturnType<typeof cup>[], confirmedIn: string[]) => {
+    const rows: Record<string, Record<string, unknown>[]> = { tournaments: cups, teams: confirmedIn.map(id => ({ status: 'confirmed', tournaments: cups.find(item => item.id === id) })) }
+    const read = (row: Record<string, unknown>, path: string) => path.split('.').reduce<unknown>((value, key) => (value as Record<string, unknown>)[key], row) as string
+    const from = (table: string) => {
+      let left = rows[table]
+      const query = {
+        select: () => query,
+        eq: (path: string, value: string) => { left = left.filter(row => read(row, path) === value); return query },
+        gte: (path: string, value: string) => { left = left.filter(row => read(row, path) >= value); return query },
+        then: (resolve: (value: unknown) => unknown) => Promise.resolve({ count: left.length, error: null }).then(resolve),
+      }
+      return query
+    }
+    return (await loadRoleHome({ from } as never, 'organizer', 'org'))!.home.primary.key
+  }
+  it('is not sent to an old cup\'s results when a new cup waits for teams', async () => {
+    expect(await load([cup('old', -30), cup('new', 30)], ['old', 'old', 'old'])).toBe('inviteTeams')
+  })
+  it('still records the results of a cup that ended this week', async () => {
+    expect(await load([cup('last', -3), cup('new', 30)], ['last', 'last'])).toBe('recordResults')
+  })
+  it('is sent to open registration with only drafts or only cups that are over', async () => {
+    expect(await load([cup('draft', 30, 'draft')], [])).toBe('myTournaments')
+    expect(await load([cup('old', -30)], [])).toBe('myTournaments')
   })
 })
 

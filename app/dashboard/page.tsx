@@ -32,7 +32,7 @@ const SLIP_CHIP: Record<SlipState, { label: 'slipConfirmed' | 'slipRejected' | '
   waiting: { label: 'slipWaiting', style: { background: '#fef9c3', color: '#854d0e' } },
 }
 
-const SHARE_LINK: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, boxSizing: 'border-box', borderRadius: 10, padding: '9px 10px', fontSize: 13, fontWeight: 800, textDecoration: 'none' }
+const SHARE_LINK: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--ui-s2)', minHeight: 44, boxSizing: 'border-box', borderRadius: 10, padding: 'var(--ui-s2)', fontSize: 13, fontWeight: 800, textDecoration: 'none' }
 
 export default async function DashboardPage(props: { searchParams?: Promise<{ page?: string; pending?: string }> }) {
   const tl = await getTranslations('labels')
@@ -117,13 +117,14 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ pa
           ))}
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 20 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10, marginBottom: 20 }}>
           <Link href="/match-plan" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, background: '#101827', color: 'white', borderRadius: 12, padding: '13px 10px', fontSize: 13, fontWeight: 800, textDecoration: 'none', boxShadow: '0 4px 16px rgba(0,0,0,0.18)' }}>
             <ClipboardPenLine size={17} /> วางแผนก่อนแข่ง
           </Link>
-          <Link href="/dashboard/results" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, background: '#CC0001', color: 'white', borderRadius: 12, padding: '13px 10px', fontSize: 13, fontWeight: 800, textDecoration: 'none', boxShadow: '0 4px 16px rgba(204,0,1,.2)' }}>
+          {/* Nothing to record before a team is confirmed. */}
+          {stats.confirmed > 0 && <Link href="/dashboard/results" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, background: '#CC0001', color: 'white', borderRadius: 12, padding: '13px 10px', fontSize: 13, fontWeight: 800, textDecoration: 'none', boxShadow: '0 4px 16px rgba(204,0,1,.2)' }}>
             <ClipboardCheck size={17} /> บันทึกผลแข่ง
-          </Link>
+          </Link>}
         </div>
 
         {/* MY TOURNAMENTS */}
@@ -141,7 +142,7 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ pa
           {stats.tournaments > 0 || tournamentsPage > 1 ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {myTournaments.map(t => {
-                const { total: tTeamCount, pending: tPending } = teamCounts[t.id] ?? { total: 0, pending: 0 }
+                const { total: tTeamCount, pending: tPending, entered } = teamCounts[t.id] ?? { total: 0, pending: 0, entered: 0 }
                 return (
                   <div key={t.id} style={{ background: 'var(--ui-card)', borderRadius: 14, border: '1.5px solid var(--ui-line)', overflow: 'hidden', boxShadow: '0 1px 4px rgba(0,0,0,0.04)' }}>
                     <div style={{ height: 5, background: 'linear-gradient(90deg,#CC0001,#ff4444)' }} />
@@ -182,9 +183,9 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ pa
                         </Link>
                         <ToggleTournamentStatusButton tournamentId={t.id} status={t.status} />
                       </div>
-                      {/* Inviting teams is what an open tournament waits for (owner, 31 Dec 2026). */}
-                      {isOpenForTeams(t, today) && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
-                        <a href={lineShareUrl(shareText('text', { name: t.name, url: openOutside(`${siteUrl()}/tournaments/${t.id}`) }))} target="_blank" rel="noopener noreferrer" style={{ ...SHARE_LINK, flex: '2 1 190px', background: '#06c755', color: '#0b0f16' }}>
+                      {/* Inviting teams is what an open tournament with places left waits for (owner, 31 Dec 2026). */}
+                      {isOpenForTeams(t, today) && !(t.max_teams && entered >= t.max_teams) && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ui-s2)', marginTop: 'var(--ui-s2)' }}>
+                        <a href={lineShareUrl(shareText('text', { name: t.name, url: openOutside(`${siteUrl()}/tournaments/${t.id}`) }))} target="_blank" rel="noopener noreferrer" style={{ ...SHARE_LINK, flex: '2 1 190px', background: '#06c755', color: 'var(--ui-ink)' }}>
                           <Send size={15} aria-hidden="true" /> {shareText('line')}
                         </a>
                         <Link href={`/tournaments/${t.id}`} style={{ ...SHARE_LINK, flex: '1 1 110px', border: '1px solid var(--ui-line)', color: 'var(--ui-text)' }}>{shareText('view')}</Link>

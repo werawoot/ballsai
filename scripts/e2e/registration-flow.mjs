@@ -347,7 +347,8 @@ await step('a guardian unlinks a child only after the second tap', async () => {
   await tap(guardian.getByRole('button', { name: 'ยกเลิกการเชื่อมบัญชี', exact: true }))
   await tap(guardian.getByRole('button', { name: 'ยืนยัน', exact: true }))
   await visible('ยกเลิกการเชื่อมบัญชีแล้ว', guardian)
-  expect(link().status === 'revoked', `the link is ${link().status}`)
+  const child = state.tables.athlete_profiles.find(row => row.user_id === E2E_ATHLETE)
+  expect(link().status === 'revoked' && child.is_public === false, `the link is ${link().status}, public ${child.is_public}`)
 })
 
 await h.finish()
