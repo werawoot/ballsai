@@ -3,8 +3,8 @@ import { ACTIVE_SEASON } from '@/lib/season'
 
 // T32: /api/match-results accepts an athlete who has no rank row yet (key new:<athlete>).
 // The preview computes their rating from the starting point without writing anything;
-// the confirm hands them to record_match_result_first_rank (sql/61) by athleteId, which
-// creates the rank row together with the match.
+// the confirm hands them to the database by athleteId, which creates the rank row (sql/61)
+// together with the match. ADR-018: a score with no athlete is a result too.
 
 const ORGANIZER = 'aaaaaaaa-0000-4000-8000-000000000001'
 const TOURNAMENT = '11111111-1111-4111-8111-111111111111'
@@ -28,6 +28,9 @@ vi.mock('@/lib/supabase-server', () => ({
         select: () => chain,
         eq: (column: string, value: unknown) => { rows = rows.filter(row => row[column] === value); return chain },
         in: (column: string, values: unknown[]) => { rows = rows.filter(row => values.includes(row[column])); return chain },
+        gte: (column: string, value: string) => { rows = rows.filter(row => String(row[column]) >= value); return chain },
+        order: (column: string) => { rows = rows.sort((a, b) => String(b[column]).localeCompare(String(a[column]))); return chain },
+        limit: (count: number) => { rows = rows.slice(0, count); return chain },
         insert: (row: Row) => { inserted = { id: 'rating-new', ...row }; db.inserts.push({ table, row }); return chain },
         single: async () => ({ data: inserted ?? rows[0] ?? null, error: null }),
         maybeSingle: async () => ({ data: rows[0] ?? null, error: null }),
@@ -47,11 +50,11 @@ vi.mock('next/cache', () => ({ revalidateTag: vi.fn() }))
 
 import { POST } from '@/app/api/match-results/route'
 
-const send = (mode: 'preview' | 'confirm', performances: Row[]) =>
+const send = (mode: 'preview' | 'confirm', performances: unknown, extra: Row = {}) =>
   POST(new Request('http://localhost/api/match-results', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ mode, requestId: '99999999-9999-4999-8999-999999999999', tournamentId: TOURNAMENT, teamAId: TEAM_A, teamBId: TEAM_B, teamAScore: 2, teamBScore: 1, performances }),
+    body: JSON.stringify({ mode, requestId: '99999999-9999-4999-8999-999999999999', tournamentId: TOURNAMENT, teamAId: TEAM_A, teamBId: TEAM_B, teamAScore: 2, teamBScore: 1, performances, ...extra }),
   }))
 
 beforeEach(() => {
@@ -106,7 +109,7 @@ describe('an athlete\'s first verified match', () => {
     expect((await send('preview', [{ playerRankId: 'new:not-a-uuid', teamId: TEAM_A }])).status).toBe(400)
   })
 
-  it('confirms through record_match_result_first_rank, sending the new athlete by athleteId', async () => {
+  it('confirms through record_match_result (sql/132), sending the new athlete by athleteId', async () => {
     db.rpc.mockResolvedValue({ data: 'match-1', error: null })
     const response = await send('confirm', [
       { playerRankId: 'rank-1', teamId: TEAM_A },
@@ -114,7 +117,7 @@ describe('an athlete\'s first verified match', () => {
     ])
     expect(response.status).toBe(200)
     const [name, params] = db.rpc.mock.calls[0]
-    expect(name).toBe('record_match_result_first_rank')
+    expect(name).toBe('record_match_result')
     expect(params).toMatchObject({ p_sport: 'football', p_season: ACTIVE_SEASON, p_tournament_id: TOURNAMENT })
     const items = params.p_performances as Row[]
     expect(items.find(item => item.athleteId === FRESH)).toMatchObject({ teamId: TEAM_A, ratingBefore: 1000 })
@@ -143,5 +146,90 @@ describe('player goals against the team score', () => {
   it('accepts fewer player goals than the score (own goals, goals not credited)', async () => {
     const response = await send('preview', [{ playerRankId: 'rank-1', teamId: TEAM_A, goals: 1 }])
     expect(response.status).toBe(200)
+  })
+})
+
+describe('a score with no athlete (ADR-018)', () => {
+  const NONE: Row[] = []
+  const missing = { data: null, error: { code: 'PGRST202', message: 'not found' } }
+
+  it('can be reviewed: nobody is rated and nothing is written', async () => {
+    const response = await send('preview', NONE)
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({ preview: [], repeat: null, teams: { a: { score: 2 }, b: { score: 1 } } })
+    expect(db.inserts).toEqual([])
+  })
+
+  it('is recorded with an empty list', async () => {
+    db.rpc.mockResolvedValue({ data: 'match-1', error: null })
+    expect((await send('confirm', NONE)).status).toBe(200)
+    expect(db.rpc.mock.calls).toHaveLength(1)
+    expect(db.rpc.mock.calls[0]).toMatchObject(['record_match_result', { p_performances: [], p_team_a_score: 2, p_team_b_score: 1, p_seen_result_id: null }])
+  })
+
+  it('says it is not ready before SQL132, and results with athletes still record', async () => {
+    db.rpc.mockResolvedValue(missing)
+    const response = await send('confirm', NONE)
+    expect(response.status).toBe(503)
+    expect(await response.json()).toMatchObject({ code: 'scoreOnlyNotReady' })
+    db.rpc.mockReset()
+    db.rpc.mockResolvedValueOnce(missing).mockResolvedValueOnce({ data: 'match-2', error: null })
+    expect((await send('confirm', [{ playerRankId: 'rank-1', teamId: TEAM_A }])).status).toBe(200)
+    expect(db.rpc.mock.calls.map(call => call[0])).toEqual(['record_match_result', 'record_match_result_once'])
+  })
+
+  it('refuses a body whose list is missing or not a list', async () => {
+    for (const performances of [undefined, null, 'none', {}]) expect((await send('confirm', performances)).status).toBe(400)
+    expect(db.rpc).not.toHaveBeenCalled()
+  })
+
+  it('refuses a team the organizer has not confirmed', async () => {
+    db.tables.teams[1].status = 'pending'
+    const response = await send('preview', NONE)
+    expect(response.status).toBe(400)
+    expect(await response.json()).toMatchObject({ code: 'teamsNotConfirmed' })
+  })
+})
+
+describe('the same two teams again within 3 hours', () => {
+  const at = (minutesAgo: number) => new Date(Date.now() - minutesAgo * 60_000).toISOString()
+  const result = (id: string, minutesAgo: number, more: Row = {}) =>
+    ({ id, tournament_id: TOURNAMENT, team_a_id: TEAM_A, team_b_id: TEAM_B, team_a_score: 3, team_b_score: 0, status: 'confirmed', created_at: at(minutesAgo), ...more })
+
+  it('shows the newest one at the review, the score turned the way this match is entered', async () => {
+    db.tables.match_results = [result('old', 170), result('new', 10, { team_a_id: TEAM_B, team_b_id: TEAM_A })]
+    expect((await (await send('preview', [])).json()).repeat).toMatchObject({ id: 'new', scoreA: 0, scoreB: 3 })
+  })
+
+  it('does not ask about an older one, a void one, another pair or another tournament', async () => {
+    db.tables.match_results = [
+      result('older', 181), result('void', 5, { status: 'void' }),
+      result('pair', 5, { team_b_id: 'team-c' }), result('elsewhere', 5, { tournament_id: 'other' }),
+    ]
+    expect((await (await send('preview', [])).json()).repeat).toBeNull()
+  })
+
+  it('hands on which result was seen, and nothing that is not an id', async () => {
+    db.rpc.mockResolvedValue({ data: 'match-1', error: null })
+    await send('confirm', [], { seenResultId: '88888888-8888-4888-8888-888888888888' })
+    await send('confirm', [], { seenResultId: true })
+    expect(db.rpc.mock.calls.map(call => call[1].p_seen_result_id)).toEqual(['88888888-8888-4888-8888-888888888888', null])
+  })
+
+  it('asks when someone else recorded it in between: 409 with that result', async () => {
+    db.tables.match_results = [result('theirs', 0)]
+    db.rpc.mockResolvedValue({ data: null, error: { code: 'P0001', message: 'REPEAT_MATCH' } })
+    const response = await send('confirm', [])
+    expect(response.status).toBe(409)
+    expect(await response.json()).toMatchObject({ code: 'repeatMatch', repeat: { id: 'theirs', scoreA: 3, scoreB: 0 } })
+  })
+})
+
+describe('an athlete whose rank has no rating row yet', () => {
+  it('is rated from the rank in the preview, which writes nothing', async () => {
+    db.tables.player_ratings = []
+    const response = await send('preview', [{ playerRankId: 'rank-1', teamId: TEAM_A }])
+    expect((await response.json()).preview[0]).toMatchObject({ ratingBefore: 1200 })
+    expect(db.inserts).toEqual([])
   })
 })

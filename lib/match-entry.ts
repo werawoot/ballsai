@@ -1,7 +1,7 @@
-// The rules behind recording a match by taps (/dashboard/results). A goal is one tap on a
-// player's name and the score follows from the goals, so the organiser never types a score
-// that disagrees with the scorers. Pure functions: every tap returns a new state, and
-// `performances` is exactly what /api/match-results already accepts.
+// The rules behind recording a match by taps (/dashboard/results). − and + set the score, and
+// that is enough (ADR-018). Naming who played and who scored is optional: a named goal is part of
+// the score, so the score never shows less than the goals with a name. Pure functions: every tap
+// returns a new state, and `performances` is exactly what /api/match-results accepts.
 
 export type Side = 'A' | 'B'
 export type EntryPlayer = { id: string; teamId: string }
@@ -10,17 +10,17 @@ export type EntryState = {
   teamAId: string
   teamBId: string
   players: Record<string, PlayerEntry>
-  // Goals scored by a team with no scorer recorded. They count for the score only.
-  unattributed: Record<Side, number>
+  // The score as set with − and +. What shows is teamScore: more, when more goals are named.
+  board: Record<Side, number>
 }
 export type PerformanceBody = { playerRankId: string; teamId: string; goals: number; assists: number; cleanSheet: boolean; mvp: boolean }
-export type PreviewBlocker = 'teams' | 'sameTeam' | 'noPlayers'
+export type PreviewBlocker = 'teams' | 'sameTeam'
 
 const MAX_COUNT = 99
 const clamp = (value: number) => Math.min(MAX_COUNT, Math.max(0, value))
 const blank = (): PlayerEntry => ({ played: false, goals: 0, assists: 0, cleanSheet: false, mvp: false })
 
-export const emptyEntry = (teamAId = '', teamBId = ''): EntryState => ({ teamAId, teamBId, players: {}, unattributed: { A: 0, B: 0 } })
+export const emptyEntry = (teamAId = '', teamBId = ''): EntryState => ({ teamAId, teamBId, players: {}, board: { A: 0, B: 0 } })
 export const entryOf = (state: EntryState, id: string): PlayerEntry => state.players[id] ?? blank()
 
 const withPlayer = (state: EntryState, id: string, change: (entry: PlayerEntry) => PlayerEntry): EntryState => {
@@ -43,17 +43,24 @@ export const toggleCleanSheet = (state: EntryState, id: string): EntryState =>
   withPlayer(state, id, entry => ({ ...entry, cleanSheet: !entry.cleanSheet }))
 export const toggleMvp = (state: EntryState, id: string): EntryState =>
   withPlayer(state, id, entry => ({ ...entry, mvp: !entry.mvp }))
-export const addUnattributed = (state: EntryState, side: Side, delta: number): EntryState =>
-  ({ ...state, unattributed: { ...state.unattributed, [side]: clamp(state.unattributed[side] + delta) } })
 
 const teamOf = (state: EntryState, side: Side) => (side === 'A' ? state.teamAId : state.teamBId)
 
-export function teamScore(state: EntryState, players: EntryPlayer[], side: Side): number {
+// How many of the team's goals have a name.
+export function namedGoals(state: EntryState, players: EntryPlayer[], side: Side): number {
   const teamId = teamOf(state, side)
-  const scored = players
+  return players
     .filter(player => teamId && player.teamId === teamId)
     .reduce((sum, player) => sum + entryOf(state, player.id).goals, 0)
-  return scored + state.unattributed[side]
+}
+
+export const teamScore = (state: EntryState, players: EntryPlayer[], side: Side): number =>
+  Math.max(state.board[side], namedGoals(state, players, side))
+
+export function addToScore(state: EntryState, players: EntryPlayer[], side: Side, delta: number): EntryState {
+  const score = teamScore(state, players, side)
+  const next = Math.max(clamp(score + delta), namedGoals(state, players, side))
+  return next === score ? state : { ...state, board: { ...state.board, [side]: next } }
 }
 
 // The performances to send: players of the two teams in this match who played, once each.
@@ -68,9 +75,8 @@ export function performances(state: EntryState, players: EntryPlayer[]): Perform
     })
 }
 
-// Why the preview cannot be asked for yet, in the order the organiser meets them.
-export function previewBlocker(state: EntryState, players: EntryPlayer[]): PreviewBlocker | null {
+// Why the review cannot be asked for yet, in the order the organiser meets them.
+export function previewBlocker(state: EntryState): PreviewBlocker | null {
   if (!state.teamAId || !state.teamBId) return 'teams'
-  if (state.teamAId === state.teamBId) return 'sameTeam'
-  return performances(state, players).length === 0 ? 'noPlayers' : null
+  return state.teamAId === state.teamBId ? 'sameTeam' : null
 }

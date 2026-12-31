@@ -30,11 +30,11 @@ export const E2E_ADMIN = '77777777-7777-4777-8777-777777777777'
 
 export const bangkokToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)
 
-const READ_ONLY = new Set(['tournaments'])
-const TABLES = ['measurement_consent', 'measurement_access', 'profiles', 'tournaments', 'payments', 'athlete_profiles', 'guardian_links', 'training_enrollments', 'training_checkins', 'athlete_training_goals', 'athlete_self_tests', 'teams', 'team_members', 'team_join_links', 'team_join_requests', 'team_staff', 'run_logs', 'run_goals', 'athlete_profile_holds']
+const READ_ONLY = new Set(['tournaments', 'match_results', 'player_ranks', 'player_ratings'])
+const TABLES = ['measurement_consent', 'measurement_access', 'profiles', 'tournaments', 'payments', 'athlete_profiles', 'guardian_links', 'training_enrollments', 'training_checkins', 'athlete_training_goals', 'athlete_self_tests', 'teams', 'team_members', 'team_join_links', 'team_join_requests', 'team_staff', 'run_logs', 'run_goals', 'athlete_profile_holds', 'match_results', 'player_ranks', 'player_ratings']
 // Read by the bottom bar (notifications), the training pages (team_members), /career and the
 // /team-members inboxes; this athlete has no rows in any of them.
-const EMPTY_BY_DESIGN = new Set(['athlete_skill_assessments', 'coach_attestations', 'coach_skill_assessments', 'coach_athlete_notes', 'team_training_plans', 'team_announcements', 'team_events', 'team_match_minutes', 'team_match_minute_entries', 'notifications', 'player_ranks', 'match_results', 'athlete_highlights', 'athlete_videos', 'athlete_progress', 'player_ratings', 'athlete_xp_events', 'athlete_badges'])
+const EMPTY_BY_DESIGN = new Set(['athlete_skill_assessments', 'coach_attestations', 'coach_skill_assessments', 'coach_athlete_notes', 'team_training_plans', 'team_announcements', 'team_events', 'team_match_minutes', 'team_match_minute_entries', 'notifications', 'athlete_highlights', 'athlete_videos', 'athlete_progress', 'athlete_xp_events', 'athlete_badges'])
 
 export function createState({ athleteBirthDate = '2012-03-04', tournaments = [] } = {}) {
   const users = {
@@ -77,6 +77,10 @@ export function createState({ athleteBirthDate = '2012-03-04', tournaments = [] 
       payments: [],
       run_logs: [],
       run_goals: [],
+      // Written only by record_match_result (sql/132); a flow seeds the ranks it needs.
+      match_results: [],
+      player_ranks: [],
+      player_ratings: [],
     },
     // Files uploaded to Storage: { bucket, path, contentType, size, owner, bytes }. Only the slips bucket.
     storage: [],
@@ -285,6 +289,23 @@ function rpc(state, me, name, body) {
           checkins: firstStart ? own('training_checkins').filter(row => row.session_date >= firstStart).map(row => pick(row, ['enrollment_id', 'session_date'])) : [],
         },
       } }
+    }
+    // record_match_result (sql/132), in short: who may, both teams confirmed, the question about a repeat, one result per
+    // request id. The performances are kept as sent; ratings are not modelled. state.beforeSql132: not applied yet.
+    case 'record_match_result': {
+      if (state.beforeSql132) return raise(404, 'PGRST202', 'Could not find the function public.record_match_result')
+      const tournament = t.tournaments.find(row => row.id === body.p_tournament_id)
+      if (!tournament || !isAdmin(state, me) && tournament.organizer_id !== me) return raise(403, '42501', 'FORBIDDEN')
+      const again = t.match_results.find(row => row.request_id === body.p_request_id)
+      if (again) return { status: 200, body: again.id }
+      const pair = [body.p_team_a_id, body.p_team_b_id]
+      if (pair.some(id => t.teams.find(team => team.id === id)?.status !== 'confirmed')) return raise(400, '22023', 'INVALID_TEAMS')
+      const repeat = t.match_results.filter(row => row.tournament_id === tournament.id && row.status === 'confirmed' && pair.includes(row.team_a_id) && pair.includes(row.team_b_id) && Date.parse(row.created_at) > Date.now() - 3 * 3600e3)
+        .sort((a, b) => b.created_at.localeCompare(a.created_at))[0]
+      if (repeat && repeat.id !== body.p_seen_result_id) return raise(400, 'P0001', 'REPEAT_MATCH')
+      const result = { id: crypto.randomUUID(), request_id: body.p_request_id, tournament_id: tournament.id, team_a_id: pair[0], team_b_id: pair[1], team_a_score: body.p_team_a_score, team_b_score: body.p_team_b_score, status: 'confirmed', created_at: new Date().toISOString(), performances: body.p_performances }
+      t.match_results.push(result)
+      return { status: 200, body: result.id }
     }
     // The age shown on a public profile; this athlete's profile is not public.
     case 'public_athlete_age': return { status: 200, body: null }

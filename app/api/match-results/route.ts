@@ -12,6 +12,8 @@ import { apiError } from '@/lib/api-error'
 
 // Per account, behind a ceiling per address of ADDRESS_CEILING_MULTIPLIER times this (lib/rate-limit.ts, T65).
 const RATE_LIMIT = { scope: 'match-results', limit: 20, windowSeconds: 5 * 60 }
+// How long after a result the same two teams are asked about. sql/132 decides it; this is for the review step.
+const REPEAT_WINDOW_MS = 3 * 60 * 60 * 1000
 
 type PerformanceInput = {
   playerRankId?: string
@@ -26,6 +28,7 @@ type PerformanceInput = {
 type MatchResultBody = {
   mode?: 'preview' | 'confirm'
   requestId?: string
+  seenResultId?: string
   tournamentId?: string
   teamAId?: string
   teamBId?: string
@@ -106,6 +109,30 @@ function averageRating(ratings: number[]) {
   return Math.round(ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length)
 }
 
+type ResultRow = { id: string; team_a_id: string; team_a_score: number; team_b_score: number; created_at: string }
+
+// The newest confirmed result of these two teams, whichever was entered first, with the score the way
+// this match is entered. sql/132 makes the decision when the result is recorded; this is what to show.
+async function latestResultOf(
+  supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>,
+  match: { tournamentId: string; teamAId: string; teamBId: string },
+  since?: string,
+) {
+  const teams = [match.teamAId, match.teamBId]
+  const results = supabase
+    .from('match_results')
+    .select('id, team_a_id, team_a_score, team_b_score, created_at')
+    .eq('tournament_id', match.tournamentId)
+    .eq('status', 'confirmed')
+    .in('team_a_id', teams)
+    .in('team_b_id', teams)
+  const { data } = await (since ? results.gte('created_at', since) : results).order('created_at', { ascending: false }).limit(1).maybeSingle()
+  const row = data as ResultRow | null
+  if (!row) return null
+  const [scoreA, scoreB] = row.team_a_id === match.teamAId ? [row.team_a_score, row.team_b_score] : [row.team_b_score, row.team_a_score]
+  return { id: row.id, at: row.created_at, scoreA, scoreB }
+}
+
 export async function POST(request: Request) {
   const rateLimit = await checkAddressRateLimit(request, RATE_LIMIT)
   if (!rateLimit.allowed) {
@@ -145,7 +172,7 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as MatchResultBody | null
   const teamAScore = toNumber(body?.teamAScore, -1)
   const teamBScore = toNumber(body?.teamBScore, -1)
-  const performances = body?.performances ?? []
+  const performances = Array.isArray(body?.performances) ? body.performances : null
 
   if (!body?.tournamentId || !body.teamAId || !body.teamBId || body.teamAId === body.teamBId) {
     return NextResponse.json({ error: 'กรุณาเลือกรายการแข่งและทีมให้ถูกต้อง' }, { status: 400 })
@@ -155,11 +182,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'คะแนนทีมต้องเป็นเลข 0 ขึ้นไป' }, { status: 400 })
   }
 
-  if (performances.length === 0) {
-    return NextResponse.json({ error: 'กรุณาเพิ่ม performance นักกีฬาอย่างน้อย 1 คน' }, { status: 400 })
+  // An empty list is a score by itself (ADR-018). A missing one is a broken request.
+  if (!performances) {
+    return apiError('athleteListMissing', 400)
   }
 
-  // The tap entry derives the score from the goals, but a crafted or older client could
+  // The form never shows a score below the named goals, but a crafted or older client could
   // send more player goals than its team scored. Fewer is fine: own goals and goals not
   // credited to a player count toward the score only.
   const goalsFor = (teamId: string) => performances
@@ -197,6 +225,10 @@ export async function POST(request: Request) {
   if (!teamA || !teamB || teamA.tournament_id !== body.tournamentId || teamB.tournament_id !== body.tournamentId) {
     return NextResponse.json({ error: 'ทีมที่เลือกไม่อยู่ในรายการแข่งขันนี้' }, { status: 400 })
   }
+  if (teamA.status !== 'confirmed' || teamB.status !== 'confirmed') {
+    return apiError('teamsNotConfirmed', 400)
+  }
+  const match = { tournamentId: body.tournamentId, teamAId: body.teamAId, teamBId: body.teamBId }
 
   const playerKeys = [...new Set(performances.map(item => item.playerRankId).filter(Boolean))] as string[]
   if (playerKeys.length !== performances.length) {
@@ -257,12 +289,14 @@ export async function POST(request: Request) {
   const athleteIds = allPlayers
     .map(player => player.player_id)
     .filter((playerId): playerId is string => Boolean(playerId))
-  const { data: acceptedMembers } = await supabase
-    .from('team_members')
-    .select('team_id, athlete_id')
-    .in('team_id', [body.teamAId, body.teamBId])
-    .in('athlete_id', athleteIds.length > 0 ? athleteIds : ['none'])
-    .eq('status', 'accepted')
+  const { data: acceptedMembers } = athleteIds.length > 0
+    ? await supabase
+      .from('team_members')
+      .select('team_id, athlete_id')
+      .in('team_id', [body.teamAId, body.teamBId])
+      .in('athlete_id', athleteIds)
+      .eq('status', 'accepted')
+    : { data: [] }
   const acceptedRoster = new Set(
     (acceptedMembers ?? []).map(member => `${member.team_id}:${member.athlete_id}`),
   )
@@ -298,23 +332,15 @@ export async function POST(request: Request) {
       continue
     }
 
-    const { data: createdRating, error: createRatingError } = await supabase
-      .from('player_ratings')
-      .insert({
-        player_id: playerRank.player_id,
-        player_rank_id: playerRank.id,
-        sport,
-        season: playerRank.season,
-        power_rating: playerRank.pts ?? 1000,
+    // An admin's rank row may have no rating row. sql/132 makes it with the match; until that is on
+    // Production the confirm does, and a refused insert changes nothing here. A preview writes nothing.
+    const powerRating = playerRank.pts ?? 1000
+    if (body.mode === 'confirm') {
+      await supabase.from('player_ratings').insert({
+        player_id: playerRank.player_id, player_rank_id: playerRank.id, sport, season: playerRank.season, power_rating: powerRating,
       })
-      .select('*')
-      .single()
-
-    if (createRatingError || !createdRating) {
-      return NextResponse.json({ error: createRatingError?.message ?? 'สร้าง Rating record ไม่สำเร็จ' }, { status: 400 })
     }
-
-    ratingRows.push(createdRating as PlayerRating)
+    ratingRows.push({ id: '', power_rating: powerRating, matches_played: 0, wins: 0, draws: 0, losses: 0, goals: 0, assists: 0, clean_sheets: 0, mvps: 0 })
   }
 
   typedPlayerRanks.forEach((playerRank, index) => ratingByPlayerRank.set(playerRank.id, ratingRows[index]))
@@ -390,6 +416,7 @@ export async function POST(request: Request) {
         b: { id: teamB.id, name: teamB.name, score: teamBScore, averageRating: teamBAverageRating },
       },
       preview,
+      repeat: await latestResultOf(supabase, match, new Date(Date.now() - REPEAT_WINDOW_MS).toISOString()),
     })
   }
 
@@ -402,13 +429,18 @@ export async function POST(request: Request) {
   // An older client without one still records, just without that protection.
   const requestId = parseRequestId(body.requestId) ?? randomUUID()
   const { matchResultId, error: matchResultError } = await recordMatchResult(supabase, {
-    tournamentId: body.tournamentId!,
-    teamAId: body.teamAId!,
-    teamBId: body.teamBId!,
+    ...match,
     teamAScore,
     teamBScore,
     performances: payload,
+    seenResultId: parseRequestId(body.seenResultId),
   }, requestId, { sport: ACTIVE_SPORT, season: ACTIVE_SEASON })
+
+  // Not a failure: these two teams have a result the organizer has not been asked about, perhaps
+  // recorded by someone else a moment ago. The form asks, and the same submission can go on.
+  if (matchResultError?.message.includes('REPEAT_MATCH')) {
+    return apiError('repeatMatch', 409, { repeat: await latestResultOf(supabase, match) })
+  }
 
   if (matchResultError || !matchResultId) {
     logServerError({
@@ -418,6 +450,8 @@ export async function POST(request: Request) {
       metadata: { tournamentId: body.tournamentId, teamAId: body.teamAId, teamBId: body.teamBId, code: matchResultError?.code },
       error: matchResultError,
     })
+    if (matchResultError?.code === 'SQL132_MISSING') return apiError('scoreOnlyNotReady', 503)
+    if (matchResultError?.message.includes('INVALID_TEAMS')) return apiError('teamsNotConfirmed', 400)
     if (matchResultError?.code === 'SQL61_MISSING') {
       return NextResponse.json(
         { error: 'ยังบันทึกผลของนักกีฬาที่ยังไม่มี Ranking ไม่ได้ จนกว่าจะ apply sql/61-first-match-rank-v1.sql (หรือให้แอดมินสร้าง Ranking ที่ /admin/create ก่อน)' },

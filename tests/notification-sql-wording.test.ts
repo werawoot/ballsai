@@ -13,7 +13,8 @@ const files = readdirSync('sql')
 const codeOf = (name: string) => readFileSync(`sql/${name}`, 'utf8')
   .split('\n').filter(line => !line.trimStart().startsWith('--')).join('\n')
 // Every quoted string, not only the Thai ones: an English word with no Thai letter is shown too.
-const quotedIn = (name: string) => [...codeOf(name).matchAll(/'([^']*)'/g)].map(match => match[1])
+// A key read from JSON (item->>'opponentRating') is not text.
+const quotedIn = (name: string) => [...codeOf(name).replace(/->>'\w+'/g, '').matchAll(/'([^']*)'/g)].map(match => match[1])
 
 describe('notification wording in sql/86 and later', () => {
   it('finds the notification files, sql/86 and sql/88 among them', () => {

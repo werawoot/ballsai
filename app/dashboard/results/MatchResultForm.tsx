@@ -3,11 +3,11 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
-import { Eye, Save } from 'lucide-react'
+import { useLocale, useTranslations } from 'next-intl'
+import { ChevronDown, Eye, Save } from 'lucide-react'
 import { apiErrorText } from '@/lib/api-error-text'
 import {
-  addAssist, addGoal, addUnattributed, emptyEntry, entryOf, performances, previewBlocker,
+  addAssist, addGoal, addToScore, emptyEntry, entryOf, namedGoals, performances, previewBlocker,
   teamScore, toggleCleanSheet, toggleMvp, togglePlayed, type EntryState, type Side,
 } from '@/lib/match-entry'
 import './results.css'
@@ -34,15 +34,16 @@ type PreviewItem = {
   performanceBonus: number
   confidence: string
 }
+// The same two teams' result of the last 3 hours, the score turned the way this match is entered.
+type Repeat = { id: string; at: string; scoreA: number; scoreB: number }
 type Step = 'entry' | 'preview' | 'done'
 
 // Few enough players that a search box would only be in the way.
 const SEARCH_FROM = 12
 
-// Recording a match is a handful of taps (docs/ux-audit, mockup v2-3): choose the two
-// teams, tap who played and who scored, preview, confirm. The score is the sum of the
-// goals, so it cannot disagree with the scorers. The API, the rating and the one-record
-// guarantee (requestId, sql/60) are unchanged.
+// Recording a match is a handful of taps: choose the two teams, set the score with − and +,
+// check, confirm. Naming who played and who scored is folded below and optional (ADR-018); a
+// named goal is part of the score, so the two cannot disagree.
 export default function MatchResultForm({ tournaments, teams, players, initialTeams }: {
   tournaments: TournamentOption[]
   teams: TeamOption[]
@@ -52,6 +53,7 @@ export default function MatchResultForm({ tournaments, teams, players, initialTe
 }) {
   const t = useTranslations('matchEntry')
   const tApi = useTranslations('apiErrors')
+  const locale = useLocale()
   const router = useRouter()
   const tournamentId = tournaments[0]?.id ?? ''
   const tournamentTeams = useMemo(() => teams.filter(team => team.tournament_id === tournamentId), [teams, tournamentId])
@@ -66,6 +68,7 @@ export default function MatchResultForm({ tournaments, teams, players, initialTe
   const [query, setQuery] = useState('')
   const [openId, setOpenId] = useState('')
   const [preview, setPreview] = useState<PreviewItem[]>([])
+  const [repeat, setRepeat] = useState<Repeat | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   // One id per preview: every confirm of that preview, retried or double-tapped, is the
@@ -73,9 +76,10 @@ export default function MatchResultForm({ tournaments, teams, players, initialTe
   const [requestId, setRequestId] = useState('')
 
   const teamName = (id: string) => tournamentTeams.find(team => team.id === id)?.name ?? ''
-  const blocker = previewBlocker(entry, players)
+  const blocker = previewBlocker(entry)
   const scoreA = teamScore(entry, players, 'A')
   const scoreB = teamScore(entry, players, 'B')
+  const named = performances(entry, players)
   const bothChosen = Boolean(entry.teamAId && entry.teamBId)
 
   const change = (next: EntryState) => { setEntry(next); setError('') }
@@ -95,21 +99,25 @@ export default function MatchResultForm({ tournaments, teams, players, initialTe
         body: JSON.stringify({
           mode,
           requestId: mode === 'confirm' ? requestId : undefined,
+          seenResultId: mode === 'confirm' ? repeat?.id : undefined,
           tournamentId,
           teamAId: entry.teamAId,
           teamBId: entry.teamBId,
           teamAScore: scoreA,
           teamBScore: scoreB,
-          performances: performances(entry, players),
+          performances: named,
         }),
       })
-      const result = await response.json().catch(() => null) as { error?: string; code?: string; preview?: PreviewItem[] } | null
+      const result = await response.json().catch(() => null) as { error?: string; code?: string; preview?: PreviewItem[]; repeat?: Repeat | null } | null
       if (!response.ok) {
+        // Someone recorded these teams in between: ask, and keep the same submission.
+        if (result?.code === 'repeatMatch' && result.repeat) { setRepeat(result.repeat); return }
         setError(apiErrorText(result, code => (tApi.has(code as never) ? tApi(code as never) : null), t('failed')))
         return
       }
       if (mode === 'preview') {
         setPreview(result?.preview ?? [])
+        setRepeat(result?.repeat ?? null)
         setRequestId(crypto.randomUUID())
         setStep('preview')
       } else {
@@ -123,16 +131,16 @@ export default function MatchResultForm({ tournaments, teams, players, initialTe
     }
   }
 
-  const reset = () => {
-    setEntry(initial())
-    setStep('entry'); setTab('A'); setQuery(''); setOpenId(''); setPreview([]); setRequestId(''); setError('')
-  }
+  const toEntry = () => { setStep('entry'); setPreview([]); setRequestId(''); setRepeat(null); setError('') }
+  const reset = () => { setEntry(initial()); setTab('A'); setQuery(''); setOpenId(''); toEntry() }
 
+  const hasAthletes = players.some(player => player.teamId === entry.teamAId || player.teamId === entry.teamBId)
+  const goalsNamed = { A: namedGoals(entry, players, 'A'), B: namedGoals(entry, players, 'B') }
   const sideTeamId = tab === 'A' ? entry.teamAId : entry.teamBId
   const roster = players.filter(player => player.teamId === sideTeamId)
   const needle = query.trim().toLowerCase()
   const shown = needle ? roster.filter(player => `${player.player_name} ${player.position}`.toLowerCase().includes(needle)) : roster
-  const blockText = blocker === 'teams' ? t('blockTeams') : blocker === 'sameTeam' ? t('blockSameTeam') : blocker === 'noPlayers' ? t('blockNoPlayers') : ''
+  const blockText = blocker === 'teams' ? t('blockTeams') : blocker === 'sameTeam' ? t('blockSameTeam') : ''
 
   const stepper = (label: string, aria: string, value: number, onLess: () => void, onMore: () => void) => (
     <div className="mr-stepper">
@@ -142,6 +150,19 @@ export default function MatchResultForm({ tournaments, teams, players, initialTe
       <button type="button" className="mr-chip" aria-label={`${aria}: ${t('moreCount')}`} onClick={onMore}>+</button>
     </div>
   )
+
+  const scoreSide = (side: Side) => {
+    const team = teamName(side === 'A' ? entry.teamAId : entry.teamBId)
+    const score = side === 'A' ? scoreA : scoreB
+    return <div>
+      <div className="mr-score" aria-live="polite">{score}</div>
+      <div className="mr-board-name">{team}</div>
+      <div className="mr-board-keys">
+        <button type="button" className="mr-key" aria-label={t('scoreLess', { team })} disabled={score <= goalsNamed[side]} onClick={() => change(addToScore(entry, players, side, -1))}>−</button>
+        <button type="button" className="mr-key is-more" aria-label={t('scoreMore', { team })} onClick={() => change(addToScore(entry, players, side, 1))}>+</button>
+      </div>
+    </div>
+  }
 
   if (step === 'done') {
     return <div className="mr-body gp-card">
@@ -154,7 +175,13 @@ export default function MatchResultForm({ tournaments, teams, players, initialTe
     return <div className="mr-body gp-card">
       <p className="mr-eyebrow">{t('previewEyebrow')}</p>
       <h2 className="mr-title">{teamName(entry.teamAId)} {scoreA} – {scoreB} {teamName(entry.teamBId)}</h2>
-      <p className="mr-sub">{t('previewSub')}</p>
+      {repeat && <p className="mr-repeat" role="alert">{t('repeatText', {
+        time: new Date(repeat.at).toLocaleTimeString(locale === 'th' ? 'th-TH' : 'en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }),
+        a: repeat.scoreA, b: repeat.scoreB,
+      })}</p>}
+      {named.length === 0
+        ? <div className="mr-only"><strong>{t('scoreOnlyTitle')}</strong><p className="mr-sub">{t('scoreOnlyText')}</p></div>
+        : <p className="mr-sub">{t('previewSub')}</p>}
       <div style={{ marginTop: 14 }}>
         {preview.map(item => <div className="mr-result" key={item.playerRankId}>
           <div>
@@ -167,11 +194,17 @@ export default function MatchResultForm({ tournaments, teams, players, initialTe
           </div>
         </div>)}
       </div>
+      {repeat && <button type="button" className="mr-link" disabled={loading} onClick={toEntry}>{t('back')}</button>}
       {error && <p className="mr-error" role="alert">{error}</p>}
       <div className="mr-dock"><div className="mr-dock-in">
-        <p className="mr-dock-note">{t('once')}</p>
-        <button type="button" className="ui-btn ui-btn-primary" disabled={loading || !requestId} onClick={() => send('confirm')}><Save size={18} aria-hidden="true" /> {loading ? t('confirming') : t('confirm')}</button>
-        <button type="button" className="mr-ghost" disabled={loading} onClick={() => { setStep('entry'); setPreview([]); setRequestId(''); setError('') }}>{t('back')}</button>
+        {repeat ? <>
+          <button type="button" className="ui-btn ui-btn-primary" disabled={loading} onClick={reset}>{t('repeatSame')}</button>
+          <button type="button" className="mr-ghost" disabled={loading || !requestId} onClick={() => send('confirm')}>{loading ? t('confirming') : t('repeatNew')}</button>
+        </> : <>
+          <p className="mr-dock-note">{t('once')}</p>
+          <button type="button" className="ui-btn ui-btn-primary" disabled={loading || !requestId} onClick={() => send('confirm')}><Save size={18} aria-hidden="true" /> {loading ? t('confirming') : t('confirm')}</button>
+          <button type="button" className="mr-ghost" disabled={loading} onClick={toEntry}>{t('back')}</button>
+        </>}
       </div></div>
     </div>
   }
@@ -193,50 +226,52 @@ export default function MatchResultForm({ tournaments, teams, players, initialTe
     </div>
   }
 
-  // Step 1b: score and who played.
+  // Step 1b: the score, and who played if the organizer wants to say.
   return <div className="mr-body gp-card">
     <p className="mr-eyebrow">{t('eyebrow')}</p>
-    <div className="mr-board" aria-live="polite">
-      <div><div className="mr-score">{scoreA}</div><div className="mr-board-name">{teamName(entry.teamAId)}</div></div>
+    <div className="mr-board">
+      {scoreSide('A')}
       <span className="mr-board-dash" aria-hidden="true">–</span>
-      <div><div className="mr-score">{scoreB}</div><div className="mr-board-name">{teamName(entry.teamBId)}</div></div>
+      {scoreSide('B')}
     </div>
-    <button type="button" className="mr-link" onClick={() => change(emptyEntry())}>{t('changeTeams')}</button>
     <p className="mr-sub" style={{ textAlign: 'center', fontSize: 13 }}>{t('scoreHint')}</p>
+    <button type="button" className="mr-link" onClick={() => change(emptyEntry())}>{t('changeTeams')}</button>
 
-    <div className="mr-tabs" role="group">
-      {(['A', 'B'] as const).map(side => <button key={side} type="button" className="mr-tab" aria-pressed={tab === side} onClick={() => { setTab(side); setQuery(''); setOpenId('') }}>
-        {teamName(side === 'A' ? entry.teamAId : entry.teamBId)}
-      </button>)}
-    </div>
-
-    {roster.length > SEARCH_FROM && <input className="mr-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t('searchPlaceholder')} aria-label={t('searchPlaceholder')} />}
-    {roster.length === 0 && <p className="mr-empty">{t('noPlayers')}</p>}
-
-    {shown.map(player => {
-      const state = entryOf(entry, player.id)
-      return <div className="mr-player" key={player.id}>
-        <div className="mr-line">
-          <button type="button" className="mr-name" aria-pressed={state.played} aria-label={t('played', { name: player.player_name })} onClick={() => change(togglePlayed(entry, player.id))}>
-            <span>{player.player_name}</span>
-            <small>{[player.position, player.isNew ? t('newPlayer') : ''].filter(Boolean).join(' · ')}</small>
-          </button>
-          <button type="button" className="mr-chip" aria-pressed={state.goals > 0} aria-label={t('goal', { name: player.player_name })} onClick={() => change(addGoal(entry, player.id, 1))}>⚽{state.goals > 0 && ` ${state.goals}`}</button>
-          <button type="button" className="mr-chip is-mvp" aria-pressed={state.mvp} aria-label={t('mvp', { name: player.player_name })} onClick={() => change(toggleMvp(entry, player.id))}>★</button>
-          <button type="button" className="mr-chip is-quiet" aria-expanded={openId === player.id} aria-label={t('more', { name: player.player_name })} onClick={() => setOpenId(openId === player.id ? '' : player.id)}>⋯</button>
-        </div>
-        {openId === player.id && <div className="mr-details">
-          {stepper('⚽', t('goalWord'), state.goals, () => change(addGoal(entry, player.id, -1)), () => change(addGoal(entry, player.id, 1)))}
-          {stepper(t('assists'), t('assists'), state.assists, () => change(addAssist(entry, player.id, -1)), () => change(addAssist(entry, player.id, 1)))}
-          <button type="button" className="mr-chip" aria-pressed={state.cleanSheet} onClick={() => change(toggleCleanSheet(entry, player.id))}>{t('cleanSheet')}</button>
-        </div>}
+    {!hasAthletes && <p className="mr-empty">{t('namesNone')}</p>}
+    {hasAthletes && <details className="mr-names">
+      <summary><span><b>{t('namesTitle')}</b><small>{t('namesSub')}</small></span><ChevronDown size={20} aria-hidden="true" /></summary>
+      <p className="mr-sub">{t('namesHint')}</p>
+      <div className="mr-tabs" role="group">
+        {(['A', 'B'] as const).map(side => <button key={side} type="button" className="mr-tab" aria-pressed={tab === side} onClick={() => { setTab(side); setQuery(''); setOpenId('') }}>
+          {teamName(side === 'A' ? entry.teamAId : entry.teamBId)}
+        </button>)}
       </div>
-    })}
 
-    <div className="mr-free">
-      <span>{t('unattributed')}</span>
-      {stepper('', t('unattributed'), entry.unattributed[tab], () => change(addUnattributed(entry, tab, -1)), () => change(addUnattributed(entry, tab, 1)))}
-    </div>
+      {roster.length > SEARCH_FROM && <input className="mr-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t('searchPlaceholder')} aria-label={t('searchPlaceholder')} />}
+      {roster.length === 0 && <p className="mr-empty">{t('noPlayers')}</p>}
+
+      {shown.map(player => {
+        const state = entryOf(entry, player.id)
+      const about = [player.position, player.isNew ? t('newPlayer') : ''].filter(Boolean).join(' · ')
+        return <div className="mr-player" key={player.id}>
+          <div className="mr-line">
+            <button type="button" className="mr-name" aria-pressed={state.played} aria-label={`${t('played', { name: player.player_name })} ${about}`} onClick={() => change(togglePlayed(entry, player.id))}>
+              <span>{player.player_name}</span>
+              <small>{about}</small>
+            </button>
+            <button type="button" className="mr-chip" aria-pressed={state.goals > 0} aria-label={t('goal', { name: player.player_name }) + (state.goals > 0 ? ` (${state.goals})` : '')} onClick={() => change(addGoal(entry, player.id, 1))}>⚽{state.goals > 0 && ` ${state.goals}`}</button>
+            <button type="button" className="mr-chip is-mvp" aria-pressed={state.mvp} aria-label={t('mvp', { name: player.player_name })} onClick={() => change(toggleMvp(entry, player.id))}>★</button>
+            <button type="button" className="mr-chip is-quiet" aria-expanded={openId === player.id} aria-label={t('more', { name: player.player_name })} onClick={() => setOpenId(openId === player.id ? '' : player.id)}>⋯</button>
+          </div>
+          {openId === player.id && <div className="mr-details">
+            {stepper('⚽', t('goalWord'), state.goals, () => change(addGoal(entry, player.id, -1)), () => change(addGoal(entry, player.id, 1)))}
+            {stepper(t('assists'), t('assists'), state.assists, () => change(addAssist(entry, player.id, -1)), () => change(addAssist(entry, player.id, 1)))}
+            <button type="button" className="mr-chip" aria-pressed={state.cleanSheet} onClick={() => change(toggleCleanSheet(entry, player.id))}>{t('cleanSheet')}</button>
+          </div>}
+        </div>
+      })}
+      <p className="mr-named" aria-live="polite">{t('namedGoals', { named: goalsNamed[tab], total: tab === 'A' ? scoreA : scoreB })}</p>
+    </details>}
 
     {error && <p className="mr-error" role="alert">{error}</p>}
     <div className="mr-dock"><div className="mr-dock-in">
