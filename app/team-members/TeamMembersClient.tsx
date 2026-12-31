@@ -75,6 +75,8 @@ export default function TeamMembersClient({ teams, invites, counts, myName, firs
   const selectedTournamentName = selectedTournamentRow?.name
   // Same rule as tournamentFee(): no fee above zero means a free entry with no slip step.
   const selectedFree = !(Number(selectedTournamentRow?.fee) > 0)
+  // A coach's own team (sql/78): asked to by link first, never submitted to an organizer.
+  const own = Boolean(selected) && !selected?.tournament_id
   const registering = selected?.status === 'draft' && Boolean(selected?.tournament_id)
 
   return <div style={{ display: 'grid', gap: 16 }}>
@@ -82,7 +84,7 @@ export default function TeamMembersClient({ teams, invites, counts, myName, firs
       {/* A coach's own team (sql/78, no tournament) is never submitted: no registration steps. */}
       {registering && <RegisterSteps current={2} free={selectedFree} />}
       <p className="ui-eyebrow" style={{ letterSpacing: 0, textTransform: 'none', fontSize: 13, margin: 0 }}>{selected?.name}{selectedTournamentName ? ` · ${selectedTournamentName}` : ''}</p>
-      <h2 className="ui-h1" style={{ margin: 0 }}>{(counts?.[selectedTeam]?.accepted ?? 0) + (counts?.[selectedTeam]?.pending ?? 0) === 0 ? t('inviteFirst') : t('invite')}</h2>
+      <h2 className="ui-h1" style={{ margin: 0 }}>{own ? t('inviteByEmail') : (counts?.[selectedTeam]?.accepted ?? 0) + (counts?.[selectedTeam]?.pending ?? 0) === 0 ? t('inviteFirst') : t('invite')}</h2>
       {teams.length > 1 && <select aria-label={t('team')} value={selectedTeam} onChange={e => setSelectedTeam(e.target.value)} style={{ width: '100%', padding: 11, borderRadius: 10, border: '1px solid var(--ui-line)' }}>
         {teams.map(team => <option key={team.id} value={team.id}>{team.name}</option>)}
       </select>}
@@ -93,7 +95,7 @@ export default function TeamMembersClient({ teams, invites, counts, myName, firs
       </label>
       <button className="ui-btn ui-btn-ghost" disabled={busy || !email || !selectedTeam} onClick={invite} type="button"><MailPlus size={18} aria-hidden="true" />{busy ? t('sending') : t('send')}</button>
       {message && <p role={inviteOk ? 'status' : 'alert'} style={{ margin: 0, color: inviteOk ? '#15803d' : '#b91c1c', fontSize: 14 }}>{message}</p>}
-      <p style={{ margin: 0, color: 'var(--ui-mute)', fontSize: 13, lineHeight: 1.55 }}>{t('hint')}</p>
+      <p style={{ margin: 0, color: 'var(--ui-mute)', fontSize: 13, lineHeight: 1.55 }}>{t(own ? 'hintClub' : 'hint')}</p>
       {counts && selected && <p style={{ margin: 0, color: 'var(--ui-mute)', fontSize: 13, fontWeight: 700 }}>{t('counts', { accepted: counts[selected.id]?.accepted ?? 0, pending: counts[selected.id]?.pending ?? 0 })}</p>}
       {registering && <div className="tn-dock"><div className="tn-dock-inner">
         {counts && (counts[selected.id]?.accepted ?? 0) < 1 && <p style={{ margin: '0 0 8px', textAlign: 'center', color: 'var(--ui-mute)', fontSize: 13 }}>{t('needAccepted', { count: counts[selected.id]?.accepted ?? 0 })}</p>}

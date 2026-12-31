@@ -85,7 +85,7 @@ describe('organizer dashboard, one page at a time', () => {
     expect(dashboard.stats).toEqual({ tournaments: 2, pending: 1, confirmed: 1 })
     expect(dashboard.pendingTeams.map(item => item.id)).toEqual(['a'])
     expect(dashboard.paymentsByTeam).toEqual({ a: expect.objectContaining({ id: 'pay-a' }) })
-    expect(dashboard.teamCounts).toEqual({ [mine[0].id]: { total: 1, pending: 1 }, [mine[1].id]: { total: 1, pending: 0 } })
+    expect(dashboard.teamCounts).toEqual({ [mine[0].id]: { total: 1, pending: 1, entered: 1 }, [mine[1].id]: { total: 1, pending: 0, entered: 1 } })
     const teamCalls = calls.filter(call => call.table === 'teams' && !call.filters.some(filter => filter.startsWith('tournament_id')))
     for (const call of teamCalls) expect(call.filters).toContain(`tournaments.organizer_id=${ME}`)
   })

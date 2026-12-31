@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { bangkokToday } from './public-tournaments'
 import { roleHome, urgentTeamFirst, type CoachTeam, type HomeFacts, type HomeKind, type RoleHome, type RoleStats } from './role-home'
 
 // The facts "ของฉัน" needs for each role (lib/role-home.ts). Every read is a head count or a
@@ -56,13 +57,18 @@ export async function coachFacts(client: SupabaseClient, userId: string): Promis
   return { ok: true, facts: { teams: urgentTeamFirst(teams), ownTeams } }
 }
 
+// The last results are often entered some days after the final; older tournaments no longer count,
+// or one finished cup would hide "invite teams" for the next one.
+const RESULTS_DAYS = 7
+
 export async function organizerFacts(client: SupabaseClient, userId: string): Promise<FactsResult<'organizer'>> {
   // A team is the organizer's through its tournament; the inner join filters in the database.
-  const result = await counts(
-    client.from('tournaments').select('id', { count: 'exact', head: true }).eq('organizer_id', userId),
-    client.from('teams').select('id, tournaments!inner(organizer_id)', { count: 'exact', head: true }).eq('tournaments.organizer_id', userId).eq('status', 'pending'),
-  )
-  return result ? { ok: true, facts: { tournaments: result[0], pendingTeams: result[1] } } : { ok: false }
+  const today = bangkokToday()
+  const since = new Date(Date.parse(`${today}T00:00:00Z`) - RESULTS_DAYS * 86_400_000).toISOString().slice(0, 10)
+  const tournaments = () => client.from('tournaments').select('id', { count: 'exact', head: true }).eq('organizer_id', userId)
+  const teams = (status: string) => client.from('teams').select('id, tournaments!inner(organizer_id)', { count: 'exact', head: true }).eq('tournaments.organizer_id', userId).eq('status', status)
+  const result = await counts(tournaments(), teams('pending'), teams('confirmed').gte('tournaments.end_date', since), tournaments().eq('status', 'open').gte('end_date', today))
+  return result ? { ok: true, facts: { tournaments: result[0], pendingTeams: result[1], confirmedTeams: result[2], openTournaments: result[3] } } : { ok: false }
 }
 
 export async function venueFacts(client: SupabaseClient, userId: string): Promise<FactsResult<'venue'>> {

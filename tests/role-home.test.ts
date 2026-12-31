@@ -101,13 +101,13 @@ describe('coach: ทีมของฉัน', () => {
 
 describe('organizer: รายการของฉัน', () => {
   it('reviews waiting teams first and says how many', () => {
-    expect(roleHome('organizer', { tournaments: 2, pendingTeams: 3 }).primary).toEqual({ key: 'reviewTeams', href: '/dashboard', count: 3 })
+    expect(roleHome('organizer', { tournaments: 2, pendingTeams: 3, confirmedTeams: 0, openTournaments: 1 }).primary).toEqual({ key: 'reviewTeams', href: '/dashboard', count: 3 })
   })
   it('records results when no team waits', () => {
-    expect(roleHome('organizer', { tournaments: 2, pendingTeams: 0 }).primary).toEqual({ key: 'recordResults', href: '/dashboard/results' })
+    expect(roleHome('organizer', { tournaments: 2, pendingTeams: 0, confirmedTeams: 4, openTournaments: 1 }).primary).toEqual({ key: 'recordResults', href: '/dashboard/results' })
   })
   it('creates the first tournament when there is none', () => {
-    expect(roleHome('organizer', { tournaments: 0, pendingTeams: 0 }).primary).toEqual({ key: 'createTournament', href: '/dashboard/create' })
+    expect(roleHome('organizer', { tournaments: 0, pendingTeams: 0, confirmedTeams: 0, openTournaments: 0 }).primary).toEqual({ key: 'createTournament', href: '/dashboard/create' })
   })
 })
 
@@ -127,7 +127,7 @@ describe('every home', () => {
   const homes = [
     roleHome('guardian', { accepted: 1, pending: 1 }),
     roleHome('coach', { teams: [{ id: 't', name: 'A', status: 'draft', accepted: 1, pending: 0 }] }),
-    roleHome('organizer', { tournaments: 3, pendingTeams: 1 }),
+    roleHome('organizer', { tournaments: 3, pendingTeams: 1, confirmedTeams: 2, openTournaments: 1 }),
     roleHome('venue', { venues: 2, pendingRequests: 1 }),
     roleHome('sponsor', {}),
   ]
@@ -153,7 +153,7 @@ describe('coach: which team the card is about', () => {
     expect(urgentTeamFirst(newestFirst).map(team => team.id)).toEqual(['a', 'b'])
   })
   it('asks an own team with nobody yet to invite athletes', () => {
-    expect(roleHome('coach', { teams: [t('c', 'draft', 0, 0, 'club')], ownTeams: true }).primary).toEqual({ key: 'inviteAthletes', href: '/team-members?team=c#tm-teams' })
+    expect(roleHome('coach', { teams: [t('c', 'draft', 0, 0, 'club')], ownTeams: true }).primary).toEqual({ key: 'inviteByLink', href: '/team-members/c#tp-join' })
   })
   it('never asks to send an own team to an organizer: it opens the team instead', () => {
     const home = roleHome('coach', { teams: [t('c', 'draft', 3, 0, 'club')], ownTeams: true })

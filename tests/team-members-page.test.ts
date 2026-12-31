@@ -429,7 +429,8 @@ describe('/team-members opens on the team that needs the coach', () => {
     db.user = 'u1'; db.failing = new Set()
     db.tables = { teams: [ownTeam, entry], team_members: members, coach_attestations: [], athlete_profiles: [] }
   }
-  const selected = (html: string) => html.match(/<option[^>]*selected[^>]*>([^<]*)</)?.[1]
+  // The first form on the page is about this team: its name stands above the email field.
+  const selected = (html: string) => html.match(/class="ui-eyebrow"[^>]*>([^<·]*)/)?.[1].trim()
 
   it('opens on the team the card named', async () => {
     seed()
@@ -445,9 +446,41 @@ describe('/team-members opens on the team that needs the coach', () => {
     expect(html).toContain('ส่งสมัครรายการ')
   })
 
+  it('opens on the named one of two tournament teams', async () => {
+    seed()
+    db.tables.teams = [ownTeam, entry, { ...entry, id: 'other', name: 'everton' }]
+    expect(selected(await render({ team: 'other' }))).toBe('everton')
+  })
+
   it('ignores a team id that is not one of this coach\'s teams', async () => {
     seed()
     const html = await render({ team: 'someone-else' })
     expect(selected(html)).toBe('liverpool')
+  })
+})
+
+describe('/team-members: the coach\'s own teams come first (owner, 31 Dec 2026)', () => {
+  const club = { ...team, id: 'club1', name: 'ทีมถาวร', kind: 'club', tournament_id: null, tournaments: null }
+  const entry = { ...team, id: 'entry1', name: 'ทีมแข่ง', kind: 'entry' }
+  const page = async (teams: unknown[]) => {
+    db.user = 'u1'
+    db.tables = { teams: teams as Record<string, unknown>[], team_members: [], coach_attestations: [], profiles: [{ id: 'u1', onboarding_persona: 'coach_organizer' }] }
+    return render()
+  }
+  it('shows the team and its invite link before the email form and the form for a new team', async () => {
+    const html = await page([club])
+    const at = ['href="/team-members/club1"', 'type="email"', 'id="create"'].map(part => html.indexOf(part))
+    expect(at.every(index => index > -1)).toBe(true)
+    expect([...at].sort((a, b) => a - b)).toEqual(at)
+    expect(hrefs(html)).toContain('/team-members/club1#tp-join')
+    expect(html).toContain('เชิญด้วยอีเมล')
+    // An own team is never submitted to an organizer, so its form does not speak of submitting.
+    expect(html).not.toContain('ส่งสมัครได้เมื่อ')
+  })
+  it('keeps a tournament team being registered on top, with its own form', async () => {
+    const html = await page([club, entry])
+    expect(html.indexOf('type="email"')).toBeLessThan(html.indexOf('href="/team-members/club1"'))
+    expect(html.match(/type="email"/g)).toHaveLength(2)
+    expect(hrefs(html)).not.toContain('/team-members/entry1#tp-join')
   })
 })

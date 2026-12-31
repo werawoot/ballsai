@@ -305,7 +305,7 @@ describe('one bar, rendered in one place', () => {
 
   it('draws the relocated destinations on the profile page', () => {
     const profile = read('app/profile/page.tsx')
-    expect(profile).toContain('PROFILE_MENU.map(')
+    expect(profile).toContain('profileMenu(kind')
     expect(profile).toContain('MENU_KEYS[item.href]')
   })
 

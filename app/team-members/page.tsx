@@ -157,12 +157,13 @@ export default async function TeamMembersPage(props: { searchParams?: Promise<{ 
   const acceptedStaff = myStaffTeams.filter(row => row.status === 'accepted')
   // Only a team still in draft takes new invitations; a submitted one is the organizer's.
   const draftTeams = (teams ?? []).filter(team => team.status === 'draft')
+  const [ownDrafts, entryDrafts] = [draftTeams.filter(team => team.kind === 'club'), draftTeams.filter(team => team.kind !== 'club')]
   // Open on the team the profile card named (?team=), else on the one that needs the coach
   // most, by the card's own rule, so a ready roster is never behind the team picker.
   const requested = (await props.searchParams)?.team
-  const firstTeam = typeof requested === 'string' && draftTeams.some(team => team.id === requested)
+  const firstOf = (list: typeof draftTeams) => typeof requested === 'string' && list.some(team => team.id === requested)
     ? requested
-    : urgentTeamFirst(draftTeams.map(team => ({ ...team, accepted: countsByTeam[team.id]?.accepted ?? 0, pending: countsByTeam[team.id]?.pending ?? 0 })))[0]?.id
+    : urgentTeamFirst(list.map(team => ({ ...team, accepted: countsByTeam[team.id]?.accepted ?? 0, pending: countsByTeam[team.id]?.pending ?? 0 })))[0]?.id
   const hub = teamHub({
     coachTeams: teams?.length ?? 0,
     pendingTeamInvites: pendingInvites.length,
@@ -182,6 +183,7 @@ export default async function TeamMembersPage(props: { searchParams?: Promise<{ 
   })
   const loadFailed = Boolean(teamsError || invitesError)
   const h = await getTranslations('teamHub')
+  const inviteForm = (list: typeof draftTeams) => list.length > 0 && <div className="ui-card tm-invite"><TeamMembersClient teams={list} firstTeam={firstOf(list)} invites={[]} counts={rosterError ? null : countsByTeam} myName={myName} /></div>
   const head = (id: TeamHubSection, icon: ReactNode, extra?: ReactNode) => <div className="tm-section-head">
     <h2 id={`tm-${id}-title`}>{icon}{h(`sections.${id}`)}</h2>{extra}
   </div>
@@ -215,10 +217,12 @@ export default async function TeamMembersPage(props: { searchParams?: Promise<{ 
 
       {hub.sections.includes('teams') && <section id="tm-teams" className="tm-section" aria-labelledby="tm-teams-title">
         {head('teams', <ShieldHalf size={18} aria-hidden="true" />, teams?.length ? <Link href="/match-plan" className="tm-head-link"><ClipboardPenLine size={15} aria-hidden="true" />{h('matchPlan')}</Link> : null)}
-        {/* A team in draft is mid-registration: inviting is the step the coach is on (UX mockup v3-A). */}
-        {draftTeams.length > 0 && <div className="ui-card tm-invite"><TeamMembersClient teams={draftTeams} firstTeam={firstTeam} invites={[]} counts={rosterError ? null : countsByTeam} myName={myName} /></div>}
+        {/* A tournament team in draft is mid-registration: inviting is the step the coach is on (UX mockup v3-A). */}
+        {inviteForm(entryDrafts)}
+        <CoachTeamOverview statsLabel={h('openTeam')} inviteLabel={h('inviteAthletes')} myTeamLabel={h('myTeam')} canKeep={ownTeamsReady} teams={overview} rosterError={Boolean(rosterError)} attestations={attestationState} attestationError={Boolean(coachAttestationError)} />
+        {/* An own team's first way in is its link, on the card above; email and a new team come after (owner, 31 Dec 2026). */}
+        {inviteForm(ownDrafts)}
         {canCreateTeam && <CreateTeamForm />}
-        <CoachTeamOverview statsLabel={h('openTeam')} myTeamLabel={h('myTeam')} canKeep={ownTeamsReady} teams={overview} rosterError={Boolean(rosterError)} attestations={attestationState} attestationError={Boolean(coachAttestationError)} />
         <StaffInvitesPanel rows={acceptedStaff} />
       </section>}
 

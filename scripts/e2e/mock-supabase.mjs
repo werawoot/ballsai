@@ -230,6 +230,14 @@ function rpc(state, me, name, body) {
   switch (name) {
     // The training reminder (sql/129), in short: who may, the time, the pause and the phones. Seed state.pushKey to offer it.
     case 'push_public_key': return { status: 200, body: state.pushKey ?? null }
+    // revoke_guardian_link (sql/21): the guardian's own link; with no other one left the child's profile is no longer public.
+    case 'revoke_guardian_link': {
+      const link = t.guardian_links.find(row => row.id === body.p_link_id && row.guardian_id === me)
+      if (!link) return { status: 403, body: { code: '42501', message: 'GUARDIAN_LINK_NOT_FOUND' } }
+      link.status = 'revoked'
+      if (!t.guardian_links.some(row => row.athlete_id === link.athlete_id && row.status === 'accepted' && row.consent_at)) Object.assign(t.athlete_profiles.find(row => row.user_id === link.athlete_id) ?? {}, { guardian_consent_at: null, is_public: false })
+      return { status: 200, body: null }
+    }
     // respond_team_staff (sql/75), in short: the invitation is answered and leaves the list. Seed state.staffTeams.
     case 'respond_team_staff': state.staffTeams = (state.staffTeams ?? []).filter(row => row.staff_id !== body.p_staff_id); return { status: 200, body: body.p_accept ? 'accepted' : 'declined' }
     case 'my_reminded_athlete': return { status: 200, body: (t.training_reminders ?? []).filter(row => row.user_id === me).sort((a, b) => Number(b.athlete_id === me) - Number(a.athlete_id === me))[0]?.athlete_id ?? null }

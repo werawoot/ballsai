@@ -330,4 +330,25 @@ await step('a confirmed team stays confirmed (sql/102)', async () => {
   }
 })
 
+await step('the organizer sends an open tournament to LINE from the dashboard', async () => {
+  await go('/dashboard', organizer)
+  const link = organizer.getByRole('link', { name: 'ส่งเข้า LINE ชวนทีมสมัคร' }).first()
+  const text = new URL(await link.getAttribute('href')).searchParams.get('text')
+  expect(/ฟุตบอลเยาวชน/.test(text) && /\/tournaments\/[0-9a-f-]{36}\?openExternalBrowser=1$/.test(text), `LINE text: ${text}`)
+})
+
+await step('a guardian unlinks a child only after the second tap', async () => {
+  const link = () => state.tables.guardian_links.find(row => row.guardian_id === E2E_GUARDIAN)
+  await go('/guardian', guardian)
+  await tap(guardian.getByRole('button', { name: 'ยกเลิกการเชื่อมบัญชี', exact: true }))
+  await visible(/โปรไฟล์สาธารณะของลูกจะถูกปิดทันที/, guardian)
+  expect(link().status === 'accepted', 'one tap unlinked the child')
+  await tap(guardian.getByRole('button', { name: 'ไม่ใช่', exact: true }))
+  await tap(guardian.getByRole('button', { name: 'ยกเลิกการเชื่อมบัญชี', exact: true }))
+  await tap(guardian.getByRole('button', { name: 'ยืนยัน', exact: true }))
+  await visible('ยกเลิกการเชื่อมบัญชีแล้ว', guardian)
+  const child = state.tables.athlete_profiles.find(row => row.user_id === E2E_ATHLETE)
+  expect(link().status === 'revoked' && child.is_public === false, `the link is ${link().status}, public ${child.is_public}`)
+})
+
 await h.finish()

@@ -32,6 +32,11 @@ export function tournamentFee(fee: number | null | undefined): string | null {
   return `฿${value.toLocaleString('en-US')}`
 }
 
+/** Teams can enter: open, and not over on `today` (YYYY-MM-DD, Thai day). */
+export function isOpenForTeams(tournament: { status?: string | null; start_date: string; end_date?: string | null }, today: string): boolean {
+  return tournament.status === 'open' && (tournament.end_date ?? tournament.start_date).slice(0, 10) >= today
+}
+
 export type TournamentCountdown = { kind: 'live' | 'today' | 'tomorrow' } | { kind: 'days'; count: number }
 
 /** How far off the start is, in whole Bangkok calendar days from `today` (YYYY-MM-DD).

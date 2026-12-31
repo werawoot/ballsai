@@ -1,9 +1,9 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { Trophy, Users, CheckCircle, Clock, Plus, MapPin, Calendar, Image as ImageIcon, ClipboardCheck, Pencil, ClipboardPenLine, GitBranch } from 'lucide-react'
+import { Trophy, Users, CheckCircle, Clock, Plus, MapPin, Calendar, Image as ImageIcon, ClipboardCheck, Pencil, ClipboardPenLine, GitBranch, Send } from 'lucide-react'
 import Link from 'next/link'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import Image from 'next/image'
 import ConfirmTeamButton from './ConfirmTeamButton'
 import ConfirmPaymentButton from './ConfirmPaymentButton'
@@ -15,6 +15,11 @@ import PageHeader from '@/components/PageHeader'
 import Pagination from '@/components/Pagination'
 import { parsePage } from '@/lib/pagination'
 import { fetchOrganizerDashboard } from '@/lib/organizer-dashboard'
+import { openOutside } from '@/lib/in-app-browser'
+import { bangkokToday } from '@/lib/public-tournaments'
+import { siteUrl } from '@/lib/seo'
+import { lineShareUrl } from '@/lib/team-join'
+import { isOpenForTeams, tournamentDateRange, tournamentFee } from '@/lib/tournament-dates'
 
 
 // The payment's state on the queue card (sql/105 added rejected); colours as before, rejected in the
@@ -26,6 +31,8 @@ const SLIP_CHIP: Record<SlipState, { label: 'slipConfirmed' | 'slipRejected' | '
   rejected: { label: 'slipRejected', style: { background: 'transparent', color: 'var(--ui-red-text)' } },
   waiting: { label: 'slipWaiting', style: { background: '#fef9c3', color: '#854d0e' } },
 }
+
+const SHARE_LINK: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--ui-s2)', minHeight: 44, boxSizing: 'border-box', borderRadius: 10, padding: 'var(--ui-s2)', fontSize: 13, fontWeight: 800, textDecoration: 'none' }
 
 export default async function DashboardPage(props: { searchParams?: Promise<{ page?: string; pending?: string }> }) {
   const tl = await getTranslations('labels')
@@ -65,6 +72,10 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ pa
     await fetchOrganizerDashboard(supabase, { organizerId: user.id, tournamentsPage, pendingPage })
   const fixturesText = await getTranslations('fixtures')
   const draftText = await getTranslations('tournamentDraft')
+  const shareText = await getTranslations('organizerShare')
+  const freeText = (await getTranslations('tournament'))('free')
+  const locale = await getLocale()
+  const today = bangkokToday()
 
   return (
     <main className="bds-page ui-matchday" style={{ minHeight: '100vh', overflowX: 'hidden' }}>
@@ -76,7 +87,7 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ pa
       <div className="bds-hero" style={{ background: '#CC0001', padding: '20px 16px 36px', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', inset: 0, backgroundImage: 'repeating-linear-gradient(-45deg,transparent,transparent 20px,rgba(255,255,255,0.03) 20px,rgba(255,255,255,0.03) 21px)' }} />
         <div style={{ position: 'relative' }}>
-          <h1 style={{ fontFamily: 'var(--font-oswald)', fontSize: 'clamp(28px,8vw,48px)', fontWeight: 700, color: 'white', lineHeight: 0.9, textTransform: 'uppercase' }}>
+          <h1 style={{ fontFamily: 'var(--font-oswald)', fontSize: 'clamp(28px,8vw,48px)', fontWeight: 700, color: 'white', lineHeight: 1.25, textTransform: 'uppercase' }}>
             {tl('dashboardLabels.heroTop')}<br />
             <span style={{ color: '#ffd84d' }}>{tl('dashboardLabels.eyebrow')}</span>
           </h1>
@@ -106,17 +117,18 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ pa
           ))}
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 20 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10, marginBottom: 20 }}>
           <Link href="/match-plan" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, background: '#101827', color: 'white', borderRadius: 12, padding: '13px 10px', fontSize: 13, fontWeight: 800, textDecoration: 'none', boxShadow: '0 4px 16px rgba(0,0,0,0.18)' }}>
             <ClipboardPenLine size={17} /> วางแผนก่อนแข่ง
           </Link>
-          <Link href="/dashboard/results" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, background: '#CC0001', color: 'white', borderRadius: 12, padding: '13px 10px', fontSize: 13, fontWeight: 800, textDecoration: 'none', boxShadow: '0 4px 16px rgba(204,0,1,.2)' }}>
+          {/* Nothing to record before a team is confirmed. */}
+          {stats.confirmed > 0 && <Link href="/dashboard/results" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, background: '#CC0001', color: 'white', borderRadius: 12, padding: '13px 10px', fontSize: 13, fontWeight: 800, textDecoration: 'none', boxShadow: '0 4px 16px rgba(204,0,1,.2)' }}>
             <ClipboardCheck size={17} /> บันทึกผลแข่ง
-          </Link>
+          </Link>}
         </div>
 
         {/* MY TOURNAMENTS */}
-        <div style={{ marginBottom: 20 }}>
+        <div id="my-tournaments" style={{ marginBottom: 20 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
             <div style={{ fontFamily: 'var(--font-oswald)', fontSize: 17, fontWeight: 700, textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 8 }}>
               <div style={{ width: 4, height: 20, background: '#CC0001', borderRadius: 2 }} />
@@ -130,7 +142,7 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ pa
           {stats.tournaments > 0 || tournamentsPage > 1 ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {myTournaments.map(t => {
-                const { total: tTeamCount, pending: tPending } = teamCounts[t.id] ?? { total: 0, pending: 0 }
+                const { total: tTeamCount, pending: tPending, entered } = teamCounts[t.id] ?? { total: 0, pending: 0, entered: 0 }
                 return (
                   <div key={t.id} style={{ background: 'var(--ui-card)', borderRadius: 14, border: '1.5px solid var(--ui-line)', overflow: 'hidden', boxShadow: '0 1px 4px rgba(0,0,0,0.04)' }}>
                     <div style={{ height: 5, background: 'linear-gradient(90deg,#CC0001,#ff4444)' }} />
@@ -143,12 +155,12 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ pa
                               <MapPin size={12} color="#CC0001" /> {t.location}
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--ui-mute)' }}>
-                              <Calendar size={12} color="#CC0001" /> {t.start_date}
+                              <Calendar size={12} color="#CC0001" /> {tournamentDateRange(locale, t.start_date, t.end_date)}
                             </div>
                           </div>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
-                          <div style={{ fontFamily: 'var(--font-oswald)', fontSize: 18, fontWeight: 700, color: 'var(--ui-red-text)' }}>฿{t.fee}</div>
+                          <div style={{ fontFamily: 'var(--font-oswald)', fontSize: 18, fontWeight: 700, color: 'var(--ui-red-text)' }}>{tournamentFee(t.fee) ?? freeText}</div>
                           {tPending > 0 && (
                             <div style={{ background: '#fef9c3', color: '#854d0e', fontSize: 10, fontWeight: 800, padding: '3px 8px', borderRadius: 20 }}>
                               {tPending} รอยืนยัน
@@ -171,6 +183,13 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ pa
                         </Link>
                         <ToggleTournamentStatusButton tournamentId={t.id} status={t.status} />
                       </div>
+                      {/* Inviting teams is what an open tournament with places left waits for (owner, 31 Dec 2026). */}
+                      {isOpenForTeams(t, today) && !(t.max_teams && entered >= t.max_teams) && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ui-s2)', marginTop: 'var(--ui-s2)' }}>
+                        <a href={lineShareUrl(shareText('text', { name: t.name, url: openOutside(`${siteUrl()}/tournaments/${t.id}`) }))} target="_blank" rel="noopener noreferrer" style={{ ...SHARE_LINK, flex: '2 1 190px', background: '#06c755', color: 'var(--ui-ink)' }}>
+                          <Send size={15} aria-hidden="true" /> {shareText('line')}
+                        </a>
+                        <Link href={`/tournaments/${t.id}`} style={{ ...SHARE_LINK, flex: '1 1 110px', border: '1px solid var(--ui-line)', color: 'var(--ui-text)' }}>{shareText('view')}</Link>
+                      </div>}
                     </div>
                   </div>
                 )

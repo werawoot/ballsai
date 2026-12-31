@@ -12,6 +12,8 @@ export type DashboardTournament = Record<string, unknown> & {
   name: string
   location: string | null
   start_date: string
+  end_date?: string | null
+  max_teams?: number | null
   fee: number
   status: string
 }
@@ -73,13 +75,15 @@ export async function fetchOrganizerDashboard(client: SupabaseClient, { organize
       .order('created_at', { ascending: false }).limit(1)))
   for (const result of lastRejected) if (result.error) throw result.error
 
-  const teamCounts: Record<string, { total: number; pending: number }> = {}
-  for (const item of tournaments) teamCounts[item.id] = { total: 0, pending: 0 }
+  // entered: the teams that hold a place, as the submit function counts them against max_teams (sql/99).
+  const teamCounts: Record<string, { total: number; pending: number; entered: number }> = {}
+  for (const item of tournaments) teamCounts[item.id] = { total: 0, pending: 0, entered: 0 }
   for (const row of (teamRows.data ?? []) as { tournament_id: string; status: string }[]) {
     const counts = teamCounts[row.tournament_id]
     if (!counts) continue
     counts.total += 1
     if (row.status === 'pending') counts.pending += 1
+    if (row.status === 'pending' || row.status === 'confirmed') counts.entered += 1
   }
   // A team may have rejected payments before its open one (sql/105); show the open one.
   const paymentsByTeam = pickTeamPayments([...(paymentRows.data ?? []), ...lastRejected.flatMap(result => result.data ?? [])] as DashboardPayment[])

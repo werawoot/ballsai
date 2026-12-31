@@ -4,6 +4,8 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { Check, HeartHandshake, Link2, ShieldCheck, X } from 'lucide-react'
+import '../team-members/team-page.css'
+import ConfirmButton from '@/components/ConfirmButton'
 import GuardianSteps from '@/components/GuardianSteps'
 import { needsGuardianSteps } from '@/lib/guardian-steps'
 
@@ -64,12 +66,15 @@ export default function GuardianLinksClient({ isGuardian, links, incoming }: { i
       {link.status === 'accepted' && athlete && <div style={{ display: 'flex', gap: 8, marginTop: 12 }}><div style={{ flex: 1, background: 'var(--ui-sunk)', padding: 9, borderRadius: 9 }}><small style={{ color: 'var(--ui-mute)' }}>{tp('level')}</small><b style={{ display: 'block', fontSize: 18 }}>{athlete.progress?.current_level ?? 1}</b></div><div style={{ flex: 1, background: 'var(--ui-sunk)', padding: 9, borderRadius: 9 }}><small style={{ color: 'var(--ui-mute)' }}>{tp('xp')}</small><b style={{ display: 'block', fontSize: 18 }}>{athlete.progress?.xp_total?.toLocaleString() ?? 0}</b></div><div style={{ flex: 1, background: 'var(--ui-sunk)', padding: 9, borderRadius: 9 }}><small style={{ color: 'var(--ui-mute)' }}>{tp('badges')}</small><b style={{ display: 'block', fontSize: 18 }}>{athlete.badge_count ?? 0}</b></div></div>}
       {incomingCard && link.status === 'pending' && <div style={{ display: 'flex', gap: 8, marginTop: 12 }}><button disabled={busy} onClick={() => respond(link.id, 'accepted')} style={{ flex: 1, border: 0, background: '#15803d', color: 'white', borderRadius: 9, padding: 10, fontWeight: 800 }}><Check size={15} /> รับคำขอ</button><button disabled={busy} onClick={() => respond(link.id, 'declined')} style={{ flex: 1, border: '1px solid #fecaca', background: 'var(--ui-card)', color: '#b91c1c', borderRadius: 9, padding: 10, fontWeight: 800 }}><X size={15} /> ปฏิเสธ</button></div>}
       {!incomingCard && link.status === 'accepted' && link.athleteId && <Link href={`/guardian/${link.athleteId}/progress`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 44, marginTop: 12, borderRadius: 9, background: '#101827', color: 'white', fontWeight: 800, fontSize: 14, textDecoration: 'none' }}>{tProgress('open')}</Link>}
-      {!incomingCard && link.status === 'accepted' && <button disabled={busy} onClick={() => revoke(link.id)} style={{ border: 0, background: 'transparent', color: '#b91c1c', fontSize: 12, fontWeight: 800, padding: '12px 0 0' }}>ยกเลิกการเชื่อมบัญชี</button>}
+      {!incomingCard && link.status === 'accepted' && <div className="guardian-unlink">
+        {/* Two taps: it also turns the child's public profile off when no other guardian is linked (sql/21). */}
+        <ConfirmButton label={tp('revoke')} question={tp('revokeQuestion', { name: athlete?.display_name ?? tp('athleteFallback') })} disabled={busy} onConfirm={() => revoke(link.id)} />
+      </div>}
     </article>
   }
 
   return <div style={{ display: 'grid', gap: 16 }}>
-    {isGuardian && needsGuardianSteps(myLinks) && <GuardianSteps />}
+    {isGuardian && needsGuardianSteps(myLinks) && <GuardianSteps tone="dark" />}
     {isGuardian && <section style={{ background: '#101827', color: 'white', borderRadius: 16, padding: 18 }}><div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><HeartHandshake size={20} color="#f5c518" /><b>เชื่อมกับนักกีฬา</b></div><p style={{ color: 'rgba(255,255,255,.72)', fontSize: 13, lineHeight: 1.55 }}>ใช้เฉพาะอีเมลที่นักกีฬาใช้เข้าสู่ BallDoenSai ผู้ปกครองต้องยืนยันความยินยอมก่อนส่งคำขอ และนักกีฬาจะเป็นผู้ตอบรับ</p><input value={email} onChange={event => setEmail(event.target.value)} type="email" placeholder="อีเมลบัญชีนักกีฬา" style={{ width: '100%', boxSizing: 'border-box', padding: '11px 12px', border: '1px solid rgba(255,255,255,.25)', background: 'rgba(255,255,255,.08)', color: 'white', borderRadius: 9 }} /><label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', margin: '12px 0', fontSize: 12, lineHeight: 1.45, color: 'rgba(255,255,255,.82)' }}><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} />ฉันเป็นผู้ปกครองหรือผู้มีอำนาจดูแล และยินยอมให้ BallDoenSai แสดงข้อมูลความก้าวหน้าของนักกีฬาบัญชีนี้แก่ฉัน</label><button disabled={busy || !email || !consent} onClick={requestLink} style={{ width: '100%', border: 0, borderRadius: 12, minHeight: 50, padding: 11, background: '#CC0001', color: 'white', fontWeight: 900, fontSize: 16, opacity: busy || !email || !consent ? .55 : 1 }}>{busy ? 'กำลังส่ง...' : 'ส่งคำขอเชื่อมบัญชี'}</button><p style={{ margin: '10px 0 0', textAlign: 'center', fontSize: 13, lineHeight: 1.5, color: 'rgba(255,255,255,.72)' }}>{tp('next')}</p></section>}
     {isGuardian && <section><h2 style={{ fontSize: 17, marginBottom: 10 }}><Link2 size={18} /> นักกีฬาที่เชื่อมแล้ว</h2><div style={{ display: 'grid', gap: 10 }}>{myLinks.length ? myLinks.map(link => card(link)) : <p style={{ color: 'var(--ui-mute)', fontSize: 13 }}>ยังไม่มีนักกีฬาที่เชื่อมบัญชี</p>}</div></section>}
     {requests.length > 0 && <section><h2 style={{ fontSize: 17, marginBottom: 10 }}><ShieldCheck size={18} /> คำขอผู้ปกครองที่รอการตอบรับ</h2><div style={{ display: 'grid', gap: 10 }}>{requests.map(link => card(link, true))}</div></section>}
