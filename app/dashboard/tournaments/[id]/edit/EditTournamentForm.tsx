@@ -117,7 +117,7 @@ export default function EditTournamentForm({ tournament, canOpen = true }: { tou
         </div>}
       </section>
 
-      {message && <p role="status" className={success ? 'gp-ok' : 'gp-alert'}>{message}</p>}
+      {message && <p role={success ? 'status' : 'alert'} className={success ? 'gp-ok' : 'gp-alert'}>{message}</p>}
       <button type="button" onClick={handleSubmit} disabled={loading} className="ui-btn ui-btn-primary">
         <Save size={18} aria-hidden="true" /> {loading ? 'กำลังบันทึก...' : 'บันทึกการแก้ไข'}
       </button>

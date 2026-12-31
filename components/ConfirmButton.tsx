@@ -15,7 +15,7 @@ export default function ConfirmButton({ label, question, icon, disabled, onConfi
   return (
     <span className="cf-ask" role="group" aria-label={question}>
       <span className="cf-question" role="status">{question}</span>
-      <button type="button" className="ui-btn ui-btn-primary ui-btn-sm" disabled={disabled} onClick={() => { setAsking(false); onConfirm() }}>{t('yes')}</button>
+      <button type="button" className="ui-btn ui-btn-primary ui-btn-sm is-danger" disabled={disabled} onClick={() => { setAsking(false); onConfirm() }}>{t('yes')}</button>
       <button type="button" className="ui-btn ui-btn-ghost ui-btn-sm" onClick={() => setAsking(false)}>{t('no')}</button>
     </span>
   )

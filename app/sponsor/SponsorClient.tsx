@@ -11,13 +11,13 @@ export type Interest = { id: string; opportunity_id: string; message: string; st
 
 export default function SponsorClient({ profile, opportunities, interests }: { profile: BrandProfile | null; opportunities: Opportunity[]; interests: Interest[] }) {
   const tl = useTranslations('labels')
-  const router = useRouter(); const [busy, setBusy] = useState(false); const [message, setMessage] = useState('')
+  const router = useRouter(); const [busy, setBusy] = useState(false); const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
   const [brand, setBrand] = useState({ brandName: profile?.brand_name ?? '', description: profile?.description ?? '', websiteUrl: profile?.website_url ?? '' })
   const [opportunity, setOpportunity] = useState({ title: '', description: '', sport: 'football', province: '', ageNote: '', benefitNote: '', deadlineAt: '' })
-  const submit = async (path: string, body: object, success: string) => { setBusy(true); setMessage(''); const response = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); const data = await response.json().catch(() => null) as { error?: string } | null; setBusy(false); setMessage(response.ok ? success : data?.error ?? 'ดำเนินการไม่สำเร็จ'); if (response.ok) router.refresh() }
+  const submit = async (path: string, body: object, success: string) => { setBusy(true); setMessage(null); const response = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); const data = await response.json().catch(() => null) as { error?: string } | null; setBusy(false); setMessage({ ok: response.ok, text: response.ok ? success : data?.error ?? 'ดำเนินการไม่สำเร็จ' }); if (response.ok) router.refresh() }
   const grouped = new Map(opportunities.map(item => [item.id, interests.filter(entry => entry.opportunity_id === item.id)]))
   return <div className="gp-stack">
-    {message && <p role="status" className={message.includes('ไม่สำเร็จ') ? 'gp-alert' : 'gp-ok'}>{message}</p>}
+    {message && <p role={message.ok ? 'status' : 'alert'} className={message.ok ? 'gp-ok' : 'gp-alert'}>{message.text}</p>}
     <section className="gp-figures">
       <div className="gp-card gp-figure"><Handshake size={20} aria-hidden="true" /><b>{opportunities.length}</b><span>โอกาสที่สร้างแล้ว</span></div>
       <div className="gp-card gp-figure"><UsersRound size={20} aria-hidden="true" /><b>{interests.length}</b><span>นักกีฬาสนใจด้วยตนเอง</span></div>

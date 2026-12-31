@@ -43,7 +43,7 @@ export default function ToggleTournamentStatusButton({
         {isOpen ? <Lock size={16} aria-hidden="true" /> : <Unlock size={16} aria-hidden="true" />}
         {loading ? 'กำลังบันทึก...' : isOpen ? 'ปิดรับสมัคร' : 'เปิดรับสมัคร'}
       </button>
-      {message && <p className="od-message">{message}</p>}
+      {message && <p role="alert" className="od-message">{message}</p>}
     </div>
   )
 }

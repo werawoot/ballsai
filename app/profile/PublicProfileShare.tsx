@@ -51,6 +51,6 @@ export default function PublicProfileShare({ profilePath, isPublic }: { profileP
       <button type="button" onClick={share} style={{ ...pill, border: 0, background: '#16E06E' }}>{isPublic ? <Share2 size={16} aria-hidden="true" /> : <Lock size={16} aria-hidden="true" />}{isPublic ? t('share') : t('cannotShare')}</button>
       <button type="button" onClick={copy} style={{ ...pill, border: '1.5px solid #94A3B8', background: '#fff' }}>{copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />} {t('copy')}</button>
     </div>
-    {message && <small role="status" style={{ display: 'block', color: '#0B6B36', fontSize: 13, fontWeight: 600, marginTop: 9 }}>{message}</small>}
+    {message && <small role="status" style={{ display: 'block', color: '#334155', fontSize: 13, fontWeight: 600, marginTop: 9 }}>{message}</small>}
   </section>
 }

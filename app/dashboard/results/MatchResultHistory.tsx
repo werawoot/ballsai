@@ -60,7 +60,7 @@ export default function MatchResultHistory({
   return (
     <section className="gp-card">
       {title}
-      {message && <p role="status" className={message.kind === 'success' ? 'gp-ok' : 'gp-alert'}>{message.text}</p>}
+      {message && <p role={message.kind === 'success' ? 'status' : 'alert'} className={message.kind === 'success' ? 'gp-ok' : 'gp-alert'}>{message.text}</p>}
       <ul className="mr-history">
         {matchResults.map(result => {
           const isVoid = result.status === 'void'

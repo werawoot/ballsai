@@ -17,15 +17,15 @@
 .vn-card-foot b { align-items: center; color: var(--gl-green-ink); display: inline-flex; font-size: 15px; gap: 3px; margin-left: auto; }
 .vn-card-foot b.is-none { color: var(--gl-text-2); font-weight: 600; }
 
-.vn-photo { background: #0E3A22; height: clamp(200px, 42vw, 340px); overflow: hidden; position: relative; }
-.vn-thumbs { background: #0E3A22; display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; scrollbar-width: thin; }
+.vn-photo { background: var(--gl-head-dark); height: clamp(200px, 42vw, 340px); overflow: hidden; position: relative; }
+.vn-thumbs { background: var(--gl-head-dark); display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; scrollbar-width: thin; }
 .vn-thumbs button { background: #14532D; border: 1px solid rgba(255,255,255,.35); border-radius: 10px; cursor: pointer; flex: 0 0 auto; height: 62px; overflow: hidden; padding: 0; position: relative; width: 92px; }
 .vn-thumbs button[aria-current="true"] { border: 3px solid var(--gl-green); }
 .vn-thumbs button:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
 .vn-court b { color: var(--gl-navy); font-size: 15px; }
 
 .vn-slots { display: grid; gap: 8px; margin: 14px 0; }
-.vn-slots label { align-items: center; background: #fff; border: 1.5px solid #94A3B8; border-radius: 14px; cursor: pointer; display: flex; gap: 10px; min-height: 48px; padding: 10px 14px; }
+.vn-slots label { align-items: center; background: #fff; border: 1.5px solid var(--gl-line-strong); border-radius: 14px; cursor: pointer; display: flex; gap: 10px; min-height: 48px; padding: 10px 14px; }
 .vn-slots label.is-on { background: var(--gl-green-surface); border-color: var(--gl-green-ink); }
 .vn-slots label:focus-within { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
 .vn-slots input { flex: none; height: 20px; margin: 0; width: 20px; }

@@ -1,7 +1,6 @@
 # BallDoenSai design system (v1, 30 ก.ย. 2026)
 
-> **21 ต.ค. 2026: กำลังเปลี่ยนเป็นดีไซน์ใหม่แบบกระจกสีขาว-เขียว** ([ADR-014](decisions/ADR-014-light-glass-design-and-doensai-brand.md), `app/glass.css`)
-> ทีละหน้า หน้าที่ย้ายแล้ว: `/` (หน้าแรก), `/tournaments`, `/tournaments/[id]` (หน้าข้อมูลรายการ; ขั้นตอนสร้างทีมและชำระเงินยังเป็นแบบเดิม), `/login`, `/welcome`, `/ranking`, `/players/[id]`, `/athletes`, `/hall-of-fame`, `/profile`, `/profile/edit`, `/team-members`, `/join/[token]`, `/notifications`, `/match-plan` (ไม่รวม `/team-members/[teamId]`) หน้าที่ยังไม่ย้ายใช้ระบบเดิมในเอกสารนี้ต่อไปจนกว่าจะย้าย
+> **31 ธ.ค. 2026: ทุกหน้าใช้ดีไซน์กระจกสีขาว-เขียวแล้ว** ([ADR-014](decisions/ADR-014-light-glass-design-and-doensai-brand.md), `app/glass.css`) มีเทสต์ `tests/glass-everywhere.test.ts` กันหน้าใหม่หลุดธีม
 
 ใช้กับทุกหน้าที่ปรับใหม่ ยกเว้นหน้าแรก (AGENTS.md กฎข้อ 7) ซึ่งเป็นต้นแบบของภาษาภาพนี้อยู่แล้ว
 โค้ด: `app/ui.css` (tokens + ชิ้นส่วน `ui-*`), `components/BrandMark.tsx`
@@ -43,7 +42,7 @@
 
 ## ความเข้าถึงได้
 
-- เป้ากดอย่างน้อย 44px · focus ring ทอง 3px (`:focus-visible`) · รองรับ `prefers-reduced-motion`
+- เป้ากดอย่างน้อย 44px · focus ring น้ำเงินเข้ม 3px (`:focus-visible`) · รองรับ `prefers-reduced-motion`
 - ตัวเลือกใช้ `aria-pressed`, แถบความคืบหน้าใช้ `role="progressbar"`, ข้อความผิดพลาด `role="alert"`
 - ข้อความทั้งหมดของหน้าที่แปลแล้วอยู่ใน `messages/*.json` (ADR-009)
 

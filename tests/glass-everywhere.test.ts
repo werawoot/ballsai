@@ -18,7 +18,9 @@ describe('the light glass design on every page', () => {
     const source = read(path)
     // A page with no root of its own only sends the reader on, or its client component opts in.
     if (!/<main|<GlassPage|<NotOrganizer/.test(source)) return
-    expect(/<GlassPage|<NotOrganizer|className=[{"`][^>]*\bgl\b/.test(source), `${path} is not on the glass design`).toBe(true)
+    // Every root the page can return, not only one of them.
+    const roots = source.match(/<main\b[^>]*>/g) ?? []
+    expect(roots.filter(root => !/\bgl\b/.test(root)), `${path} is not on the glass design`).toEqual([])
   })
 
   it('leaves nothing of the old dark theme behind', () => {

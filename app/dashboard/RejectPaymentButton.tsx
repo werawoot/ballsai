@@ -61,7 +61,7 @@ export default function RejectPaymentButton({ paymentId }: { paymentId: string }
       </label>
       <div className="od-buttons">
         <button className="ui-btn ui-btn-ghost" disabled={saving} onClick={() => { setOpen(false); setMessage(""); }} type="button">{t("cancel")}</button>
-        <button className="ui-btn ui-btn-primary" disabled={saving || !reason.trim()} onClick={submit} type="button">{saving ? t("working") : t("rejectSubmit")}</button>
+        <button className="ui-btn ui-btn-primary is-danger" disabled={saving || !reason.trim()} onClick={submit} type="button">{saving ? t("working") : t("rejectSubmit")}</button>
       </div>
       {message ? <p role="alert" className="od-message">{message}</p> : null}
     </div>

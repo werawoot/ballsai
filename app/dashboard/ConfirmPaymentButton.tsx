@@ -43,7 +43,7 @@ export default function ConfirmPaymentButton({ paymentId }: { paymentId: string 
         <CheckCircle size={18} aria-hidden="true" /> {loading ? t("working") : t("confirmTeamAndPayment")}
       </button>
       {message ? (
-        <p className="od-message">{message}</p>
+        <p role="alert" className="od-message">{message}</p>
       ) : null}
       {LoadingModal}
     </div>

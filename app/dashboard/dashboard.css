@@ -20,5 +20,5 @@
 .od-draw > p { margin-top: 12px; }
 .fx-match .od-winner { grid-column: 1 / -1; }
 .od-choice { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
-.od-choice button { background: #fff; border: 1.5px solid #94A3B8; border-radius: 12px; color: var(--gl-text); cursor: pointer; font: 700 15px var(--gl-font); min-height: 48px; padding: 8px; }
+.od-choice button { background: #fff; border: 1.5px solid var(--gl-line-strong); border-radius: 12px; color: var(--gl-text); cursor: pointer; font: 700 15px var(--gl-font); min-height: 48px; padding: 8px; }
 .od-choice button[aria-pressed="true"] { background: var(--gl-green); border-color: var(--gl-green); color: var(--gl-navy); }

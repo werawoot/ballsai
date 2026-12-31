@@ -17,7 +17,7 @@
 .tp-table thead th { color: var(--ui-mute); font-size: 12px; font-weight: 700; }
 .tp-table th:first-child { text-align: left; }
 .tp-table tbody th { color: var(--ui-text); font-weight: 700; min-width: 110px; white-space: normal; }
-.tp-table tbody th small { color: var(--ui-mute); font-size: 11.5px; margin-left: 6px; }
+.tp-table tbody th small { color: var(--ui-mute); font-size: 12px; margin-left: 6px; }
 .tp-table tbody tr { border-top: 1px solid var(--ui-line); }
 .tp-table td { color: var(--ui-text); }
 .tp-note { color: var(--ui-mute); font-size: 12.5px; line-height: 1.55; margin: 6px 0 4px; }
@@ -31,7 +31,7 @@
 .tp-sheet-list span { color: #475569; font-weight: 700; width: 24px; }
 .tp-sheet-list b { flex: 1; font-weight: 600; overflow-wrap: anywhere; }
 .tp-sheet-list em { color: #475569; font-style: normal; font-weight: 700; }
-.tp-sheet-foot { color: #475569; font-size: 11.5px; }
+.tp-sheet-foot { color: #475569; font-size: 12px; }
 .tp-actions { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; margin-top: 10px; }
 .tp-actions .tp-alert { grid-column: 1 / -1; }
 @media (max-width: 359px) { .tp-actions { grid-template-columns: 1fr; } }
@@ -47,7 +47,7 @@
 /* Coach skill rating (sql/69): member chips, five rows of − / +, send for the athlete to accept. */
 .tp-skills { display: grid; gap: 10px; padding: 14px !important; }
 .tp-chips { display: flex; gap: 8px; margin: 0 -14px; overflow-x: auto; padding: 0 14px 2px; }
-.tp-chips button { background: #fff; border: 1px solid #94A3B8; border-radius: 99px; color: var(--ui-text); cursor: pointer; flex: none; font: 700 14px var(--gl-font); min-height: 44px; padding: 0 14px; }
+.tp-chips button { background: #fff; border: 1px solid var(--gl-line-strong); border-radius: 99px; color: var(--ui-text); cursor: pointer; flex: none; font: 700 14px var(--gl-font); min-height: 44px; padding: 0 14px; }
 .tp-chips button.is-on { background: var(--gl-navy); border-color: var(--gl-navy); color: #fff; }
 .tp-status { border-radius: 10px; font-size: 13.5px; font-weight: 700; margin: 0; padding: 8px 10px; }
 .tp-status.is-pending { background: #FEF3C7; color: #8A5A00; }
@@ -57,7 +57,7 @@
 .tp-skill > span:first-child { color: var(--ui-text); }
 .tp-track { background: var(--ui-sunk); border-radius: 5px; height: 8px; overflow: hidden; }
 .tp-track i { background: linear-gradient(90deg, var(--gl-green-ink), var(--gl-green)); display: block; height: 100%; }
-.tp-skill button { align-items: center; background: #fff; border: 1px solid #94A3B8; border-radius: 10px; color: var(--ui-text); cursor: pointer; display: flex; height: 44px; justify-content: center; }
+.tp-skill button { align-items: center; background: #fff; border: 1px solid var(--gl-line-strong); border-radius: 10px; color: var(--ui-text); cursor: pointer; display: flex; height: 44px; justify-content: center; }
 .tp-skill button:disabled { cursor: not-allowed; opacity: .4; }
 .tp-skill b { color: var(--ui-text); font-variant-numeric: tabular-nums; text-align: right; }
 .tp-ok { color: var(--ui-ok); font-size: 13.5px; font-weight: 700; margin: 0; }
@@ -69,7 +69,7 @@
 .te-sub { color: var(--ui-mute); font: 800 13px var(--gl-font); letter-spacing: .02em; margin: 8px 0 0; }
 .te-form, .te-card { display: grid; gap: 8px; padding: 14px !important; }
 .te-form label { color: var(--ui-mute); display: grid; font-size: 13px; font-weight: 700; gap: 5px; min-width: 0; }
-.te-form input { background: var(--ui-sunk); border: 1px solid #94A3B8; border-radius: 10px; color: var(--ui-text); font: 600 16px var(--gl-font); min-height: 44px; min-width: 0; padding: 0 12px; width: 100%; }
+.te-form input { background: var(--ui-sunk); border: 1px solid var(--gl-line-strong); border-radius: 10px; color: var(--ui-text); font: 600 16px var(--gl-font); min-height: 44px; min-width: 0; padding: 0 12px; width: 100%; }
 .te-row { display: grid; gap: 8px; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
 .te-top { align-items: center; display: flex; gap: 8px; justify-content: space-between; }
 .te-top time { color: var(--ui-text); font-size: 13.5px; font-weight: 700; }
@@ -100,7 +100,7 @@
 .me-answers { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
 .me-answers .is-chosen { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
 /* Team announcements (sql/71): compose, audience, read count; the recipient list. */
-.te-form textarea { background: var(--ui-sunk); border: 1px solid #94A3B8; border-radius: 10px; color: var(--ui-text); font: 500 16px/1.55 var(--gl-font); min-height: 88px; padding: 10px 12px; resize: vertical; width: 100%; }
+.te-form textarea { background: var(--ui-sunk); border: 1px solid var(--gl-line-strong); border-radius: 10px; color: var(--ui-text); font: 500 16px/1.55 var(--gl-font); min-height: 88px; padding: 10px 12px; resize: vertical; width: 100%; }
 .tn-row { align-items: center; display: flex; gap: 8px; justify-content: space-between; }
 .tn-length { color: var(--ui-mute); flex: none; font-size: 12px; font-variant-numeric: tabular-nums; }
 .tn-body { color: var(--ui-text); font-size: 15px; line-height: 1.6; margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
@@ -110,29 +110,29 @@
 .me-card h2 { align-items: center; display: flex; gap: 6px; }
 /* Team training plan (sql/72): week, day chips, drills with minutes and load, library. */
 .tt-days { display: grid; gap: 6px; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.tt-days button { align-items: center; background: #fff; border: 1px solid #94A3B8; border-radius: 12px; color: var(--ui-text); cursor: pointer; display: flex; flex-direction: column; font: 800 13px var(--gl-font); gap: 4px; min-height: 52px; justify-content: center; padding: 6px 0; }
+.tt-days button { align-items: center; background: #fff; border: 1px solid var(--gl-line-strong); border-radius: 12px; color: var(--ui-text); cursor: pointer; display: flex; flex-direction: column; font: 800 13px var(--gl-font); gap: 4px; min-height: 52px; justify-content: center; padding: 6px 0; }
 .tt-days button i { background: transparent; border-radius: 50%; height: 6px; width: 6px; }
 .tt-days button.has-plan i { background: var(--gl-green-ink); }
 .tt-days button.is-on { background: var(--gl-green); border-color: var(--gl-green); color: var(--gl-navy); }
 .tt-days button.is-on i { background: var(--gl-navy); }
 .tt-days button.is-on:not(.has-plan) i { background: transparent; }
 .tt-block { border-top: 1px solid var(--ui-line); display: grid; gap: 8px; padding-top: 10px; }
-.tt-block-head { align-items: center; display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr) 36px 36px 36px; }
+.tt-block-head { align-items: center; display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr) 44px 44px 44px; }
 .tt-block-head span { display: grid; gap: 2px; min-width: 0; }
 .tt-block-head b { color: var(--ui-text); font-size: 14.5px; overflow-wrap: anywhere; }
 .tt-block-head small { color: var(--ui-mute); font-size: 12px; }
-.tt-block-head button, .tt-block-controls > button { align-items: center; background: #fff; border: 1px solid #94A3B8; border-radius: 10px; color: var(--ui-text); cursor: pointer; display: flex; height: 36px; justify-content: center; }
+.tt-block-head button, .tt-block-controls > button { align-items: center; background: #fff; border: 1px solid var(--gl-line-strong); border-radius: 10px; color: var(--ui-text); cursor: pointer; display: flex; height: 44px; justify-content: center; }
 .tt-block-head button:disabled { opacity: .35; }
 .tt-block-controls { align-items: center; display: flex; flex-wrap: wrap; gap: 6px; }
-.tt-block-controls > button { width: 44px; height: 44px; }
+.tt-block-controls > button { width: 44px; }
 .tt-block-controls > b { color: var(--ui-text); font-size: 14px; font-variant-numeric: tabular-nums; min-width: 56px; text-align: center; }
 .tt-loads { display: inline-flex; gap: 4px; margin-left: auto; }
-.tt-loads button { background: #fff; border: 1px solid #94A3B8; border-radius: 99px; color: var(--ui-mute); cursor: pointer; font: 700 12.5px var(--gl-font); min-height: 36px; padding: 0 10px; }
+.tt-loads button { background: #fff; border: 1px solid var(--gl-line-strong); border-radius: 99px; color: var(--ui-mute); cursor: pointer; font: 700 12.5px var(--gl-font); min-height: 44px; padding: 0 12px; }
 .tt-loads button.is-on.is-load-1 { background: var(--gl-green-surface); border-color: var(--gl-green-ink); color: var(--gl-green-ink); }
 .tt-loads button.is-on.is-load-2 { background: #FEF3C7; border-color: #B45309; color: #8A5A00; }
 .tt-loads button.is-on.is-load-3 { background: #FEE2E2; border-color: #DC2626; color: #991B1B; }
 .tt-own { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr) auto; }
-.tt-own input, .tt-search input { background: var(--ui-sunk); border: 1px solid #94A3B8; border-radius: 10px; color: var(--ui-text); font: 600 16px var(--gl-font); min-height: 44px; min-width: 0; padding: 0 12px; width: 100%; }
+.tt-own input, .tt-search input { background: var(--ui-sunk); border: 1px solid var(--gl-line-strong); border-radius: 10px; color: var(--ui-text); font: 600 16px var(--gl-font); min-height: 44px; min-width: 0; padding: 0 12px; width: 100%; }
 .tt-library { background: var(--ui-sunk); border-radius: 12px; display: grid; gap: 8px; max-height: 420px; overflow-y: auto; padding: 12px; }
 .tt-library h4 { color: var(--ui-mute); font-size: 12.5px; margin: 6px 0 2px; }
 .tt-search { align-items: center; color: var(--ui-mute); display: grid; gap: 8px; grid-template-columns: 16px minmax(0, 1fr); }
@@ -151,12 +151,12 @@
 .tt-my-day li span { color: var(--ui-text); }
 .tt-my-day li small { color: var(--ui-mute); flex: none; font-size: 12px; }
 /* Minutes played (sql/74): one row per member, status chips and the minute on/off. */
-.mm-select { background: var(--ui-sunk); border: 1px solid #94A3B8; border-radius: 10px; color: var(--ui-text); font: 600 16px var(--gl-font); min-height: 44px; padding: 0 10px; width: 100%; }
+.mm-select { background: var(--ui-sunk); border: 1px solid var(--gl-line-strong); border-radius: 10px; color: var(--ui-text); font: 600 16px var(--gl-font); min-height: 44px; padding: 0 10px; width: 100%; }
 .mm-row { border-top: 1px solid var(--ui-line); display: grid; gap: 8px; padding-top: 10px; }
 .mm-row b { color: var(--ui-text); font-size: 14.5px; }
 .mm-status { margin-left: 0; }
 .mm-minutes { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.mm-minutes input { background: var(--ui-sunk); border: 1px solid #94A3B8; border-radius: 10px; color: var(--ui-text); font: 600 16px var(--gl-font); min-height: 44px; min-width: 0; padding: 0 10px; width: 100%; }
+.mm-minutes input { background: var(--ui-sunk); border: 1px solid var(--gl-line-strong); border-radius: 10px; color: var(--ui-text); font: 600 16px var(--gl-font); min-height: 44px; min-width: 0; padding: 0 10px; width: 100%; }
 /* Team staff (sql/75) */
 .ts-list { display: grid; list-style: none; margin: 0; padding: 0; }
 .ts-list li { align-items: center; border-top: 1px solid var(--ui-line); display: flex; gap: 8px; justify-content: space-between; min-height: 48px; padding: 6px 0; }
@@ -189,11 +189,11 @@
 
 /* Join link, requests and the join page (ADR-011). */
 .tj-card { display: grid; gap: 10px; padding: 14px; }
-.tj-url { background: var(--ui-sunk); border: 1px solid #94A3B8; border-radius: 10px; color: var(--ui-text); font: 600 13px/1.4 ui-monospace, monospace; min-height: 44px; padding: 10px 12px; width: 100%; }
+.tj-url { background: var(--ui-sunk); border: 1px solid var(--gl-line-strong); border-radius: 10px; color: var(--ui-text); font: 600 13px/1.4 ui-monospace, monospace; min-height: 44px; padding: 10px 12px; width: 100%; }
 .tj-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .tj-actions .ui-btn { min-height: 44px; }
 /* LINE's own green; dark ink on it is 8.5:1 (white was 2.26:1, found by scripts/e2e/coach-flow.mjs). */
-.tj-line { background: #06c755; border-color: #06c755; color: var(--ui-ink); }
+.gp .tj-line { background: #06c755; border-color: #06c755; color: var(--ui-ink); }
 .tj-manage { border-top: 1px solid var(--ui-line); padding-top: 10px; }
 .tj-qr { background: #fff; border-radius: 12px; justify-self: start; margin: 0; padding: 10px; }
 .tj-qr img { display: block; height: auto; max-width: 100%; }
@@ -208,3 +208,4 @@
 .guardian-name { color: var(--gl-navy); font: 700 17px/1.4 var(--gl-font); min-width: 0; overflow-wrap: anywhere; }
 .guardian-email { margin: 12px 0 14px; }
 .guardian-next { margin-top: 10px; text-align: center; }
+.gp .guardian-progress { background: var(--gl-navy); color: #fff; }

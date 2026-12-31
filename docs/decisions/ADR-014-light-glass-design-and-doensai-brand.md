@@ -35,13 +35,15 @@ copyright we may not use.**
 - Rollout order: `/tournaments` (first, this change), the home page once real photos are in,
   `/players/[id]` and `/ranking`, then the organizer dashboard (light, little glass).
 - **31 Dec 2026 (owner: "ปรับธีมให้ที อันไหนที่ยังไม่ได้ปรับ"):** the pages still on the old look
-  moved together: `/dashboard` and its pages, `/tournaments/[id]/fixtures`, `/team-members/[teamId]`,
+  moved together: `/dashboard` and its pages, `/tournaments/[id]/fixtures`,
+  entering and paying at `/tournaments/[id]`, `/team-members/[teamId]`,
   `/guardian`, `/career`, `/venues`, `/venue`, `/organization`, `/scout`, `/sponsor`, `/sponsorships`,
   `/bds-wallet`, `/terms`, `/privacy` and the error pages. They share `components/GlassPage.tsx` with
   `app/glass-page.css`: a plain green head with no photo (each photo is used once), solid white cards
   and paler grass behind them, because these are lists and forms. The dark `ui-matchday` theme is
-  deleted. `tests/glass-everywhere.test.ts` fails for a page that does not opt in. Wording,
-  data and behaviour did not change, except that three English kickers were dropped.
+  deleted. `tests/glass-everywhere.test.ts` fails for a page that does not opt in. Wording
+  and data did not change, except that three English kickers were dropped; the second tap of an action
+  that cannot be undone is red, and an error is announced as one (`role="alert"`).
 
 ### Photos
 

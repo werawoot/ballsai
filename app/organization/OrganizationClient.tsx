@@ -16,7 +16,7 @@ export default function OrganizationClient({ organizations }: { organizations: O
     if (response.ok) r.refresh()
   }
   return <div className="gp-stack">
-    {msg && <p role="status" className={msg.ok ? 'gp-ok' : 'gp-alert'}>{msg.text}</p>}
+    {msg && <p role={msg.ok ? 'status' : 'alert'} className={msg.ok ? 'gp-ok' : 'gp-alert'}>{msg.text}</p>}
     <section className="gp-card gp-stack">
       <h2 className="gp-title">สร้างองค์กร</h2>
       <input className="gp-input" placeholder="ชื่อองค์กร" aria-label="ชื่อองค์กร" value={f.name} onChange={e => setF({ ...f, name: e.target.value })} />

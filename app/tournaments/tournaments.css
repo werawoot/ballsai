@@ -248,13 +248,12 @@
   .bds-page.tn-detail.tn-glass { padding-bottom: 40px !important; }
 }
 
-/* Date box in the register flow summary (RegisterSteps), still on the Paper design. */
+/* Date box in the register flow summary (RegisterSteps). */
 .tn-date { align-items: center; align-self: flex-start; background: var(--ui-ink); border-radius: 13px; color: #fff; display: flex; flex: 0 0 58px; flex-direction: column; height: 66px; justify-content: center; }
 .tn-date b { font: 800 26px/1 var(--font-oswald), sans-serif; }
 .tn-date small { font: 700 11px var(--font-sarabun), sans-serif; margin-top: 3px; opacity: .78; }
-.tn-date.is-next { background: var(--ui-red); }
-/* The month on the red badge: .tn-summary small (below) made it grey, 1.01:1, and white at .78
-   would be 3.88:1; full white is 5.89:1 (WCAG AA, owner 19 Nov 2026). */
+.tn-date.is-next { background: var(--gl-navy); }
+/* The month on the badge: .tn-summary small (below) would make it grey. */
 .tn-date.is-next small { color: inherit; opacity: 1; }
 
 /* Detail */
@@ -300,7 +299,6 @@ body:has(.bds-nav) .tn-dock { bottom: calc(70px + env(safe-area-inset-bottom)); 
 .tn-dock-inner { display: flex; flex-direction: column; gap: 6px; margin: 0 auto; max-width: 520px; }
 .tn-dock-hint { color: var(--ui-mute); font-size: 13px; margin: 0; text-align: center; }
 .tn-dock-hint a { color: var(--ui-text); font-weight: 800; }
-.tn-dock-status { align-items: center; background: #e2e8f0; border-radius: var(--ui-r-md); color: var(--ui-mute); display: flex; font-weight: 800; justify-content: center; min-height: 54px; }
 
 /* Register flow */
 .tn-flow { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
@@ -352,3 +350,11 @@ body:has(.bds-nav) .tn-dock { bottom: calc(70px + env(safe-area-inset-bottom)); 
 .fxp-progress p { color: rgba(255,255,255,.88); font-size: 14px; margin: 0 0 7px; }
 .fxp-track { background: rgba(255,255,255,.22); border-radius: 9px; height: 7px; overflow: hidden; }
 .fxp-track i { background: var(--gl-green); border-radius: 9px; display: block; height: 100%; }
+
+/* Entering and paying (?step=team, ?teamId=) on the glass working page (app/glass-page.css). */
+.tn-step.gl.gp { font-family: var(--gl-font); padding-bottom: 170px !important; }
+.tn-step .tn-dock { background: linear-gradient(to top, #E9F6EC 70%, rgba(233,246,236,0)); }
+.tn-step .tn-flow li.is-now i, .tn-step .tn-flow li.is-done i { background: var(--gl-green-ink); }
+.tn-step .tn-flow span { font-size: 12px; }
+.tn-step .tn-error { color: #991B1B; }
+.tn-step .tn-amount-top b, .tn-step .tn-pp b, .tn-step .tn-date b { font-family: var(--gl-font); font-variant-numeric: tabular-nums; font-weight: 700; }

@@ -22,39 +22,39 @@ export default function GuardianLinksClient({ isGuardian, links, incoming }: { i
   const tp = useTranslations('guardianPage')
   const tProgress = useTranslations('guardianProgress')
   const [consent, setConsent] = useState(false)
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
   const [busy, setBusy] = useState(false)
   const [myLinks, setMyLinks] = useState(links)
   const [requests, setRequests] = useState(incoming)
 
   const requestLink = async () => {
-    setBusy(true); setMessage('')
+    setBusy(true); setMessage(null)
     const response = await fetch('/api/guardian-links', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ athleteEmail: email, consent }) })
     const result = await response.json().catch(() => null) as { error?: string } | null
-    setMessage(response.ok ? 'ส่งคำขอแล้ว รอให้นักกีฬาตอบรับในบัญชีของเขา' : (result?.error ?? 'ส่งคำขอไม่สำเร็จ'))
+    setMessage({ ok: response.ok, text: response.ok ? 'ส่งคำขอแล้ว รอให้นักกีฬาตอบรับในบัญชีของเขา' : (result?.error ?? 'ส่งคำขอไม่สำเร็จ') })
     if (response.ok) { setEmail(''); setConsent(false) }
     setBusy(false)
   }
 
   const respond = async (id: string, status: 'accepted' | 'declined') => {
-    setBusy(true); setMessage('')
+    setBusy(true); setMessage(null)
     const response = await fetch(`/api/guardian-links/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) })
     const result = await response.json().catch(() => null) as { error?: string } | null
     if (response.ok) {
       setRequests(items => items.map(item => item.id === id ? { ...item, status } : item))
-      setMessage(status === 'accepted' ? 'เชื่อมบัญชีผู้ปกครองแล้ว' : 'ปฏิเสธคำขอแล้ว')
-    } else setMessage(result?.error ?? 'อัปเดตคำขอไม่สำเร็จ')
+      setMessage({ ok: true, text: status === 'accepted' ? 'เชื่อมบัญชีผู้ปกครองแล้ว' : 'ปฏิเสธคำขอแล้ว' })
+    } else setMessage({ ok: false, text: result?.error ?? 'อัปเดตคำขอไม่สำเร็จ' })
     setBusy(false)
   }
 
   const revoke = async (id: string) => {
-    setBusy(true); setMessage('')
+    setBusy(true); setMessage(null)
     const response = await fetch(`/api/guardian-links/${id}`, { method: 'DELETE' })
     const result = await response.json().catch(() => null) as { error?: string } | null
     if (response.ok) {
       setMyLinks(items => items.map(item => item.id === id ? { ...item, status: 'revoked' } : item))
-      setMessage('ยกเลิกการเชื่อมบัญชีแล้ว')
-    } else setMessage(result?.error ?? 'ยกเลิกการเชื่อมบัญชีไม่สำเร็จ')
+      setMessage({ ok: true, text: 'ยกเลิกการเชื่อมบัญชีแล้ว' })
+    } else setMessage({ ok: false, text: result?.error ?? 'ยกเลิกการเชื่อมบัญชีไม่สำเร็จ' })
     setBusy(false)
   }
 
@@ -72,7 +72,7 @@ export default function GuardianLinksClient({ isGuardian, links, incoming }: { i
         <button type="button" disabled={busy} onClick={() => respond(link.id, 'accepted')} className="ui-btn ui-btn-primary"><Check size={18} aria-hidden="true" /> รับคำขอ</button>
         <button type="button" disabled={busy} onClick={() => respond(link.id, 'declined')} className="ui-btn ui-btn-ghost is-danger"><X size={18} aria-hidden="true" /> ปฏิเสธ</button>
       </div>}
-      {!incomingCard && link.status === 'accepted' && link.athleteId && <Link href={`/guardian/${link.athleteId}/progress`} className="ui-btn ui-btn-primary">{tProgress('open')}</Link>}
+      {!incomingCard && link.status === 'accepted' && link.athleteId && <Link href={`/guardian/${link.athleteId}/progress`} className="ui-btn guardian-progress">{tProgress('open')}</Link>}
       {!incomingCard && link.status === 'accepted' && <div className="guardian-unlink">
         {/* Two taps: it also turns the child's public profile off when no other guardian is linked (sql/21). */}
         <ConfirmButton label={tp('revoke')} question={tp('revokeQuestion', { name: athlete?.display_name ?? tp('athleteFallback') })} disabled={busy} onConfirm={() => revoke(link.id)} />
@@ -93,6 +93,6 @@ export default function GuardianLinksClient({ isGuardian, links, incoming }: { i
     {isGuardian && <section className="gp-stack"><h2 className="gp-title"><Link2 size={18} aria-hidden="true" /> นักกีฬาที่เชื่อมแล้ว</h2>{myLinks.length ? myLinks.map(link => card(link)) : <p className="gp-card gp-muted">ยังไม่มีนักกีฬาที่เชื่อมบัญชี</p>}</section>}
     {requests.length > 0 && <section className="gp-stack"><h2 className="gp-title"><ShieldCheck size={18} aria-hidden="true" /> คำขอผู้ปกครองที่รอการตอบรับ</h2>{requests.map(link => card(link, true))}</section>}
     {requests.some(item => item.status === 'accepted') && <Link href="/training" className="ui-btn ui-btn-primary">{tp('startTraining')}</Link>}
-    {message && <p role="status" className={message.includes('ไม่สำเร็จ') ? 'gp-alert' : 'gp-ok'}>{message}</p>}
+    {message && <p role={message.ok ? 'status' : 'alert'} className={message.ok ? 'gp-ok' : 'gp-alert'}>{message.text}</p>}
   </div>
 }

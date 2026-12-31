@@ -6,7 +6,7 @@
 
 .gp.gl {
   --gp-width: 760px;
-  --gp-red: #B91C1C; /* errors and what cannot be undone: 6.5:1 on white */
+  --gp-red: var(--gl-danger);
   --ui-card: var(--gl-card-bg-solid); --ui-line: var(--gl-line); --ui-sunk: #F1F5F9; --ui-paper: #F3F6F9;
   --ui-text: var(--gl-text); --ui-mute: var(--gl-text-2); --ui-ok: var(--gl-green-ink); --ui-red-soft: #FEE2E2;
   --ui-gold: var(--gl-navy);
@@ -14,8 +14,8 @@
 }
 .gp.gl.is-wide { --gp-width: 1120px; }
 /* A page that is already far down a phone gets a slim head: the work starts on the first screen. */
-.gp > .bds-page-header { background: #0E3A22; }
-.gp-head { background: radial-gradient(520px 260px at 88% 0%, rgba(22,224,110,.30), transparent 70%), linear-gradient(180deg, #0E3A22 0%, #14532D 100%); color: #fff; padding: 20px 16px 26px; }
+.gp > .bds-page-header { background: var(--gl-head-dark); }
+.gp-head { background: radial-gradient(520px 260px at 88% 0%, rgba(22,224,110,.30), transparent 70%), var(--gl-head); color: #fff; padding: 20px 16px 26px; }
 .gp-head > div { margin: 0 auto; max-width: var(--gp-width); }
 .gp-wrap { box-sizing: border-box; margin: 0 auto; max-width: calc(var(--gp-width) + 32px); display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); padding: 18px 16px 24px; }
 .gp-kicker { color: #A7F3C5; font: 600 14px/1.5 var(--gl-font); margin: 0 0 2px; overflow-wrap: anywhere; }
@@ -67,7 +67,7 @@
 .gp-field { display: block; margin: 0 0 14px; }
 .gp-field > span, .gp-label { color: var(--gl-text-2); display: block; font: 600 14px/1.4 var(--gl-font); margin: 0 0 6px; }
 .gp-field > span i { color: var(--gp-red); font-style: normal; }
-.gp-input { background: #fff; border: 1px solid #94A3B8; border-radius: 12px; box-sizing: border-box; color: var(--gl-text); font: 500 16px var(--gl-font); min-height: 48px; min-width: 0; padding: 10px 14px; width: 100%; }
+.gp-input { background: #fff; border: 1px solid var(--gl-line-strong); border-radius: 12px; box-sizing: border-box; color: var(--gl-text); font: 500 16px var(--gl-font); min-height: 48px; min-width: 0; padding: 10px 14px; width: 100%; }
 textarea.gp-input { min-height: 84px; resize: vertical; }
 .gp-input::placeholder { color: #64748B; opacity: 1; }
 .gp-input:focus-visible { outline: 3px solid var(--gl-navy); outline-offset: 1px; }
@@ -90,13 +90,11 @@ textarea.gp-input { min-height: 84px; resize: vertical; }
 .gp .ui-btn-primary { background: var(--gl-green); box-shadow: 0 8px 22px rgba(22,224,110,.35); color: var(--gl-navy); }
 .gp .ui-btn-primary:hover:not(:disabled) { background: var(--gl-green-hover); }
 .gp .ui-btn-primary:disabled { background: #DCE3EA; box-shadow: none; color: #475569; opacity: 1; }
-.gp .ui-btn-ghost { background: #fff; border: 1.5px solid #94A3B8; color: var(--gl-navy); }
+.gp .ui-btn-ghost { background: #fff; border: 1.5px solid var(--gl-line-strong); color: var(--gl-navy); }
 .gp .ui-btn-ghost:hover:not(:disabled) { border-color: var(--gl-navy); }
 .gp .ui-btn-ghost.is-danger { border-color: #FCA5A5; color: var(--gp-red); }
 .gp .ui-btn:focus-visible, .gp .ui-field:focus-within { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
-.gp .ui-field { background: #fff; border-color: #94A3B8; }
-.gp .ui-eyebrow { color: var(--gl-green-ink); font-family: var(--gl-font); letter-spacing: 0; text-transform: none; }
-.gp-link { align-items: center; color: var(--gl-green-ink); display: inline-flex; font: 700 14px var(--gl-font); gap: 4px; min-height: 44px; text-decoration: none; }
-.gp-link:hover { text-decoration: underline; }
+.gp .ui-field { background: #fff; border-color: var(--gl-line-strong); }
+.gp .ui-eyebrow { color: var(--gl-green-ink); font: 600 13px/1.5 var(--gl-font); letter-spacing: 0; text-transform: none; }
 .gp .bds-pagination-link:hover { border-color: var(--gl-green-ink); color: var(--gl-green-ink); }
 .gp .bds-pagination-current { color: var(--gl-text-2); }

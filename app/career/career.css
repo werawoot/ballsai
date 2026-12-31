@@ -3,7 +3,7 @@
    the badges, the timeline and the clips as white cards over the grass. */
 
 .career-page { background: transparent; color: var(--gl-text); font-family: var(--gl-font); min-height: 100svh; padding-bottom: 24px; }
-.career-header { align-items: center; background: #0E3A22; display: flex; justify-content: space-between; min-height: 58px; padding: 0 clamp(16px, 5vw, 68px); }
+.career-header { align-items: center; background: var(--gl-head-dark); display: flex; justify-content: space-between; min-height: 58px; padding: 0 clamp(16px, 5vw, 68px); }
 .career-header > div { align-items: center; display: flex; gap: 9px; }
 .career-logo, .career-card-link, .career-hall-link { align-items: center; color: #fff; display: flex; font-family: var(--gl-font); font-weight: 700; gap: 7px; text-decoration: none; }
 .career-logo { font-size: 19px; }
@@ -11,7 +11,7 @@
 .career-card-link { border: 1px solid rgba(255,255,255,.5); border-radius: 999px; font-size: 13px; padding: 8px 14px; }
 .career-hall-link { font-size: 13px; }
 
-.career-hero { background: radial-gradient(520px 320px at 88% 0%, rgba(22,224,110,.30), transparent 70%), linear-gradient(180deg, #0E3A22 0%, #14532D 100%); color: #fff; }
+.career-hero { background: radial-gradient(520px 320px at 88% 0%, rgba(22,224,110,.30), transparent 70%), var(--gl-head); color: #fff; }
 .career-hero > div { align-items: end; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 18px 32px; justify-content: space-between; margin: 0 auto; max-width: 1060px; padding: 26px clamp(16px, 4vw, 34px) 34px; }
 .career-hero-copy { flex: 1 1 280px; min-width: 0; }
 .career-hero-copy > p { color: #A7F3C5; font: 600 14px/1.5 var(--gl-font); margin: 0; }

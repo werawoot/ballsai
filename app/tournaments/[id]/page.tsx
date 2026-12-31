@@ -17,13 +17,14 @@ import { pickTeamPayments } from '@/lib/team-approval'
 import { logServerError } from '@/lib/monitoring'
 import ShareButton from './ShareButton'
 import '../../glass.css'
+import '../../glass-page.css'
 import '../tournaments.css'
 
 // One tournament in the light glass design (ADR-014): a stadium head with what, when,
 // where and how much, and a glass panel with the countdown and the one way in; below, the
 // overview, how to enter and the venue. On a phone the way in also sits at the thumb.
-// The registration steps below keep the Paper look until they move to ADR-014. Entering a team is ?step=team; paying for a team
-// already entered is ?teamId=… (the link /team-members gives once the roster is ready).
+// The two steps below use the working pages' glass (app/glass-page.css). Entering a team is
+// ?step=team; paying for a team already entered is ?teamId=… (the link /team-members gives once the roster is ready).
 // The database has the last word on everything the buttons offer: who may enter, whether
 // it is still open or full, and who may see a team.
 
@@ -91,14 +92,14 @@ export default async function TournamentPage(props: { params: Promise<{ id: stri
     if (paymentError) logServerError({ event: 'payment_step_payments_failed', route: '/tournaments/[id]', metadata: { teamId: searchParams.teamId, code: paymentError.code ?? null }, error: paymentError })
     const latest = pickTeamPayments((paymentRows ?? []) as Array<{ team_id: string; status: string; rejection_reason: string | null; created_at: string }>)[searchParams.teamId]
     const payment = latest ? { status: latest.status, reason: latest.rejection_reason } : null
-    return <main className="bds-page tn-page tn-detail">
+    return <main className="bds-page tn-page tn-detail tn-step gl gl-scene is-quiet gp" style={glassSceneStyle(null)}>
       <PageHeader back={self} />
       <PaymentStep fee={fee} promptpay={tournament.promptpay?.trim() || null} summary={summary} teamId={searchParams.teamId} teamName={team?.name ?? null} teamStatus={team?.status ?? null} tournamentId={tournament.id} payment={payment} />
     </main>
   }
 
   if (searchParams.step === 'team' && open) {
-    return <main className="bds-page tn-page tn-detail">
+    return <main className="bds-page tn-page tn-detail tn-step gl gl-scene is-quiet gp" style={glassSceneStyle(null)}>
       <PageHeader back={self} />
       <TeamStep free={!fee} summary={summary} tournamentId={tournament.id} />
     </main>
