@@ -1043,7 +1043,9 @@
     "submitFailed": "Could not submit the team",
     "needAccepted": "You can submit once at least 1 athlete has accepted (now {count})",
     "team": "Team",
-    "submitFree": "Submit team"
+    "submitFree": "Submit team",
+    "inviteByEmail": "Invite by email",
+    "hintClub": "Each athlete accepts in the app."
   },
   "approval": {
     "confirmTeamAndPayment": "Confirm team and payment",
@@ -1454,7 +1456,7 @@
     },
     "guardianInvite": {
       "button": "Send the link to my guardian",
-      "text": "Please join BallDoenSai as my guardian and enter my account email: {email}",
+      "text": "Please join DOENSAI as my guardian and enter my account email: {email}",
       "copied": "Link copied — send it to your guardian by LINE or message",
       "failed": "Could not share the link. Copy it from the guardian page instead",
       "how": "Your guardian signs up → chooses \"Guardian\" → enters your email, then you accept on the guardian page"
@@ -2484,7 +2486,9 @@
         "text": "Create your first one, then open registration for teams."
       },
       "myTournaments": {
-        "label": "All my tournaments"
+        "label": "All my tournaments",
+        "title": "Open team registration",
+        "text": "No tournament is open for registration right now. Open one or change its dates here."
       },
       "myTeams": {
         "label": "My team",
@@ -2576,6 +2580,16 @@
         "label": "Open team page",
         "title": "Your team is ready",
         "text": "Plan sessions, send news, set the training plan or enter a tournament from the team page."
+      },
+      "inviteByLink": {
+        "label": "Invite athletes",
+        "title": "Invite athletes to your team",
+        "text": "Send the team link to your LINE group. Athletes ask to join, and you accept them."
+      },
+      "inviteTeams": {
+        "label": "Invite teams",
+        "title": "Invite teams to enter",
+        "text": "No team is confirmed yet. Send your tournament to a LINE group so coaches can enter."
       }
     },
     "loadFailed": {
@@ -2660,7 +2674,9 @@
     "level": "Level",
     "xp": "XP",
     "badges": "Badges",
-    "startTraining": "Choose training days"
+    "startTraining": "Choose training days",
+    "revoke": "Unlink this account",
+    "revokeQuestion": "Unlink {name}? You will no longer see your child's progress or team news. If no other guardian is linked, your child's public profile is turned off at once."
   },
   "careerPage": {
     "trending": "Trending",
@@ -3282,7 +3298,8 @@
     "openTeam": "Open team",
     "myTeam": "My team",
     "childTeams": "Your child's teams",
-    "yourChild": "Your child"
+    "yourChild": "Your child",
+    "inviteAthletes": "Invite athletes by link or LINE"
   },
   "ownTeam": {
     "createTitle": "Create my team",
@@ -4253,5 +4270,10 @@
       "iphone": "On an iPhone, keep DOENSAI on your home screen and open it from its icon to turn on training reminders",
       "inApp": "For training reminders, open this page in Chrome or Safari"
     }
+  },
+  "organizerShare": {
+    "line": "Invite teams on LINE",
+    "view": "View the page",
+    "text": "{name} is open for teams. See the details and enter here: {url}"
   }
 }

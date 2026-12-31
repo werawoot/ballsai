@@ -22,7 +22,7 @@ import { countTrainingCheckins, fetchTrainingHistory } from '@/lib/training/prog
 import { endedProgrammes } from '@/lib/training/programme-end'
 import { progressView, weekRecord } from '@/lib/training/progress'
 import { trainingLevel } from '@/lib/training/level'
-import { PROFILE_MENU } from '@/lib/site-nav'
+import { PROFILE_MENU, profileMenu } from '@/lib/site-nav'
 import { shownAge, thaiDate } from '@/lib/athlete-private'
 import { profileReadiness, type ReadinessItem } from '@/lib/profile-readiness'
 import { signAvatarUrls } from '@/lib/athlete-avatar'
@@ -183,7 +183,7 @@ export default async function ProfilePage() {
     ...(organizes && kind !== 'organizer' ? [{ key: 'dashboard' as const, href: '/dashboard', icon: LayoutDashboard }] : []),
     ...(roleKind && hasAthleteProfile > 0 ? [{ key: 'card' as const, href: '/card', icon: IdCard }] : []),
   ]
-  const shortcuts: Shortcut[] = [...roleShortcuts, ...PROFILE_MENU.map(item => ({ ...MENU_KEYS[item.href], href: item.href }))]
+  const shortcuts: Shortcut[] = [...roleShortcuts, ...profileMenu(kind, hasAthleteProfile > 0).map(item => ({ ...MENU_KEYS[item.href], href: item.href }))]
 
   // Done and next say so; any other open step is just a link; a locked one explains itself in place of its hint.
   const stepTag = (item: ReadinessItem) => item.done ? t('readiness.statusDone') : item.key === readiness?.next?.key ? t('readiness.next') : item.blocked ? '' : <span className="pf-sr">{t('readiness.statusTodo')}</span>

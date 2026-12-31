@@ -14,6 +14,7 @@
 // Kept free of React so every rule here can be tested directly.
 
 import { parseAppMode, type AppMode } from '@/lib/app-mode'
+import type { HomeKind } from '@/lib/role-home'
 
 export type NavItemId = 'home' | 'compete' | 'tournaments' | 'notifications' | 'profile'
   // Role tabs (owner, 9 Oct 2026): the bar belongs to the person's role. See ROLE_NAV.
@@ -171,6 +172,15 @@ export const PROFILE_MENU = [
   { href: '/team-members', label: 'สมาชิกทีม', hint: 'คำเชิญเข้าทีมและรายชื่อทีมของฉัน' },
   { href: '/career', label: 'ประวัติการเล่นของฉัน', hint: 'เส้นทางและผลงานที่ยืนยันแล้ว' },
 ] as const
+
+// Pages about a person's own playing: nothing on them for someone with no athlete profile.
+const ATHLETE_ONLY: readonly string[] = ['/career']
+
+/** The menu for this role. Sponsorships are applied for by an athlete, so only they and their guardian see them. */
+export function profileMenu(kind: HomeKind, hasAthleteProfile: boolean) {
+  if (kind === 'athlete' || hasAthleteProfile) return [...PROFILE_MENU]
+  return PROFILE_MENU.filter(item => !ATHLETE_ONLY.includes(item.href) && (item.href !== '/sponsorships' || kind === 'guardian'))
+}
 
 /** The three views that used to be separate tabs, now one tab with a switch inside. */
 export const DISCOVER_TABS = [

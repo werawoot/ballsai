@@ -12,6 +12,7 @@ export type DashboardTournament = Record<string, unknown> & {
   name: string
   location: string | null
   start_date: string
+  end_date?: string | null
   fee: number
   status: string
 }

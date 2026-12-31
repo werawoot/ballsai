@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, UserPlus } from 'lucide-react'
 import type { AttestationState, CoachTeamView } from '@/lib/coach-team-overview'
 import CoachRosterActions from './CoachRosterActions'
 import KeepTeamButton from './KeepTeamButton'
@@ -15,7 +15,7 @@ const badge: Record<string, { label: string; tone: string }> = {
 // roster actions fold away so the card stays short. Every roster mutation stays in
 // TeamMembersClient and CoachRosterActions, which call the guarded RPCs.
 export default function CoachTeamOverview({
-  teams, rosterError = false, attestations = {}, attestationError = false, statsLabel, myTeamLabel, canKeep = false,
+  teams, rosterError = false, attestations = {}, attestationError = false, statsLabel, inviteLabel, myTeamLabel, canKeep = false,
 }: {
   teams: CoachTeamView[]
   /** The roster query failed. An empty roster and a failed lookup must not look alike. */
@@ -25,6 +25,8 @@ export default function CoachTeamOverview({
   attestationError?: boolean
   /** Label of the link to the team page (/team-members/[teamId]). */
   statsLabel?: string
+  /** Link on an own team's card to its join link (sql/83), for LINE or a QR code. */
+  inviteLabel?: string
   /** Chip on a coach's own team (sql/78). */
   myTeamLabel?: string
   /** SQL78 is in: a tournament team can be kept as my team (D2). */
@@ -59,6 +61,7 @@ export default function CoachTeamOverview({
       </p>}
 
       {statsLabel && <Link href={`/team-members/${team.id}`} className="ui-btn ui-btn-primary tm-open">{statsLabel}<ChevronRight size={18} aria-hidden="true" /></Link>}
+      {inviteLabel && team.isClub && <Link href={`/team-members/${team.id}#tp-join`} className="ui-btn ui-btn-ghost tm-open"><UserPlus size={18} aria-hidden="true" />{inviteLabel}</Link>}
       {canKeep && !team.isClub && <div className="tm-keep"><KeepTeamButton teamId={team.id} /></div>}
 
       {!rosterError && <details className="tm-fold">

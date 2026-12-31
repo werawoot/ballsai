@@ -167,6 +167,9 @@
 .cf-ask { align-items: center; display: inline-flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .cf-question { color: var(--ui-text); flex-basis: 100%; font-size: 13px; font-weight: 700; text-align: right; }
 .ui-matchday .cf-question { color: #fff; }
+.guardian-unlink { margin-top: 10px; }
+.guardian-unlink .cf-ask { justify-content: flex-start; }
+.guardian-unlink .cf-question { line-height: 1.55; text-align: left; }
 /* The chosen audience carries a tick, not only a colour (W1 finding F6). */
 .tn-tick { flex: none; margin-right: 4px; vertical-align: -2px; }
 /* The caller's own display name (sql/76, W1 finding F3) */

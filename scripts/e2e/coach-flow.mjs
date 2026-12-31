@@ -35,6 +35,15 @@ await step('the team page shows the team and a join link', async () => {
   await audit(`${teamPath} (coach)`, coach)
 })
 
+await step('the coach\'s home and team list lead to the join link in one tap', async () => {
+  for (const [path, name] of [['/profile', 'ชวนนักกีฬา'], ['/team-members', 'ชวนนักกีฬาด้วยลิงก์หรือ LINE']]) {
+    await go(path, coach)
+    await tap(coach.getByRole('link', { name, exact: true }))
+    await coach.waitForURL(url => new URL(url).pathname === teamPath && new URL(url).hash === '#tp-join', { timeout: 15000 })
+    await visible('ส่งเข้า LINE', coach)
+  }
+})
+
 await step('the coach\'s home reads clearly, and so does the button that downloads their data', async () => {
   await go('/profile', coach)
   // White on the dark card: axe cannot measure text over a gradient, and it was navy on navy (25 Dec 2026).

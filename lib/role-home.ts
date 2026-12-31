@@ -49,7 +49,8 @@ export type HomeFacts = {
   // Most urgent first (urgentTeamFirst). Only the first team decides the primary action.
   // ownTeams: SQL78 is in, so a coach can create their own team without a tournament.
   coach: { teams: CoachTeam[]; ownTeams?: boolean }
-  organizer: { tournaments: number; pendingTeams: number }
+  // openTournaments: open for registration and not over yet.
+  organizer: { tournaments: number; pendingTeams: number; confirmedTeams: number; openTournaments: number }
   venue: { venues: number; pendingRequests: number }
   sponsor: Record<string, never>
 }
@@ -83,23 +84,29 @@ function coachHome({ teams, ownTeams = false }: HomeFacts['coach']): RoleHome {
   // a tournament is done from that team later. Before it, the draft board, as before.
   if (!newest && ownTeams) return { primary: action('createTeam', '/team-members#create'), rows: [], tools: [action('draftBoard', '/match-plan'), ...COACH_TOOLS.slice(0, 2), COACH_TOOLS[3]] }
   if (!newest) return { primary: action('draftBoard', '/match-plan'), rows: [], tools: COACH_TOOLS, next: action('registerTeam', '/tournaments') }
-  // An own team (sql/78) is never submitted: once someone has joined, the team page is the place.
+  // An own team (sql/78) is never submitted: its page has the join link for LINE, and everything
+  // else once someone has joined.
   const primary = newest.kind === 'club'
-    ? (newest.accepted + newest.pending === 0 ? action('inviteAthletes', teamForm(newest.id)) : action('openTeam', `/team-members/${newest.id}`))
+    ? (newest.accepted + newest.pending === 0 ? action('inviteByLink', `/team-members/${encodeURIComponent(newest.id)}#tp-join`) : action('openTeam', `/team-members/${newest.id}`))
     : newest.status !== 'draft' ? action('teamStatus', '/team-members')
     : newest.accepted > 0 ? action('submitTeam', teamForm(newest.id)) : action('inviteAthletes', teamForm(newest.id))
-  const rows = [action('inviteAthletes', '/team-members'), action('matchPlan', '/match-plan'), action('findTournament', '/tournaments')]
+  const rows = [...(primary.key === 'inviteByLink' ? [] : [action('inviteAthletes', '/team-members')]), action('matchPlan', '/match-plan'), action('findTournament', '/tournaments')]
   // A coach whose team came from a tournament can still start their own team (owner, 15 Oct 2026).
   const tools = COACH_TOOLS.filter(tool => tool.key !== 'findTournament')
   return { primary, rows: without(rows, primary), tools: ownTeams ? [action('createTeam', '/team-members#create'), ...tools] : tools }
 }
 
-function organizerHome({ tournaments, pendingTeams }: HomeFacts['organizer']): RoleHome {
+// A result can only be recorded between confirmed teams, so before there is one the organizer is
+// asked to invite teams, or to open registration when no tournament is open (owner, 31 Dec 2026).
+function organizerHome({ tournaments, pendingTeams, confirmedTeams, openTournaments }: HomeFacts['organizer']): RoleHome {
   const primary = pendingTeams > 0 ? action('reviewTeams', '/dashboard', pendingTeams)
-    : tournaments > 0 ? action('recordResults', '/dashboard/results') : action('createTournament', '/dashboard/create')
+    : tournaments === 0 ? action('createTournament', '/dashboard/create')
+    : confirmedTeams > 0 ? action('recordResults', '/dashboard/results')
+    : openTournaments > 0 ? action('inviteTeams', '/dashboard#my-tournaments') : action('myTournaments', '/dashboard')
   const rows = [
     action('createTournament', '/dashboard/create'),
-    ...(tournaments > 0 ? [action('recordResults', '/dashboard/results'), action('myTournaments', '/dashboard')] : []),
+    ...(confirmedTeams > 0 ? [action('recordResults', '/dashboard/results')] : []),
+    ...(tournaments > 0 ? [action('myTournaments', '/dashboard')] : []),
     action('myTeams', '/team-members'),
   ]
   return { primary, rows: without(rows, primary) }

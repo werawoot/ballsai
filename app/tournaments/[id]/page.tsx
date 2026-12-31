@@ -6,7 +6,7 @@ import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { sampleTournaments, showDemoData } from '@/lib/sample-data'
 import { bangkokToday } from '@/lib/public-tournaments'
 import { tournamentCover } from '@/lib/tournament-cover'
-import { tournamentCountdown, tournamentDateRange, tournamentDayBox, tournamentFee, type TournamentCountdown } from '@/lib/tournament-dates'
+import { isOpenForTeams, tournamentCountdown, tournamentDateRange, tournamentDayBox, tournamentFee, type TournamentCountdown } from '@/lib/tournament-dates'
 import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
 import { provinceName } from '@/lib/thai-provinces'
 import type { Locale } from '@/i18n/config'
@@ -72,7 +72,7 @@ export default async function TournamentPage(props: { params: Promise<{ id: stri
   const today = bangkokToday()
   const finished = (tournament.end_date ?? tournament.start_date) < today
   const live = !finished && tournament.start_date < today
-  const open = tournament.status === 'open' && !finished
+  const open = isOpenForTeams(tournament, today)
   const fee = tournamentFee(tournament.fee)
   const box = tournamentDayBox(locale, tournament.start_date)
   const summary = { ...box, name: tournament.name, line: [tournament.location, fee ? `${fee} ${t('perTeam')}` : t('free')].filter(Boolean).join(' · ') }

@@ -153,3 +153,29 @@ describe('/dashboard for an account that is not an organizer yet', () => {
     }
   })
 })
+
+describe('/dashboard tournament cards (owner, 31 Dec 2026: round one)', () => {
+  const cup = (over: Record<string, unknown>) => ({ ...tournaments[0], id: 'cup-1', name: 'Isan Cup', start_date: '2099-03-14', end_date: null, ...over })
+  const card = async (over: Record<string, unknown>) => {
+    db.tables = { profiles: [{ id: 'org-1', role: 'organizer' }], tournaments: [cup(over)], teams: [], payments: [] }
+    return render({})
+  }
+  const line = (html: string) => hrefs(html).find(href => href.startsWith('https://line.me/'))
+
+  it('sends an open tournament to LINE with its name and public page', async () => {
+    const html = await card({})
+    const text = decodeURIComponent(line(html)!.split('text=')[1])
+    expect(text).toContain('Isan Cup')
+    expect(text).toMatch(/\/tournaments\/cup-1\?openExternalBrowser=1$/)
+    expect(hrefs(html)).toContain('/tournaments/cup-1')
+  })
+  it('does not invite teams to one that is a draft, closed or over', async () => {
+    for (const over of [{ status: 'draft' }, { status: 'closed' }, { start_date: '2020-03-14' }]) expect(line(await card(over))).toBeUndefined()
+  })
+  it('writes the day as people read it, and a free entry as free', async () => {
+    const html = await card({ fee: 0 })
+    expect(html).toMatch(/14 Mar 2099/)
+    expect(html).not.toContain('2099-03-14')
+    expect(html).not.toContain('฿0')
+  })
+})
