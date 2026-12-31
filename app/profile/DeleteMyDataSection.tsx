@@ -42,25 +42,25 @@ export default function DeleteMyDataSection() {
   }
 
   return (
-    <section style={{ background: 'white', border: '1.5px solid #f2d0d0', borderRadius: 12, padding: 18, marginTop: 16 }}>
+    <section style={{ background: 'white', border: '1.5px solid #f2d0d0', borderRadius: 20, padding: 18, marginTop: 16 }}>
       <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: 12 }}>
-        <span style={{ width: 32, height: 32, borderRadius: 8, background: '#fff1f1', color: '#CC0001', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        <span style={{ width: 32, height: 32, borderRadius: 8, background: '#fff1f1', color: '#B91C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
           <AlertTriangle size={17} />
         </span>
         <span>
-          <span style={{ display: 'block', fontFamily: 'var(--font-oswald)', fontSize: 16, fontWeight: 700, color: '#111' }}>ลบข้อมูลของฉัน</span>
-          <span style={{ display: 'block', fontSize: 11, color: '#5b6472', marginTop: 2 }}>สิทธิ์ตาม PDPA · ทำแล้วย้อนกลับไม่ได้</span>
+          <span style={{ display: 'block', fontSize: 17, fontWeight: 700, color: '#0B1220' }}>ลบข้อมูลของฉัน</span>
+          <span style={{ display: 'block', fontSize: 13, color: '#475569', marginTop: 2 }}>สิทธิ์ตาม PDPA · ทำแล้วย้อนกลับไม่ได้</span>
         </span>
       </div>
 
-      <ul style={{ margin: '0 0 12px', paddingLeft: 18, fontSize: 12, color: '#555', lineHeight: 1.8 }}>
+      <ul style={{ margin: '0 0 12px', paddingLeft: 18, fontSize: 14, color: '#475569', lineHeight: 1.8 }}>
         <li><b>ลบทันที:</b> โปรไฟล์นักกีฬา, รูป, วิดีโอและไฮไลต์ที่อัปโหลด, ผลงาน, แต้ม, ระดับ และเหรียญทั้งหมด</li>
         <li><b>เก็บไว้แต่ลบชื่อออก:</b> ประวัติผลการแข่งขันของรายการที่คุณลงเล่น เพราะเป็นคะแนนที่ทีมอื่นถูกวัดด้วย ระบบจะตัดชื่อและการเชื่อมโยงกับบัญชีของคุณออก</li>
         <li><b>ขั้นตอนสุดท้าย:</b> ทีมดูแลจะปิดบัญชีและอีเมลของคุณออกจากระบบให้ หลังได้รับคำขอนี้</li>
       </ul>
 
-      <p style={{ fontSize: 11, color: '#5b6472', margin: '0 0 12px', lineHeight: 1.6 }}>
-        อ่านรายละเอียดได้ที่ <Link href="/privacy" className="tap-44" style={{ color: '#CC0001', fontWeight: 700 }}>นโยบายความเป็นส่วนตัว</Link> · ถ้าเป็นผู้เยาว์ ควรให้ผู้ปกครองอยู่ด้วยตอนทำรายการนี้
+      <p style={{ fontSize: 13, color: '#475569', margin: '0 0 12px', lineHeight: 1.6 }}>
+        อ่านรายละเอียดได้ที่ <Link href="/privacy" className="tap-44" style={{ color: '#0F7A3F', fontWeight: 700 }}>นโยบายความเป็นส่วนตัว</Link> · ถ้าเป็นผู้เยาว์ ควรให้ผู้ปกครองอยู่ด้วยตอนทำรายการนี้
       </p>
 
       {message && (
@@ -70,29 +70,29 @@ export default function DeleteMyDataSection() {
       )}
 
       {!open ? (
-        <button onClick={() => setOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'white', color: '#CC0001', border: '1.5px solid #f2d0d0', borderRadius: 10, padding: '11px 14px', fontSize: 13, fontWeight: 800, cursor: 'pointer' }}>
+        <button onClick={() => setOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'white', color: '#B91C1C', border: '1.5px solid #f2d0d0', borderRadius: 999, minHeight: 44, padding: '0 18px', fontSize: 14, fontWeight: 800, cursor: 'pointer' }}>
           <Trash2 size={15} /> ขอลบข้อมูลของฉัน
         </button>
       ) : (
         <div>
-          <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#666', marginBottom: 6 }}>
+          <label style={{ display: 'block', fontSize: 14, fontWeight: 600, color: '#475569', marginBottom: 6 }}>
             พิมพ์ “{CONFIRM_PHRASE}” เพื่อยืนยัน
           </label>
           <input
             value={confirm}
             onChange={event => setConfirm(event.target.value)}
             placeholder={CONFIRM_PHRASE}
-            style={{ width: '100%', minHeight: 44, border: '1.5px solid #e5e5e5', borderRadius: 8, padding: '10px 12px', fontSize: 14, outline: 'none', fontFamily: 'var(--font-sarabun)', color: '#111', background: '#fafafa' }}
+            style={{ width: '100%', minHeight: 44, border: '1.5px solid #94A3B8', borderRadius: 12, boxSizing: 'border-box', padding: '10px 14px', fontSize: 16, fontFamily: 'var(--font-sarabun)', color: '#111', background: '#fafafa' }}
           />
           <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
             <button
               onClick={submit}
               disabled={loading || confirm.trim() !== CONFIRM_PHRASE}
-              style={{ display: 'flex', alignItems: 'center', gap: 6, background: confirm.trim() === CONFIRM_PHRASE ? '#CC0001' : '#eee', color: confirm.trim() === CONFIRM_PHRASE ? 'white' : '#aaa', border: 'none', borderRadius: 10, padding: '11px 14px', fontSize: 13, fontWeight: 800, cursor: loading || confirm.trim() !== CONFIRM_PHRASE ? 'default' : 'pointer' }}
+              style={{ display: 'flex', alignItems: 'center', gap: 6, background: confirm.trim() === CONFIRM_PHRASE ? '#B91C1C' : '#DCE3EA', color: confirm.trim() === CONFIRM_PHRASE ? 'white' : '#475569', border: 'none', borderRadius: 999, minHeight: 44, padding: '0 18px', fontSize: 14, fontWeight: 800, cursor: loading || confirm.trim() !== CONFIRM_PHRASE ? 'default' : 'pointer' }}
             >
               {loading ? <Loader2 size={15} /> : <Trash2 size={15} />} {loading ? 'กำลังลบ...' : 'ยืนยันการลบ'}
             </button>
-            <button onClick={() => { setOpen(false); setConfirm('') }} disabled={loading} style={{ background: 'white', color: '#555', border: '1.5px solid #e5e5e5', borderRadius: 10, padding: '11px 14px', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+            <button onClick={() => { setOpen(false); setConfirm('') }} disabled={loading} style={{ background: 'white', color: '#555', border: '1.5px solid #94A3B8', borderRadius: 999, minHeight: 44, padding: '0 18px', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
               ยกเลิก
             </button>
           </div>

@@ -32,17 +32,16 @@ export default function PenaltyWinnerButtons({ tournamentId, fixtureKey, teams }
   }
 
   return (
-    <div style={{ gridColumn: '1 / -1', display: 'grid', gap: 6 }}>
-      <p style={{ margin: 0, fontSize: 12, color: '#854d0e', fontWeight: 700 }}>{t('chooseWinner')}</p>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+    <div className="od-winner gp-stack">
+      <p className="gp-note">{t('chooseWinner')}</p>
+      <div className="gp-actions">
         {teams.map(team => (
-          <button key={team.id} type="button" disabled={Boolean(saving)} onClick={() => void choose(team.id)}
-            style={{ flex: '1 1 120px', minHeight: 44, border: '1.5px solid #CC0001', borderRadius: 10, background: saving === team.id ? '#CC0001' : 'white', color: saving === team.id ? 'white' : '#CC0001', fontSize: 13, fontWeight: 800, fontFamily: 'var(--font-sarabun)', cursor: saving ? 'wait' : 'pointer', overflowWrap: 'anywhere' }}>
+          <button key={team.id} type="button" disabled={Boolean(saving)} onClick={() => void choose(team.id)} className={`ui-btn ui-btn-sm ${saving === team.id ? 'ui-btn-primary' : 'ui-btn-ghost'}`}>
             {t('winnerButton', { team: team.name })}
           </button>
         ))}
       </div>
-      {error && <p role="alert" style={{ margin: 0, fontSize: 12, color: '#9b1d27' }}>{error}</p>}
+      {error && <p role="alert" className="gp-alert">{error}</p>}
     </div>
   )
 }

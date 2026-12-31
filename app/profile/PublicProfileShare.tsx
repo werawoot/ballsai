@@ -5,6 +5,8 @@ import { useState } from 'react'
 import { track } from '@vercel/analytics'
 import { useTranslations } from 'next-intl'
 
+const pill = { display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 44, borderRadius: 999, color: '#0B1220', padding: '0 18px', fontSize: 14, fontWeight: 700, cursor: 'pointer' } as const
+
 export default function PublicProfileShare({ profilePath, isPublic }: { profilePath: string; isPublic: boolean }) {
   const t = useTranslations('profileShare')
   const [message, setMessage] = useState('')
@@ -41,10 +43,14 @@ export default function PublicProfileShare({ profilePath, isPublic }: { profileP
     } catch { setCopied(false); setMessage(t('copyFailed')) }
   }
 
-  return <section style={{ background: '#101827', color: 'white', padding: 18, marginBottom: 20, position: 'relative', overflow: 'hidden' }}>
-    <div style={{ position: 'absolute', width: 160, height: 160, borderRadius: '50%', border: '1px solid rgba(244,185,66,.3)', right: -55, top: -82 }} />
-    <div style={{ position: 'relative' }}><span style={{ color: '#f4c861', fontFamily: 'var(--font-barlow)', fontSize: 10, letterSpacing: 1.1, fontWeight: 800 }}>SHARE YOUR STORY</span><b style={{ display: 'block', fontSize: 17, marginTop: 4 }}>{t('title')}</b><p style={{ color: 'rgba(255,255,255,.66)', fontSize: 11, lineHeight: 1.5, marginTop: 5 }}>{isPublic ? t('publicNote') : t('privateNote')}</p></div>
-    <div style={{ position: 'relative', display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}><button type="button" onClick={share} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, border: 0, background: '#d71920', color: 'white', padding: '10px 12px', fontSize: 11, fontWeight: 800, cursor: 'pointer' }}>{isPublic ? <Share2 size={15} /> : <Lock size={15} />}{isPublic ? t('share') : t('cannotShare')}</button><button type="button" onClick={copy} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, border: '1px solid rgba(255,255,255,.32)', background: 'transparent', color: 'white', padding: '9px 11px', fontSize: 11, fontWeight: 800, cursor: 'pointer' }}>{copied ? <Check size={15} /> : <Copy size={15} />} {t('copy')}</button></div>
-    {message && <small style={{ position: 'relative', display: 'block', color: '#f4c861', marginTop: 9 }}>{message}</small>}
+  return <section style={{ background: '#E8F9EE', borderRadius: 16, color: '#0F172A', padding: 18, marginBottom: 20 }}>
+    <span style={{ color: '#0B6B36', fontSize: 13, fontWeight: 700 }}>SHARE YOUR STORY</span>
+    <b style={{ display: 'block', color: '#0B1220', fontSize: 17, marginTop: 2 }}>{t('title')}</b>
+    <p style={{ color: '#475569', fontSize: 14, lineHeight: 1.55, margin: '4px 0 0' }}>{isPublic ? t('publicNote') : t('privateNote')}</p>
+    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
+      <button type="button" onClick={share} style={{ ...pill, border: 0, background: '#16E06E' }}>{isPublic ? <Share2 size={16} aria-hidden="true" /> : <Lock size={16} aria-hidden="true" />}{isPublic ? t('share') : t('cannotShare')}</button>
+      <button type="button" onClick={copy} style={{ ...pill, border: '1.5px solid #94A3B8', background: '#fff' }}>{copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />} {t('copy')}</button>
+    </div>
+    {message && <small role="status" style={{ display: 'block', color: '#334155', fontSize: 13, fontWeight: 600, marginTop: 9 }}>{message}</small>}
   </section>
 }

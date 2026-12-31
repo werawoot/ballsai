@@ -152,7 +152,8 @@ export default function CoachRosterActions({
             aria-label={`รับรอง${COACH_VERIFIED_FIELD_LABEL}ของ${member.name}`}
             aria-busy={attest['aria-busy']}
             disabled={attest.disabled}
-            style={{ justifySelf: 'start', border: 0, borderRadius: 8, background: '#101827', color: '#fff', fontSize: 11, fontWeight: 800, padding: '7px 10px', cursor: attest.disabled ? 'not-allowed' : 'pointer' }}
+            className="ui-btn ui-btn-ghost ui-btn-sm"
+            style={{ justifySelf: 'start', cursor: attest.disabled ? 'not-allowed' : 'pointer' }}
           >{attest.label}</button>
         </form>}
       </div>

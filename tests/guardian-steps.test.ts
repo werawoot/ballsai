@@ -69,9 +69,8 @@ describe('/guardian for a parent with no linked child', () => {
 // words of the consent and its checkbox stay exactly where and what they were (checked above).
 describe('/guardian: the request button', () => {
   const html = render({ isGuardian: true, links: [], incoming: [] })
-  it('is the primary red, not yellow', () => {
-    expect(html).toMatch(/<button[^>]*background:#CC0001[^>]*>ส่งคำขอเชื่อมบัญชี<\/button>/)
-    expect(html).not.toMatch(/<button[^>]*background:#f5c518/)
+  it('is the primary button of the glass theme (ADR-014)', () => {
+    expect(html).toMatch(/<button[^>]*class="ui-btn ui-btn-primary"[^>]*>ส่งคำขอเชื่อมบัญชี<\/button>/)
   })
   it('says what happens next, right under it', () => {
     const button = html.indexOf('ส่งคำขอเชื่อมบัญชี</button>')

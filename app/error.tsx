@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect } from 'react'
 import { useTranslations } from 'next-intl'
 import { reportClientError } from '@/lib/report-client-error'
+import './glass.css'
 
 export default function GlobalError({
   error,
@@ -19,7 +20,7 @@ export default function GlobalError({
   }, [error])
 
   return (
-    <main className="site-fallback">
+    <main className="site-fallback gl">
       <p className="site-fallback-kicker">DOENSAI.COM · SYSTEM NOTICE</p>
       <h1>{t('errorTop')}<br /><em>{t('errorBottom')}</em></h1>
       <p>{t('errorBody')}</p>

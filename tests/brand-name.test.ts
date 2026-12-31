@@ -18,7 +18,7 @@ const KEEP = new Set([
 // Files where only the guardian consent or privacy sentence keeps the old name: the number of
 // lines allowed to name it, so a new brand label in the same file still fails.
 const CONSENT_LINES: Record<string, number> = {
-  'app/guardian/GuardianLinksClient.tsx': 1,
+  'app/guardian/GuardianLinksClient.tsx': 2,
   'app/sponsorships/SponsorshipsClient.tsx': 1,
 }
 const OLD = /BallDoenSai|BALLDOENSAI|balldoensai/

@@ -13,6 +13,10 @@
   --gl-text: #172033;
   --gl-text-2: #5B6475; /* secondary text: 6.0:1 on white, 5.5:1 on the canvas */
   --gl-line: #E2E8F0;
+  --gl-line-strong: #94A3B8; /* the edge of a field or a secondary button */
+  --gl-danger: #B91C1C; /* errors and what cannot be undone: 6.5:1 on white */
+  --gl-head-dark: #0E3A22; /* the plain green head of the working pages */
+  --gl-head: linear-gradient(180deg, #0E3A22 0%, #14532D 100%);
   --gl-success: #16A34A;
   --gl-warning: #F59E0B;
   --gl-error: #DC2626;
@@ -64,7 +68,16 @@ body:has(.gl) { background: #F3F6F9; }
    every glass card shows it. Secondary text darkens a step for the busier background. */
 .gl.gl-scene { background: transparent; isolation: isolate; position: relative; --gl-text-2: #475569; }
 .gl.gl-scene::before { background: linear-gradient(180deg, rgba(243,246,249,.42) 0%, rgba(232,249,238,.30) 100%), var(--gl-backdrop-photo) center / cover no-repeat, #CFE8D2; content: ''; inset: 0; pointer-events: none; position: fixed; z-index: -1; }
+/* Working pages set headings and notes straight on the ground, so the grass behind them is washed
+   out far enough for grey text to read. */
+.gl.gl-scene.is-quiet { --gl-green-ink: var(--gl-green-ink-on-tint); }
+.gl.gl-scene.is-quiet::before { background: linear-gradient(180deg, rgba(241,250,244,.84) 0%, rgba(232,249,238,.80) 100%), var(--gl-backdrop-photo) center / cover no-repeat, #CFE8D2; }
 body:has(.gl-scene) { background: #CFE8D2; }
+
+/* The second tap of an action that cannot be undone (components/ConfirmButton.tsx). */
+.gl .ui-btn.ui-btn-primary.is-danger { background: var(--gl-danger); box-shadow: none; color: #fff; }
+.gl .ui-btn.ui-btn-primary.is-danger:hover:not(:disabled) { background: #991B1B; }
+.gl .ui-btn.ui-btn-primary.is-danger:disabled { background: #DCE3EA; color: #475569; opacity: 1; }
 
 /* The frosted card every list, panel and tile uses on a scene page. */
 .gl .gl-card { background: var(--gl-card-bg-solid); border: 1px solid var(--gl-card-border); }

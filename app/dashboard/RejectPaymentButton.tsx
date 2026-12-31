@@ -47,23 +47,23 @@ export default function RejectPaymentButton({ paymentId }: { paymentId: string }
   }
 
   return (
-    <div style={{ display: "grid", gap: 6 }}>
-      <label style={{ fontSize: 12, fontWeight: 700, color: "var(--ui-mute)" }}>
-        {t("rejectReasonLabel")}
+    <div className="gp-stack">
+      <label className="gp-field od-reason">
+        <span>{t("rejectReasonLabel")}</span>
         <textarea
           maxLength={MAX_REASON}
           onChange={(event) => setReason(event.target.value)}
           placeholder={t("rejectReasonPlaceholder")}
           rows={2}
-          style={{ display: "block", width: "100%", marginTop: 4, padding: 8, borderRadius: 10, border: "1.5px solid var(--ui-line)", background: "var(--ui-card)", color: "var(--ui-text)", fontSize: 14 }}
+          className="gp-input"
           value={reason}
         />
       </label>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+      <div className="od-buttons">
         <button className="ui-btn ui-btn-ghost" disabled={saving} onClick={() => { setOpen(false); setMessage(""); }} type="button">{t("cancel")}</button>
-        <button className="ui-btn ui-btn-primary" disabled={saving || !reason.trim()} onClick={submit} type="button">{saving ? t("working") : t("rejectSubmit")}</button>
+        <button className="ui-btn ui-btn-primary is-danger" disabled={saving || !reason.trim()} onClick={submit} type="button">{saving ? t("working") : t("rejectSubmit")}</button>
       </div>
-      {message ? <p role="alert" style={{ fontSize: 11, color: "var(--ui-red-text)", textAlign: "center" }}>{message}</p> : null}
+      {message ? <p role="alert" className="od-message">{message}</p> : null}
     </div>
   );
 }

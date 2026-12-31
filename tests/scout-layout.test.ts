@@ -29,7 +29,7 @@ describe('/scout on a phone', () => {
   it('puts the filters two to a row, search on its own, and lets every one shrink', () => {
     const narrow = media('max-width:560px')
     expect(narrow).toContain('.scout-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }')
-    expect(narrow).toContain('.scout-filter-search { grid-column:1 / -1; }')
+    expect(narrow).toContain('.scout-filter-search, .scout-filters > :last-child { grid-column:1 / -1; }')
     expect(css).toContain('.scout-filters > * { min-width:0; }')
     expect(css).toContain('.scout-filters select { box-sizing:border-box; width:100%; }')
     expect(client).toContain('<section style={{ minWidth: 0 }}>')
@@ -41,6 +41,8 @@ describe('/scout on a phone', () => {
   })
 
   it('gives every field at least a 44px touch target', () => {
-    expect(Number(client.match(/minHeight: (\d+)/)?.[1])).toBeGreaterThanOrEqual(44)
+    const field = read('app/glass-page.css').match(/\.gp-input \{[^}]*min-height: (\d+)px/)
+    expect(Number(field?.[1])).toBeGreaterThanOrEqual(44)
+    expect(client.match(/<(input|select) /g)).toHaveLength(client.match(/className="gp-input"/g)!.length)
   })
 })

@@ -449,7 +449,7 @@ export default function EditProfileForm({
             {highlights.length + videos.length === 0 && <li><p className="pf-empty">{t('highlights.empty')}</p></li>}
             {highlights.map(highlight => <li key={`h-${highlight.id}`} style={{ opacity: highlight.moderation_status === 'hidden' ? 0.6 : 1 }}>
               <div className="pf-list-main" style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                <VideoIcon size={17} color="#CC0001" aria-hidden="true" style={{ flex: 'none' }} />
+                <VideoIcon size={17} color="#0F7A3F" aria-hidden="true" style={{ flex: 'none' }} />
                 <span style={{ minWidth: 0 }}>
                   <a href={`/api/highlights/${highlight.id}/media`} target="_blank" rel="noreferrer" style={{ fontWeight: 700, fontSize: 15, color: '#111827' }}>{highlight.title}</a>
                   <span>{highlight.moderation_status === 'hidden' ? t('highlights.hidden') : t(highlight.media_type === 'video' ? 'highlights.video' : 'highlights.image')}</span>
@@ -459,7 +459,7 @@ export default function EditProfileForm({
             </li>)}
             {videos.map(video => <li key={`v-${video.id}`}>
               <div className="pf-list-main" style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                <Link2 size={17} color="#CC0001" aria-hidden="true" style={{ flex: 'none' }} />
+                <Link2 size={17} color="#0F7A3F" aria-hidden="true" style={{ flex: 'none' }} />
                 <span style={{ minWidth: 0 }}>
                   <a href={video.video_url} target="_blank" rel="noreferrer" style={{ fontWeight: 700, fontSize: 15, color: '#111827' }}>{video.title}</a>
                   <span>{t('highlights.link')} · {t(`highlights.types.${video.video_type}`)}</span>
@@ -483,7 +483,7 @@ export default function EditProfileForm({
             {achievements.length === 0 && <li><p className="pf-empty">{t('achievements.empty')}</p></li>}
             {achievements.map(item => <li key={item.id}>
               <div className="pf-list-main" style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                <Award size={17} color={item.verification_status === 'verified' ? '#15803d' : '#CC0001'} aria-hidden="true" style={{ flex: 'none' }} />
+                <Award size={17} color={item.verification_status === 'verified' ? '#0F7A3F' : '#8A5A00'} aria-hidden="true" style={{ flex: 'none' }} />
                 <span style={{ minWidth: 0 }}>
                   <b>{item.title}</b>
                   <span>{item.event_name || t('achievements.noEvent')} · {item.verification_status === 'verified' ? t('achievements.verified') : t('achievements.unverified')}</span>

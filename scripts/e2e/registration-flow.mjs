@@ -180,9 +180,9 @@ await step('a second slip for the same team is refused', async () => {
 })
 
 const organizer = await h.signedIn(E2E_ORGANIZER)
-// The organizer's queue card for a team: the innermost block holding the team's name and its
+// The organizer's queue card for a team: the card holding the team's name and its
 // reject button (every waiting team has one, whatever else it shows).
-const queueCard = name => organizer.locator('div').filter({ has: organizer.getByText(name, { exact: true }) }).filter({ has: organizer.getByRole('button', { name: 'ปฏิเสธ' }) }).last()
+const queueCard = name => organizer.locator('article').filter({ has: organizer.getByText(name, { exact: true }) }).filter({ has: organizer.getByRole('button', { name: 'ปฏิเสธ' }) }).last()
 // The slip route as a given account sees it: the status, and where a redirect points.
 const slipFor = async (tab, paymentId) => {
   const response = await tab.request.get(`${h.BASE}/api/payments/${paymentId}/slip`, { maxRedirects: 0 })

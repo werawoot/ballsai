@@ -1,0 +1,48 @@
+/* /venues, /venues/[id], /venues/bookings and the owner's desk /venue, on the glass working
+   page (app/glass-page.css). */
+.vn-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+.vn-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.vn-chip { align-items: center; background: var(--gl-green-surface); border-radius: 99px; color: var(--gl-green-ink-on-tint); display: inline-flex; font-size: 13px; font-weight: 600; gap: 4px; padding: 4px 10px; }
+.vn-hero-chips { margin-top: 14px; }
+.vn-hero-chips .vn-chip { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); color: #fff; }
+.vn-hero-chips .vn-chip.is-open { background: var(--gl-green); border-color: var(--gl-green); color: var(--gl-navy); }
+
+.vn-card { background: var(--gl-card-bg-solid); border: 1px solid var(--gl-card-border); border-radius: 20px; box-shadow: 0 8px 22px rgba(11,18,32,.07); color: var(--gl-text); display: flex; flex-direction: column; overflow: hidden; text-decoration: none; }
+.vn-card:hover { border-color: var(--gl-green-ink); }
+.vn-card:focus-visible { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
+.vn-card-body { display: flex; flex: 1; flex-direction: column; gap: 9px; padding: 16px; }
+.vn-card h2 { color: var(--gl-navy); font: 700 18px/1.4 var(--gl-font); margin: 0; overflow-wrap: anywhere; }
+.vn-card-text { -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--gl-text-2); display: -webkit-box; font-size: 14px; line-height: 1.55; margin: 0; overflow: hidden; }
+.vn-card-foot { align-items: center; border-top: 1px solid var(--gl-line); display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: auto; padding-top: 10px; }
+.vn-card-foot b { align-items: center; color: var(--gl-green-ink); display: inline-flex; font-size: 15px; gap: 3px; margin-left: auto; }
+.vn-card-foot b.is-none { color: var(--gl-text-2); font-weight: 600; }
+
+.vn-photo { background: var(--gl-head-dark); height: clamp(200px, 42vw, 340px); overflow: hidden; position: relative; }
+.vn-thumbs { background: var(--gl-head-dark); display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; scrollbar-width: thin; }
+.vn-thumbs button { background: #14532D; border: 1px solid rgba(255,255,255,.35); border-radius: 10px; cursor: pointer; flex: 0 0 auto; height: 62px; overflow: hidden; padding: 0; position: relative; width: 92px; }
+.vn-thumbs button[aria-current="true"] { border: 3px solid var(--gl-green); }
+.vn-thumbs button:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+.vn-court b { color: var(--gl-navy); font-size: 15px; }
+
+.vn-slots { display: grid; gap: 8px; margin: 14px 0; }
+.vn-slots label { align-items: center; background: #fff; border: 1.5px solid var(--gl-line-strong); border-radius: 14px; cursor: pointer; display: flex; gap: 10px; min-height: 48px; padding: 10px 14px; }
+.vn-slots label.is-on { background: var(--gl-green-surface); border-color: var(--gl-green-ink); }
+.vn-slots label:focus-within { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
+.vn-slots input { flex: none; height: 20px; margin: 0; width: 20px; }
+.vn-slots span { flex: 1; min-width: 0; }
+.vn-slots span b { display: block; font-size: 15px; }
+.vn-slots small { color: var(--gl-text-2); font-size: 13px; }
+.vn-slots label > b { color: var(--gl-navy); font-size: 16px; }
+.vn-send { margin-top: 12px; }
+.vn-purpose { font-size: 15px; line-height: 1.55; margin: 4px 0 0; overflow-wrap: anywhere; }
+
+.vn-fields { display: grid; gap: 0 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.vn-row { align-items: center; display: flex; flex-wrap: wrap; gap: 10px 14px; justify-content: space-between; }
+.vn-row > div { flex: 1 1 210px; min-width: 0; }
+.vn-manager { border-top: 1px solid var(--gl-line); padding-top: 12px; }
+.vn-manager .ui-btn, .vn-row .ui-btn { width: auto; }
+.vn-owned { background: #fff; border: 1px solid var(--gl-line); border-radius: 14px; display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; }
+.vn-owned > div:nth-child(2) { flex: 1 1 160px; min-width: 0; }
+.vn-owned-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+/* The first label is long: one button a row on a phone. */
+@media (max-width: 560px) { .gp .vn-booking-actions > * { flex-basis: 100%; } }

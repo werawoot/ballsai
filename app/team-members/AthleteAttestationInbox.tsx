@@ -42,7 +42,7 @@ export default function AthleteAttestationInbox({ attestations }: { attestations
   }
 
   return <section style={{ display: 'grid', gap: 10, marginBottom: 20 }}>
-    <h2 style={{ margin: 0, font: '800 15px var(--font-oswald)', color: 'var(--ui-text)' }}>คำรับรอง{COACH_VERIFIED_FIELD_LABEL}จากโค้ช</h2>
+    <h2 style={{ margin: 0, font: '700 17px/1.4 var(--font-sarabun)', color: 'var(--ui-text)' }}>คำรับรอง{COACH_VERIFIED_FIELD_LABEL}จากโค้ช</h2>
     <p style={{ margin: 0, fontSize: 11, color: 'var(--ui-mute)', lineHeight: 1.6 }}>
       โค้ชรับรองได้เฉพาะ{COACH_VERIFIED_FIELD_LABEL} ไม่รวมตัวบุคคล คะแนน สถิติ หรือผลการแข่งขัน คุณเท่านั้นที่ตอบได้ และจะมีผลเมื่อคุณกดยอมรับ
     </p>

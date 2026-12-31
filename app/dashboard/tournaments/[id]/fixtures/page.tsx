@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
+import GlassPage from '@/components/GlassPage'
 import PageHeader from '@/components/PageHeader'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import FixtureBoard from '@/components/FixtureBoard'
@@ -29,17 +30,10 @@ export default async function TournamentFixturesPage(props: { params: Promise<{ 
   const allowed = tournament && (isAdmin || tournament.organizer_id === user.id)
 
   const page = (children: React.ReactNode) => (
-    <main className="bds-page" style={{ background: '#f8f8f8', minHeight: '100vh', paddingBottom: 40 }}>
-      <PageHeader back={{ href: '/dashboard', label: header('back.dashboard') }} />
-      <div style={{ margin: '0 auto', maxWidth: 820, padding: '22px 16px 0' }}>
-        <p className="ui-eyebrow" style={{ letterSpacing: 0, textTransform: 'none', fontSize: 13 }}>{t('eyebrow')}</p>
-        <h1 className="ui-h1" style={{ margin: '4px 0 0', overflowWrap: 'anywhere' }}>{tournament?.name ?? t('title')}</h1>
-      </div>
-      <div style={{ padding: 16, display: 'grid', gap: 16, maxWidth: 820, margin: '0 auto' }}>{children}</div>
-    </main>
+    <GlassPage header={<PageHeader back={{ href: '/dashboard', label: header('back.dashboard') }} />} kicker={t('eyebrow')} title={tournament?.name ?? t('title')}>{children}</GlassPage>
   )
 
-  if (!allowed) return page(<p role="alert" style={{ background: '#fff0f0', borderLeft: '3px solid #d71920', color: '#9b1d27', fontSize: 13, padding: '10px 12px', margin: 0 }}>{t('notFound')}</p>)
+  if (!allowed) return page(<p role="alert" className="gp-alert">{t('notFound')}</p>)
 
   const [{ count: confirmedCount }, stored, publishing] = await Promise.all([
     supabase.from('teams').select('id', { count: 'exact', head: true }).eq('tournament_id', params.id).eq('status', 'confirmed'),
@@ -53,16 +47,16 @@ export default async function TournamentFixturesPage(props: { params: Promise<{ 
   const recordable = recordableFixtureKeys(stored.fixtures)
 
   return page(<>
-    <p style={{ margin: 0, fontSize: 13, color: '#555', fontWeight: 700 }}>{t('teamsReady', { count: confirmedCount ?? 0 })}</p>
+    <p className="gp-meta">{t('teamsReady', { count: confirmedCount ?? 0 })}</p>
     {stored.migrationMissing
-      ? <div role="status" style={{ display: 'grid', gap: 10, background: '#fef9c3', color: '#854d0e', borderRadius: 10, padding: '12px 14px', fontSize: 13 }}>
-          <p style={{ margin: 0 }}>{t('migrationMissing')}</p>
+      ? <div role="status" className="gp-card gp-stack">
+          <p className="gp-note">{t('migrationMissing')}</p>
           <Link className="ui-btn ui-btn-primary" href={`/dashboard/results?tournament=${encodeURIComponent(params.id)}`}>{t('recordInstead')}</Link>
         </div>
       : <FixtureDrawForm tournamentId={params.id} hasDraw={stored.fixtures.length > 0} locked={locked} />}
-    {stored.failed && <p role="alert" style={{ color: '#9b1d27', fontSize: 13, margin: 0 }}>{t('loadFailed')}</p>}
+    {stored.failed && <p role="alert" className="gp-alert">{t('loadFailed')}</p>}
     {canPublish && <PublishFixturesToggle tournamentId={params.id} published={Boolean(publishedAt)} />}
-    {!stored.migrationMissing && !stored.failed && stored.fixtures.length === 0 && <p style={{ color: '#888', fontSize: 13, margin: 0 }}>{t('none')}</p>}
+    {!stored.migrationMissing && !stored.failed && stored.fixtures.length === 0 && <p className="gp-muted">{t('none')}</p>}
     <FixtureBoard draw={stored} renderAction={fixture => recordable.has(fixture.fixture_key) && (
       <Link className="ui-btn ui-btn-ghost ui-btn-sm" href={recordResultHref(params.id, fixture)} style={{ gridColumn: '1 / -1' }}>{t('record')}</Link>
     )} renderExtra={fixture => fixture.home_team_id && fixture.away_team_id && (

@@ -12,6 +12,7 @@ import {
   VENUE_BOOKING_SNAPSHOT_SELECT,
   type VenueBookingHistoryRow,
 } from '@/lib/venue-booking-history'
+import GlassPage from '@/components/GlassPage'
 import PageHeader from '@/components/PageHeader'
 
 export default async function MyVenueBookingsPage() {
@@ -26,5 +27,9 @@ export default async function MyVenueBookingsPage() {
     bookingRows = legacyResult.data as unknown as VenueBookingHistoryRow[] | null
   }
   const bookings = (bookingRows ?? []).map(toVenueBookingHistoryItem)
-  return <main className="bds-page" style={{ minHeight: '100vh', background: '#f7f7f5', paddingBottom: 60 }}><PageHeader actions={<><NotificationBellLink unreadCount={unreadCount} /><Link href="/venues" className="bds-page-header-link"><span>หาสนาม</span></Link></>} /><section style={{ maxWidth: 720, margin: '0 auto', padding: '28px 16px' }}><div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18 }}><CalendarDays size={25} color="#cc0001" /><div><p style={{ margin: 0, color: '#cc0001', font: '800 10px var(--font-oswald)', letterSpacing: 1.4 }}>MY REQUESTS</p><h1 style={{ margin: 0, fontSize: 30 }}>คำขอจองสนาม</h1></div></div>{bookings.length === 0 ? <div style={{ background: '#fff', border: '1px solid #e3e6ea', borderRadius: 14, padding: 26, textAlign: 'center' }}><p style={{ color: '#687586' }}>ยังไม่มีคำขอจอง</p><Link href="/venues" className="tap-44" style={{ color: '#cc0001', fontWeight: 900, textDecoration: 'none' }}>เลือกสนาม →</Link></div> : <BookingHistoryList bookings={bookings} />}</section></main>
+  return <GlassPage header={<PageHeader actions={<><NotificationBellLink unreadCount={unreadCount} /><Link href="/venues" className="bds-page-header-link"><span>หาสนาม</span></Link></>} />} title="คำขอจองสนาม">
+    {bookings.length === 0
+      ? <div className="gp-card gp-empty"><CalendarDays size={34} aria-hidden="true" /><p className="gp-muted">ยังไม่มีคำขอจอง</p><Link href="/venues" className="ui-btn ui-btn-primary ui-btn-sm">เลือกสนาม →</Link></div>
+      : <BookingHistoryList bookings={bookings} />}
+  </GlassPage>
 }

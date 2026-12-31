@@ -8,6 +8,9 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import { IDENTITY_BADGES, calculateLevel, identityTierKey, levelProgress, unlockedBadgeKeys } from '@/lib/digital-identity'
 import { ACTIVE_SEASON, ACTIVE_SPORT } from '@/lib/season'
 import { fetchMyTeamMemberships } from '@/lib/my-team-memberships'
+import { glassSceneStyle } from '@/lib/stock-photos'
+import '../glass.css'
+import './career.css'
 
 type AthleteProfile = { display_name: string; created_at: string; verification_level: string }
 type Rating = { id: string; power_rating: number; matches_played: number; wins: number; goals: number; assists: number; clean_sheets: number; mvps: number; confidence: string }
@@ -91,9 +94,9 @@ export default async function CareerPage() {
   ].sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())
   const videoType = (type: string) => (type === 'highlight' || type === 'match' || type === 'training' ? t(`videoType.${type}`) : type)
 
-  return <main className="career-page">
+  return <main className="career-page gl gl-scene is-quiet" style={glassSceneStyle(null)}>
     <header className="career-header"><Link href="/" className="career-logo"><BrandMark size={22} /> DOENSAI.com</Link><div><Link href="/ranking?view=trending" className="career-hall-link"><Crown size={15} /> {t('trending')}</Link><Link href="/card" className="career-card-link">{t('cardLink')} <ChevronRight size={15} /></Link></div></header>
-    <section className="career-hero"><div className="career-hero-orbit" /><div className="career-hero-copy"><p>{t('eyebrow', { season: ACTIVE_SEASON })}</p><h1>{t('titleLead')}<br /><em>{name}</em></h1><span>{t('intro')}</span></div><div className="career-rating"><small>{t('ratingLabel')}</small><b>{typedRating?.power_rating?.toLocaleString() || '—'}</b><span>{typedRating ? t('ratingMatches', { matches: typedRating.matches_played, confidence: t(`confidence.${typedRating.confidence === 'active' || typedRating.confidence === 'full' ? typedRating.confidence : 'provisional'}`) }) : t('noRating')}</span></div></section>
+    <section className="career-hero gl-on-photo"><div><div className="career-hero-copy"><p>{t('eyebrow', { season: ACTIVE_SEASON })}</p><h1>{t('titleLead')}<br /><em>{name}</em></h1><span>{t('intro')}</span></div><div className="career-rating"><small>{t('ratingLabel')}</small><b>{typedRating?.power_rating?.toLocaleString() || '—'}</b><span>{typedRating ? t('ratingMatches', { matches: typedRating.matches_played, confidence: t(`confidence.${typedRating.confidence === 'active' || typedRating.confidence === 'full' ? typedRating.confidence : 'provisional'}`) }) : t('noRating')}</span></div></div></section>
 
     <section className="career-content">
       <section className="identity-level-card">

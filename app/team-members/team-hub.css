@@ -32,7 +32,7 @@
 .tm-chip { background: var(--ui-sunk); border-radius: 99px; color: var(--ui-mute); flex: none; font: 800 12px/1 var(--font-sarabun), sans-serif; padding: 6px 10px; white-space: nowrap; }
 .tm-chip.is-ok { background: rgba(74,222,128,.14); color: #4ade80; }
 .tm-chip.is-wait { background: rgba(244,185,66,.16); color: var(--ui-gold); }
-.tm-chip.is-no { background: var(--ui-red-soft); color: #ff8a8a; }
+.tm-chip.is-no { background: var(--ui-red-soft); color: #991B1B; }
 .tm-stats { display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); margin: 0; }
 .tm-stats div { background: var(--ui-sunk); border-radius: 12px; padding: 8px 10px; }
 .tm-stats dt { color: var(--ui-mute); font-size: 12px; font-weight: 700; }
@@ -65,7 +65,7 @@
 .tm-pick-row input { height: 20px; width: 20px; }
 .tm-keep { display: grid; gap: 4px; }
 /* Report 11: the coach's name before the first invite. */
-.tm-name-first { background: var(--ui-sunk, #f3efe8); border: 1px solid var(--ui-line, #e3ddd2); border-radius: 12px; display: grid; gap: 10px; padding: 14px; }
+.tm-name-first { background: var(--ui-sunk, #F1F5F9); border: 1px solid var(--ui-line, #E2E8F0); border-radius: 12px; display: grid; gap: 10px; padding: 14px; }
 .tm-name-first p { font-size: 14px; line-height: 1.55; margin: 0; }
 .tm-name-ok { color: #15803d; }
 .tm-name-error { color: #b91c1c; }

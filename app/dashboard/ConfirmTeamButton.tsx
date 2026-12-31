@@ -43,7 +43,7 @@ export default function ConfirmTeamButton({ teamId, action }: { teamId: string, 
         {loading ? '...' : isConfirm ? t('confirm') : t('reject')}
       </button>
       {message ? (
-        <p style={{ marginTop: 6, fontSize: 11, color: '#CC0001', textAlign: 'center' }}>{message}</p>
+        <p role="alert" className="od-message">{message}</p>
       ) : null}
     </div>
   )
