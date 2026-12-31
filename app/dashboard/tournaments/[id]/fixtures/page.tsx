@@ -47,7 +47,10 @@ export default async function TournamentFixturesPage(props: { params: Promise<{ 
   const recordable = recordableFixtureKeys(stored.fixtures)
 
   return page(<>
-    <p className="gp-meta">{t('teamsReady', { count: confirmedCount ?? 0 })}</p>
+    <div className="gp-title-row">
+      <p className="gp-meta">{t('teamsReady', { count: confirmedCount ?? 0 })}</p>
+      <Link className="ui-btn ui-btn-ghost ui-btn-sm" href={`/dashboard/tournaments/${params.id}/teams`}>{t('addTeams')}</Link>
+    </div>
     {stored.migrationMissing
       ? <div role="status" className="gp-card gp-stack">
           <p className="gp-note">{t('migrationMissing')}</p>

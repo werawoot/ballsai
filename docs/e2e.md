@@ -23,6 +23,7 @@ GitHub runs every flow on each commit of a pull request, and on `main` after a m
 | `about` | Where the training comes from: `/about` from the home page, the drills and the old `/impact` (28 Dec 2026) |
 | `coach` | A coach's own team (15 Nov 2026, below) |
 | `registration` | Entering a tournament, paying and being confirmed (19 Nov 2026, below) |
+| `added-teams` | An organizer adds teams by name: add, rename, take out, record a score between them (31 Dec 2026, ADR-018) |
 | `score` | Recording a match: a score alone, the question about a repeat, athletes named (31 Dec 2026, ADR-018) |
 
 Each drives a real Chromium against a production build of the app. The app talks to

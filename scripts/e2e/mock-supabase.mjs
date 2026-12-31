@@ -307,6 +307,28 @@ function rpc(state, me, name, body) {
       t.match_results.push(result)
       return { status: 200, body: result.id }
     }
+    // save_added_team and remove_added_team (sql/133), in short: the tournament's organizer, a name once per
+    // tournament, max_teams, the same id is the same team, and no removal after a result. state.beforeSql133: not applied yet.
+    case 'save_added_team': case 'remove_added_team': {
+      if (state.beforeSql133) return raise(404, 'PGRST202', `Could not find the function public.${name}`)
+      const team = t.teams.find(row => row.id === body.p_team_id)
+      const removing = name === 'remove_added_team'
+      if (removing && !team) return { status: 200, body: 'already_gone' }
+      const tournament = t.tournaments.find(row => row.id === (removing ? team.tournament_id : body.p_tournament_id))
+      if (!isAdmin(state, me) && tournament?.organizer_id !== me || team && (team.created_by !== null || team.tournament_id !== tournament.id)) return raise(403, '42501', 'NOT_ALLOWED')
+      if (removing) {
+        if (t.match_results.some(row => [row.team_a_id, row.team_b_id].includes(team.id))) return raise(400, '55000', 'TEAM_HAS_RESULTS')
+        t.teams = t.teams.filter(row => row !== team)
+        return { status: 200, body: 'deleted' }
+      }
+      const entered = t.teams.filter(row => row.tournament_id === tournament.id && ['pending', 'confirmed'].includes(row.status))
+      const plain = value => value.trim().replace(/\s+/g, ' ').toLowerCase()
+      if (entered.some(row => row !== team && plain(row.name) === plain(body.p_name))) return raise(400, '23505', 'TEAM_NAME_TAKEN')
+      if (!team && tournament.max_teams && entered.length >= tournament.max_teams) return raise(400, 'P0001', 'TOURNAMENT_FULL')
+      if (team) team.name = body.p_name
+      else t.teams.push({ id: body.p_team_id, name: body.p_name, tournament_id: tournament.id, status: 'confirmed', kind: 'entry', created_by: null, created_at: new Date().toISOString() })
+      return { status: 200, body: body.p_team_id }
+    }
     // The age shown on a public profile; this athlete's profile is not public.
     case 'public_athlete_age': return { status: 200, body: null }
     // Running mode V1 (sql/108): add_my_run is one run per request id, with the same limits.

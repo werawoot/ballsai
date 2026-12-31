@@ -76,6 +76,7 @@ export default function MatchResultForm({ tournaments, teams, players, initialTe
   // same submission and records the match once (sql/60). A new preview gets a new id.
   const [requestId, setRequestId] = useState('')
 
+  const teamsPage = `/dashboard/tournaments/${tournamentId}/teams`
   const teamName = (id: string) => tournamentTeams.find(team => team.id === id)?.name ?? ''
   const scoreA = teamScore(entry, players, 'A')
   const scoreB = teamScore(entry, players, 'B')
@@ -227,14 +228,16 @@ export default function MatchResultForm({ tournaments, teams, players, initialTe
       <p className="mr-eyebrow">{t('eyebrow')}</p>
       <h2 className="mr-title">{t('teamsTitle')}</h2>
       <p className="mr-sub">{t('teamsHint')}</p>
-      {tournamentTeams.length === 0
-        ? <div className="mr-empty"><p style={{ margin: '0 0 12px' }}>{t('noTeams')}</p><Link href="/dashboard" className="ui-btn ui-btn-primary">{t('confirmTeams')}</Link></div>
-        : <ul className="mr-teams">{tournamentTeams.map(team => {
+      {tournamentTeams.length > 0 && <ul className="mr-teams">{tournamentTeams.map(team => {
           const role = team.id === entry.teamAId ? t('home') : team.id === entry.teamBId ? t('away') : ''
           return <li key={team.id}><button type="button" className="mr-team" aria-pressed={Boolean(role)} onClick={() => chooseTeam(team.id)}>
             <span>{team.name}</span>{role && <span className="gl-status is-open">{role}</span>}
           </button></li>
         })}</ul>}
+      {/* A team may be missing because its coach never signed up: the organizer adds it by name (ADR-018 part 2). */}
+      {tournamentTeams.length < 2
+        ? <div className="mr-empty"><p style={{ margin: '0 0 12px' }}>{t('noTeams')}</p><Link href={teamsPage} className="ui-btn ui-btn-primary">{t('addTeams')}</Link></div>
+        : <Link href={teamsPage} className="mr-link">{t('addTeams')}</Link>}
     </div>
   }
 
