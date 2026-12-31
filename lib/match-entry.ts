@@ -14,7 +14,6 @@ export type EntryState = {
   board: Record<Side, number>
 }
 export type PerformanceBody = { playerRankId: string; teamId: string; goals: number; assists: number; cleanSheet: boolean; mvp: boolean }
-export type PreviewBlocker = 'teams' | 'sameTeam'
 
 const MAX_COUNT = 99
 const clamp = (value: number) => Math.min(MAX_COUNT, Math.max(0, value))
@@ -73,10 +72,4 @@ export function performances(state: EntryState, players: EntryPlayer[]): Perform
         ? [{ playerRankId: player.id, teamId: player.teamId, goals: entry.goals, assists: entry.assists, cleanSheet: entry.cleanSheet, mvp: entry.mvp }]
         : []
     })
-}
-
-// Why the review cannot be asked for yet, in the order the organiser meets them.
-export function previewBlocker(state: EntryState): PreviewBlocker | null {
-  if (!state.teamAId || !state.teamBId) return 'teams'
-  return state.teamAId === state.teamBId ? 'sameTeam' : null
 }

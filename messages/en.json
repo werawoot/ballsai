@@ -125,7 +125,7 @@
     }
   },
   "tournaments": {
-    "intro": "Youth football tournaments. Results the organizer verifies go onto every player's player card.",
+    "intro": "Youth football tournaments. Results the organizer verifies go onto the player card of every athlete named in them.",
     "empty": {
       "upcoming": "No upcoming tournaments yet",
       "open": "No tournament is taking entries right now",
@@ -1095,8 +1095,6 @@
     "less": "Less",
     "moreCount": "More",
     "newPlayer": "New · Ranking starts when this result is confirmed",
-    "blockTeams": "Choose both teams first",
-    "blockSameTeam": "Choose two different teams",
     "preview": "Check before saving",
     "previewing": "Checking…",
     "previewEyebrow": "Check before saving · not saved yet",
@@ -1113,15 +1111,16 @@
     "scoreMore": "Add a goal to {team}",
     "scoreLess": "Take a goal off {team}",
     "namesTitle": "Name the athletes (optional)",
-    "namesSub": "Athletes you name earn rating and points from this match",
+    "namesSub": "Only athletes you name are rated and earn points from this match",
     "namesHint": "Tap who played. Tap ⚽ for a goal.",
-    "namesNone": "These teams have no athletes in the app yet. You can record just the score.",
+    "namesNone": "These teams have no athletes who can be named yet. You can record just the score.",
     "namedGoals": "Scorers named: {named} of {total}",
     "scoreOnlyTitle": "Score only",
-    "scoreOnlyText": "The table and the bracket move on. Nobody gains or loses rating from this match. Athletes cannot be added after you confirm: to name them, go back first.",
+    "scoreOnlyText": "The table and the bracket move on. Nobody gains or loses rating from this match. Athletes cannot be added to this result after you confirm: to name them, go back first.",
     "repeatText": "These two teams already have a result recorded at {time} ({a}–{b}). If it is the same match, there is nothing to record.",
     "repeatSame": "Same match, do not record",
-    "repeatNew": "Another match, record it"
+    "repeatNew": "Another match, record it",
+    "repeatDiffers": "If the earlier score is wrong, cancel that result in the list below first, then record it again."
   },
   "matchResults": {
     "change": "Change",
@@ -2492,7 +2491,7 @@
       "recordResults": {
         "label": "Record match results",
         "title": "Record match results",
-        "text": "Tap the players who played, then save the result."
+        "text": "Enter the score and save. You can name the athletes too."
       },
       "createTournament": {
         "label": "Create a tournament",
@@ -2939,7 +2938,7 @@
     },
     "xp": {
       "title": "XP and level",
-      "text": "Earned from every confirmed match: playing 30, a win 20 more, each goal 10, each assist 8, a clean sheet 15, player of the match 35. Level 2 at 100 XP, level 3 at 400 XP. Training you log yourself gives no XP"
+      "text": "Earned from every confirmed match that names you: playing 30, a win 20 more, each goal 10, each assist 8, a clean sheet 15, player of the match 35. Level 2 at 100 XP, level 3 at 400 XP. Training you log yourself gives no XP"
     },
     "badges": {
       "title": "Badges",

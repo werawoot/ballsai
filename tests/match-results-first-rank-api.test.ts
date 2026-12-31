@@ -232,4 +232,10 @@ describe('an athlete whose rank has no rating row yet', () => {
     expect((await response.json()).preview[0]).toMatchObject({ ratingBefore: 1200 })
     expect(db.inserts).toEqual([])
   })
+
+  it('starts at the top of the scale when the rank is above it, as sql/132 does', async () => {
+    db.tables.player_ratings = []
+    db.tables.player_ranks[0].pts = 9000
+    expect((await (await send('preview', [{ playerRankId: 'rank-1', teamId: TEAM_A }])).json()).preview[0]).toMatchObject({ ratingBefore: 3000 })
+  })
 })

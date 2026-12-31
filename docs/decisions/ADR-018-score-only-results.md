@@ -60,18 +60,25 @@ advance and penalties (sql/56), voiding (sql/65), the public draw (sql/57), and 
   about one result does not cover a second one recorded meanwhile by somebody else. The confirm then answers 409 with that
   result and the same submission can go on.
 - With a repeat on the screen the first button is "นัดเดียวกัน ไม่ต้องบันทึก"; recording is the quiet one, as in the mockup.
-- The coach's notice of a result says that only named athletes' ratings change. It used to say that ratings were updated.
+- After a 409 the figures are worked out again before the question is shown, because the other result may have moved the
+  same athletes.
+- `record_match_result` (sql/132) is the only way in. The functions under it (sql/60, sql/61 and the recorder) can no
+  longer be called from outside, where they would skip the question.
+- The coach's notices of a result and of a cancelled one speak of the named athletes only.
+- **Known limit:** a score-only result can be cancelled at any time, because it moved nobody, and recorded again with names.
+  An athlete who has played since is then rated for the older match last. Cancelling a wrong score has to stay possible,
+  so this is left open; it is the organizer's deliberate act and both results stay in the history.
 - The preview writes nothing. An athlete whose rank has no rating row gets one with the match.
 
 ## Nationwide check (part 1)
 
 | Question | Answer in this design |
 |---|---|
-| Data at 100× | One insert per match; the repeat check reads `match_results_tournament_created_idx`: 0.1 ms with 200,000 results in 2,000 tournaments |
-| Same moment | 12 people confirming the same match at once: one result, 11 questions. 12 copies of one request: one result, one answer. Without the lock the same test fails |
+| Data at 100× | One insert per match; the repeat check reads `match_results_tournament_created_idx`: about 0.1 ms with 200,000 results in 2,000 tournaments |
+| Same moment | 12 people confirming the same match at once: one result, 11 questions. 12 copies of one request: one result, one answer. Without the lock the same checks fail |
 | Minors' data | Score only stores team names and numbers, no athlete |
 | Manual steps | None added; part 2 removes the wait for a coach's account |
-| Evidence | 55 checks on PostgreSQL 16 with the repository's own SQL under it, `scripts/e2e/score-flow.mjs`, unit tests. Not used by a real organizer yet |
+| Evidence | `sql/checks/132-sandbox-test.mjs`: 61 checks on PostgreSQL 16 with the repository's own SQL under it; `scripts/e2e/score-flow.mjs`, unit tests. Not used by a real organizer yet |
 
 ## Questions for the owner
 

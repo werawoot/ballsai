@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  addAssist, addGoal, addToScore, emptyEntry, namedGoals, performances, previewBlocker,
+  addAssist, addGoal, addToScore, emptyEntry, namedGoals, performances,
   teamScore, toggleCleanSheet, toggleMvp, togglePlayed, type EntryPlayer,
 } from '@/lib/match-entry'
 
@@ -102,20 +102,5 @@ describe('who played', () => {
   it('leaves out anyone from a team that is not in this match', () => {
     const state = addGoal(emptyEntry('A', 'C'), 'b1', 1)
     expect(performances(state, players)).toEqual([])
-  })
-})
-
-describe('what stops the preview, and why', () => {
-  it('asks for two teams first', () => {
-    expect(previewBlocker(emptyEntry('', ''))).toBe('teams')
-    expect(previewBlocker(emptyEntry('A', ''))).toBe('teams')
-  })
-
-  it('refuses the same team twice', () => {
-    expect(previewBlocker(emptyEntry('A', 'A'))).toBe('sameTeam')
-  })
-
-  it('needs nothing else: a score with no athlete can be reviewed', () => {
-    expect(previewBlocker(start())).toBeNull()
   })
 })

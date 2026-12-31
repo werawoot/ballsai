@@ -106,13 +106,16 @@ console.log(`Concurrency checks against Staging, ${parallel} simultaneous reques
     else {
       const startedAt = new Date(Date.now() - 1000).toISOString()
       const requestId = crypto.randomUUID()
-      const answers = await burst(() => rpc(jwt, 'record_match_result_once', {
+      // An earlier run's result of these teams is one we know about, so the question about a repeat (sql/132) is answered.
+      const earlier = await call(jwt, `/match_results?tournament_id=eq.${env('RESULT_TOURNAMENT_ID')}&status=eq.confirmed&order=created_at.desc&limit=1&select=id`)
+      const answers = await burst(() => rpc(jwt, 'record_match_result', {
         p_request_id: requestId, p_tournament_id: env('RESULT_TOURNAMENT_ID'),
         p_team_a_id: env('RESULT_TEAM_A_ID'), p_team_b_id: env('RESULT_TEAM_B_ID'), p_team_a_score: 0, p_team_b_score: 0,
         p_performances: unchangedDrawPayload({ playerRankId: env('RESULT_PLAYER_RANK_ID'), teamId: env('RESULT_TEAM_A_ID'), rating: power }),
+        p_sport: sport, p_season: season, p_seen_result_id: (Array.isArray(earlier.body) && earlier.body[0]?.id) || null,
       }))
       if (answers.some(answer => answer.status === 404 && JSON.stringify(answer.body).includes('PGRST202'))) {
-        report(label, { passed: false, detail: 'record_match_result_once is missing: apply sql/60-match-result-request-id-v1.sql' })
+        report(label, { passed: false, detail: 'record_match_result is missing: apply sql/132-score-only-results-v1.sql' })
       } else {
         const rows = await call(jwt, `/match_results?tournament_id=eq.${env('RESULT_TOURNAMENT_ID')}&created_at=gte.${encodeURIComponent(startedAt)}&select=id`)
         const recorded = Array.isArray(rows.body) ? rows.body.length : -1

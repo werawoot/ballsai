@@ -7,7 +7,7 @@
 -- Why (owner, 31 Dec 2026, T84, ADR-018 part 1): an organizer could not record a match unless an athlete with
 -- an account was named, so a day whose athletes had not joined yet could not be run.
 -- What:
---   * record_match_result: the one way the app records from now on. It takes a list of athletes that may be empty. If
+--   * record_match_result: the one way to record from now on; the three functions under it are no longer called from outside. It takes a list of athletes that may be empty. If
 --     the same two teams already have a result in the last 3 hours it stops with REPEAT_MATCH, unless the caller names
 --     that very result as seen (p_seen_result_id). It decides while it holds the tournament's row, so of two people
 --     recording the same match at the same moment one records and the other is asked. The same request id still
@@ -17,7 +17,7 @@
 --     exceed the score; a missing rating row is made here. Ratings, XP and badges change only for named athletes, as before.
 --     The table's own trigger still checks that each of them is on the roster.
 --   * Results, performances, ratings and rating events are written only by the functions. No page writes them directly.
---   * The coach's notice of a result no longer says that ratings changed, which a score alone does not do.
+--   * The coach's notices of a result and of a cancelled one speak of the named athletes only: a score alone rates nobody.
 -- Safe to run twice.
 
 begin;
@@ -27,6 +27,7 @@ do $$
 declare
   v_record text := (select left(md5(prosrc), 8) from pg_proc where oid = to_regprocedure('public.record_match_result_safely(uuid,uuid,uuid,integer,integer,jsonb)'));
   v_notice text := (select left(md5(prosrc), 8) from pg_proc where oid = to_regprocedure('public.notify_match_result_created()'));
+  v_voided text := (select left(md5(prosrc), 8) from pg_proc where oid = to_regprocedure('public.notify_match_result_voided()'));
 begin
   if to_regprocedure('public.record_match_result_once(uuid,uuid,uuid,uuid,integer,integer,jsonb)') is null
      or to_regprocedure('public.record_match_result_first_rank(uuid,uuid,uuid,uuid,integer,integer,jsonb,text,text)') is null
@@ -36,8 +37,9 @@ begin
     raise exception 'SQL132 needs SQL60, SQL61, SQL65, the index match_results_tournament_created_idx and the roster guard';
   end if;
   -- The text on Production, the one on Staging, and this file's own: anything else was changed by hand, so read it first.
-  if v_record is null or v_record not in ('7033ac83', '58e1369e', '8422eee8') or v_notice is null or v_notice not in ('566772af', '8c02220a') then
-    raise exception 'SQL132: record_match_result_safely (%) or notify_match_result_created (%) is not the text this file replaces', v_record, v_notice;
+  if v_record is null or v_record not in ('7033ac83', '58e1369e', '8422eee8') or v_notice is null or v_notice not in ('566772af', '8c02220a')
+     or v_voided is null or v_voided not in ('f4c7d056', 'cf0b4916') then
+    raise exception 'SQL132: record_match_result_safely (%), notify_match_result_created (%) or notify_match_result_voided (%) is not the text this file replaces', v_record, v_notice, v_voided;
   end if;
 end;
 $$;
@@ -268,6 +270,10 @@ $$;
 
 revoke all on function public.record_match_result(uuid, uuid, uuid, uuid, integer, integer, jsonb, text, text, uuid) from public, anon, authenticated, service_role;
 grant execute on function public.record_match_result(uuid, uuid, uuid, uuid, integer, integer, jsonb, text, text, uuid) to authenticated;
+-- The steps under it run as their owner, inside it. Called alone they would skip the question about a repeat.
+revoke all on function public.record_match_result_first_rank(uuid, uuid, uuid, uuid, integer, integer, jsonb, text, text) from public, anon, authenticated;
+revoke all on function public.record_match_result_once(uuid, uuid, uuid, uuid, integer, integer, jsonb) from public, anon, authenticated;
+revoke all on function public.record_match_result_safely(uuid, uuid, uuid, integer, integer, jsonb) from public, anon, authenticated;
 
 create or replace function public.notify_match_result_created()
 returns trigger
@@ -288,6 +294,40 @@ begin
     perform public.create_notification(v_owner, 'match_result', left('ผลแข่ง ' || coalesce(v_line, ''), 160),
       'ผู้จัดยืนยันผลแล้ว คะแนนฝีมือเปลี่ยนเฉพาะนักกีฬาที่ผู้จัดใส่ชื่อในนัดนี้', '/dashboard/results',
       'match_result:' || new.id::text || ':' || v_owner::text);
+  end loop;
+  return new;
+end;
+$$;
+
+create or replace function public.notify_match_result_voided()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_line text := public.match_score_line(new.id);
+  v_athlete uuid;
+  v_owner uuid;
+begin
+  if not (old.status = 'confirmed' and new.status = 'void') then return new; end if;
+  for v_athlete in
+    select distinct r.player_id
+    from public.match_player_performances p
+    join public.player_ranks r on r.id = p.player_rank_id
+    where p.match_result_id = new.id and r.player_id is not null
+  loop
+    perform public.notify_athlete_family(v_athlete, 'match_result', 'ผลแข่งถูกยกเลิก: ' || coalesce(v_line, ''),
+      'ผู้จัดยกเลิกผลนัดนี้ คะแนนฝีมือกลับเป็นค่าก่อนแข่ง แต้มและเหรียญที่ได้จากนัดนี้ถูกปรับตาม', '/career',
+      'match_void:' || new.id::text, null, null);
+  end loop;
+  for v_owner in
+    select distinct t.created_by from public.teams t
+    where t.id in (new.team_a_id, new.team_b_id) and t.created_by is not null
+  loop
+    perform public.create_notification(v_owner, 'match_result', left('ผลแข่งถูกยกเลิก: ' || coalesce(v_line, ''), 160),
+      'ผู้จัดยกเลิกผลนัดนี้ คะแนนฝีมือของนักกีฬาที่มีชื่อในผลนี้กลับเป็นค่าก่อนแข่ง', '/dashboard/results',
+      'match_void:' || new.id::text || ':owner:' || v_owner::text);
   end loop;
   return new;
 end;
@@ -315,7 +355,9 @@ begin
   end loop;
   if has_function_privilege('anon', 'public.record_match_result(uuid,uuid,uuid,uuid,integer,integer,jsonb,text,text,uuid)', 'EXECUTE')
      or not has_function_privilege('authenticated', 'public.record_match_result(uuid,uuid,uuid,uuid,integer,integer,jsonb,text,text,uuid)', 'EXECUTE')
-     or has_function_privilege('anon', 'public.record_match_result_safely(uuid,uuid,uuid,integer,integer,jsonb)', 'EXECUTE') then
+     or has_function_privilege('authenticated', 'public.record_match_result_first_rank(uuid,uuid,uuid,uuid,integer,integer,jsonb,text,text)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.record_match_result_once(uuid,uuid,uuid,uuid,integer,integer,jsonb)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.record_match_result_safely(uuid,uuid,uuid,integer,integer,jsonb)', 'EXECUTE') then
     raise exception 'SQL132 function privileges are wrong';
   end if;
 end;

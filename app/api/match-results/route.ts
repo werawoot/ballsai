@@ -334,7 +334,8 @@ export async function POST(request: Request) {
 
     // An admin's rank row may have no rating row. sql/132 makes it with the match; until that is on
     // Production the confirm does, and a refused insert changes nothing here. A preview writes nothing.
-    const powerRating = playerRank.pts ?? 1000
+    // Inside the scale, as sql/132 does it: the two must agree or the confirm is refused as out of date.
+    const powerRating = Math.max(0, Math.min(3000, playerRank.pts ?? 1000))
     if (body.mode === 'confirm') {
       await supabase.from('player_ratings').insert({
         player_id: playerRank.player_id, player_rank_id: playerRank.id, sport, season: playerRank.season, power_rating: powerRating,

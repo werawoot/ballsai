@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { ChevronDown, Eye, Save } from 'lucide-react'
 import { apiErrorText } from '@/lib/api-error-text'
 import {
-  addAssist, addGoal, addToScore, emptyEntry, entryOf, namedGoals, performances, previewBlocker,
+  addAssist, addGoal, addToScore, emptyEntry, entryOf, namedGoals, performances,
   teamScore, toggleCleanSheet, toggleMvp, togglePlayed, type EntryState, type Side,
 } from '@/lib/match-entry'
 import './results.css'
@@ -36,6 +36,7 @@ type PreviewItem = {
 }
 // The same two teams' result of the last 3 hours, the score turned the way this match is entered.
 type Repeat = { id: string; at: string; scoreA: number; scoreB: number }
+type Answer = { error?: string; code?: string; preview?: PreviewItem[]; repeat?: Repeat | null } | null
 type Step = 'entry' | 'preview' | 'done'
 
 // Few enough players that a search box would only be in the way.
@@ -76,7 +77,6 @@ export default function MatchResultForm({ tournaments, teams, players, initialTe
   const [requestId, setRequestId] = useState('')
 
   const teamName = (id: string) => tournamentTeams.find(team => team.id === id)?.name ?? ''
-  const blocker = previewBlocker(entry)
   const scoreA = teamScore(entry, players, 'A')
   const scoreB = teamScore(entry, players, 'B')
   const named = performances(entry, players)
@@ -89,41 +89,52 @@ export default function MatchResultForm({ tournaments, teams, players, initialTe
     else change({ ...entry, teamBId: id })
   }
 
+  const messageOf = (result: Answer) => apiErrorText(result, code => (tApi.has(code as never) ? tApi(code as never) : null), t('failed'))
+  const post = async (mode: 'preview' | 'confirm') => {
+    const response = await fetch('/api/match-results', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode,
+        requestId: mode === 'confirm' ? requestId : undefined,
+        seenResultId: mode === 'confirm' ? repeat?.id : undefined,
+        tournamentId,
+        teamAId: entry.teamAId,
+        teamBId: entry.teamBId,
+        teamAScore: scoreA,
+        teamBScore: scoreB,
+        performances: named,
+      }),
+    })
+    return { ok: response.ok, result: await response.json().catch(() => null) as Answer }
+  }
+  const showCheck = (result: Answer, earlier: Repeat | null = null) => {
+    const found = result?.repeat ?? earlier
+    setPreview(result?.preview ?? [])
+    setRepeat(found)
+    // The list below should hold the result being asked about, whoever recorded it.
+    if (found) router.refresh()
+  }
+
   const send = async (mode: 'preview' | 'confirm') => {
     setLoading(true)
     setError('')
     try {
-      const response = await fetch('/api/match-results', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          mode,
-          requestId: mode === 'confirm' ? requestId : undefined,
-          seenResultId: mode === 'confirm' ? repeat?.id : undefined,
-          tournamentId,
-          teamAId: entry.teamAId,
-          teamBId: entry.teamBId,
-          teamAScore: scoreA,
-          teamBScore: scoreB,
-          performances: named,
-        }),
-      })
-      const result = await response.json().catch(() => null) as { error?: string; code?: string; preview?: PreviewItem[]; repeat?: Repeat | null } | null
-      if (!response.ok) {
-        // Someone recorded these teams in between: ask, and keep the same submission.
-        if (result?.code === 'repeatMatch' && result.repeat) { setRepeat(result.repeat); return }
-        setError(apiErrorText(result, code => (tApi.has(code as never) ? tApi(code as never) : null), t('failed')))
-        return
-      }
-      if (mode === 'preview') {
-        setPreview(result?.preview ?? [])
-        setRepeat(result?.repeat ?? null)
+      const { ok, result } = await post(mode)
+      if (ok && mode === 'preview') {
+        showCheck(result)
         setRequestId(crypto.randomUUID())
         setStep('preview')
-      } else {
+      } else if (ok) {
         setStep('done')
         router.refresh()
-      }
+      } else if (result?.code === 'repeatMatch' && result.repeat) {
+        // Someone recorded these teams in between. Ask, with the figures worked out again, because that
+        // result may have moved the same athletes. Nothing was recorded, so the submission keeps its id.
+        const again = await post('preview')
+        if (again.ok) showCheck(again.result, result.repeat)
+        else setError(messageOf(again.result))
+      } else setError(messageOf(result))
     } catch {
       setError(t('network'))
     } finally {
@@ -140,7 +151,6 @@ export default function MatchResultForm({ tournaments, teams, players, initialTe
   const roster = players.filter(player => player.teamId === sideTeamId)
   const needle = query.trim().toLowerCase()
   const shown = needle ? roster.filter(player => `${player.player_name} ${player.position}`.toLowerCase().includes(needle)) : roster
-  const blockText = blocker === 'teams' ? t('blockTeams') : blocker === 'sameTeam' ? t('blockSameTeam') : ''
 
   const stepper = (label: string, aria: string, value: number, onLess: () => void, onMore: () => void) => (
     <div className="mr-stepper">
@@ -155,8 +165,10 @@ export default function MatchResultForm({ tournaments, teams, players, initialTe
     const team = teamName(side === 'A' ? entry.teamAId : entry.teamBId)
     const score = side === 'A' ? scoreA : scoreB
     return <div>
-      <div className="mr-score" aria-live="polite">{score}</div>
-      <div className="mr-board-name">{team}</div>
+      <div aria-live="polite" aria-atomic="true">
+        <div className="mr-score">{score}</div>
+        <div className="mr-board-name">{team}</div>
+      </div>
       <div className="mr-board-keys">
         <button type="button" className="mr-key" aria-label={t('scoreLess', { team })} disabled={score <= goalsNamed[side]} onClick={() => change(addToScore(entry, players, side, -1))}>−</button>
         <button type="button" className="mr-key is-more" aria-label={t('scoreMore', { team })} onClick={() => change(addToScore(entry, players, side, 1))}>+</button>
@@ -178,7 +190,7 @@ export default function MatchResultForm({ tournaments, teams, players, initialTe
       {repeat && <p className="mr-repeat" role="alert">{t('repeatText', {
         time: new Date(repeat.at).toLocaleTimeString(locale === 'th' ? 'th-TH' : 'en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }),
         a: repeat.scoreA, b: repeat.scoreB,
-      })}</p>}
+      })}{(repeat.scoreA !== scoreA || repeat.scoreB !== scoreB) && ` ${t('repeatDiffers')}`}</p>}
       {named.length === 0
         ? <div className="mr-only"><strong>{t('scoreOnlyTitle')}</strong><p className="mr-sub">{t('scoreOnlyText')}</p></div>
         : <p className="mr-sub">{t('previewSub')}</p>}
@@ -275,8 +287,7 @@ export default function MatchResultForm({ tournaments, teams, players, initialTe
 
     {error && <p className="mr-error" role="alert">{error}</p>}
     <div className="mr-dock"><div className="mr-dock-in">
-      {blockText && <p className="mr-dock-note">{blockText}</p>}
-      <button type="button" className="ui-btn ui-btn-primary" disabled={loading || Boolean(blocker)} onClick={() => send('preview')}><Eye size={18} aria-hidden="true" /> {loading ? t('previewing') : t('preview')}</button>
+      <button type="button" className="ui-btn ui-btn-primary" disabled={loading} onClick={() => send('preview')}><Eye size={18} aria-hidden="true" /> {loading ? t('previewing') : t('preview')}</button>
     </div></div>
   </div>
 }

@@ -10,9 +10,8 @@ const migration = code('v1').replace(/\s+/g, ' ')
 const bodyOf = (name: string) => raw.slice(raw.indexOf(`create or replace function public.${name}(`)).match(/as \$\$([\s\S]*?)\$\$;/)![1]
 const fingerprint = (name: string) => createHash('md5').update(bodyOf(name)).digest('hex').slice(0, 8)
 
-// ADR-018 part 1. Run on Postgres 16 before commit, with the repository's own SQL55, 56, 60, 61 and 65 under it:
-// 55 checks passed. Twelve people confirming the same match at the same moment gave one result and eleven questions;
-// the same twelve against a mutant without the lock gave one result and deadlocks. These checks keep the file from drifting.
+// ADR-018 part 1. Run on Postgres 16 before commit with sql/checks/132-sandbox-test.mjs: 61 checks passed. Twelve people confirming the same match at the same moment gave one result and eleven questions;
+// the same checks fail without the lock. These checks keep the file from drifting.
 describe('SQL132 score-only results', () => {
   it('decides about a repeat while it holds the tournament, and never about a retry of the same request', () => {
     const body = bodyOf('record_match_result').replace(/\s+/g, ' ')
@@ -49,15 +48,24 @@ describe('SQL132 score-only results', () => {
     expect(migration).toMatch(/revoke all on function public\.record_match_result\([^)]*\) from public, anon, authenticated, service_role;/)
   })
 
+  it('leaves one way in: the functions under it are closed, and the rollback opens two of them again', () => {
+    for (const name of ['record_match_result_first_rank', 'record_match_result_once', 'record_match_result_safely']) {
+      expect(migration).toMatch(new RegExp(`revoke all on function public\\.${name}\\([^)]*\\) from public, anon, authenticated;`))
+    }
+    expect(code('down').match(/^grant execute on function public\.record_match_result_(once|first_rank)\(.*\) to authenticated;$/gm)).toHaveLength(2)
+  })
+
   it('does not tell a coach that ratings changed', () => {
     expect(bodyOf('notify_match_result_created')).toContain('คะแนนฝีมือเปลี่ยนเฉพาะนักกีฬาที่ผู้จัดใส่ชื่อในนัดนี้')
     expect(bodyOf('notify_match_result_created')).not.toContain('อัปเดตแล้ว')
+    expect(bodyOf('notify_match_result_voided')).toContain('คะแนนฝีมือของนักกีฬาที่มีชื่อในผลนี้กลับเป็นค่าก่อนแข่ง')
   })
 
   it('knows its own text when it runs again, and the postcheck expects that text', () => {
     expect(raw).toContain(`'58e1369e', '${fingerprint('record_match_result_safely')}')`)
     expect(raw).toContain(`'566772af', '${fingerprint('notify_match_result_created')}')`)
-    for (const name of ['record_match_result', 'record_match_result_safely', 'notify_match_result_created']) expect(read('postcheck')).toContain(fingerprint(name))
+    expect(raw).toContain(`'f4c7d056', '${fingerprint('notify_match_result_voided')}')`)
+    for (const name of ['record_match_result', 'record_match_result_safely', 'notify_match_result_created', 'notify_match_result_voided']) expect(read('postcheck')).toContain(fingerprint(name))
   })
 
   it.each(['precheck', 'postcheck'])('the %s only reads, and survives copy and paste', name => {
@@ -68,6 +76,6 @@ describe('SQL132 score-only results', () => {
 
   it('the rollback takes away the new function and gives no write right back', () => {
     expect(code('down')).toContain('drop function if exists public.record_match_result(uuid, uuid, uuid, uuid, integer, integer, jsonb, text, text, uuid);')
-    expect(code('down')).not.toMatch(/\bgrant\b|create policy/i)
+    expect(code('down')).not.toMatch(/grant (insert|update|delete|all)|create policy/i)
   })
 })

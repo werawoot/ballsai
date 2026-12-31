@@ -28,7 +28,7 @@ const open = () => go(`/dashboard/results?tournament=${TOURNAMENT}`)
 
 await step('a score is enough: two teams with nobody in the app', async () => {
   await open()
-  await visible('สองทีมนี้ยังไม่มีนักกีฬาในระบบ')
+  await visible('สองทีมนี้ยังไม่มีนักกีฬาที่ใส่ชื่อได้')
   expect(await button('ลดสกอร์ของ สิงโต').isDisabled(), '− works at 0')
   await more('สิงโต', 4)
   await tap(button('ลดสกอร์ของ สิงโต'))
@@ -64,6 +64,7 @@ await step('the same teams again: the earlier result is shown and "same match" r
 await step('"another match" records the second one', async () => {
   await more('เสือ', 2)
   await tap(button('ตรวจก่อนบันทึก'))
+  await visible('ถ้าผลเดิมใส่สกอร์ผิด กดยกเลิกผลเดิมในรายการด้านล่างก่อน')
   await tap(button('เป็นนัดใหม่ บันทึกเลย'))
   await visible('บันทึกผลเรียบร้อย')
   expect(results().length === 2 && results()[1].team_b_score === 2, JSON.stringify(results()))
@@ -79,6 +80,7 @@ await step('somebody else records in between: the confirm asks instead of record
   await tap(button('ยืนยันผลนี้'))
   await visible(/บันทึกไว้แล้วเมื่อ \d\d:\d\d น\. \(1–0\)/)
   expect(results().length === 3, `${results().length} results`)
+  expect((await page.locator('.mr-history').innerText()).includes('เสือ 0 - 1 สิงโต'), 'the list does not show the other result')
   await tap(button('กลับไปแก้'))
   expect(await board() === '1–0', `the score was lost: ${await board()}`)
 })
