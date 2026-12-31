@@ -34,6 +34,14 @@ copyright we may not use.**
   `app/glass.css`).
 - Rollout order: `/tournaments` (first, this change), the home page once real photos are in,
   `/players/[id]` and `/ranking`, then the organizer dashboard (light, little glass).
+- **31 Dec 2026 (owner: "ปรับธีมให้ที อันไหนที่ยังไม่ได้ปรับ"):** the pages still on the old look
+  moved together: `/dashboard` and its pages, `/tournaments/[id]/fixtures`, `/team-members/[teamId]`,
+  `/guardian`, `/career`, `/venues`, `/venue`, `/organization`, `/scout`, `/sponsor`, `/sponsorships`,
+  `/bds-wallet`, `/terms`, `/privacy` and the error pages. They share `components/GlassPage.tsx` with
+  `app/glass-page.css`: a plain green head with no photo (each photo is used once), solid white cards
+  and paler grass behind them, because these are lists and forms. The dark `ui-matchday` theme is
+  deleted. `tests/glass-everywhere.test.ts` fails for a page that does not opt in. Wording,
+  data and behaviour did not change, except that three English kickers were dropped.
 
 ### Photos
 
@@ -87,8 +95,7 @@ loading screen, error pages, cards, share text, admin pages and training program
 `tests/brand-name.test.ts` keeps it that way. The brand mark is the owner's own logo file
 (a green and white "D" on a dark rounded square, sent 24 Oct 2026): `public/brand/doensai-mark.webp`
 through `components/BrandMark.tsx`, and `app/icon.png` / `app/apple-icon.png` for the browser tab and
-phone home screen (Android's icons, `public/brand/app-*.png`, are made from it by `scripts/make-app-icons.mjs`). The mark is shared, so pages still on the old dark look (career, hall of
-fame, admin) show the new logo too; that is deliberate (owner: every logo in the app).
+phone home screen (Android's icons, `public/brand/app-*.png`, are made from it by `scripts/make-app-icons.mjs`). The mark is shared, so every page shows it (owner: every logo in the app).
 Not moved yet, on purpose, each needing the owner:
 
 - the terms and privacy pages (`app/terms`, `app/privacy`), under legal review (T25);
@@ -105,9 +112,9 @@ Multi-sport (`lib/season.ts`, `player_ranks`) is still not started.
 
 ## Consequences
 
-- Hard rule 7 now reads: the light glass design of this ADR, page by page.
+- Hard rule 7 now reads: the light glass design of this ADR, on every page (31 Dec 2026).
 - `/tournaments` is the first page on it. Its header bar and bottom bar first stayed the old
   shared components; since commit e9238d8 (21 Oct 2026) both turn to glass on any page
-  that opts in (`app/glass.css`), and stay dark on pages not yet moved.
+  that opts in (`app/glass.css`).
 - Real photos need the cloud environment to allow `images.unsplash.com` and
   `images.pexels.com`, or the owner to send the files.

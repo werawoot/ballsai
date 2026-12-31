@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Shuffle } from 'lucide-react'
+import '../../../dashboard.css'
 import { useApiErrorText } from '@/lib/use-api-error-text'
 
 type Format = 'knockout' | 'league' | 'groups'
@@ -41,54 +42,51 @@ export default function FixtureDrawForm({ tournamentId, hasDraw, locked }: { tou
     setSaving(false)
   }
 
-  const field = { width: '100%', minHeight: 44, border: '1.5px solid #e5e5e5', borderRadius: 10, padding: '0 12px', fontSize: 14, fontFamily: 'var(--font-sarabun)', background: '#fafafa', boxSizing: 'border-box' } as const
-  const label = { display: 'block', fontSize: 11, fontWeight: 700, color: '#888', margin: '12px 0 5px', textTransform: 'uppercase' } as const
-
-  if (locked) return <p role="status" style={{ background: '#fef9c3', color: '#854d0e', borderRadius: 10, padding: '12px 14px', fontSize: 13, margin: 0 }}>{t('locked')}</p>
+  if (locked) return <p role="status" className="gp-note">{t('locked')}</p>
 
   return (
-    <div style={{ background: 'white', borderRadius: 14, border: '1.5px solid #e5e5e5', padding: 16 }}>
-      <label htmlFor="fixture-format" style={{ ...label, marginTop: 0 }}>{t('format')}</label>
-      <select id="fixture-format" value={format} onChange={event => setFormat(event.target.value as Format)} style={field}>
+    <section className="gp-card od-draw">
+      <label htmlFor="fixture-format" className="gp-label">{t('format')}</label>
+      <select id="fixture-format" value={format} onChange={event => setFormat(event.target.value as Format)} className="gp-input">
         <option value="knockout">{t('knockout')}</option>
         <option value="league">{t('league')}</option>
         <option value="groups">{t('groups')}</option>
       </select>
 
-      {format === 'groups' && <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+      {format === 'groups' && <div className="od-pair">
         <div>
-          <label htmlFor="fixture-group-count" style={label}>{t('groupCount')}</label>
-          <select id="fixture-group-count" value={groupCount} onChange={event => setGroupCount(Number(event.target.value))} style={field}>
+          <label htmlFor="fixture-group-count" className="gp-label">{t('groupCount')}</label>
+          <select id="fixture-group-count" value={groupCount} onChange={event => setGroupCount(Number(event.target.value))} className="gp-input">
             {Array.from({ length: 15 }, (_, index) => index + 2).map(count => <option key={count} value={count}>{count}</option>)}
           </select>
         </div>
         <div>
-          <label htmlFor="fixture-advance" style={label}>{t('advancePerGroup')}</label>
-          <select id="fixture-advance" value={advancePerGroup} onChange={event => setAdvancePerGroup(Number(event.target.value))} style={field}>
+          <label htmlFor="fixture-advance" className="gp-label">{t('advancePerGroup')}</label>
+          <select id="fixture-advance" value={advancePerGroup} onChange={event => setAdvancePerGroup(Number(event.target.value))} className="gp-input">
             <option value={1}>1</option>
             <option value={2}>2</option>
           </select>
         </div>
       </div>}
 
-      <label htmlFor="fixture-order" style={label}>{t('order')}</label>
-      <select id="fixture-order" value={order} onChange={event => setOrder(event.target.value as 'random' | 'registration')} style={field}>
+      <label htmlFor="fixture-order" className="gp-label">{t('order')}</label>
+      <select id="fixture-order" value={order} onChange={event => setOrder(event.target.value as 'random' | 'registration')} className="gp-input">
         <option value="random">{t('orderRandom')}</option>
         <option value="registration">{t('orderRegistration')}</option>
       </select>
 
       {hasDraw && confirming
-        ? <div role="alertdialog" aria-label={t('recreate')} style={{ marginTop: 16, display: 'grid', gap: 8 }}>
-          <p style={{ margin: 0, fontSize: 13, color: '#9b1d27', fontWeight: 700 }}>{t('recreateConfirm')}</p>
+        ? <div role="alertdialog" aria-label={t('recreate')} className="gp-stack">
+          <p className="gp-alert">{t('recreateConfirm')}</p>
           <button type="button" className="ui-btn ui-btn-ghost" onClick={() => { setConfirming(false); void submit() }} disabled={saving}>
             <Shuffle size={16} aria-hidden="true" />{saving ? t('saving') : t('recreate')}
           </button>
           <button type="button" className="ui-btn ui-btn-ghost" onClick={() => setConfirming(false)}>{t('recreateCancel')}</button>
         </div>
-        : <button type="button" className={`ui-btn ${hasDraw ? 'ui-btn-ghost' : 'ui-btn-primary'}`} style={{ marginTop: 16 }} onClick={() => (hasDraw ? setConfirming(true) : void submit())} disabled={saving}>
+        : <button type="button" className={`ui-btn ${hasDraw ? 'ui-btn-ghost' : 'ui-btn-primary'}`} onClick={() => (hasDraw ? setConfirming(true) : void submit())} disabled={saving}>
           <Shuffle size={16} aria-hidden="true" />{saving ? t('saving') : hasDraw ? t('recreate') : t('create')}
         </button>}
-      {message && <p role={message.ok ? 'status' : 'alert'} style={{ margin: '12px 0 0', fontSize: 13, color: message.ok ? '#166534' : '#9b1d27' }}>{message.text}</p>}
-    </div>
+      {message && <p role={message.ok ? 'status' : 'alert'} className={message.ok ? 'gp-ok' : 'gp-alert'}>{message.text}</p>}
+    </section>
   )
 }

@@ -80,12 +80,10 @@ export default function LoadingModal({ isOpen, message, subMessage }: LoadingMod
         >
           <div
             style={{
-              fontFamily: 'var(--font-oswald)',
-              fontSize: 20,
+              fontFamily: 'var(--font-sarabun)',
+              fontSize: 19,
               fontWeight: 700,
-              color: '#111',
-              letterSpacing: 0.5,
-              textTransform: 'uppercase',
+              color: '#0B1220',
             }}
           >
             {message ?? t('loading')}
@@ -95,7 +93,7 @@ export default function LoadingModal({ isOpen, message, subMessage }: LoadingMod
               style={{
                 fontFamily: 'var(--font-sarabun)',
                 fontSize: 13,
-                color: '#888',
+                color: '#475569',
                 fontWeight: 400,
               }}
             >

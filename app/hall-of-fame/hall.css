@@ -15,10 +15,13 @@
 .hall-page.gl .hall-hero { background-color: var(--gl-pitch); background-image: radial-gradient(circle at 75% 50%, rgba(245,197,24,.22), transparent 30%), linear-gradient(100deg, rgba(11,18,32,.82) 0%, rgba(11,18,32,.55) 55%, rgba(11,18,32,.35) 100%), var(--gl-stadium-photo); background-position: center; background-size: cover; padding-top: calc(62px + clamp(40px, 6vw, 70px)); }
 .hall-page.gl .hall-hero span { background: rgba(245,197,24,.16); border: 1px solid rgba(245,197,24,.55); border-radius: 999px; color: #FDE68A; display: inline-block; font: 600 13px var(--gl-font); letter-spacing: 0; padding: 4px 12px; }
 .hall-page.gl .hall-hero h1 { font-family: var(--gl-font); font-weight: 700; letter-spacing: -.02em; line-height: .95; text-shadow: 0 6px 30px rgba(0,0,0,.35); }
+.hall-page.gl .hall-hero h1 em { -webkit-text-stroke: 0; color: #F6D365; }
 .hall-page.gl .hall-hero p { color: rgba(255,255,255,.9); font-size: 15px; line-height: 1.6; text-shadow: 0 2px 10px rgba(0,0,0,.35); }
 .hall-page.gl .hall-season small { color: rgba(255,255,255,.75); font: 600 12px var(--gl-font); letter-spacing: .05em; }
 .hall-page.gl .hall-season b { color: #F6D365; font-family: var(--gl-font); font-weight: 700; font-variant-numeric: tabular-nums; }
-.hall-page.gl .bds-discover-tabs { margin-top: -26px; }
+.hall-page.gl .hall-hero { padding-bottom: 92px; }
+/* The tabs' words are white, so the whole bar sits on the photo. */
+.hall-page.gl .bds-discover-tabs { margin-top: -72px; margin-bottom: 18px; }
 
 /* Category and age filters: glass pills, the chosen one green. */
 .hall-page.gl .hall-filter-row a { -webkit-backdrop-filter: blur(12px); align-items: center; backdrop-filter: blur(12px); background: rgba(255,255,255,.72); border: 1px solid rgba(255,255,255,.8); border-radius: 999px; box-shadow: 0 4px 12px rgba(11,18,32,.06); color: var(--gl-navy); display: inline-flex; font: 600 13.5px var(--gl-font); letter-spacing: 0; min-height: 44px; padding: 0 16px; }

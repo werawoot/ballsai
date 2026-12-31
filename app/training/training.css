@@ -56,10 +56,10 @@
 .tr-source small { color: var(--ui-mute); display: block; }
 .tr-source a { color: var(--ui-red); font-weight: 800; }
 .tr-official { color: var(--ui-mute); font-size: 12.5px; line-height: 1.5; margin: 8px 0 0; }
-.tr-locked { align-items: flex-start; background: #f3f0ea; border-radius: 16px; color: var(--ui-mute); display: flex; font-size: 13.5px; gap: 10px; line-height: 1.5; padding: 12px 14px; }
+.tr-locked { align-items: flex-start; background: #F1F5F9; border-radius: 16px; color: var(--ui-mute); display: flex; font-size: 13.5px; gap: 10px; line-height: 1.5; padding: 12px 14px; }
 .tr-locked b { color: var(--ui-text); display: block; }
 
-.tr-dock { background: linear-gradient(to top, var(--ui-paper) 70%, rgba(246,243,238,0)); bottom: 0; left: 0; padding: 18px 16px calc(14px + env(safe-area-inset-bottom)); position: fixed; right: 0; z-index: 30; }
+.tr-dock { background: linear-gradient(to top, var(--ui-paper) 70%, rgba(243,246,249,0)); bottom: 0; left: 0; padding: 18px 16px calc(14px + env(safe-area-inset-bottom)); position: fixed; right: 0; z-index: 30; }
 body:has(.bds-nav) .tr-dock { bottom: calc(70px + env(safe-area-inset-bottom)); padding-bottom: 12px; }
 .tr-dock-inner { display: flex; flex-direction: column; gap: 6px; margin: 0 auto; max-width: 520px; }
 .tr-dock-hint { color: var(--ui-mute); font-size: 12.5px; margin: 0; text-align: center; }
@@ -81,7 +81,6 @@ body:has(.bds-nav) .tr-dock { bottom: calc(70px + env(safe-area-inset-bottom)); 
 .tr-heat svg { flex: none; margin-top: 2px; }
 /* On the Matchday ground the Paper red is 2.95:1; red text there takes the Matchday text red
    (--ui-red-text, app/ui.css), 5.5:1 or more. Found by scripts/e2e/athlete-flow.mjs (axe). */
-.ui-matchday .tr-source a { color: var(--ui-red-text); }
 .tr-center { align-items: center; display: flex; flex-direction: column; gap: 8px; padding: 34px 20px 10px; text-align: center; }
 .tr-center p { color: var(--ui-mute); margin: 0; }
 .tr-big { align-items: center; background: #e3f6ec; border-radius: 50%; color: var(--ui-green); display: flex; height: 86px; justify-content: center; width: 86px; }
@@ -121,11 +120,3 @@ body:has(.bds-nav) .tr-dock { bottom: calc(70px + env(safe-area-inset-bottom)); 
 @media (prefers-reduced-motion: reduce) { .tr-card { transition: none; } }
 
 /* Matchday: the colours above that are not tokens (notes, success, gate). */
-.ui-matchday .tr-bands a.is-on { background: linear-gradient(90deg, #ff3b3b, #c80808); border-color: transparent; }
-.ui-matchday .tr-note, .ui-matchday .tr-heat { background: rgba(245,197,24,.12); color: #ffd98a; }
-.ui-matchday .tr-locked { background: rgba(255,255,255,.05); }
-.ui-matchday .tr-error { color: #ff9d9d; }
-.ui-matchday .tr-big { background: rgba(34,197,94,.16); color: #4ade80; }
-.ui-matchday .tr-card { box-shadow: 0 14px 30px rgba(0,0,0,.35); }
-.ui-matchday .tr-card:hover { box-shadow: 0 18px 36px rgba(0,0,0,.5); }
-.ui-matchday .tr-cover { background: #1b2a1f; }

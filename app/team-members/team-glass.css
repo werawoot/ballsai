@@ -1,8 +1,7 @@
 /* /team-members and /join/[token] on the light glass design (ADR-014). Both pages left the
    dark matchday theme; the shared --ui-* tokens fall back to their light values, and this
    file adds the glass: a photo head under the top bar, frosted cards over the grass, green
-   for the one thing to do now. Every rule is scoped to an opted-in root (`.gl`), because the
-   team sheet page shares team-page.css and keeps the old look. */
+   for the one thing to do now. Every rule is scoped to its page's root. */
 
 .tm-page.gl, .tp-join.gl { --ui-line: rgba(11,18,32,.09); --ui-sunk: rgba(11,18,32,.05); --ui-red-soft: #FEE2E2; --ui-ok: var(--gl-green-ink); --tm-error: #B91C1C; background: transparent !important; color: var(--gl-text); font-family: var(--gl-font); position: relative; }
 .tm-page.gl > .bds-page-header, .tp-join.gl > .bds-page-header { left: 0; position: absolute; right: 0; top: 0; z-index: 3; }
@@ -34,12 +33,8 @@
 .tm-page.gl .ui-btn:focus-visible, .tp-join.gl .ui-btn:focus-visible, .tm-page.gl .tm-wrap a:focus-visible, .tm-page.gl .tm-wrap button:focus-visible, .tm-page.gl .tm-fold summary:focus-visible { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
 .tm-page.gl .ui-field, .tp-join.gl .ui-field { background: rgba(255,255,255,.88); border-color: var(--gl-line); border-radius: 14px; }
 
-/* Colours the dark theme tuned for a black background, made readable on white. */
+/* An alert on the glass, and the hub's own chips. */
 .tm-page.gl .tp-alert, .tp-join.gl .tp-alert { background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; }
-.tm-page.gl .tp-empty a, .tm-page.gl .te-who summary, .tm-page.gl .tt-pick a, .tm-page.gl .tt-my-day li a { color: var(--gl-green-ink); }
-.tm-page.gl .tp-status.is-pending { background: #FEF3C7; color: #8A5A00; }
-.tm-page.gl .tp-status.is-declined, .tm-page.gl .te-kind.is-match, .tm-page.gl .tm-chip.is-no { background: #FEE2E2; color: #991B1B; }
-.tm-page.gl .te-who em.is-no { color: #B91C1C; }
 .tm-page.gl .tm-wrap .ui-eyebrow { color: var(--gl-green-ink); }
 .tm-page.gl .tm-empty-link { color: var(--gl-green-ink); }
 .tm-page.gl .tm-chip.is-ok, .tm-page.gl .tm-next span, .tm-page.gl .tm-mine span { color: var(--gl-green-ink); }
@@ -48,8 +43,6 @@
 .tm-page.gl .tm-chip.is-wait { background: #FEF3C7; color: #8A5A00; }
 /* --gl-green-ink was 4.16:1 on this pale green; --gl-green-ink-on-tint is 5.09:1 (WCAG AA, owner 19 Nov 2026). */
 .tm-page.gl .tm-head-link { color: var(--gl-green-ink-on-tint); }
-/* A chosen answer (an event reply, a staff invite) keeps a visible ring on a white card. */
-.tm-page.gl .me-answers .is-chosen { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
 .tm-page.gl .ui-field:focus-within, .tp-join.gl .ui-field:focus-within, .tm-page.gl .ui-option:focus-visible { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
 /* A glass card (the backdrop-filter above) is, the containing block of a
    position: fixed child: the registration dock then sat over the "send invite" button inside the

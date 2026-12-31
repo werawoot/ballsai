@@ -19,10 +19,9 @@ const guardian = (links: unknown[]) => renderToStaticMarkup(createElement(NextIn
   { locale: 'th', messages: th, timeZone: 'Asia/Bangkok' } as never, createElement(GuardianLinksClient as ComponentType<never>, { isGuardian: true, links, incoming: [] } as never)))
 
 describe('guardian', () => {
-  it('reads the three steps in a light colour on the dark page', () => {
+  it('reads the three steps in a colour that shows on the white card (ADR-014)', () => {
     const steps = guardian([]).match(/<section[^>]*class="guardian-steps"[\s\S]*?<\/section>/)![0]
-    expect(steps).not.toContain('#555')
-    expect(steps).toContain('color:rgba(255,255,255,.72)')
+    expect(steps).toContain('color:#475569')
   })
   it('says before unlinking that the child\'s public profile may be turned off (sql/21)', () => {
     expect(th.guardianPage.revokeQuestion).toContain('{name}')
@@ -102,8 +101,8 @@ describe('shortcuts', () => {
 
 describe('Thai headings', () => {
   // Thai stacks vowels and tone marks above and below the line: under about 1.2 they touch the next line.
-  it.each(['app/dashboard/page.tsx', 'app/dashboard/create/page.tsx', 'app/dashboard/tournaments/[id]/edit/page.tsx'])('have room between two lines in %s', file => {
-    const height = Number(readFileSync(file, 'utf8').match(/<h1[^>]*lineHeight: ([\d.]+)/)![1])
+  it('have room between two lines in the head of every working page (components/GlassPage.tsx)', () => {
+    const height = Number(readFileSync('app/glass-page.css', 'utf8').match(/\.gp-head h1 \{[^}]*?\)\/([\d.]+) /)![1])
     expect(height).toBeGreaterThanOrEqual(1.2)
   })
   it('have room on the error and not-found pages', () => {

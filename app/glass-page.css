@@ -1,0 +1,102 @@
+/* The working pages on the light glass design (ADR-014), through components/GlassPage.tsx: the
+   organizer's desk, a team's page, /guardian, /career, venues, organizations, legal pages.
+   Every rule is scoped to `.gp`. The shared --ui-* tokens are re-pointed at the glass colours,
+   so a panel written on the tokens needs nothing of its own. Text sits on near-solid white,
+   because these are lists and forms read in sunlight. */
+
+.gp.gl {
+  --gp-width: 760px;
+  --gp-red: #B91C1C; /* errors and what cannot be undone: 6.5:1 on white */
+  --ui-card: var(--gl-card-bg-solid); --ui-line: var(--gl-line); --ui-sunk: #F1F5F9; --ui-paper: #F3F6F9;
+  --ui-text: var(--gl-text); --ui-mute: var(--gl-text-2); --ui-ok: var(--gl-green-ink); --ui-red-soft: #FEE2E2;
+  --ui-gold: var(--gl-navy);
+  background: transparent !important; min-height: 100vh; overflow-x: clip; padding-bottom: 48px !important;
+}
+.gp.gl.is-wide { --gp-width: 1120px; }
+/* A page that is already far down a phone gets a slim head: the work starts on the first screen. */
+.gp > .bds-page-header { background: #0E3A22; }
+.gp-head { background: radial-gradient(520px 260px at 88% 0%, rgba(22,224,110,.30), transparent 70%), linear-gradient(180deg, #0E3A22 0%, #14532D 100%); color: #fff; padding: 20px 16px 26px; }
+.gp-head > div { margin: 0 auto; max-width: var(--gp-width); }
+.gp-wrap { box-sizing: border-box; margin: 0 auto; max-width: calc(var(--gp-width) + 32px); display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); padding: 18px 16px 24px; }
+.gp-kicker { color: #A7F3C5; font: 600 14px/1.5 var(--gl-font); margin: 0 0 2px; overflow-wrap: anywhere; }
+.gp-head h1 { color: #fff; font: 700 clamp(25px, 7vw, 36px)/1.25 var(--gl-font); margin: 0; overflow-wrap: anywhere; }
+.gp-lead { color: rgba(255,255,255,.88); font-size: 15px; line-height: 1.6; margin: 6px 0 0; max-width: 620px; }
+
+/* Cards and their headings. */
+.gp-card, .gp .ui-card { background: var(--gl-card-bg-solid); border: 1px solid var(--gl-card-border); border-radius: 20px; box-shadow: 0 8px 22px rgba(11,18,32,.07); color: var(--gl-text); }
+.gp-card { box-sizing: border-box; min-width: 0; padding: 18px; }
+.gp-stack { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.gp-title { align-items: center; color: var(--gl-navy); display: flex; font: 700 18px/1.4 var(--gl-font); gap: 8px; margin: 0; }
+.gp-title svg { color: var(--gl-green-ink); flex: none; }
+.gp-title.is-centre { justify-content: center; margin: 10px 0 4px; }
+.gp-title-row { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+.gp-card > .gp-title { margin-bottom: 14px; }
+.gp-muted { color: var(--gl-text-2); font-size: 14px; line-height: 1.6; margin: 0; }
+.gp-meta { align-items: center; color: var(--gl-text-2); display: flex; font-size: 13.5px; gap: 6px; line-height: 1.5; margin: 0; overflow-wrap: anywhere; }
+.gp-meta svg { color: var(--gl-green-ink); flex: none; }
+.gp-empty { padding: 30px 20px; text-align: center; }
+.gp-empty > svg { color: var(--gl-green-ink); }
+.gp-empty .ui-btn { margin: 14px auto 0; }
+.gp-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.gp-actions > * { flex: 1 1 130px; }
+.gp-actions .ui-btn { padding: 0 14px; }
+.gp-inset { background: var(--ui-sunk); border-radius: 12px; padding: 12px; }
+
+.gp-columns { align-items: start; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.gp-ruled { border-top: 1px solid var(--gl-line); margin-top: 8px; padding-top: 8px; }
+.gp-rows { list-style: none; margin: 0; padding: 0; }
+.gp-rows li { align-items: center; border-bottom: 1px solid var(--gl-line); display: flex; gap: 12px; justify-content: space-between; padding: 12px 0; }
+.gp-rows li:last-child { border-bottom: 0; }
+.gp-rows small { color: var(--gl-text-2); display: block; font-size: 13px; }
+.gp-rows .is-plus { color: var(--gl-green-ink); white-space: nowrap; }
+.gp-rows .is-minus { color: var(--gp-red); white-space: nowrap; }
+
+/* A long text to read: the terms and the privacy notice. */
+.gp-legal section { border-top: 1px solid var(--gl-line); margin-top: 16px; padding-top: 16px; }
+.gp-legal h2 { color: var(--gl-navy); font: 700 17px/1.45 var(--gl-font); margin: 0 0 6px; }
+.gp-legal section p { color: var(--gl-text); font-size: 15px; line-height: 1.8; margin: 0; }
+
+/* Figures: a word and a number. */
+.gp-figures { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+.gp-figure { padding: 14px 10px; text-align: center; }
+.gp-figure > svg { color: var(--gl-green-ink); display: block; margin: 0 auto 4px; }
+.gp-figure b { color: var(--gl-navy); display: block; font: 700 25px/1.2 var(--gl-font); font-variant-numeric: tabular-nums; }
+.gp-figure span, .gp-figure small { color: var(--gl-text-2); font-size: 13px; font-weight: 600; }
+
+/* A field: its label above, 16px text so an iPhone does not zoom. */
+.gp-field { display: block; margin: 0 0 14px; }
+.gp-field > span, .gp-label { color: var(--gl-text-2); display: block; font: 600 14px/1.4 var(--gl-font); margin: 0 0 6px; }
+.gp-field > span i { color: var(--gp-red); font-style: normal; }
+.gp-input { background: #fff; border: 1px solid #94A3B8; border-radius: 12px; box-sizing: border-box; color: var(--gl-text); font: 500 16px var(--gl-font); min-height: 48px; min-width: 0; padding: 10px 14px; width: 100%; }
+textarea.gp-input { min-height: 84px; resize: vertical; }
+.gp-input::placeholder { color: #64748B; opacity: 1; }
+.gp-input:focus-visible { outline: 3px solid var(--gl-navy); outline-offset: 1px; }
+.gp-icon-input { display: block; position: relative; }
+.gp-icon-input > svg { color: #64748B; left: 14px; pointer-events: none; position: absolute; top: 16px; }
+.gp-icon-input > .gp-input { padding-left: 42px; }
+.gp-check { align-items: flex-start; color: var(--gl-text); cursor: pointer; display: flex; font-size: 14px; gap: 12px; line-height: 1.6; margin: 0 0 14px; }
+.gp-check input { flex: none; height: 22px; margin: 1px 0 0; width: 22px; }
+.gp input[type="checkbox"], .gp input[type="radio"] { accent-color: var(--gl-green-ink); }
+
+/* Notes. */
+.gp-note:has(> svg) { align-items: flex-start; display: flex; gap: 8px; }
+.gp-note { background: #FEF3C7; border-radius: 12px; color: #8A5A00; font-size: 14px; line-height: 1.6; margin: 0; padding: 12px 14px; }
+.gp-note svg { flex: none; margin-top: 3px; }
+.gp-alert { background: #FEE2E2; border-radius: 12px; color: #991B1B; font-size: 14px; font-weight: 600; line-height: 1.6; margin: 0; padding: 12px 14px; }
+.gp-ok { background: var(--gl-green-surface); border-radius: 12px; color: var(--gl-green-ink-on-tint); font-size: 14px; font-weight: 600; line-height: 1.6; margin: 0; padding: 12px 14px; }
+
+/* The design system's buttons, eyebrow and chips in glass. */
+.gp .ui-btn { box-sizing: border-box; border-radius: 999px; font-family: var(--gl-font); font-weight: 700; }
+.gp .ui-btn-primary { background: var(--gl-green); box-shadow: 0 8px 22px rgba(22,224,110,.35); color: var(--gl-navy); }
+.gp .ui-btn-primary:hover:not(:disabled) { background: var(--gl-green-hover); }
+.gp .ui-btn-primary:disabled { background: #DCE3EA; box-shadow: none; color: #475569; opacity: 1; }
+.gp .ui-btn-ghost { background: #fff; border: 1.5px solid #94A3B8; color: var(--gl-navy); }
+.gp .ui-btn-ghost:hover:not(:disabled) { border-color: var(--gl-navy); }
+.gp .ui-btn-ghost.is-danger { border-color: #FCA5A5; color: var(--gp-red); }
+.gp .ui-btn:focus-visible, .gp .ui-field:focus-within { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
+.gp .ui-field { background: #fff; border-color: #94A3B8; }
+.gp .ui-eyebrow { color: var(--gl-green-ink); font-family: var(--gl-font); letter-spacing: 0; text-transform: none; }
+.gp-link { align-items: center; color: var(--gl-green-ink); display: inline-flex; font: 700 14px var(--gl-font); gap: 4px; min-height: 44px; text-decoration: none; }
+.gp-link:hover { text-decoration: underline; }
+.gp .bds-pagination-link:hover { border-color: var(--gl-green-ink); color: var(--gl-green-ink); }
+.gp .bds-pagination-current { color: var(--gl-text-2); }

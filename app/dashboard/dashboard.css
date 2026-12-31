@@ -1,0 +1,24 @@
+/* /dashboard, the organizer's desk, on the glass working page (app/glass-page.css). */
+.od-top { align-items: flex-start; display: flex; gap: 10px; justify-content: space-between; }
+.od-top h3 { color: var(--gl-navy); font: 700 17px/1.4 var(--gl-font); margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.od-line { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+.od-fee { color: var(--gl-navy); font: 700 17px/1.4 var(--gl-font); font-variant-numeric: tabular-nums; }
+.od-buttons { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+.od-buttons .ui-btn { width: 100%; }
+.od-buttons > div { grid-column: 1 / -1; }
+/* LINE's own green; dark ink on it is 8.5:1, white is 2.26:1. */
+.gp .od-share { background: #06c755; color: var(--gl-navy); flex: 1 1 210px; }
+.od-wait { color: var(--gl-text); display: block; margin-top: 2px; }
+.od-slip { border: 1px solid var(--gl-line); border-radius: 14px; display: block; overflow: hidden; text-decoration: none; }
+.od-slip img { background: var(--ui-sunk); display: block; height: auto; max-height: 160px; object-fit: contain; width: 100%; }
+.od-slip span { color: var(--gl-text-2); display: block; font-size: 13px; font-weight: 600; padding: 10px; text-align: center; }
+.od-message { color: var(--gp-red); font-size: 13px; font-weight: 600; margin: 6px 0 0; text-align: center; }
+.od-reason { margin: 0; }
+
+.od-pair { display: grid; gap: 0 10px; grid-template-columns: 1fr 1fr; }
+.od-draw .gp-input { margin-bottom: 14px; }
+.od-draw > p { margin-top: 12px; }
+.fx-match .od-winner { grid-column: 1 / -1; }
+.od-choice { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+.od-choice button { background: #fff; border: 1.5px solid #94A3B8; border-radius: 12px; color: var(--gl-text); cursor: pointer; font: 700 15px var(--gl-font); min-height: 48px; padding: 8px; }
+.od-choice button[aria-pressed="true"] { background: var(--gl-green); border-color: var(--gl-green); color: var(--gl-navy); }

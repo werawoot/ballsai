@@ -46,7 +46,7 @@ export default function VenueOperations({ venues, bookings }: { venues: OwnerVen
     <p className={styles.eyebrow}>{tl('venueOps.eyebrow')}</p>
     <h2>ตารางสนามและการจัดการ</h2>
     <OfflinePaymentNotice />
-    <p role="status" aria-live="polite">{feedback}</p>
+    <p role="status" aria-live="polite" className={styles.feedback}>{feedback}</p>
     <label>เลือกวัน <input type="date" value={day} onChange={e => setDay(e.target.value)} /></label>
     <div className={styles.calendar}>
       {slots.filter(s => day && local(s.starts_at).startsWith(day)).map(s => <article key={s.id}>

@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import BookingCoordination, { type CoordinationRow, type AvailableSlot } from './BookingCoordination'
 import { formatVenueBookingDateTime } from '@/lib/venue-booking-time'
+import GlassPage from '@/components/GlassPage'
 import PageHeader from '@/components/PageHeader'
 
 export default async function BookingDetails(props: { params: Promise<{ bookingId: string }> }) {
@@ -19,12 +20,8 @@ export default async function BookingDetails(props: { params: Promise<{ bookingI
     db.from('venue_booking_coordination').select('id,actor_id,kind,body,status,target_snapshot,created_at').eq('booking_id',booking.id).order('created_at'),
     db.rpc('venue_booking_options_beta',{ p_id: booking.id }),
   ])
-  return <>
-  <PageHeader back={{ href: '/venues/bookings', label: t('back.myRequests') }} actions={<Link href="/venue" className="bds-page-header-link"><span>{t('manageVenues')}</span></Link>} />
-  <main style={{ maxWidth: 850, margin: 'auto', padding: '32px 16px' }}>
-    <h1>{booking.venue_name_snapshot} · {booking.court_name_snapshot}</h1>
-    <p>{formatVenueBookingDateTime(booking.slot_starts_at_snapshot)} · ฿{booking.price_baht_snapshot}</p>
-    {error || optionsError ? <p role="alert">ยังเปิดการประสานงานไม่ได้ กรุณาติดต่อทีมงาน</p> : <BookingCoordination bookingId={booking.id} status={booking.status} userId={user.id} rows={(rows ?? []) as CoordinationRow[]} slots={(slots ?? []) as AvailableSlot[]} />}
-  </main>
-  </>
+  return <GlassPage header={<PageHeader back={{ href: '/venues/bookings', label: t('back.myRequests') }} actions={<Link href="/venue" className="bds-page-header-link"><span>{t('manageVenues')}</span></Link>} />}
+    title={<>{booking.venue_name_snapshot} · {booking.court_name_snapshot}</>} lead={<>{formatVenueBookingDateTime(booking.slot_starts_at_snapshot)} · ฿{booking.price_baht_snapshot}</>}>
+    {error || optionsError ? <p role="alert" className="gp-alert">ยังเปิดการประสานงานไม่ได้ กรุณาติดต่อทีมงาน</p> : <BookingCoordination bookingId={booking.id} status={booking.status} userId={user.id} rows={(rows ?? []) as CoordinationRow[]} slots={(slots ?? []) as AvailableSlot[]} />}
+  </GlassPage>
 }

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { ArrowLeft, Calendar, CalendarClock, MapPin } from 'lucide-react'
+import GlassPage from '@/components/GlassPage'
 import PageHeader from '@/components/PageHeader'
 import FixtureBoard, { type BoardView } from '@/components/FixtureBoard'
 import { fetchPublicDraw } from '@/lib/fixture-draw'
@@ -51,11 +52,9 @@ export default async function PublicFixturesPage(props: { params: Promise<{ id: 
   const progress = draw ? drawProgress(draw) : null
 
   return (
-    <main className="bds-page fxp-page ui-matchday">
-      <PageHeader back={{ href: `/tournaments/${params.id}`, label: t('backToTournament') }} />
-      <div className="fxp-hero ui-dark">
-        <p className="fxp-eyebrow">{t('publicTitle')}</p>
-        <h1>{heading?.name ?? t('publicTitle')}</h1>
+    <GlassPage wide className="fxp-page" header={<PageHeader back={{ href: `/tournaments/${params.id}`, label: t('backToTournament') }} />}
+      kicker={heading ? t('publicTitle') : undefined} title={heading?.name ?? t('publicTitle')}
+      extra={<>
         {heading && <ul className="tn-hero-meta">
           <li><Calendar size={16} aria-hidden="true" /><span>{tournamentDateRange(locale, heading.start_date, heading.end_date)}</span></li>
           {heading.location?.trim() && <li><MapPin size={16} aria-hidden="true" /><span>{heading.location.trim()}</span></li>}
@@ -66,17 +65,15 @@ export default async function PublicFixturesPage(props: { params: Promise<{ id: 
             <i style={{ width: `${Math.round(progress.played / progress.total * 100)}%` }} />
           </div>
         </div>}
-      </div>
-      <div className="fxp-body">
-        {draw
-          ? <FixtureBoard draw={draw} nav={{ view, filter: searchParams.filter ?? 'all', round: searchParams.round, href }} />
-          : <div className="fxp-empty" role="status">
-            <span className="fxp-empty-icon" aria-hidden="true"><CalendarClock size={28} /></span>
-            <h2>{migrationMissing || failed ? t('publicUnavailable') : t('notPublished')}</h2>
-            <p>{t('notPublishedHint')}</p>
-            <Link href={`/tournaments/${params.id}`} className="fxp-empty-back"><ArrowLeft size={17} aria-hidden="true" />{t('emptyBack')}</Link>
-          </div>}
-      </div>
-    </main>
+      </>}>
+      {draw
+        ? <FixtureBoard draw={draw} nav={{ view, filter: searchParams.filter ?? 'all', round: searchParams.round, href }} />
+        : <div className="gp-card gp-empty" role="status">
+          <CalendarClock size={32} aria-hidden="true" />
+          <h2 className="gp-title is-centre">{migrationMissing || failed ? t('publicUnavailable') : t('notPublished')}</h2>
+          <p className="gp-muted">{t('notPublishedHint')}</p>
+          <Link href={`/tournaments/${params.id}`} className="ui-btn ui-btn-ghost ui-btn-sm"><ArrowLeft size={17} aria-hidden="true" />{t('emptyBack')}</Link>
+        </div>}
+    </GlassPage>
   )
 }

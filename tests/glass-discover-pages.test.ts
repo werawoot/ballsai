@@ -56,8 +56,7 @@ describe('/profile on the light glass design', () => {
 })
 
 // The team hub and a team's join link (owner, 23 Oct 2026). Both leave the dark matchday
-// theme for glass, each on its own photo; the team sheet page (/team-members/[teamId]) shares
-// team-page.css and has not moved, so the glass rules live in their own file, all scoped.
+// theme for glass, each on its own photo; their glass rules live in their own file, all scoped.
 describe('/team-members and /join on the light glass design', () => {
   it('opt in with the glass scene and their own photos', () => {
     expect(read('app/team-members/page.tsx')).toContain('<main className="bds-page tm-page gl gl-scene" style={glassSceneStyle(PAGE_PHOTOS.teams)}>')
@@ -65,7 +64,7 @@ describe('/team-members and /join on the light glass design', () => {
     expect(read('app/team-members/page.tsx')).not.toContain('ui-matchday')
     expect(read('app/join/[token]/page.tsx')).not.toContain('ui-matchday')
   })
-  it('keeps every glass rule scoped to an opted-in root, so the team sheet page is unchanged', () => {
+  it('keeps every glass rule scoped to an opted-in root', () => {
     const css = read('app/team-members/team-glass.css')
     for (const rule of css.replace(/\/\*[\s\S]*?\*\//g, '').split('}').map(part => part.trim()).filter(part => part && !part.startsWith('@'))) {
       expect(rule.split('{')[0].split(',').every(selector => selector.includes('.gl')), rule).toBe(true)

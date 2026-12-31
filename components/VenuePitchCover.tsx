@@ -42,7 +42,7 @@ export default function VenuePitchCover({ height, reason = 'no-photos', label }:
       </g>
       <circle cx="150" cy="90" r="3" fill="rgba(255,255,255,.65)" />
     </svg>
-    <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(16,24,39,0) 40%, rgba(16,24,39,.72) 100%)' }} />
+    <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(11,18,32,0) 40%, rgba(11,18,32,.5) 100%)' }} />
     <span aria-hidden="true" style={{
       position: 'relative',
       display: 'inline-flex',
@@ -51,11 +51,10 @@ export default function VenuePitchCover({ height, reason = 'no-photos', label }:
       padding: '7px 12px',
       borderRadius: 999,
       background: 'rgba(11,26,22,.72)',
-      border: '1px solid rgba(245,197,24,.35)',
-      color: '#f5c518',
-      fontSize: 11,
-      fontWeight: 800,
-      letterSpacing: 0.3,
+      border: '1px solid rgba(255,255,255,.35)',
+      color: '#fff',
+      fontSize: 13,
+      fontWeight: 600,
     }}><Icon size={14} /> {text}</span>
   </div>
 }

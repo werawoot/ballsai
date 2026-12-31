@@ -19,31 +19,31 @@ export default function TeamSheetActions({ teamName, tournamentName, rows }: { t
       const context = canvas.getContext('2d')
       if (!context) throw new Error('no canvas')
       const family = getComputedStyle(document.body).fontFamily || 'sans-serif'
-      context.fillStyle = '#f6f3ee'
+      context.fillStyle = '#ffffff'
       context.fillRect(0, 0, canvas.width, canvas.height)
-      context.fillStyle = '#cc0001'
+      context.fillStyle = '#0F7A3F'
       context.fillRect(0, 0, width, 14)
-      context.fillStyle = '#111827'
+      context.fillStyle = '#0B1220'
       context.font = `800 56px ${family}`
       context.fillText(teamName, pad, 120)
-      if (tournamentName) { context.fillStyle = '#5b6472'; context.font = `500 32px ${family}`; context.fillText(tournamentName, pad, 175) }
+      if (tournamentName) { context.fillStyle = '#475569'; context.font = `500 32px ${family}`; context.fillText(tournamentName, pad, 175) }
       rows.forEach((row, index) => {
         const y = top + index * line
-        context.fillStyle = '#e3ddd3'
+        context.fillStyle = '#E2E8F0'
         context.fillRect(pad, y - 44, width - pad * 2, 2)
-        context.fillStyle = '#5b6472'
+        context.fillStyle = '#475569'
         context.font = `700 32px ${family}`
         context.fillText(String(row.no), pad, y)
-        context.fillStyle = '#111827'
+        context.fillStyle = '#0B1220'
         context.font = `600 36px ${family}`
         context.fillText(row.name, pad + 80, y)
-        context.fillStyle = '#5b6472'
+        context.fillStyle = '#475569'
         context.font = `700 30px ${family}`
         context.textAlign = 'right'
         context.fillText(row.position ?? '—', width - pad, y)
         context.textAlign = 'left'
       })
-      context.fillStyle = '#5b6472'
+      context.fillStyle = '#475569'
       context.font = `500 26px ${family}`
       context.fillText('DOENSAI.com', pad, canvas.height - 56)
       const link = document.createElement('a')

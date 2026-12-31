@@ -1,0 +1,14 @@
+/* /scout on the glass working page (app/glass-page.css). The column tracks of .scout-layout and
+   .scout-filters are in app/globals.css. */
+.gp .scout-gap { align-items: flex-start; margin: 14px 0; }
+.scout-gap svg { margin-top: 3px; }
+.scout-athlete { align-items: flex-start; display: flex; gap: 10px; justify-content: space-between; }
+.scout-athlete a { color: var(--gl-navy); min-width: 0; text-decoration: none; }
+.scout-athlete a b { font: 700 17px/1.45 var(--gl-font); overflow-wrap: anywhere; }
+.scout-athlete .gl-status { flex: none; }
+.scout-power { color: var(--gl-green-ink); font: 700 26px/1.2 var(--gl-font); font-variant-numeric: tabular-nums; }
+.scout-note { display: flex; gap: 8px; }
+.scout-note .ui-btn { flex: none; min-height: 48px; width: 52px; }
+.gp .scout-saved { border-color: var(--gl-green-ink); }
+.gp .scout-saved .scout-note .ui-btn { background: var(--gl-green-surface); border-color: var(--gl-green-ink); }
+.scout-shortlist { height: fit-content; position: sticky; top: 16px; }

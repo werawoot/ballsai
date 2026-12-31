@@ -37,8 +37,9 @@ Fame. Users are minors, their guardians, coaches and tournament organizers.
 7. The visual language is the light glass design of
    [ADR-014](docs/decisions/ADR-014-light-glass-design-and-doensai-brand.md) (owner, 21 Oct
    2026): white and pale-green glass, green `#16E06E`, navy `#0B1220`, `app/glass.css`,
-   moved page by page (`/tournaments` first). Pages not yet moved keep the old dark/red look;
-   do not restyle one as a side effect. Photos are real and licensed only, recorded in
+   on every page since 31 Dec 2026 (`tests/glass-everywhere.test.ts`). A new working page (a list, a
+   form, a desk) starts from `components/GlassPage.tsx`; do not bring the old dark/red or cream look
+   back. Photos are real and licensed only, recorded in
    `docs/photo-credits.md`, never a stock photo as a venue cover or of a child, and never a
    drawn stand-in. One exception (owner, 23 Oct 2026): the athletes image the owner made with
    an AI tool, with no brand mark, beside the line on `/login` only (`LOGIN_ART`), and its

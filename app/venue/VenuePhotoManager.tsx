@@ -178,21 +178,13 @@ export default function VenuePhotoManager({ venueId, venueName, photos }: {
     }
   }
 
-  const btn = (extra: React.CSSProperties = {}): React.CSSProperties => ({
-    display: 'inline-flex', alignItems: 'center', gap: 4, border: '1px solid #e0e4e8',
-    borderRadius: 8, background: '#fff', padding: '6px 9px', fontSize: 11, fontWeight: 800,
-    // Each caller passes the cursor its own pending state implies, so this is only
-    // the idle default.
-    cursor: 'pointer', ...extra,
-  })
+  return <div className="gp-stack vn-manager">
+    {feedback && <p role="status" aria-live="polite" className={feedback.tone === 'error' ? 'gp-alert' : 'gp-ok'}>{feedback.text}</p>}
 
-  return <div style={{ display: 'grid', gap: 11 }}>
-    {feedback && <p role="status" aria-live="polite" style={{ margin: 0, padding: '9px 11px', borderRadius: 9, background: feedback.tone === 'error' ? '#fff1f1' : '#ecfdf5', color: feedback.tone === 'error' ? '#b91c1c' : '#166534', fontSize: 12, fontWeight: 700 }}>{feedback.text}</p>}
-
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
-      <span style={{ fontSize: 12, color: '#697586', fontWeight: 700 }}>{t('count', { count: photos.length, limit: VENUE_PHOTO_LIMIT })}</span>
-      <label aria-busy={add['aria-busy']} style={{ ...btn({ background: '#CC0001', color: '#fff', border: 0, opacity: add.disabled ? 0.5 : 1, cursor: add.disabled ? 'not-allowed' : 'pointer' }) }}>
-        <ImagePlus aria-hidden size={14} /> {add.label}
+    <div className="gp-title-row">
+      <span className="gp-muted">{t('count', { count: photos.length, limit: VENUE_PHOTO_LIMIT })}</span>
+      <label aria-busy={add['aria-busy']} className="ui-btn ui-btn-ghost ui-btn-sm" style={{ opacity: add.disabled ? 0.5 : 1, cursor: add.disabled ? 'not-allowed' : 'pointer' }}>
+        <ImagePlus aria-hidden size={16} /> {add.label}
         <input
           type="file"
           accept={VENUE_PHOTO_ACCEPT}
@@ -205,7 +197,7 @@ export default function VenuePhotoManager({ venueId, venueName, photos }: {
 
     {rows.length === 0
       ? <VenuePitchCover height={110} label={t('empty')} />
-      : <div style={{ display: 'grid', gap: 9 }}>{rows.map((photo, index) => {
+      : <div className="gp-stack">{rows.map((photo, index) => {
         const badge = moderationBadge(photo.moderation_status)
         const preview = previews[photo.id]
         // All four buttons share the photo id as their pending key, so whichever one the
@@ -217,7 +209,7 @@ export default function VenuePhotoManager({ venueId, venueName, photos }: {
         const cover = busyFor(pendingCopy('cover'))
         const del = busyFor(pendingCopy('remove'))
         const alt = previewAltText(venueName, index, photo.is_cover, altWords)
-        return <article key={photo.id} style={{ display: 'flex', gap: 11, alignItems: 'flex-start', background: '#fff', border: '1px solid #e4e7eb', borderRadius: 10, padding: 10, flexWrap: 'wrap' }}>
+        return <article key={photo.id} className="vn-owned">
           <div style={{ position: 'relative', width: 78, height: 56, borderRadius: 7, overflow: 'hidden', background: '#0b2620', flex: '0 0 auto', display: 'grid', placeItems: 'center' }}>
             {preview?.status === 'ready'
               ? <Image src={preview.url} alt={alt} fill sizes="78px" style={{ objectFit: 'cover' }} unoptimized onError={() => setPreviews(current => ({ ...current, [photo.id]: { status: 'error', message: t('loadFailed') } }))} />
@@ -225,19 +217,19 @@ export default function VenuePhotoManager({ venueId, venueName, photos }: {
                 ? <span role="img" aria-label={t('loadFailedLabel', { message: preview.message ?? t('previewFailed') })} style={{ display: 'grid', placeItems: 'center', color: '#fecaca' }}><ImageOff size={18} /></span>
                 : <span role="status" aria-label={t('loading', { alt })} style={{ display: 'grid', placeItems: 'center', color: 'rgba(255,255,255,.6)' }}><Loader2 size={18} /></span>}
           </div>
-          <div style={{ minWidth: 0, flex: '1 1 160px' }}>
-            <span style={{ display: 'inline-block', borderRadius: 20, padding: '3px 8px', fontSize: 10, fontWeight: 900, background: badge.background, color: badge.color }}>{t(`status.${photo.moderation_status}.label`)}</span>
-            {photo.is_cover && <span style={{ marginLeft: 6, display: 'inline-flex', alignItems: 'center', gap: 3, borderRadius: 20, padding: '3px 8px', fontSize: 10, fontWeight: 900, background: '#fff7ed', color: '#9a3412' }}><Star size={10} /> {t('cover')}</span>}
-            <p style={{ margin: '6px 0 0', color: '#697586', fontSize: 11, lineHeight: 1.5 }}>{t(`status.${photo.moderation_status}.hint`)}</p>
-            {preview?.status === 'error' && <p style={{ margin: '4px 0 0', color: '#b91c1c', fontSize: 11 }}>{preview.message ?? t('previewFailed')}</p>}
+          <div>
+            <span style={{ display: 'inline-block', borderRadius: 99, padding: '3px 10px', fontSize: 13, fontWeight: 600, background: badge.background, color: badge.color }}>{t(`status.${photo.moderation_status}.label`)}</span>
+            {photo.is_cover && <span style={{ marginLeft: 6, display: 'inline-flex', alignItems: 'center', gap: 3, borderRadius: 99, padding: '3px 10px', fontSize: 13, fontWeight: 600, background: '#E8F9EE', color: '#0B6B36' }}><Star size={10} /> {t('cover')}</span>}
+            <p className="gp-muted">{t(`status.${photo.moderation_status}.hint`)}</p>
+            {preview?.status === 'error' && <p className="gp-alert">{preview.message ?? t('previewFailed')}</p>}
           </div>
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          <div className="vn-owned-tools">
             {/* These two are icon-only, so their accessible name is the aria-label and
                 that is what has to change while the reorder is in flight. */}
-            <button type="button" aria-busy={up['aria-busy']} disabled={up.disabled} onClick={() => void move(photo.id, 'up')} aria-label={up.isPending ? up.label : t('moveUp', { name: venueName })} style={btn({ cursor: up.disabled ? 'not-allowed' : 'pointer' })}><ChevronUp aria-hidden size={13} /></button>
-            <button type="button" aria-busy={down['aria-busy']} disabled={down.disabled} onClick={() => void move(photo.id, 'down')} aria-label={down.isPending ? down.label : t('moveDown', { name: venueName })} style={btn({ cursor: down.disabled ? 'not-allowed' : 'pointer' })}><ChevronDown aria-hidden size={13} /></button>
-            {photo.canSetCover && <button type="button" aria-busy={cover['aria-busy']} disabled={cover.disabled} onClick={() => void setCover(photo.id)} style={btn({ cursor: cover.disabled ? 'not-allowed' : 'pointer' })}><Star aria-hidden size={13} /> {cover.label}</button>}
-            <button type="button" aria-busy={del['aria-busy']} disabled={del.disabled} onClick={() => void remove(photo.id)} aria-label={del.isPending ? del.label : t('removeLabel')} style={btn({ border: '1px solid #fecaca', color: '#b91c1c', cursor: del.disabled ? 'not-allowed' : 'pointer' })}><Trash2 aria-hidden size={13} /> {del.label}</button>
+            <button type="button" aria-busy={up['aria-busy']} disabled={up.disabled} onClick={() => void move(photo.id, 'up')} aria-label={up.isPending ? up.label : t('moveUp', { name: venueName })} className="ui-btn ui-btn-ghost ui-btn-sm" style={{ cursor: up.disabled ? 'not-allowed' : 'pointer' }}><ChevronUp aria-hidden size={16} /></button>
+            <button type="button" aria-busy={down['aria-busy']} disabled={down.disabled} onClick={() => void move(photo.id, 'down')} aria-label={down.isPending ? down.label : t('moveDown', { name: venueName })} className="ui-btn ui-btn-ghost ui-btn-sm" style={{ cursor: down.disabled ? 'not-allowed' : 'pointer' }}><ChevronDown aria-hidden size={16} /></button>
+            {photo.canSetCover && <button type="button" aria-busy={cover['aria-busy']} disabled={cover.disabled} onClick={() => void setCover(photo.id)} className="ui-btn ui-btn-ghost ui-btn-sm" style={{ cursor: cover.disabled ? 'not-allowed' : 'pointer' }}><Star aria-hidden size={16} /> {cover.label}</button>}
+            <button type="button" aria-busy={del['aria-busy']} disabled={del.disabled} onClick={() => void remove(photo.id)} aria-label={del.isPending ? del.label : t('removeLabel')} className="ui-btn ui-btn-ghost ui-btn-sm is-danger" style={{ cursor: del.disabled ? 'not-allowed' : 'pointer' }}><Trash2 aria-hidden size={16} /> {del.label}</button>
           </div>
         </article>
       })}</div>}

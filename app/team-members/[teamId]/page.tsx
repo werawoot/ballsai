@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { BarChart3, CalendarDays, ClipboardList, Dumbbell, Gauge, Link2, Megaphone, NotebookPen, Timer, Trophy, UserPlus, UsersRound } from 'lucide-react'
+import GlassPage from '@/components/GlassPage'
 import PageHeader from '@/components/PageHeader'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { teamMatchIds, teamSeasonStats, teamSheet, type MatchRow, type PerformanceRow, type RankLink, type TeamMember } from '@/lib/team-stats'
@@ -211,97 +212,92 @@ export default async function TeamPage(props: { params: Promise<{ teamId: string
   const showNotes = isHead && roster.length > 0
 
   return (
-    <main className="bds-page ui-matchday tp">
-      <PageHeader back={{ href: '/team-members', label: t('back') }} />
-      <div className="tp-wrap">
-        <p className="ui-eyebrow">{tournamentName ?? t('noTournament')}</p>
-        <h1 className="tp-title">{typedTeam.name}</h1>
-        {failed && <p className="tp-alert" role="alert">{t('loadFailed')}</p>}
-        {isOwnTeam && link && <section className="tp-section" aria-labelledby="tp-requests">
-          <div className="tp-head"><h2 id="tp-requests"><UserPlus size={18} aria-hidden="true" />{tj('requestsTitle', { count: joinRequests.length })}</h2></div>
-          <JoinRequestsPanel rows={joinRequests} />
-        </section>}
-        {isOwnTeam && <section className="tp-section" aria-labelledby="tp-join">
-          <div className="tp-head"><h2 id="tp-join"><Link2 size={18} aria-hidden="true" />{tj('linkTitle')}</h2></div>
-          <JoinLinkPanel teamId={teamId} teamName={typedTeam.name} url={link ? `${siteUrl()}${joinPath(link.token)}` : null} open={link?.open ?? false} />
-        </section>}
-        {isOwnTeam && <section className="tp-section" aria-labelledby="tp-enter">
-          <div className="tp-head"><h2 id="tp-enter"><Trophy size={18} aria-hidden="true" />{to('enter')}</h2></div>
-          <EnterTournamentPanel teamId={teamId} members={roster.map(member => ({ id: member.athleteId, name: member.name }))} tournaments={(openRows ?? []) as OpenTournament[]} />
-        </section>}
+    <GlassPage className="tp" header={<PageHeader back={{ href: '/team-members', label: t('back') }} />} kicker={tournamentName ?? t('noTournament')} title={typedTeam.name}>
+      {failed && <p className="tp-alert" role="alert">{t('loadFailed')}</p>}
+      {isOwnTeam && link && <section className="tp-section" aria-labelledby="tp-requests">
+        <div className="tp-head"><h2 id="tp-requests"><UserPlus size={18} aria-hidden="true" />{tj('requestsTitle', { count: joinRequests.length })}</h2></div>
+        <JoinRequestsPanel rows={joinRequests} />
+      </section>}
+      {isOwnTeam && <section className="tp-section" aria-labelledby="tp-join">
+        <div className="tp-head"><h2 id="tp-join"><Link2 size={18} aria-hidden="true" />{tj('linkTitle')}</h2></div>
+        <JoinLinkPanel teamId={teamId} teamName={typedTeam.name} url={link ? `${siteUrl()}${joinPath(link.token)}` : null} open={link?.open ?? false} />
+      </section>}
+      {isOwnTeam && <section className="tp-section" aria-labelledby="tp-enter">
+        <div className="tp-head"><h2 id="tp-enter"><Trophy size={18} aria-hidden="true" />{to('enter')}</h2></div>
+        <EnterTournamentPanel teamId={teamId} members={roster.map(member => ({ id: member.athleteId, name: member.name }))} tournaments={(openRows ?? []) as OpenTournament[]} />
+      </section>}
 
-        <section className="tp-section" aria-labelledby="tp-stats">
-          <div className="tp-head"><h2 id="tp-stats"><BarChart3 size={18} aria-hidden="true" />{t('statsTitle')}</h2><span className="ui-chip is-performance">{t('statsSource')}</span></div>
-          {roster.length === 0
-            ? <p className="tp-empty">{t('noMembers')} {isHead && <Link href="/team-members">{t('inviteLink')}</Link>}</p>
-            // Scrolls sideways on a phone: focusable and named, so a keyboard can scroll it too (axe, e2e).
-            : <div className="ui-card tp-table-card" tabIndex={0} role="region" aria-labelledby="tp-stats">
-                <table className="tp-table">
-                  <thead><tr><th scope="col">{t('colName')}</th><th scope="col">{t('colMatches')}</th><th scope="col">{t('colGoals')}</th><th scope="col">{t('colAssists')}</th><th scope="col">{t('colMvps')}</th><th scope="col">{te('colAttendance')}</th><th scope="col">{tm('colMinutes')}</th></tr></thead>
-                  <tbody>{stats.map(row => <tr key={row.athleteId}>
-                    <th scope="row">{row.name}{row.position && <small>{row.position}</small>}</th>
-                    <td>{dash(row.matches)}</td><td>{dash(row.goals)}</td><td>{dash(row.assists)}</td><td>{dash(row.mvps)}</td><td>{rates[row.athleteId] ? `${rates[row.athleteId].percent}%` : '—'}</td><td>{minutesByAthlete[row.athleteId]?.minutes ?? '—'}</td>
-                  </tr>)}</tbody>
-                </table>
-                <p className="tp-note">{t('statsNote')}</p>
-              </div>}
-        </section>
+      <section className="tp-section" aria-labelledby="tp-stats">
+        <div className="tp-head"><h2 id="tp-stats"><BarChart3 size={18} aria-hidden="true" />{t('statsTitle')}</h2><span className="ui-chip is-performance">{t('statsSource')}</span></div>
+        {roster.length === 0
+          ? <p className="tp-empty">{t('noMembers')} {isHead && <Link href="/team-members">{t('inviteLink')}</Link>}</p>
+          // Scrolls sideways on a phone: focusable and named, so a keyboard can scroll it too (axe, e2e).
+          : <div className="ui-card tp-table-card" tabIndex={0} role="region" aria-labelledby="tp-stats">
+              <table className="tp-table">
+                <thead><tr><th scope="col">{t('colName')}</th><th scope="col">{t('colMatches')}</th><th scope="col">{t('colGoals')}</th><th scope="col">{t('colAssists')}</th><th scope="col">{t('colMvps')}</th><th scope="col">{te('colAttendance')}</th><th scope="col">{tm('colMinutes')}</th></tr></thead>
+                <tbody>{stats.map(row => <tr key={row.athleteId}>
+                  <th scope="row">{row.name}{row.position && <small>{row.position}</small>}</th>
+                  <td>{dash(row.matches)}</td><td>{dash(row.goals)}</td><td>{dash(row.assists)}</td><td>{dash(row.mvps)}</td><td>{rates[row.athleteId] ? `${rates[row.athleteId].percent}%` : '—'}</td><td>{minutesByAthlete[row.athleteId]?.minutes ?? '—'}</td>
+                </tr>)}</tbody>
+              </table>
+              <p className="tp-note">{t('statsNote')}</p>
+            </div>}
+      </section>
 
-        <section className="tp-section" aria-labelledby="tp-training">
-          <div className="tp-head"><h2 id="tp-training"><Dumbbell size={18} aria-hidden="true" />{tt('title')}</h2></div>
-          <TeamTrainingPanel teamId={teamId} weeks={planWeeks} today={weekdayOf(now)} library={library} ready={!planError} />
-        </section>
+      <section className="tp-section" aria-labelledby="tp-training">
+        <div className="tp-head"><h2 id="tp-training"><Dumbbell size={18} aria-hidden="true" />{tt('title')}</h2></div>
+        <TeamTrainingPanel teamId={teamId} weeks={planWeeks} today={weekdayOf(now)} library={library} ready={!planError} />
+      </section>
 
-        <section className="tp-section" aria-labelledby="tp-news">
-          <div className="tp-head"><h2 id="tp-news"><Megaphone size={18} aria-hidden="true" />{tn('title')}</h2></div>
-          <TeamNewsPanel teamId={teamId} sent={sent} ready={!newsError} recipients={roster.length} />
-        </section>
+      <section className="tp-section" aria-labelledby="tp-news">
+        <div className="tp-head"><h2 id="tp-news"><Megaphone size={18} aria-hidden="true" />{tn('title')}</h2></div>
+        <TeamNewsPanel teamId={teamId} sent={sent} ready={!newsError} recipients={roster.length} />
+      </section>
 
-        <section className="tp-section" aria-labelledby="tp-events">
-          <div className="tp-head"><h2 id="tp-events"><CalendarDays size={18} aria-hidden="true" />{te('title')}</h2></div>
-          <TeamEventsPanel teamId={teamId} members={roster.map(member => ({ athleteId: member.athleteId, name: member.name }))} upcoming={split.upcoming.map(toPanel)} past={split.past.map(toPanel)} ready={!eventError} />
-        </section>
+      <section className="tp-section" aria-labelledby="tp-events">
+        <div className="tp-head"><h2 id="tp-events"><CalendarDays size={18} aria-hidden="true" />{te('title')}</h2></div>
+        <TeamEventsPanel teamId={teamId} members={roster.map(member => ({ athleteId: member.athleteId, name: member.name }))} upcoming={split.upcoming.map(toPanel)} past={split.past.map(toPanel)} ready={!eventError} />
+      </section>
 
-        {showSkills && <section className="tp-section" aria-labelledby="tp-skills">
-          <div className="tp-head"><h2 id="tp-skills"><Gauge size={18} aria-hidden="true" />{ts('title')}</h2><span className="ui-chip is-coach">{t('coachChip')}</span></div>
-          <CoachSkillPanel teamId={teamId} members={roster.map(member => ({ athleteId: member.athleteId, name: member.name }))} latest={latest} ready={!proposalError} />
-        </section>}
+      {showSkills && <section className="tp-section" aria-labelledby="tp-skills">
+        <div className="tp-head"><h2 id="tp-skills"><Gauge size={18} aria-hidden="true" />{ts('title')}</h2><span className="ui-chip is-coach">{t('coachChip')}</span></div>
+        <CoachSkillPanel teamId={teamId} members={roster.map(member => ({ athleteId: member.athleteId, name: member.name }))} latest={latest} ready={!proposalError} />
+      </section>}
 
-        {roster.length > 0 && <section className="tp-section" aria-labelledby="tp-minutes">
-          <div className="tp-head"><h2 id="tp-minutes"><Timer size={18} aria-hidden="true" />{tm('title')}</h2><span className="ui-chip is-coach">{tm('source')}</span></div>
-          <MatchMinutesPanel teamId={teamId} members={roster.map(member => ({ athleteId: member.athleteId, name: member.name }))} matches={minutesMatches} ready={!sheetError} />
-        </section>}
+      {roster.length > 0 && <section className="tp-section" aria-labelledby="tp-minutes">
+        <div className="tp-head"><h2 id="tp-minutes"><Timer size={18} aria-hidden="true" />{tm('title')}</h2><span className="ui-chip is-coach">{tm('source')}</span></div>
+        <MatchMinutesPanel teamId={teamId} members={roster.map(member => ({ athleteId: member.athleteId, name: member.name }))} matches={minutesMatches} ready={!sheetError} />
+      </section>}
 
-        {showNotes && <section className="tp-section" aria-labelledby="tp-notes">
-          <div className="tp-head"><h2 id="tp-notes"><NotebookPen size={18} aria-hidden="true" />{tc('title')}</h2><span className="ui-chip is-coach">{t('coachChip')}</span></div>
-          <CoachNotesPanel teamId={teamId} members={roster.map(member => ({ athleteId: member.athleteId, name: member.name }))} notes={notes} ready={!noteError} />
-        </section>}
+      {showNotes && <section className="tp-section" aria-labelledby="tp-notes">
+        <div className="tp-head"><h2 id="tp-notes"><NotebookPen size={18} aria-hidden="true" />{tc('title')}</h2><span className="ui-chip is-coach">{t('coachChip')}</span></div>
+        <CoachNotesPanel teamId={teamId} members={roster.map(member => ({ athleteId: member.athleteId, name: member.name }))} notes={notes} ready={!noteError} />
+      </section>}
 
-        <section className="tp-section" aria-labelledby="tp-staff">
-          <div className="tp-head"><h2 id="tp-staff"><UsersRound size={18} aria-hidden="true" />{tf('title')}</h2></div>
-          <TeamStaffPanel teamId={teamId} rows={(staffRows ?? []) as StaffRow[]} isHead={isHead} ready={!staffError} />
-        </section>
+      <section className="tp-section" aria-labelledby="tp-staff">
+        <div className="tp-head"><h2 id="tp-staff"><UsersRound size={18} aria-hidden="true" />{tf('title')}</h2></div>
+        <TeamStaffPanel teamId={teamId} rows={(staffRows ?? []) as StaffRow[]} isHead={isHead} ready={!staffError} />
+      </section>
 
-        <section className="tp-section" aria-labelledby="tp-sheet">
-          <div className="tp-head"><h2 id="tp-sheet"><ClipboardList size={18} aria-hidden="true" />{t('sheetTitle')}</h2></div>
-          {sheet.length === 0
-            ? <p className="tp-empty">{t('noMembers')}</p>
-            : <>
-                <div className="tp-sheet" id="team-sheet">
-                  <b className="tp-sheet-team">{typedTeam.name}</b>
-                  {tournamentName && <span className="tp-sheet-meta">{tournamentName}</span>}
-                  <ol className="tp-sheet-list">{sheet.map(row => <li key={row.no}><span>{row.no}</span><b>{row.name}</b><em>{row.position ?? '—'}</em></li>)}</ol>
-                  <small className="tp-sheet-foot">{t('sheetPrivacy')}</small>
-                </div>
-                <TeamSheetActions teamName={typedTeam.name} tournamentName={tournamentName} rows={sheet} />
-              </>}
-        </section>
+      <section className="tp-section" aria-labelledby="tp-sheet">
+        <div className="tp-head"><h2 id="tp-sheet"><ClipboardList size={18} aria-hidden="true" />{t('sheetTitle')}</h2></div>
+        {sheet.length === 0
+          ? <p className="tp-empty">{t('noMembers')}</p>
+          : <>
+              <div className="tp-sheet" id="team-sheet">
+                <b className="tp-sheet-team">{typedTeam.name}</b>
+                {tournamentName && <span className="tp-sheet-meta">{tournamentName}</span>}
+                <ol className="tp-sheet-list">{sheet.map(row => <li key={row.no}><span>{row.no}</span><b>{row.name}</b><em>{row.position ?? '—'}</em></li>)}</ol>
+                <small className="tp-sheet-foot">{t('sheetPrivacy')}</small>
+              </div>
+              <TeamSheetActions teamName={typedTeam.name} tournamentName={tournamentName} rows={sheet} />
+            </>}
+      </section>
 
-        {/* Delete my team (sql/79): the head coach only, and only while the team is a draft. */}
-        {isHead && (typedTeam.status === 'draft'
-          ? <DeleteTeamPanel teamId={teamId} teamName={typedTeam.name} />
-          : <p className="tp-note tp-danger-locked">{to('deleteLocked')}</p>)}
-      </div>
-    </main>
+      {/* Delete my team (sql/79): the head coach only, and only while the team is a draft. */}
+      {isHead && (typedTeam.status === 'draft'
+        ? <DeleteTeamPanel teamId={teamId} teamName={typedTeam.name} />
+        : <p className="tp-note tp-danger-locked">{to('deleteLocked')}</p>)}
+    </GlassPage>
   )
 }

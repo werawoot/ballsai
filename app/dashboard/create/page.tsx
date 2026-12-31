@@ -1,48 +1,15 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { goFresh } from '@/lib/fresh-navigation'
 import { ACTIVE_SEASON } from '@/lib/season'
 import { Trophy, MapPin, Calendar, Banknote, FileText, Phone, CheckCircle, Users } from 'lucide-react'
+import GlassField from '@/components/GlassField'
+import GlassPage from '@/components/GlassPage'
 import PageHeader from '@/components/PageHeader'
 import { useTranslations } from 'next-intl'
-
-type FieldProps = {
-  icon: ReactNode
-  label: string
-  value: string
-  onChange: (value: string) => void
-  placeholder: string
-  type?: string
-  required?: boolean
-}
-
-const inputStyle = {
-  width: '100%',
-  border: '1.5px solid #e5e5e5',
-  borderRadius: 10,
-  padding: '11px 14px 11px 40px',
-  fontSize: 14,
-  outline: 'none',
-  fontFamily: 'var(--font-sarabun)',
-  color: '#111',
-  background: '#fafafa',
-} as const
-
-function Field({ icon, label, value, onChange, placeholder, type = 'text', required = false }: FieldProps) {
-  return (
-    <div style={{ marginBottom: 16 }}>
-      <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#555', marginBottom: 6, letterSpacing: 0.5, textTransform: 'uppercase' }}>
-        {label} {required && <span style={{ color: '#CC0001' }}>*</span>}
-      </label>
-      <div style={{ position: 'relative' }}>
-        <div style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: '#aaa' }}>{icon}</div>
-        <input type={type} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} style={inputStyle} />
-      </div>
-    </div>
-  )
-}
+import '../dashboard.css'
 
 export default function CreateTournamentPage() {
   const tl = useTranslations('labels')
@@ -104,90 +71,45 @@ export default function CreateTournamentPage() {
     setLoading(false)
   }
 
+  const header = <PageHeader back={{ href: '/dashboard', label: tl('dashboardLabels.back') }} />
   if (success) {
     return (
-      <main className="bds-page" style={{ minHeight: '100vh', background: '#f8f8f8', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-        <div style={{ textAlign: 'center' }}>
-          <CheckCircle size={64} color="#16a34a" strokeWidth={1.5} style={{ marginBottom: 16 }} />
-          <div style={{ fontFamily: 'var(--font-oswald)', fontSize: 24, fontWeight: 700, color: '#111', marginBottom: 8 }}>{success === 'draft' ? td('savedTitle') : 'สร้างรายการสำเร็จ!'}</div>
-          <p style={{ fontSize: 14, color: '#888' }}>{success === 'draft' ? td('savedText') : 'กำลังกลับไปหน้า Dashboard...'}</p>
+      <GlassPage header={header}>
+        <div role="status" className="gp-card gp-empty">
+          <CheckCircle size={56} strokeWidth={1.5} aria-hidden="true" />
+          <h1 className="gp-title is-centre">{success === 'draft' ? td('savedTitle') : 'สร้างรายการสำเร็จ!'}</h1>
+          <p className="gp-muted">{success === 'draft' ? td('savedText') : 'กำลังกลับไปหน้า Dashboard...'}</p>
         </div>
-      </main>
+      </GlassPage>
     )
   }
 
   return (
-    <main className="bds-page" style={{ background: '#f8f8f8', minHeight: '100vh', overflowX: 'hidden', paddingBottom: 40 }}>
+    <GlassPage header={header} title="สร้างรายการแข่ง" lead="กรอกข้อมูลรายการแข่งขันของคุณ">
+      <section className="gp-card">
+        <h2 className="gp-title"><Trophy size={18} aria-hidden="true" /> ข้อมูลรายการ</h2>
+        <GlassField icon={<Trophy size={16} />} label="ชื่อรายการ" value={name} onChange={setName} placeholder={`เช่น อยุธยา คัพ ${ACTIVE_SEASON}`} required />
+        <GlassField icon={<FileText size={16} />} label="รายละเอียด" value={description} onChange={setDescription} placeholder="รายละเอียดของรายการแข่งขัน" rows={3} />
+      </section>
 
-      {/* TOPBAR */}
-      <PageHeader back={{ href: '/dashboard', label: tl('dashboardLabels.back') }} />
+      <section className="gp-card">
+        <h2 className="gp-title"><MapPin size={18} aria-hidden="true" /> สถานที่และวันเวลา</h2>
+        <GlassField icon={<MapPin size={16} />} label="สถานที่" value={location} onChange={setLocation} placeholder="เช่น สนามกีฬาอยุธยา" required />
+        <GlassField icon={<Calendar size={16} />} label="วันที่แข่ง" value={startDate} onChange={setStartDate} type="date" required />
+        <GlassField icon={<Calendar size={16} />} label="วันสิ้นสุด (ถ้ามี)" value={endDate} onChange={setEndDate} type="date" />
+      </section>
 
-      {/* HERO */}
-      <div className="bds-hero" style={{ background: '#CC0001', padding: '20px 16px 36px', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'repeating-linear-gradient(-45deg,transparent,transparent 20px,rgba(255,255,255,0.03) 20px,rgba(255,255,255,0.03) 21px)' }} />
-        <div style={{ position: 'relative' }}>
-          <h1 style={{ fontFamily: 'var(--font-oswald)', fontSize: 'clamp(28px,8vw,48px)', fontWeight: 700, color: 'white', lineHeight: 1.25, textTransform: 'uppercase' }}>
-            สร้าง<br />
-            <span style={{ WebkitTextStroke: '2px rgba(255,255,255,0.4)', color: 'transparent' }}>รายการแข่ง</span>
-          </h1>
-          <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: 13, marginTop: 10 }}>กรอกข้อมูลรายการแข่งขันของคุณ</p>
-        </div>
-      </div>
+      <section className="gp-card">
+        <h2 className="gp-title"><Banknote size={18} aria-hidden="true" /> ค่าสมัครและการชำระเงิน</h2>
+        <GlassField icon={<Banknote size={16} />} label="ค่าสมัคร (บาท)" value={fee} onChange={setFee} placeholder="500" type="number" required />
+        <GlassField icon={<Phone size={16} />} label="เบอร์ PromptPay" value={promptpay} onChange={setPromptpay} placeholder="08x-xxx-xxxx" type="tel" />
+        <GlassField icon={<Users size={16} />} label="จำนวนทีมสูงสุด" value={maxTeams} onChange={setMaxTeams} placeholder="16" type="number" required />
+      </section>
 
-      {/* Wave */}
-      <svg viewBox="0 0 375 28" preserveAspectRatio="none" style={{ display: 'block', width: '100%', height: 28, marginTop: -1 }}>
-        <path d="M0,0 C100,28 275,0 375,20 L375,0 Z" fill="#CC0001" />
-      </svg>
-
-      {/* FORM */}
-      <div style={{ padding: '16px' }}>
-        <div style={{ background: 'white', borderRadius: 16, border: '1.5px solid #e5e5e5', padding: '24px', boxShadow: '0 1px 4px rgba(0,0,0,0.04)', marginBottom: 12 }}>
-          <div style={{ fontFamily: 'var(--font-oswald)', fontSize: 15, fontWeight: 700, color: '#CC0001', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Trophy size={16} /> ข้อมูลรายการ
-          </div>
-          <Field icon={<Trophy size={16} />} label="ชื่อรายการ" value={name} onChange={setName} placeholder={`เช่น อยุธยา คัพ ${ACTIVE_SEASON}`} required />
-          <div style={{ marginBottom: 16 }}>
-            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#555', marginBottom: 6, letterSpacing: 0.5, textTransform: 'uppercase' }}>
-              รายละเอียด
-            </label>
-            <div style={{ position: 'relative' }}>
-              <FileText size={16} style={{ position: 'absolute', left: 14, top: 14, color: '#aaa' }} />
-              <textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="รายละเอียดของรายการแข่งขัน" rows={3} style={{ width: '100%', border: '1.5px solid #e5e5e5', borderRadius: 10, padding: '11px 14px 11px 40px', fontSize: 14, outline: 'none', fontFamily: 'var(--font-sarabun)', color: '#111', background: '#fafafa', resize: 'none' }} />
-            </div>
-          </div>
-        </div>
-
-        <div style={{ background: 'white', borderRadius: 16, border: '1.5px solid #e5e5e5', padding: '24px', boxShadow: '0 1px 4px rgba(0,0,0,0.04)', marginBottom: 12 }}>
-          <div style={{ fontFamily: 'var(--font-oswald)', fontSize: 15, fontWeight: 700, color: '#CC0001', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <MapPin size={16} /> สถานที่และวันเวลา
-          </div>
-          <Field icon={<MapPin size={16} />} label="สถานที่" value={location} onChange={setLocation} placeholder="เช่น สนามกีฬาอยุธยา" required />
-          <Field icon={<Calendar size={16} />} label="วันที่แข่ง" value={startDate} onChange={setStartDate} placeholder="" type="date" required />
-          <Field icon={<Calendar size={16} />} label="วันสิ้นสุด (ถ้ามี)" value={endDate} onChange={setEndDate} placeholder="" type="date" />
-        </div>
-
-        <div style={{ background: 'white', borderRadius: 16, border: '1.5px solid #e5e5e5', padding: '24px', boxShadow: '0 1px 4px rgba(0,0,0,0.04)', marginBottom: 20 }}>
-          <div style={{ fontFamily: 'var(--font-oswald)', fontSize: 15, fontWeight: 700, color: '#CC0001', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Banknote size={16} /> ค่าสมัครและการชำระเงิน
-          </div>
-          <Field icon={<Banknote size={16} />} label="ค่าสมัคร (บาท)" value={fee} onChange={setFee} placeholder="500" type="number" required />
-          <Field icon={<Phone size={16} />} label="เบอร์ PromptPay" value={promptpay} onChange={setPromptpay} placeholder="08x-xxx-xxxx" type="tel" />
-          <Field icon={<Users size={16} />} label="จำนวนทีมสูงสุด" value={maxTeams} onChange={setMaxTeams} placeholder="16" type="number" required />
-        </div>
-
-        {message && (
-          <p style={{ textAlign: 'center', fontSize: 13, color: '#CC0001', fontWeight: 600, marginBottom: 14 }}>{message}</p>
-        )}
-
-        <button
-          onClick={handleSubmit}
-          disabled={loading}
-          style={{ width: '100%', background: loading ? '#eee' : '#CC0001', color: loading ? '#aaa' : 'white', border: 'none', borderRadius: 12, padding: '15px', fontSize: 16, fontWeight: 800, fontFamily: 'var(--font-oswald)', letterSpacing: 1, cursor: loading ? 'default' : 'pointer', boxShadow: loading ? 'none' : '0 4px 16px rgba(204,0,1,0.3)', transition: 'all 0.2s' }}
-        >
-          {loading ? 'กำลังสร้าง...' : 'สร้างรายการแข่งขัน'}
-        </button>
-      </div>
-
-    </main>
+      {message && <p role="alert" className="gp-alert">{message}</p>}
+      <button type="button" onClick={handleSubmit} disabled={loading} className="ui-btn ui-btn-primary">
+        {loading ? 'กำลังสร้าง...' : 'สร้างรายการแข่งขัน'}
+      </button>
+    </GlassPage>
   )
 }

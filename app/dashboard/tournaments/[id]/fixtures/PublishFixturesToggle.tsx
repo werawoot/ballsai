@@ -30,21 +30,19 @@ export default function PublishFixturesToggle({ tournamentId, published }: { tou
   }
 
   return (
-    <section aria-label={t('publishTitle')} style={{ background: 'white', borderRadius: 14, border: '1.5px solid #e5e5e5', padding: 16, display: 'grid', gap: 10 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        <h2 style={{ fontFamily: 'var(--font-oswald)', fontSize: 15, margin: 0 }}>{t('publishTitle')}</h2>
-        <span role="status" style={{ fontSize: 12, fontWeight: 800, borderRadius: 999, padding: '4px 10px', background: published ? '#dcfce7' : '#f1f1f1', color: published ? '#166534' : '#555' }}>
-          {published ? t('publishedNow') : t('privateNow')}
-        </span>
+    <section aria-label={t('publishTitle')} className="gp-card gp-stack">
+      <div className="gp-title-row">
+        <h2 className="gp-title">{t('publishTitle')}</h2>
+        <span role="status" className={`gl-status ${published ? 'is-open' : 'is-muted'}`}>{published ? t('publishedNow') : t('privateNow')}</span>
       </div>
-      <p style={{ margin: 0, fontSize: 12, color: '#666', lineHeight: 1.5 }}>{t('publishHelp')}</p>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button type="button" className={`ui-btn ${published ? 'ui-btn-ghost' : 'ui-btn-primary'}`} onClick={() => void toggle()} disabled={saving} style={{ flex: '1 1 160px' }}>
-          {published ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}{published ? t('publishOff') : t('publishOn')}
+      <p className="gp-muted">{t('publishHelp')}</p>
+      <div className="gp-actions">
+        <button type="button" className={`ui-btn ${published ? 'ui-btn-ghost' : 'ui-btn-primary'}`} onClick={() => void toggle()} disabled={saving}>
+          {published ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}{published ? t('publishOff') : t('publishOn')}
         </button>
-        {published && <Link href={`/tournaments/${tournamentId}/fixtures`} style={{ flex: '1 1 140px', minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10, border: '1.5px solid #e5e5e5', color: '#CC0001', fontSize: 13, fontWeight: 800, textDecoration: 'none' }}>{t('viewPublic')}</Link>}
+        {published && <Link href={`/tournaments/${tournamentId}/fixtures`} className="ui-btn ui-btn-ghost">{t('viewPublic')}</Link>}
       </div>
-      {error && <p role="alert" style={{ margin: 0, fontSize: 12, color: '#9b1d27' }}>{error}</p>}
+      {error && <p role="alert" className="gp-alert">{error}</p>}
     </section>
   )
 }

@@ -7,6 +7,7 @@ import NotificationBellLink from '@/components/NotificationBellLink'
 import VenueOwnerClient, { type OwnerBooking, type OwnerVenue, type OwnerVenuePhoto } from './VenueOwnerClient'
 import VenueOperations from './VenueOperations'
 import { fetchOwnerVenues } from '@/lib/owner-venues'
+import GlassPage from '@/components/GlassPage'
 import PageHeader from '@/components/PageHeader'
 
 export default async function VenueOwnerPage() {
@@ -27,10 +28,10 @@ export default async function VenueOwnerPage() {
     supabase.from('venue_photos').select('id, venue_id, object_path, caption, sort_order, is_cover, moderation_status, created_at, venue_profiles!inner(owner_id)').eq('venue_profiles.owner_id', user.id).order('sort_order', { ascending: true }),
   ])
 
-  return <main className="bds-page" style={{ minHeight: '100vh', background: '#f7f7f5', paddingBottom: 60 }}>
-    <div style={{ maxWidth: 880, margin: 'auto', padding: 16 }}><VenueOperations venues={(venueRows ?? []) as unknown as OwnerVenue[]} bookings={(bookingRows ?? []) as unknown as OwnerBooking[]} /></div>
-    <PageHeader actions={<><NotificationBellLink unreadCount={unreadCount} /><Link href="/venues" className="bds-page-header-link"><span>{t('allVenues')}</span></Link></>} />
-    <section style={{ background: 'linear-gradient(120deg,#172033,#0f503d)', color: 'white', padding: '34px 18px 38px' }}><div style={{ maxWidth: 880, margin: '0 auto' }}><p style={{ color: '#f5c518', margin: 0, font: '800 10px var(--font-oswald)', letterSpacing: 1.5 }}>VENUE OWNER · CLOSED BETA</p><h1 style={{ margin: '9px 0 7px', font: '800 clamp(35px,7vw,54px)/.93 var(--font-oswald)' }}>{t('titleTop')}<br /><span style={{ color: '#f5c518' }}>{t('titleBottom')}</span></h1><p style={{ maxWidth: 560, margin: 0, color: 'rgba(255,255,255,.72)', fontSize: 13, lineHeight: 1.55 }}>{t('intro')}</p></div></section>
-    <section style={{ maxWidth: 880, margin: '0 auto', padding: '22px 16px' }}><VenueOwnerClient venues={(venueRows ?? []) as unknown as OwnerVenue[]} bookings={(bookingRows ?? []) as unknown as OwnerBooking[]} photos={(photoRows ?? []) as unknown as OwnerVenuePhoto[]} /></section>
-  </main>
+  const venues = (venueRows ?? []) as unknown as OwnerVenue[]
+  const bookings = (bookingRows ?? []) as unknown as OwnerBooking[]
+  return <GlassPage wide header={<PageHeader actions={<><NotificationBellLink unreadCount={unreadCount} /><Link href="/venues" className="bds-page-header-link"><span>{t('allVenues')}</span></Link></>} />} title={<>{t('titleTop')} {t('titleBottom')}</>} lead={t('intro')}>
+    <VenueOperations venues={venues} bookings={bookings} />
+    <VenueOwnerClient venues={venues} bookings={bookings} photos={(photoRows ?? []) as unknown as OwnerVenuePhoto[]} />
+  </GlassPage>
 }

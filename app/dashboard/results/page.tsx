@@ -8,6 +8,7 @@ import NotOrganizer from '@/components/NotOrganizer'
 import MatchResultHistory from './MatchResultHistory'
 import TournamentPicker from './TournamentPicker'
 import { ACTIVE_SEASON, ACTIVE_SPORT } from '@/lib/season'
+import GlassPage from '@/components/GlassPage'
 import PageHeader from '@/components/PageHeader'
 import { parsePage } from '@/lib/pagination'
 import { RESULT_HISTORY_LIMIT, fetchResultTournamentData, fetchResultTournamentsPage } from '@/lib/match-results-dashboard'
@@ -60,31 +61,20 @@ export default async function MatchResultsPage(
   const tournamentNames = data ? { [data.tournament.id]: data.tournament.name } : {}
 
   return (
-    <main className="bds-page mr-page ui-matchday">
-      <PageHeader back={{ href: '/dashboard', label: tl('dashboardLabels.back') }} />
+    <GlassPage header={<PageHeader back={{ href: '/dashboard', label: tl('dashboardLabels.back') }} />} kicker={t('eyebrow')} title={t('title')} className="mr-page">
+      {/* Once a tournament is chosen the picker folds into one line, so the first screen is the match itself. */}
+      <details className="mr-pick" open={!data}>
+        <summary>
+          {data ? <span className="mr-pick-line">{t('selected')} <b>{data.tournament.name}</b></span> : <span>{t('pickerTitle')}</span>}
+          <span className="mr-pick-change">{t('change')}</span>
+        </summary>
+        <TournamentPicker tournaments={picker.tournaments} selectedId={selectedId} page={page} hasNext={picker.hasNext} search={search} />
+      </details>
 
-      <div className="mr-head">
-        <p className="ui-eyebrow">{t('eyebrow')}</p>
-        <h1>{t('title')}</h1>
-      </div>
-
-      <div className="mr-picker">
-        {/* Once a tournament is chosen the picker folds into one line, so the first screen is the match itself. */}
-        <details className="mr-pick" open={!data}>
-          <summary>
-            {data ? <span className="mr-pick-line">{t('selected')} <b>{data.tournament.name}</b></span> : <span>{t('pickerTitle')}</span>}
-            <span className="mr-pick-change">{t('change')}</span>
-          </summary>
-          <TournamentPicker tournaments={picker.tournaments} selectedId={selectedId} page={page} hasNext={picker.hasNext} search={search} />
-        </details>
-      </div>
-
-      {selectedId && !data && (
-        <p role="alert" style={{ margin: '14px 16px 0', background: 'var(--ui-sunk)', borderLeft: '3px solid #d71920', color: '#9b1d27', fontSize: 13, padding: '10px 12px' }}>{t('notFound')}</p>
-      )}
+      {selectedId && !data && <p role="alert" className="gp-alert">{t('notFound')}</p>}
 
       {data && <>
-        {data.unrecordableCount > 0 && <p role="note" style={{ margin: '8px 16px 0', fontSize: 12, color: '#8a5a12', background: 'var(--ui-sunk)', borderRadius: 8, padding: '8px 10px' }}>{t('unrecordable', { count: data.unrecordableCount })}</p>}
+        {data.unrecordableCount > 0 && <p role="note" className="gp-note">{t('unrecordable', { count: data.unrecordableCount })}</p>}
         {/* Keyed by tournament, so choosing another one starts the form afresh. */}
         <MatchResultForm
           key={data.tournament.id}
@@ -93,18 +83,9 @@ export default async function MatchResultsPage(
           players={data.rosterPlayers}
           initialTeams={pickInitialTeams(searchParams.teamA, searchParams.teamB, data.confirmedTeams.map(team => team.id))}
         />
-
-        <div style={{ padding: '0 16px' }}>
-          <MatchResultHistory
-            matchResults={data.matchResults}
-            teamNames={teamNames}
-            tournamentNames={tournamentNames}
-          />
-          {data.matchResults.length >= RESULT_HISTORY_LIMIT && (
-            <p style={{ fontSize: 11, color: 'var(--ui-mute)', marginTop: 8 }}>{t('history', { count: RESULT_HISTORY_LIMIT })}</p>
-          )}
-        </div>
+        <MatchResultHistory matchResults={data.matchResults} teamNames={teamNames} tournamentNames={tournamentNames} />
+        {data.matchResults.length >= RESULT_HISTORY_LIMIT && <p className="gp-muted">{t('history', { count: RESULT_HISTORY_LIMIT })}</p>}
       </>}
-    </main>
+    </GlassPage>
   )
 }

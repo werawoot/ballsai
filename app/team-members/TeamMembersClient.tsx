@@ -104,7 +104,7 @@ export default function TeamMembersClient({ teams, invites, counts, myName, firs
     </section>}
 
     {inviteState.length > 0 && <section style={{ background: 'var(--ui-card)', borderRadius: 16, padding: 18, border: '1px solid var(--ui-line)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, marginBottom: 12 }}><Users size={18} color="#CC0001" /> คำเชิญของฉัน</div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, marginBottom: 12 }}><Users size={18} color="#0F7A3F" aria-hidden="true" /> คำเชิญของฉัน</div>
       <div style={{ display: 'grid', gap: 10 }}>
         {inviteState.map(invite => <div key={invite.id} style={{ display: 'grid', gap: 10, border: '1px solid var(--ui-line)', borderRadius: 12, padding: 14 }}>
           <div><strong>{invite.teams?.name ?? 'ทีมของคุณ'}</strong><div style={{ color: 'var(--ui-mute)', fontSize: 12 }}>{invite.status === 'pending' ? 'รอการตอบรับ' : invite.status === 'accepted' ? 'เข้าร่วมแล้ว' : 'ปฏิเสธแล้ว'}</div></div>

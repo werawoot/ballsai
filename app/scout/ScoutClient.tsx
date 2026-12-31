@@ -7,6 +7,7 @@ import { Bookmark, MapPin, Search, SlidersHorizontal, X } from 'lucide-react'
 import { SCOUT_MIN_POWERS, SCOUT_POSITIONS, type ScoutAthlete, type ScoutFilters } from '@/lib/scout'
 import { THAI_PROVINCES, provinceName } from '@/lib/thai-provinces'
 import type { Locale } from '@/i18n/config'
+import './scout.css'
 
 export type { ScoutAthlete }
 export type Shortlist = { athlete_id: string; note: string }
@@ -16,11 +17,59 @@ export type Shortlist = { athlete_id: string; note: string }
 export default function ScoutClient({ athletes, initialShortlist, filters, byRating, pagination }: { athletes: ScoutAthlete[]; initialShortlist: Shortlist[]; filters: ScoutFilters; byRating: boolean; pagination: ReactNode }) {
   const tl = useTranslations('labels')
   const locale = useLocale() as Locale
-  const [shortlist, setShortlist] = useState(initialShortlist); const [note, setNote] = useState<Record<string, string>>({}); const [message, setMessage] = useState(''); const [busy, setBusy] = useState<string | null>(null)
+  const [shortlist, setShortlist] = useState(initialShortlist)
+  const [note, setNote] = useState<Record<string, string>>({})
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState<string | null>(null)
   const saved = new Map(shortlist.map(item => [item.athlete_id, item]))
-  const update = async (athleteId: string, remove = false) => { setBusy(athleteId); setMessage(''); const response = await fetch('/api/scout-shortlist', { method: remove ? 'DELETE' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ athleteId, note: note[athleteId] ?? '' }) }); const data = await response.json().catch(() => null) as { error?: string } | null; setBusy(null); if (response.status === 401) { setMessage('กรุณาเข้าสู่ระบบก่อนบันทึก Shortlist'); return } if (!response.ok) { setMessage(data?.error ?? 'ดำเนินการไม่สำเร็จ'); return } setShortlist(items => remove ? items.filter(item => item.athlete_id !== athleteId) : [...items.filter(item => item.athlete_id !== athleteId), { athlete_id: athleteId, note: note[athleteId] ?? '' }]) }
-  const field = { border: '1px solid #d4dae2', borderRadius: 8, minHeight: 44, padding: '0 9px', font: '700 12px var(--font-sarabun)', background: '#fff' }
+  const update = async (athleteId: string, remove = false) => {
+    setBusy(athleteId); setMessage('')
+    const response = await fetch('/api/scout-shortlist', { method: remove ? 'DELETE' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ athleteId, note: note[athleteId] ?? '' }) })
+    const data = await response.json().catch(() => null) as { error?: string } | null
+    setBusy(null)
+    if (response.status === 401) { setMessage('กรุณาเข้าสู่ระบบก่อนบันทึก Shortlist'); return }
+    if (!response.ok) { setMessage(data?.error ?? 'ดำเนินการไม่สำเร็จ'); return }
+    setShortlist(items => remove ? items.filter(item => item.athlete_id !== athleteId) : [...items.filter(item => item.athlete_id !== athleteId), { athlete_id: athleteId, note: note[athleteId] ?? '' }])
+  }
   // Column tracks live in globals.css (.scout-layout, .scout-filters): they must change with
   // the screen width, and an inline style cannot hold a media query.
-  return <div className="scout-layout"><section style={{ minWidth: 0 }}><form action="/scout" method="get" style={{ background: '#fff', border: '1px solid #e2e5e9', borderRadius: 13, padding: 12, marginBottom: 14 }}><div className="scout-filters"><label className="scout-filter-search" style={{ position: 'relative' }}><Search size={15} color="#7a8492" style={{ position: 'absolute', left: 10, top: 14 }} /><input name="q" type="search" defaultValue={filters.search} maxLength={60} placeholder={tl('scoutBoard.searchPlaceholder')} aria-label={tl('scoutBoard.searchLabel')} style={{ ...field, width: '100%', boxSizing: 'border-box', paddingLeft: 32 }} /></label><select name="province" defaultValue={filters.province ?? ''} aria-label={tl('scoutBoard.provinceLabel')} style={field}><option value="">{tl('scoutBoard.allProvinces')}</option>{THAI_PROVINCES.map(v => <option key={v} value={v}>{provinceName(v, locale)}</option>)}</select><select name="position" defaultValue={filters.position ?? ''} aria-label={tl('scoutBoard.positionLabel')} style={field}><option value="">{tl('scoutBoard.allPositions')}</option>{SCOUT_POSITIONS.map(v => <option key={v}>{v}</option>)}</select><select name="power" defaultValue={filters.minPower ?? ''} aria-label={tl('scoutBoard.powerLabel')} disabled={!byRating} style={field}><option value="">{tl('scoutBoard.allPower')}</option>{SCOUT_MIN_POWERS.map(v => <option key={v} value={v}>{v.toLocaleString('en-US')}+</option>)}</select></div><button type="submit" style={{ ...field, width: '100%', marginTop: 9, border: 0, background: '#101827', color: '#f5c518', fontWeight: 900, cursor: 'pointer' }}>{tl('scoutBoard.search')}</button></form>{!byRating && <p role="status" style={{ background: '#fef9c3', color: '#854d0e', borderRadius: 10, padding: '10px 12px', fontSize: 13, fontWeight: 700 }}>{tl('scoutBoard.fallback')}</p>}<p style={{ color: '#697586', fontSize: 12, margin: '0 0 10px' }}><SlidersHorizontal size={13} /> แสดงเฉพาะนักกีฬาที่อนุญาตเผยแพร่{byRating ? ` · ${tl('scoutBoard.order')}` : ''}</p><div style={{ display: 'grid', gap: 9 }}>{athletes.map(a => { const isSaved = saved.has(a.user_id); return <article key={a.user_id} style={{ background: '#fff', border: `1px solid ${isSaved ? '#f0cc61' : '#e2e5e9'}`, borderLeft: `4px solid ${isSaved ? '#f5c518' : '#cc0001'}`, borderRadius: 10, padding: 12 }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}><Link href={a.player_path} style={{ color: '#172033', textDecoration: 'none' }}><b style={{ fontSize: 16 }}>{a.display_name}</b><p style={{ margin: '4px 0', color: '#687586', fontSize: 12 }}><MapPin size={13} /> {a.province ?? 'ไม่ระบุ'} · {a.position ?? 'N/A'} · {a.current_team ?? 'ไม่ระบุทีม'}</p></Link>{a.power !== null ? <b style={{ font: '800 25px var(--font-oswald)', color: '#cc0001' }}>{a.power.toLocaleString()}</b> : <span style={{ alignSelf: 'flex-start', background: '#f1f5f9', color: '#475569', borderRadius: 999, padding: '3px 9px', fontSize: 11, fontWeight: 800, whiteSpace: 'nowrap' }}>{tl('scoutBoard.starter')}</span>}</div><div style={{ display: 'flex', gap: 7, marginTop: 9 }}><input value={note[a.user_id] ?? saved.get(a.user_id)?.note ?? ''} onChange={e => setNote({ ...note, [a.user_id]: e.target.value })} placeholder="โน้ตส่วนตัว (ไม่บังคับ)" style={{ ...field, flex: 1 }} /><button disabled={busy === a.user_id} onClick={() => void update(a.user_id, isSaved)} style={{ border: 0, borderRadius: 8, background: isSaved ? '#f4f4f5' : '#101827', color: isSaved ? '#b42318' : '#f5c518', padding: '0 10px', fontWeight: 900 }}>{isSaved ? <X size={16} /> : <Bookmark size={16} />}</button></div></article> })}</div>{athletes.length === 0 && <p role="status" style={{ color: '#697586', fontSize: 13, textAlign: 'center', padding: 20 }}>{tl('scoutBoard.empty')}</p>}{pagination}</section><aside style={{ background: '#101827', color: 'white', borderRadius: 13, padding: 15, height: 'fit-content', position: 'sticky', top: 70 }}><p style={{ margin: 0, color: '#f5c518', font: '800 10px var(--font-oswald)', letterSpacing: 1.5 }}>{tl('scoutBoard.eyebrow')}</p><h2 style={{ margin: '6px 0 4px', fontSize: 22 }}>{tl('scoutBoard.title')}</h2><p style={{ color: 'rgba(255,255,255,.68)', fontSize: 12, lineHeight: 1.5 }}>{tl('scoutBoard.privacy')}</p><b style={{ font: '800 35px var(--font-oswald)', color: '#f5c518' }}>{shortlist.length}</b><span style={{ color: 'rgba(255,255,255,.62)', fontSize: 12 }}> นักกีฬาที่ติดตาม</span>{message && <p role="status" style={{ borderRadius: 8, background: '#7f1d1d', padding: 9, fontSize: 12 }}>{message}</p>}<p style={{ borderTop: '1px solid rgba(255,255,255,.13)', paddingTop: 12, color: 'rgba(255,255,255,.6)', fontSize: 11, lineHeight: 1.5 }}>{tl('scoutBoard.powerNote')}</p></aside></div>
+  return <div className="scout-layout">
+    <section style={{ minWidth: 0 }}>
+      <form action="/scout" method="get" className="gp-card gp-stack">
+        <div className="scout-filters">
+          <label className="scout-filter-search gp-icon-input"><Search size={16} aria-hidden="true" /><input name="q" type="search" defaultValue={filters.search} maxLength={60} placeholder={tl('scoutBoard.searchPlaceholder')} aria-label={tl('scoutBoard.searchLabel')} className="gp-input" /></label>
+          <select name="province" defaultValue={filters.province ?? ''} aria-label={tl('scoutBoard.provinceLabel')} className="gp-input"><option value="">{tl('scoutBoard.allProvinces')}</option>{THAI_PROVINCES.map(v => <option key={v} value={v}>{provinceName(v, locale)}</option>)}</select>
+          <select name="position" defaultValue={filters.position ?? ''} aria-label={tl('scoutBoard.positionLabel')} className="gp-input"><option value="">{tl('scoutBoard.allPositions')}</option>{SCOUT_POSITIONS.map(v => <option key={v}>{v}</option>)}</select>
+          <select name="power" defaultValue={filters.minPower ?? ''} aria-label={tl('scoutBoard.powerLabel')} disabled={!byRating} className="gp-input"><option value="">{tl('scoutBoard.allPower')}</option>{SCOUT_MIN_POWERS.map(v => <option key={v} value={v}>{v.toLocaleString('en-US')}+</option>)}</select>
+        </div>
+        <button type="submit" className="ui-btn ui-btn-primary">{tl('scoutBoard.search')}</button>
+      </form>
+      {!byRating && <p role="status" className="gp-note scout-gap">{tl('scoutBoard.fallback')}</p>}
+      <p className="gp-meta scout-gap"><SlidersHorizontal size={15} aria-hidden="true" /> แสดงเฉพาะนักกีฬาที่อนุญาตเผยแพร่{byRating ? ` · ${tl('scoutBoard.order')}` : ''}</p>
+      <div className="gp-stack">
+        {athletes.map(a => {
+          const isSaved = saved.has(a.user_id)
+          return <article key={a.user_id} className={`gp-card gp-stack${isSaved ? ' scout-saved' : ''}`}>
+            <div className="scout-athlete">
+              <Link href={a.player_path}><b>{a.display_name}</b><span className="gp-meta"><MapPin size={15} aria-hidden="true" /> {a.province ?? 'ไม่ระบุ'} · {a.position ?? 'N/A'} · {a.current_team ?? 'ไม่ระบุทีม'}</span></Link>
+              {a.power !== null ? <b className="scout-power">{a.power.toLocaleString()}</b> : <span className="gl-status is-muted">{tl('scoutBoard.starter')}</span>}
+            </div>
+            <div className="scout-note">
+              <input value={note[a.user_id] ?? saved.get(a.user_id)?.note ?? ''} onChange={e => setNote({ ...note, [a.user_id]: e.target.value })} placeholder="โน้ตส่วนตัว (ไม่บังคับ)" aria-label="โน้ตส่วนตัว (ไม่บังคับ)" className="gp-input" />
+              <button type="button" disabled={busy === a.user_id} onClick={() => void update(a.user_id, isSaved)} aria-label={tl('scoutBoard.title')} aria-pressed={isSaved} className="ui-btn ui-btn-ghost ui-btn-sm">{isSaved ? <X size={18} aria-hidden="true" /> : <Bookmark size={18} aria-hidden="true" />}</button>
+            </div>
+          </article>
+        })}
+      </div>
+      {athletes.length === 0 && <p role="status" className="gp-card gp-empty gp-muted">{tl('scoutBoard.empty')}</p>}
+      {pagination}
+    </section>
+    <aside className="gp-card gp-stack scout-shortlist">
+      <div><p className="ui-eyebrow">{tl('scoutBoard.eyebrow')}</p><h2 className="gp-title">{tl('scoutBoard.title')}</h2></div>
+      <p className="gp-muted">{tl('scoutBoard.privacy')}</p>
+      <p className="gp-muted"><b className="scout-power">{shortlist.length}</b> นักกีฬาที่ติดตาม</p>
+      {message && <p role="status" className="gp-alert">{message}</p>}
+      <p className="gp-muted">{tl('scoutBoard.powerNote')}</p>
+    </aside>
+  </div>
 }

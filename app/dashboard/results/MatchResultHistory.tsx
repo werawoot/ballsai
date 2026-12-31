@@ -52,64 +52,37 @@ export default function MatchResultHistory({
     router.refresh()
   }
 
+  const title = <h2 className="gp-title"><History size={18} aria-hidden="true" /> ผลที่บันทึกไปแล้ว</h2>
   if (matchResults.length === 0) {
-    return (
-      <div style={{ background: 'var(--ui-card)', borderRadius: 14, border: '1.5px solid var(--ui-line)', padding: 16, boxShadow: '0 1px 4px rgba(0,0,0,0.04)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontFamily: 'var(--font-oswald)', fontSize: 15, fontWeight: 700, color: '#CC0001', textTransform: 'uppercase', marginBottom: 8 }}>
-          <History size={17} /> ผลที่บันทึกไปแล้ว
-        </div>
-        <p style={{ fontSize: 12, color: 'var(--ui-mute)', margin: 0 }}>ยังไม่มีผลแข่งที่บันทึกในรายการของคุณ</p>
-      </div>
-    )
+    return <section className="gp-card">{title}<p className="gp-muted">ยังไม่มีผลแข่งที่บันทึกในรายการของคุณ</p></section>
   }
 
   return (
-    <div style={{ background: 'var(--ui-card)', borderRadius: 14, border: '1.5px solid var(--ui-line)', padding: 16, boxShadow: '0 1px 4px rgba(0,0,0,0.04)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontFamily: 'var(--font-oswald)', fontSize: 15, fontWeight: 700, color: '#CC0001', textTransform: 'uppercase', marginBottom: 12 }}>
-        <History size={17} /> ผลที่บันทึกไปแล้ว
-      </div>
-
-      {message && (
-        <div style={{ background: message.kind === 'success' ? 'var(--ui-sunk)' : 'var(--ui-sunk)', color: message.kind === 'success' ? '#166534' : '#991b1b', borderRadius: 10, padding: '10px 12px', fontSize: 12, fontWeight: 700, lineHeight: 1.6, marginBottom: 12 }}>
-          {message.text}
-        </div>
-      )}
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <section className="gp-card">
+      {title}
+      {message && <p role="status" className={message.kind === 'success' ? 'gp-ok' : 'gp-alert'}>{message.text}</p>}
+      <ul className="mr-history">
         {matchResults.map(result => {
           const isVoid = result.status === 'void'
           return (
-            <div key={result.id} style={{ border: '1.5px solid var(--ui-line)', borderRadius: 12, padding: 12, background: isVoid ? 'var(--ui-card)' : 'white', opacity: isVoid ? 0.7 : 1 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--ui-text)', textDecoration: isVoid ? 'line-through' : 'none' }}>
-                    {teamNames[result.team_a_id] ?? 'Team A'} {result.team_a_score} - {result.team_b_score} {teamNames[result.team_b_id] ?? 'Team B'}
-                  </div>
-                  <div style={{ fontSize: 11, color: 'var(--ui-mute)', marginTop: 3 }}>
-                    {tournamentNames[result.tournament_id] ?? 'รายการแข่งขัน'} · {new Date(result.created_at).toLocaleDateString('th-TH')}
-                  </div>
-                </div>
-                {isVoid ? (
-                  <span style={{ flex: '0 0 auto', background: 'var(--ui-sunk)', color: 'var(--ui-mute)', borderRadius: 20, padding: '5px 11px', fontSize: 11, fontWeight: 800 }}>ยกเลิกแล้ว</span>
-                ) : (
-                  <button
-                    onClick={() => voidResult(result)}
-                    disabled={Boolean(voidingId)}
-                    style={{ flex: '0 0 auto', display: 'flex', alignItems: 'center', gap: 5, background: 'var(--ui-card)', color: '#CC0001', border: '1.5px solid var(--ui-line)', borderRadius: 20, padding: '6px 12px', fontSize: 11, fontWeight: 800, cursor: voidingId ? 'default' : 'pointer' }}
-                  >
-                    {voidingId === result.id ? <Loader2 size={13} /> : <Undo2 size={13} />}
-                    {voidingId === result.id ? 'กำลังยกเลิก...' : 'ยกเลิกผล'}
-                  </button>
-                )}
+            <li key={result.id} className={isVoid ? 'is-void' : undefined}>
+              <div>
+                <b>{teamNames[result.team_a_id] ?? 'Team A'} {result.team_a_score} - {result.team_b_score} {teamNames[result.team_b_id] ?? 'Team B'}</b>
+                <small>{tournamentNames[result.tournament_id] ?? 'รายการแข่งขัน'} · {new Date(result.created_at).toLocaleDateString('th-TH')}</small>
               </div>
-            </div>
+              {isVoid ? <span className="gl-status is-muted">ยกเลิกแล้ว</span> : (
+                <button type="button" onClick={() => voidResult(result)} disabled={Boolean(voidingId)} className="ui-btn ui-btn-ghost ui-btn-sm is-danger">
+                  {voidingId === result.id ? <Loader2 size={16} aria-hidden="true" /> : <Undo2 size={16} aria-hidden="true" />}
+                  {voidingId === result.id ? 'กำลังยกเลิก...' : 'ยกเลิกผล'}
+                </button>
+              )}
+            </li>
           )
         })}
-      </div>
-
-      <p style={{ fontSize: 11, color: '#a16207', lineHeight: 1.6, marginTop: 12, marginBottom: 0 }}>
+      </ul>
+      <p className="gp-muted">
         ยกเลิกได้เฉพาะผลที่ยังเป็นนัดล่าสุดของนักกีฬาทุกคนในนัดนั้น ถ้ามีนัดใหม่กว่าบันทึกทับไปแล้ว ต้องยกเลิกนัดล่าสุดก่อน
       </p>
-    </div>
+    </section>
   )
 }

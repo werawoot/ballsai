@@ -144,14 +144,14 @@ export default function MatchResultForm({ tournaments, teams, players, initialTe
   )
 
   if (step === 'done') {
-    return <div className="mr-body">
+    return <div className="mr-body gp-card">
       <p className="mr-done" role="status">{t('done')} · {teamName(entry.teamAId)} {scoreA} – {scoreB} {teamName(entry.teamBId)}</p>
       <div className="mr-dock"><div className="mr-dock-in"><button type="button" className="ui-btn ui-btn-primary" onClick={reset}>{t('next')}</button></div></div>
     </div>
   }
 
   if (step === 'preview') {
-    return <div className="mr-body">
+    return <div className="mr-body gp-card">
       <p className="mr-eyebrow">{t('previewEyebrow')}</p>
       <h2 className="mr-title">{teamName(entry.teamAId)} {scoreA} – {scoreB} {teamName(entry.teamBId)}</h2>
       <p className="mr-sub">{t('previewSub')}</p>
@@ -178,7 +178,7 @@ export default function MatchResultForm({ tournaments, teams, players, initialTe
 
   // Step 1a: which two teams.
   if (!bothChosen || entry.teamAId === entry.teamBId) {
-    return <div className="mr-body">
+    return <div className="mr-body gp-card">
       <p className="mr-eyebrow">{t('eyebrow')}</p>
       <h2 className="mr-title">{t('teamsTitle')}</h2>
       <p className="mr-sub">{t('teamsHint')}</p>
@@ -187,14 +187,14 @@ export default function MatchResultForm({ tournaments, teams, players, initialTe
         : <ul className="mr-teams">{tournamentTeams.map(team => {
           const role = team.id === entry.teamAId ? t('home') : team.id === entry.teamBId ? t('away') : ''
           return <li key={team.id}><button type="button" className="mr-team" aria-pressed={Boolean(role)} onClick={() => chooseTeam(team.id)}>
-            <span>{team.name}</span>{role && <span className="ui-chip is-red">{role}</span>}
+            <span>{team.name}</span>{role && <span className="gl-status is-open">{role}</span>}
           </button></li>
         })}</ul>}
     </div>
   }
 
   // Step 1b: score and who played.
-  return <div className="mr-body">
+  return <div className="mr-body gp-card">
     <p className="mr-eyebrow">{t('eyebrow')}</p>
     <div className="mr-board" aria-live="polite">
       <div><div className="mr-score">{scoreA}</div><div className="mr-board-name">{teamName(entry.teamAId)}</div></div>

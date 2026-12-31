@@ -1,15 +1,23 @@
-.panel { background:#fff; border:1px solid #dde2e8; border-radius:16px; padding:22px; margin-bottom:24px; color:#172033; }
-.panel h2 { font:800 28px var(--font-oswald); margin:6px 0 20px; }
-.eyebrow { color:#cc0001; font-weight:800; letter-spacing:2px; font-size:11px; }
-.notice { border-left:4px solid #e7b915; background:#fff8da; padding:14px; font-size:13px; line-height:1.7; }
-.panel form { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin:18px 0; align-items:end; }
-.panel label { display:grid; gap:6px; font-size:13px; font-weight:700; }
-.panel input,.panel select,.panel textarea { width:100%; box-sizing:border-box; padding:10px; border:1px solid #aeb8c5; border-radius:8px; background:white; color:#172033; font:inherit; min-height:44px; }
-.panel button { min-height:44px; border:0; border-radius:8px; padding:10px 16px; background:#172033; color:white; font-weight:800; cursor:pointer; }
-.panel button:disabled { opacity:.55; cursor:wait; }
-.panel details { border-top:1px solid #e5e7eb; padding:16px 0; }
-.panel summary { cursor:pointer; font-weight:800; }
-.calendar { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; margin:20px 0; }
-.calendar article { background:#f4f6f8; border-top:3px solid #cc0001; padding:16px; border-radius:4px 4px 12px 12px; }
-.panel a { color:#aa0001; font-weight:700; }
-.panel :focus-visible { outline:3px solid #cc0001; outline-offset:3px; }
+/* The booking calendar, the venue and court editors, and a booking's messages, on the glass
+   working page (app/glass-page.css). */
+.panel { background: var(--gl-card-bg-solid); border: 1px solid var(--gl-card-border); border-radius: 20px; box-shadow: 0 8px 22px rgba(11,18,32,.07); color: var(--gl-text); min-width: 0; padding: 18px; }
+.panel h2 { color: var(--gl-navy); font: 700 20px/1.4 var(--gl-font); margin: 0 0 14px; }
+.panel h3 { color: var(--gl-navy); font: 700 17px/1.4 var(--gl-font); margin: 18px 0 4px; }
+.panel p { font-size: 14px; line-height: 1.6; margin: 6px 0; overflow-wrap: anywhere; }
+.panel .eyebrow { color: var(--gl-green-ink); font: 600 14px var(--gl-font); margin: 0; }
+.panel .notice { background: #FEF3C7; border-radius: 12px; color: #8A5A00; margin: 0 0 14px; padding: 12px 14px; }
+.panel .feedback:not(:empty) { background: var(--ui-sunk); border-radius: 12px; font-weight: 700; padding: 12px 14px; }
+.panel form { align-items: end; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); margin: 14px 0; }
+.panel label { color: var(--gl-text-2); display: grid; font-size: 14px; font-weight: 600; gap: 6px; min-width: 0; }
+.panel input, .panel select, .panel textarea { background: #fff; border: 1px solid #94A3B8; border-radius: 12px; box-sizing: border-box; color: var(--gl-text); font: 500 16px var(--gl-font); min-height: 48px; min-width: 0; padding: 10px 14px; width: 100%; }
+.panel button { background: var(--gl-green); border: 1.5px solid var(--gl-green); border-radius: 999px; color: var(--gl-navy); cursor: pointer; font: 700 15px var(--gl-font); min-height: 48px; padding: 10px 20px; }
+.panel button:disabled { background: #DCE3EA; border-color: #DCE3EA; color: #475569; cursor: wait; }
+.panel button.second:not(:disabled) { background: #fff; border-color: #94A3B8; }
+.answers { display: flex; flex-wrap: wrap; gap: 8px; }
+.message { border-top: 1px solid var(--gl-line); padding: 8px 0; }
+.panel details { border-top: 1px solid var(--gl-line); padding: 4px 0; }
+.panel summary { color: var(--gl-navy); cursor: pointer; font-weight: 700; line-height: 1.5; padding: 11px 0; }
+.calendar { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); margin: 16px 0; }
+.calendar article { background: var(--ui-sunk); border-radius: 14px; padding: 14px; }
+.panel a { color: var(--gl-green-ink); display: inline-block; font-weight: 700; padding: 10px 0; }
+.panel :focus-visible { outline: 3px solid var(--gl-navy); outline-offset: 2px; }
