@@ -18,6 +18,7 @@ function fakeClient() {
     const builder = {
       select: (_columns: string, options?: { head?: boolean }) => { head = Boolean(options?.head); return builder },
       eq: (column: string, value: unknown) => { rows = rows.filter(row => get(row, column) === value); return builder },
+      not: (column: string, _is: string, value: unknown) => { rows = rows.filter(row => get(row, column) !== value); return builder },
       ilike: (column: string, value: string) => { const needle = value.replace(/%/g, '').toLowerCase(); rows = rows.filter(row => String(get(row, column)).toLowerCase().includes(needle)); return builder },
       order: () => builder,
       range: (start: number, end: number) => { window = [start, end]; return builder },

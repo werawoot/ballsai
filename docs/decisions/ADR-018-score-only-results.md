@@ -1,7 +1,8 @@
 # ADR-018: Record a score without athletes, and add a team by name
 
 Status: **Part 1 accepted and built** (31 Dec 2026; owner: "เริ่มทำบันทึกแค่สกอร์เลยครับ"), with sql/132, which is applied
-per project as the runbook's row 132 records. **Part 2 proposed**, not ordered yet. Task T84 in `docs/national-readiness.md`.
+per project as the runbook's row 132 records. **Part 2 accepted and built** (31 Dec 2026; owner:
+"เริ่มส่วนที่ 2 ผู้จัดเพิ่มทีมด้วยชื่อเองเลยครับ"), with sql/133, row 133 of the runbook. Task T84 in `docs/national-readiness.md`.
 
 ## Problem
 
@@ -70,6 +71,23 @@ advance and penalties (sql/56), voiding (sql/65), the public draw (sql/57), and 
   so this is left open; it is the organizer's deliberate act and both results stay in the history.
 - The preview writes nothing. An athlete whose rank has no rating row gets one with the match.
 
+## How part 2 was built
+
+- `/dashboard/tournaments/[id]/teams` ("ทีมในรายการ"): one field, typed one name after the other, and the list of teams that
+  hold a place, 30 a page. Reached from the tournament on the dashboard, from the fixtures page and from recording a result.
+- The mark is the empty `teams.created_by`: no coach, so the team is in nobody's own teams, and no invitation, payment or
+  match plan can start from it. The database keeps such a team an entry, never a draft.
+- `save_added_team` and `remove_added_team` (sql/133) are the only way to add, rename and remove one. The page chooses the
+  id, so a request sent twice is one team. The name, the places and the right to do it are decided under the tournament lock.
+- The same name twice in a tournament is refused (capitals and spaces do not count), also against a team a coach entered:
+  two equal names cannot be told apart in the draw or when recording.
+- A team can be added while registration is closed and in a tournament with a fee. The organizer collects that fee outside
+  the app, and the page says so.
+- **Known limits:** a team that is in the draw or has a result, cancelled ones included, can be renamed but not taken out.
+  "ผู้จัดเพิ่ม" is shown on the organizer's page only, not on the public one. When the coach signs up after all, the team they
+  register is another team: taking over an added one is still "later". A name is free text, so a child's name could be typed
+  there; the field asks for the team's or school's name only.
+
 ## Nationwide check (part 1)
 
 | Question | Answer in this design |
@@ -80,7 +98,17 @@ advance and penalties (sql/56), voiding (sql/65), the public draw (sql/57), and 
 | Manual steps | None added; part 2 removes the wait for a coach's account |
 | Evidence | `sql/checks/132-sandbox-test.mjs`: 61 checks on PostgreSQL 16 with the repository's own SQL under it; `scripts/e2e/score-flow.mjs`, unit tests. Not used by a real organizer yet |
 
+## Nationwide check (part 2)
+
+| Question | Answer in this design |
+|---|---|
+| Data at 100× | A tournament has at most 256 teams that hold a place; its teams are read by `tournament_id`, a page at a time, with the count of all |
+| Same moment | People adding at once: never more teams than places, never one name twice, a retry is the same team. Without the lock three of those checks fail |
+| Minors' data | A team name and nothing about an athlete |
+| Manual steps | None added: the organizer no longer waits for a coach's account or for us |
+| Evidence | `sql/checks/133-sandbox-test.mjs`: 62 checks on PostgreSQL 16; `scripts/e2e/added-teams-flow.mjs`, unit tests. Not used by a real organizer yet |
+
 ## Questions for the owner
 
-1. Part 2, a team added by name: next? Part 1 alone needs coaches to register their teams.
+1. Part 2, a team added by name: ordered and built on 31 Dec 2026.
 2. Athletes who join later earn from their next match only: built so, as recommended when the owner gave the order.

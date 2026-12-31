@@ -11,7 +11,7 @@ type TeamStatusBody = {
 type TeamQueryResult = {
   id: string
   name: string
-  created_by: string
+  created_by: string | null // null: added by the organizer (sql/133), so there is nobody to email
   tournaments: { name: string; organizer_id: string } | { name: string; organizer_id: string }[] | null
   profiles: { email: string | null } | { email: string | null }[] | null
 }

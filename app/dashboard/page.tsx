@@ -69,6 +69,7 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ pa
   const { stats, tournaments: myTournaments, tournamentsHasNext, teamCounts, pendingTeams, pendingHasNext, paymentsByTeam } =
     await fetchOrganizerDashboard(supabase, { organizerId: user.id, tournamentsPage, pendingPage })
   const fixturesText = await getTranslations('fixtures')
+  const teamsText = await getTranslations('addedTeams')
   const draftText = await getTranslations('tournamentDraft')
   const shareText = await getTranslations('organizerShare')
   const freeText = (await getTranslations('tournament'))('free')
@@ -119,6 +120,7 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ pa
                   <b className="od-fee">{tournamentFee(t.fee) ?? freeText}</b>
                 </div>
                 <div className="od-buttons">
+                  <Link href={`/dashboard/tournaments/${t.id}/teams`} className="ui-btn ui-btn-ghost ui-btn-sm"><Users size={16} aria-hidden="true" /> {teamsText('open')}</Link>
                   <Link href={`/dashboard/tournaments/${t.id}/edit`} className="ui-btn ui-btn-ghost ui-btn-sm"><Pencil size={16} aria-hidden="true" /> แก้ไข</Link>
                   <Link href={`/dashboard/tournaments/${t.id}/fixtures`} className="ui-btn ui-btn-ghost ui-btn-sm"><GitBranch size={16} aria-hidden="true" /> {fixturesText('open')}</Link>
                   <ToggleTournamentStatusButton tournamentId={t.id} status={t.status} />

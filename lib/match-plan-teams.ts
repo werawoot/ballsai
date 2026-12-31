@@ -15,6 +15,8 @@ export async function fetchMatchPlanTeamsPage(client: SupabaseClient, { userId, 
   const from = (page - 1) * MATCH_PLAN_TEAMS_PAGE_SIZE
   let query = scope === 'organized'
     ? client.from('teams').select('id, name, status, tournament_id, tournaments!inner(name, start_date, organizer_id)').eq('tournaments.organizer_id', userId)
+      // A team the organizer added by name (sql/133) has no athletes to plan with.
+      .not('created_by', 'is', null)
     : client.from('teams').select('id, name, status, tournament_id, tournaments(name, start_date)').eq('created_by', userId)
   if (search) query = query.ilike('name', `%${search}%`)
   const { data, error } = await query

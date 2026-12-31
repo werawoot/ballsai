@@ -3,9 +3,8 @@
 .od-top h3 { color: var(--gl-navy); font: 700 17px/1.4 var(--gl-font); margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .od-line { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
 .od-fee { color: var(--gl-navy); font: 700 17px/1.4 var(--gl-font); font-variant-numeric: tabular-nums; }
-.od-buttons { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+.od-buttons { align-items: start; display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
 .od-buttons .ui-btn { width: 100%; }
-.od-buttons > div { grid-column: 1 / -1; }
 /* LINE's own green; dark ink on it is 8.5:1, white is 2.26:1. */
 .gp .od-share { background: #06c755; color: var(--gl-navy); flex: 1 1 210px; }
 .od-wait { color: var(--gl-text); display: block; margin-top: 2px; }
@@ -22,3 +21,11 @@
 .od-choice { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
 .od-choice button { background: #fff; border: 1.5px solid var(--gl-line-strong); border-radius: 12px; color: var(--gl-text); cursor: pointer; font: 700 15px var(--gl-font); min-height: 48px; padding: 8px; }
 .od-choice button[aria-pressed="true"] { background: var(--gl-green); border-color: var(--gl-green); color: var(--gl-navy); }
+
+/* The teams of one tournament. */
+.od-teams { list-style: none; margin: 0; padding: 0; }
+.od-team { border-top: 1px solid var(--gl-line); display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); padding: 14px 0; }
+.od-team:first-child { border-top: 0; padding-top: 0; }
+.od-team b { color: var(--gl-navy); font: 700 16px/1.5 var(--gl-font); min-width: 0; overflow-wrap: anywhere; }
+.od-team > .ui-btn { justify-self: start; }
+.od-team-actions { display: flex; flex-wrap: wrap; gap: 8px; }

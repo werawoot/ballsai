@@ -104,10 +104,10 @@ describe('/dashboard/results for an account that is not an organizer yet', () =>
 
 // Chrome test, 8 Oct 2026: "confirm teams on the dashboard first" with nothing to press.
 describe('/dashboard/results for a tournament with no confirmed team', () => {
-  it('gives a button to the dashboard where teams are confirmed', async () => {
+  it('gives a button to the page where teams are added by name (ADR-018 part 2)', async () => {
     db.tables = tables(); db.user = 'org-1'
     const html = await render({ tournament: 'mine-2' })
     expect(html).toContain(en.matchEntry.noTeams)
-    expect(html).toMatch(/<a[^>]*href="\/dashboard"[^>]*>[^<]*Confirm teams/)
+    expect(html).toMatch(/<a[^>]*href="\/dashboard\/tournaments\/mine-2\/teams"[^>]*>[^<]*Add teams/)
   })
 })

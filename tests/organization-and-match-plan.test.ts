@@ -18,6 +18,7 @@ function fakeSupabase(tables: Record<string, Row[]>) {
     const builder = {
       select: (_columns: string, options?: { head?: boolean }) => { call.head = Boolean(options?.head); return builder },
       eq: (column: string, value: unknown) => { call.filters.push(`${column}=${value}`); rows = rows.filter(row => get(row, column) === value); return builder },
+      not: (column: string, _is: string, value: unknown) => { rows = rows.filter(row => get(row, column) !== value); return builder },
       in: (column: string, values: unknown[]) => { call.inSizes.push(values.length); rows = rows.filter(row => values.includes(get(row, column))); return builder },
       ilike: (column: string, value: string) => { call.filters.push(`${column}~${value}`); const needle = value.replace(/%/g, '').toLowerCase(); rows = rows.filter(row => String(get(row, column)).toLowerCase().includes(needle)); return builder },
       order: (column: string, options?: { ascending?: boolean }) => { call.orders.push(`${column} ${options?.ascending === false ? 'desc' : 'asc'}`); return builder },
@@ -76,6 +77,7 @@ describe('/match-plan lists teams I may plan for, one page at a time', () => {
     ...Array.from({ length: 12 }, (_, index) => ({ id: `mine-${index + 1}`, name: `My Team ${index + 1}`, created_by: ME, tournaments: tournament('x', 'org-9') })),
     ...Array.from({ length: 3 }, (_, index) => ({ id: `entered-${index + 1}`, name: `Entered ${index + 1}`, created_by: 'coach-2', tournaments: tournament('mine', ME) })),
     { id: 'stranger', name: 'Stranger FC', created_by: 'coach-3', tournaments: tournament('other', 'org-9') },
+    { id: 'added', name: 'Added by name', created_by: null, tournaments: tournament('mine', ME) },
   ]
 
   it('"mine" is the teams I created, paged and searchable', async () => {
@@ -89,7 +91,7 @@ describe('/match-plan lists teams I may plan for, one page at a time', () => {
     expect(calls[0].orders).toEqual(['created_at desc', 'id asc'])
   })
 
-  it('"organized" is the teams entered in tournaments I run', async () => {
+  it('"organized" is the teams coaches entered in tournaments I run, not those I added by name (sql/133)', async () => {
     const { client } = fakeSupabase({ teams })
     const result = await fetchMatchPlanTeamsPage(client as never, { userId: ME, scope: 'organized', page: 1 })
     expect(result.teams.map(team => team.id)).toEqual(['entered-1', 'entered-2', 'entered-3'])
