@@ -240,6 +240,7 @@ Migrations ด้านบนถูก apply ใน project ที่ถูก�
 | `/hall-of-fame` | Hall of Fame จริง | ทุกคน |
 | `/tournaments` | รายการแข่ง | ทุกคน |
 | `/dashboard` | ผู้จัดการแข่งขัน | organizer |
+| `/dashboard/tournaments/[id]/teams` | ทีมในรายการ: เพิ่มทีมด้วยชื่อ แก้ชื่อ เอาออก | organizer |
 | `/dashboard/results` | บันทึกผล + Preview rating changes | organizer |
 | `/admin/hall` | มอบ Hall of Fame | admin / organizer ที่มีสิทธิ์ |
 | `/admin` | ดูแลนักกีฬา/operations/infrastructure | admin |

@@ -138,6 +138,12 @@ load(`delete from teams where tournament_id = '${FULL}' and created_by is null; 
 check('12 different teams at the same moment, 3 places', `${tally(await together(FULL, Array.from({ length: 12 }, (_, n) => () => add({ t: FULL, name: `S${n}` }))))}; ${await count(FULL)} rows`, 'TOURNAMENT_FULL 9, added 3; 3 rows')
 load(`delete from teams where tournament_id = '${FULL}'; update tournaments set max_teams = null where id = '${FULL}'`)
 check('12 people add one name at the same moment', `${tally(await together(FULL, Array.from({ length: 12 }, () => () => add({ t: FULL, name: 'Same' }))))}; ${await count(FULL)} rows`, 'TEAM_NAME_TAKEN 11, added 1; 1 rows')
+load(`delete from teams where tournament_id = '${FULL}'; update tournaments set max_teams = 1 where id = '${FULL}';
+insert into teams (id, tournament_id, name, status, created_by) values ('${id(44)}', '${FULL}', 'Coach', 'draft', '${COACH}'); insert into team_members (team_id, athlete_id, status) values ('${id(44)}', '${ATHLETE}', 'accepted')`)
+await together(FULL, [() => q(`select submit_tournament_team_safely('${id(44)}')`, COACH, 'authenticated'), ...Array.from({ length: 11 }, () => () => add({ t: FULL }))])
+check('a coach enters while 11 teams are added, 1 place', await q(`select count(*) from teams where tournament_id = '${FULL}' and status in ('pending', 'confirmed')`), '1')
+load(`delete from team_members; delete from teams where tournament_id = '${FULL}'; update tournaments set max_teams = null where id = '${FULL}'`)
+await add({ t: FULL, name: 'Same' })
 const twice = randomUUID()
 check('one request sent 12 times', `${tally(await together(FULL, Array.from({ length: 12 }, () => () => add({ t: FULL, team: twice, name: 'Once' }))))}; ${await count(FULL)} rows`, 'added 12; 2 rows')
 

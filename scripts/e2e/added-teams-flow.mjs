@@ -2,7 +2,7 @@
 // ผู้จัดเพิ่มทีมด้วยชื่อเองเลยครับ"; ADR-018 part 2). Same harness as score-flow.mjs. An organizer whose
 // tournament has no team:
 //   /dashboard → ทีม → types two names one after the other, the field empty and ready each time → a name already
-//   there is refused → a name is corrected → both teams play: a score is recorded → a team with a result cannot be
+//   there is refused → an answer lost on the way loses no team → a name is corrected → both teams play: a score is recorded → a team with a result cannot be
 //   taken out, another can → with every place taken the field gives way to the edit page → before sql/133 the
 //   app says it is not ready, and saves nothing.
 // Every team is checked in the mock's rows; every step's page is audited with axe-core. See docs/e2e.md.
@@ -49,11 +49,31 @@ await step('a name that is there already is refused and stays in the field', asy
   expect(await field.inputValue() === 'เสือน้อย' && teams().length === 2, names())
 })
 
+await step('an answer lost on the way, then another name: two teams, and what is typed meanwhile stays', async () => {
+  const tournament = state.tables.tournaments[0]
+  tournament.max_teams = 8
+  await page.route('**/added-teams', async route => { await route.fetch(); await route.abort() }, { times: 1 })
+  await add('หายกลางทาง')
+  await visible('ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง')
+  let release
+  const typed = new Promise(resolve => { release = resolve })
+  await page.route('**/added-teams', async route => { await typed; await route.continue() }, { times: 1 })
+  await add('ม้าลาย')
+  await field.fill('ทีมต่อไป')
+  release()
+  await visible('เพิ่มทีม ม้าลาย แล้ว')
+  expect(await field.inputValue() === 'ทีมต่อไป', `the field: ${await field.inputValue()}`)
+  expect(names() === 'โรงเรียนวัดใหม่ U13, เสือน้อย, หายกลางทาง, ม้าลาย', names())
+  tournament.max_teams = 3
+  state.tables.teams = teams().slice(0, 2)
+  await go(`/dashboard/tournaments/${TOURNAMENT}/teams`)
+})
+
 await step('a name is corrected in its place', async () => {
   await tap(button('แก้ชื่อ: เสือน้อย'))
   await page.getByLabel('ชื่อทีม: เสือน้อย').fill('เสือน้อย U13')
   await tap(button('บันทึกชื่อ'))
-  await list().getByText('เสือน้อย U13').waitFor()
+  await list().getByText('เสือน้อย U13', { exact: true }).waitFor()
   expect(names() === 'โรงเรียนวัดใหม่ U13, เสือน้อย U13', names())
 })
 

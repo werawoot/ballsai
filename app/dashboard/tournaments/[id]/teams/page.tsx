@@ -58,7 +58,7 @@ export default async function TournamentTeamsPage(props: { params: Promise<{ id:
 
     <section className="gp-card">
       <h2 className="gp-title"><Users size={18} aria-hidden="true" /> {tournament.max_teams ? t('countOf', { count: entered, max: tournament.max_teams }) : t('count', { count: entered })}</h2>
-      {teams.length === 0
+      {entered === 0
         ? <p className="gp-muted">{t('empty')}</p>
         : <ul className="od-teams">{teams.map(team => team.added
           ? <AddedTeamRow key={team.id} tournamentId={id} team={team} />

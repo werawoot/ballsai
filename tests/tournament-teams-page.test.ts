@@ -121,5 +121,9 @@ describe('/dashboard/tournaments/[id]/teams (ADR-018 part 2)', () => {
     const second = await render('2')
     expect(second.match(/class="od-team"/g)).toHaveLength(12)
     expect(second).toContain('>ทีมที่ 1<')
+    // A page emptied by taking teams out does not say that there are none.
+    const third = await render('3')
+    expect(third).not.toContain(text.empty)
+    expect(third).toContain('/dashboard/tournaments/cup/teams?page=2')
   })
 })

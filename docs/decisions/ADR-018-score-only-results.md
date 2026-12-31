@@ -75,17 +75,20 @@ advance and penalties (sql/56), voiding (sql/65), the public draw (sql/57), and 
 
 - `/dashboard/tournaments/[id]/teams` ("ทีมในรายการ"): one field, typed one name after the other, and the list of teams that
   hold a place, 30 a page. Reached from the tournament on the dashboard, from the fixtures page and from recording a result.
-- The mark is the empty `teams.created_by`: no coach, so the team is in nobody's own teams, and no invitation, payment or
-  match plan can start from it. The database keeps such a team an entry, never a draft.
+- The mark is the empty `teams.created_by`: no coach, so the team is in nobody's own teams, and no invitation or payment
+  can start from it; the match plan page does not list it. SQL100 had made the column required for every team; it now
+  stays required for all but these, which the database keeps an entry and never a draft.
 - `save_added_team` and `remove_added_team` (sql/133) are the only way to add, rename and remove one. The page chooses the
   id, so a request sent twice is one team. The name, the places and the right to do it are decided under the tournament lock.
-- The same name twice in a tournament is refused (capitals and spaces do not count), also against a team a coach entered:
-  two equal names cannot be told apart in the draw or when recording.
+- The organizer cannot add or rename to a name the tournament already has (capitals and spaces do not count), also one a
+  coach entered: two equal names cannot be told apart in the draw or when recording.
 - A team can be added while registration is closed and in a tournament with a fee. The organizer collects that fee outside
   the app, and the page says so.
 - **Known limits:** a team that is in the draw or has a result, cancelled ones included, can be renamed but not taken out.
-  "ผู้จัดเพิ่ม" is shown on the organizer's page only, not on the public one. When the coach signs up after all, the team they
-  register is another team: taking over an added one is still "later". A name is free text, so a child's name could be typed
+  "ผู้จัดเพิ่ม" is shown on the page of the tournament's teams only. When the coach signs up after all, the team they
+  register is another team, takes its own place and may have the same name, because a coach's entry is not checked for one:
+  the organizer then takes the added one out, or keeps it and turns the other down if it already plays. Taking over an added
+  team is still "later". A name is free text, so a child's name could be typed
   there; the field asks for the team's or school's name only.
 
 ## Nationwide check (part 1)
@@ -103,10 +106,10 @@ advance and penalties (sql/56), voiding (sql/65), the public draw (sql/57), and 
 | Question | Answer in this design |
 |---|---|
 | Data at 100× | A tournament has at most 256 teams that hold a place; its teams are read by `tournament_id`, a page at a time, with the count of all |
-| Same moment | People adding at once: never more teams than places, never one name twice, a retry is the same team. Without the lock three of those checks fail |
+| Same moment | People adding at once, a coach entering among them: never more teams than places; never one added name twice; a retry is the same team. Without the lock those checks fail |
 | Minors' data | A team name and nothing about an athlete |
 | Manual steps | None added: the organizer no longer waits for a coach's account or for us |
-| Evidence | `sql/checks/133-sandbox-test.mjs`: 62 checks on PostgreSQL 16; `scripts/e2e/added-teams-flow.mjs`, unit tests. Not used by a real organizer yet |
+| Evidence | `sql/checks/133-sandbox-test.mjs`: 63 checks on PostgreSQL 16; `scripts/e2e/added-teams-flow.mjs`, unit tests. Not used by a real organizer yet |
 
 ## Questions for the owner
 

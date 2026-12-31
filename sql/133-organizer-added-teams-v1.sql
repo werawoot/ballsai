@@ -7,7 +7,7 @@
 -- Why (owner, 31 Dec 2026, T84, ADR-018 part 2): a team reached a tournament only through a coach with an account and
 -- an athlete who had accepted, so an event whose coaches had not signed up yet could not be run.
 -- What:
---   * teams.created_by may be empty: a team the organizer added by name. It has no coach, so it is in nobody's own teams.
+--   * teams.created_by, required since SQL100, may be empty: a team the organizer added by name. It has no coach, so it is in nobody's own teams.
 --     It is always a tournament entry and never a draft. Nothing else about a team changes.
 --   * save_added_team: the organizer of the tournament (or an admin) adds a team by name, confirmed at once, or corrects
 --     the name of one added before. The page chooses the id, so a retry is the same team. It counts toward max_teams.

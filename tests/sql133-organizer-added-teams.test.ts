@@ -11,8 +11,8 @@ const bodyOf = (name: string) => raw.slice(raw.indexOf(`create or replace functi
 const fingerprint = (name: string) => createHash('md5').update(bodyOf(name)).digest('hex').slice(0, 8)
 const FUNCTIONS = ['save_added_team', 'remove_added_team', 'keep_as_my_team']
 
-// ADR-018 part 2. Run on Postgres 16 before commit with sql/checks/133-sandbox-test.mjs: 62 checks passed, and
-// three of them, people adding at the same moment, fail without the lock. These checks keep the file from drifting.
+// ADR-018 part 2. Run on Postgres 16 before commit with sql/checks/133-sandbox-test.mjs: 63 checks passed, and
+// four of them, people adding at the same moment, fail without the lock. These checks keep the file from drifting.
 describe('SQL133 teams the organizer adds by name', () => {
   it('decides who may, the name and the places while it holds the tournament', () => {
     const body = bodyOf('save_added_team').replace(/\s+/g, ' ')

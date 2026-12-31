@@ -1084,7 +1084,7 @@
     "teamsHint": "Tap the home team, then the away team",
     "home": "Home",
     "away": "Away",
-    "noTeams": "A result needs at least two teams. You can add a team by name now.",
+    "noTeams": "A result needs at least two confirmed teams. If you have none yet, add a team by name.",
     "addTeams": "Add teams",
     "changeTeams": "Change teams",
     "scoreHint": "Tap + and − to match the final score. That is all you need.",
