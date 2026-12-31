@@ -6,6 +6,6 @@ import th from '@/messages/th.json'
 // clients that still show it as sent (older screens and the mobile app). See ADR-009.
 export type ApiErrorCode = keyof typeof th.apiErrors
 
-export function apiError(code: ApiErrorCode, status: number, extra: Record<string, string> = {}) {
+export function apiError(code: ApiErrorCode, status: number, extra: Record<string, unknown> = {}) {
   return NextResponse.json({ error: th.apiErrors[code], code, ...extra }, { status })
 }

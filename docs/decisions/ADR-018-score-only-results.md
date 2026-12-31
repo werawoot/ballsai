@@ -1,11 +1,11 @@
 # ADR-018: Record a score without athletes, and add a team by name
 
-Status: **Proposed** (31 Dec 2026). The owner ordered the design ("เริ่มออกแบบการบันทึกสกอร์เลยครับ");
-nothing here is built or approved yet. Task T84 in `docs/national-readiness.md`.
+Status: **Part 1 accepted and built** (31 Dec 2026; owner: "เริ่มทำบันทึกแค่สกอร์เลยครับ"), with sql/132, which is applied
+per project as the runbook's row 132 records. **Part 2 proposed**, not ordered yet. Task T84 in `docs/national-readiness.md`.
 
 ## Problem
 
-An organizer cannot run a real competition day alone (AGENTS.md, "each role can use the app on its
+Written before part 1. An organizer cannot run a real competition day alone (AGENTS.md, "each role can use the app on its
 own first"). Three things stop them, read in the code and on both databases:
 
 1. `POST /api/match-results`, the form (`previewBlocker`) and `record_match_result_safely` all refuse a
@@ -20,7 +20,7 @@ What already works with no athlete in a result: the link to a fixture, standings
 advance and penalties (sql/56), voiding (sql/65), the public draw (sql/57), and the coach's match minutes
 (sql/74). They read `match_results`, not performances.
 
-## Proposed
+## Decision
 
 ### Part 1: score only (one PR, one SQL file)
 
@@ -54,17 +54,33 @@ advance and penalties (sql/56), voiding (sql/65), the public draw (sql/57), and 
 - A coach takes over a team the organizer added, through a link.
 - Scores on the public tournament page when there is no published draw.
 
-## Nationwide check (to be proven when built)
+## How part 1 was built
+
+- The review step passes on the id of the earlier result it showed (`seenResultId`), not a yes: saying "another match"
+  about one result does not cover a second one recorded meanwhile by somebody else. The confirm then answers 409 with that
+  result and the same submission can go on.
+- With a repeat on the screen the first button is "นัดเดียวกัน ไม่ต้องบันทึก"; recording is the quiet one, as in the mockup.
+- After a 409 the figures are worked out again before the question is shown, because the other result may have moved the
+  same athletes.
+- `record_match_result` (sql/132) is the only way in. The functions under it (sql/60, sql/61 and the recorder) can no
+  longer be called from outside, where they would skip the question.
+- The coach's notices of a result and of a cancelled one speak of the named athletes only.
+- **Known limit:** a score-only result can be cancelled at any time, because it moved nobody, and recorded again with names.
+  An athlete who has played since is then rated for the older match last. Cancelling a wrong score has to stay possible,
+  so this is left open; it is the organizer's deliberate act and both results stay in the history.
+- The preview writes nothing. An athlete whose rank has no rating row gets one with the match.
+
+## Nationwide check (part 1)
 
 | Question | Answer in this design |
 |---|---|
-| Data at 100× | One insert per match; the repeat check uses `match_results_tournament_created_idx` |
-| Same moment | Tournament row lock, request id, repeat check inside the lock |
+| Data at 100× | One insert per match; the repeat check reads `match_results_tournament_created_idx`: about 0.1 ms with 200,000 results in 2,000 tournaments |
+| Same moment | 12 people confirming the same match at once: one result, 11 questions. 12 copies of one request: one result, one answer. Without the lock the same checks fail |
 | Minors' data | Score only stores team names and numbers, no athlete |
 | Manual steps | None added; part 2 removes the wait for a coach's account |
-| Evidence | Tests on a real Postgres, a browser flow, and a concurrent-recording test, before any claim |
+| Evidence | `sql/checks/132-sandbox-test.mjs`: 61 checks on PostgreSQL 16 with the repository's own SQL under it; `scripts/e2e/score-flow.mjs`, unit tests. Not used by a real organizer yet |
 
 ## Questions for the owner
 
-1. Build part 1 and part 2, or part 1 only? Recommended: both, one after the other.
-2. Athletes who join later earn from their next match only? Recommended: yes.
+1. Part 2, a team added by name: next? Part 1 alone needs coaches to register their teams.
+2. Athletes who join later earn from their next match only: built so, as recommended when the owner gave the order.

@@ -48,7 +48,8 @@ export default function MatchResultHistory({
       return
     }
 
-    setMessage({ kind: 'success', text: `ยกเลิกผลแข่งแล้ว · คืนค่านักกีฬา ${payload?.revertedPerformances ?? 0} คน` })
+    const reverted = payload?.revertedPerformances ?? 0
+    setMessage({ kind: 'success', text: reverted > 0 ? `ยกเลิกผลแข่งแล้ว · คืนค่านักกีฬา ${reverted} คน` : 'ยกเลิกผลแข่งแล้ว' })
     router.refresh()
   }
 

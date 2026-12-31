@@ -57,8 +57,6 @@ const recordResult = () =>
       teamBId: '33333333-3333-4333-8333-333333333333',
       teamAScore: 2,
       teamBScore: 1,
-      // A real performance entry is required: an empty list is rejected with 400
-      // before the ownership check, which would make these assertions vacuous.
       performances: [{ playerRankId: '44444444-4444-4444-8444-444444444444', teamId: '22222222-2222-4222-8222-222222222222', goals: 1 }],
     }),
   }))
