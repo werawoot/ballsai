@@ -2984,7 +2984,16 @@
     "coachChip": "Coach assessed",
     "notFoundTitle": "This page is for the team's coaches",
     "notFoundBody": "Athletes and guardians find the team's sessions, news and training plans on My teams. If you coach this team, it may have been deleted.",
-    "notFoundBack": "Go to My teams"
+    "notFoundBack": "Go to My teams",
+    "tabsLabel": "Parts of the team page",
+    "tabs": {
+      "events": "Events",
+      "squad": "Squad",
+      "plan": "Plan",
+      "notes": "Notes",
+      "manage": "Manage"
+    },
+    "tabRequests": "Requests to join"
   },
   "coachSkills": {
     "title": "Skill assessment",
@@ -3074,7 +3083,8 @@
     "remind": "Remind who hasn't answered ({count})",
     "reminding": "Sending reminder…",
     "reminded": "Reminded {count} people",
-    "remindFailed": "Could not send the reminder"
+    "remindFailed": "Could not send the reminder",
+    "more": "{count, plural, one {# more event} other {# more events}}"
   },
   "teamNews": {
     "title": "Team announcements",
@@ -3104,7 +3114,8 @@
     "unread": "New",
     "fromTeam": "Team {team}",
     "when": "{day}/{month} · {time}",
-    "noRecipients": "No athlete has accepted yet, so an announcement would reach nobody. You can send once at least one member has accepted."
+    "noRecipients": "No athlete has accepted yet, so an announcement would reach nobody. You can send once at least one member has accepted.",
+    "more": "{count, plural, one {# more announcement} other {# more announcements}}"
   },
   "teamTraining": {
     "title": "Team training plan",

@@ -119,7 +119,10 @@ Not walked: a real phone. Installing, and signing in from the icon, have to be t
    request. Asking again writes nothing.
 4. The coach sees the request and accepts it; the athlete is an accepted member and the request
    is closed.
-5. The coach deletes the team: the confirm button stays off until the team's name is typed,
+5. The team page's five parts (31 Dec 2026): with a player and nobody waiting it opens on the sessions;
+   each part is one tap away with no request, a typed announcement is still there on coming back, a
+   reload opens the same part, and at 320 pixels the tabs fit and stay in reach.
+6. The coach deletes the team: the confirm button stays off until the team's name is typed,
    then the team and its members, link, requests and staff rows are gone and the page moves to
    `/team-members`.
 

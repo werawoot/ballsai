@@ -10,7 +10,7 @@ export default function SponsorshipsClient({ opportunities, appliedIds, signedIn
   const apply = async (id: string) => { if (!signedIn) { window.location.href = `/login?next=/sponsorships`; return } setBusy(id); setMessage(''); const response = await fetch('/api/sponsorship-interests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ opportunityId: id, message: note[id] ?? '' }) }); const data = await response.json().catch(() => null) as { error?: string } | null; setBusy(null); if (!response.ok) { setMessage(data?.error ?? 'ส่งความสนใจไม่สำเร็จ'); return }; setApplied(items => [...new Set([...items, id])]); setMessage('ส่งความสนใจแล้ว แบรนด์จะเห็นเฉพาะข้อมูลที่คุณอนุญาตเผยแพร่') }
   const failed = message.includes('ไม่สำเร็จ') || message.includes('ต้อง')
   return <div className="gp-stack">
-    <p className="gp-note"><ShieldCheck size={16} aria-hidden="true" /> BallDoenSai ไม่เผยอีเมล เบอร์โทร หรือข้อมูลผู้ปกครองให้แบรนด์ในหน้านี้ การสมัครคือการแสดงความสนใจ ไม่ใช่การรับข้อเสนอหรือทำสัญญา</p>
+    <p className="gp-note"><ShieldCheck size={16} aria-hidden="true" /> DOENSAI ไม่เผยอีเมล เบอร์โทร หรือข้อมูลผู้ปกครองให้แบรนด์ในหน้านี้ การสมัครคือการแสดงความสนใจ ไม่ใช่การรับข้อเสนอหรือทำสัญญา</p>
     {message && <p role="status" className={failed ? 'gp-alert' : 'gp-ok'}>{message}</p>}
     {opportunities.length === 0
       ? <div className="gp-card gp-empty"><Handshake size={34} aria-hidden="true" /><h2 className="gp-title is-centre">ยังไม่มีโอกาสที่เปิดรับ</h2><p className="gp-muted">กลับมาตรวจสอบอีกครั้งเมื่อมีแบรนด์เปิดโอกาสใหม่</p></div>

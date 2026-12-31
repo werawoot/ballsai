@@ -153,7 +153,7 @@ describe('coach: which team the card is about', () => {
     expect(urgentTeamFirst(newestFirst).map(team => team.id)).toEqual(['a', 'b'])
   })
   it('asks an own team with nobody yet to invite athletes', () => {
-    expect(roleHome('coach', { teams: [t('c', 'draft', 0, 0, 'club')], ownTeams: true }).primary).toEqual({ key: 'inviteByLink', href: '/team-members/c#tp-join' })
+    expect(roleHome('coach', { teams: [t('c', 'draft', 0, 0, 'club')], ownTeams: true }).primary).toEqual({ key: 'inviteByLink', href: '/team-members/c?tab=squad#tp-join' })
   })
   it('never asks to send an own team to an organizer: it opens the team instead', () => {
     const home = roleHome('coach', { teams: [t('c', 'draft', 3, 0, 'club')], ownTeams: true })

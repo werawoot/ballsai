@@ -17,7 +17,7 @@ export async function sendTeamStatusEmail({ teamName, tournamentName, email, sta
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      from: process.env.RESEND_FROM_EMAIL ?? 'BallDoenSai.com <onboarding@resend.dev>',
+      from: process.env.RESEND_FROM_EMAIL ?? 'DOENSAI.com <onboarding@resend.dev>',
       to: [email],
       subject: isConfirmed ? `✅ ทีม ${teamName} ได้รับการยืนยันแล้ว!` : `❌ ทีม ${teamName} ไม่ผ่านการคัดเลือก`,
       html: `<p>ทีม <b>${teamName}</b> ${isConfirmed ? 'ได้รับการยืนยันเข้าร่วม' : 'ไม่ผ่านการคัดเลือกใน'} รายการ <b>${tournamentName}</b></p>`,

@@ -94,7 +94,9 @@ Until then the product name in the app stays BallDoenSai.com.
 **Update, 24 Oct 2026 (owner: "มันชื่อ doensai.com", then "ชื่อ/โลโก้ที่เห็นในแอปทั้งหมด"):**
 every name the app shows now reads DOENSAI.com or DOENSAI: page titles, headers, the
 loading screen, error pages, cards, share text, admin pages and training programme names.
-`tests/brand-name.test.ts` keeps it that way. The brand mark is the owner's own logo file
+`tests/brand-name.test.ts` keeps it that way. The sponsor page's privacy line and the fallback e-mail
+sender followed on 31 Dec 2026 (owner: "แก้ชื่อเก่าเลยครับ"); the guardian page (its consent text and
+the line beside it) and the terms wait for the lawyer (T25). The brand mark is the owner's own logo file
 (a green and white "D" on a dark rounded square, sent 24 Oct 2026): `public/brand/doensai-mark.webp`
 through `components/BrandMark.tsx`, and `app/icon.png` / `app/apple-icon.png` for the browser tab and
 phone home screen (Android's icons, `public/brand/app-*.png`, are made from it by `scripts/make-app-icons.mjs`). The mark is shared, so every page shows it (owner: every logo in the app).

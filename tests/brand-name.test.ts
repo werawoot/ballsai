@@ -4,22 +4,21 @@ import { join } from 'node:path'
 
 // Owner, 24 Oct 2026: the product is DOENSAI.com (ADR-014, decision ก2), in every name and
 // logo the app shows. Left as they are, on purpose: the terms and privacy pages (under legal
-// review, T25), guardian consent and privacy wording (never edited without the owner),
-// e-mail and rate-limit internals, demo data and production host names.
+// review, T25), guardian consent wording (never edited without the owner),
+// rate-limit internals, demo data and production host names.
+// The sponsor page's privacy line and the e-mail sender followed on 31 Dec 2026 (owner).
 // Whole files left as they are.
 const KEEP = new Set([
   'app/terms/page.tsx',
   'app/privacy/page.tsx',
-  'lib/email.ts',
   'lib/rate-limit.ts',
   'lib/seo.ts',
   'lib/sample-data.ts',
 ])
-// Files where only the guardian consent or privacy sentence keeps the old name: the number of
+// Files where only the guardian consent sentence keeps the old name: the number of
 // lines allowed to name it, so a new brand label in the same file still fails.
 const CONSENT_LINES: Record<string, number> = {
   'app/guardian/GuardianLinksClient.tsx': 2,
-  'app/sponsorships/SponsorshipsClient.tsx': 1,
 }
 const OLD = /BallDoenSai|BALLDOENSAI|balldoensai/
 

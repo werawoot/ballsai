@@ -472,7 +472,7 @@ describe('/team-members: the coach\'s own teams come first (owner, 31 Dec 2026)'
     const at = ['href="/team-members/club1"', 'type="email"', 'id="create"'].map(part => html.indexOf(part))
     expect(at.every(index => index > -1)).toBe(true)
     expect([...at].sort((a, b) => a - b)).toEqual(at)
-    expect(hrefs(html)).toContain('/team-members/club1#tp-join')
+    expect(hrefs(html)).toContain('/team-members/club1?tab=squad#tp-join')
     expect(html).toContain('เชิญด้วยอีเมล')
     // An own team is never submitted to an organizer, so its form does not speak of submitting.
     expect(html).not.toContain('ส่งสมัครได้เมื่อ')
@@ -481,6 +481,6 @@ describe('/team-members: the coach\'s own teams come first (owner, 31 Dec 2026)'
     const html = await page([club, entry])
     expect(html.indexOf('type="email"')).toBeLessThan(html.indexOf('href="/team-members/club1"'))
     expect(html.match(/type="email"/g)).toHaveLength(2)
-    expect(hrefs(html)).not.toContain('/team-members/entry1#tp-join')
+    expect(hrefs(html)).not.toContain('/team-members/entry1?tab=squad#tp-join')
   })
 })

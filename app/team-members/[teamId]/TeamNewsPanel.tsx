@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Check, Send, Trash2 } from 'lucide-react'
 import ConfirmButton from '@/components/ConfirmButton'
+import ShortList from './ShortList'
 import { eventTimeParts } from '@/lib/team-events'
 import { useApiErrorText } from '@/lib/use-api-error-text'
 
@@ -60,6 +61,14 @@ export default function TeamNewsPanel({ teamId, sent, ready, recipients }: { tea
   // Editing the text after a failed send makes it a new message with a new id.
   const edit = (body: string) => setDraft(current => ({ ...current, body, id: '' }))
 
+  const card = (item: SentAnnouncement) => <article className="ui-card te-card" key={item.id}>
+    <p className="tn-body">{item.body}</p>
+    <div className="tn-meta">
+      <span>{audience(item)} · {t('readCount', { read: item.read, total: item.total })} · {when(item.createdAt)}</span>
+      <ConfirmButton label={t('delete')} question={t('deleteConfirm')} icon={<Trash2 size={15} aria-hidden="true" />} disabled={Boolean(busy)} onConfirm={() => remove(item.id)} />
+    </div>
+  </article>
+
   return (
     <div className="te">
       <div className="ui-card te-form">
@@ -79,13 +88,7 @@ export default function TeamNewsPanel({ teamId, sent, ready, recipients }: { tea
 
       <h3 className="te-sub">{t('history')}</h3>
       {sent.length
-        ? sent.map(item => <article className="ui-card te-card" key={item.id}>
-            <p className="tn-body">{item.body}</p>
-            <div className="tn-meta">
-              <span>{audience(item)} · {t('readCount', { read: item.read, total: item.total })} · {when(item.createdAt)}</span>
-              <ConfirmButton label={t('delete')} question={t('deleteConfirm')} icon={<Trash2 size={15} aria-hidden="true" />} disabled={Boolean(busy)} onConfirm={() => remove(item.id)} />
-            </div>
-          </article>)
+        ? <ShortList items={sent.map(card)} more={count => t('more', { count })} />
         : <p className="tp-empty">{t('none')}</p>}
     </div>
   )
