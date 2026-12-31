@@ -121,7 +121,10 @@ Not walked: a real phone. Installing, and signing in from the icon, have to be t
    is closed.
 5. The team page's five parts (31 Dec 2026): with a player and nobody waiting it opens on the sessions;
    each part is one tap away with no request, a typed announcement is still there on coming back, a
-   reload opens the same part, and at 320 pixels the tabs fit and stay in reach.
+   reload opens the same part, and at 320 pixels the tabs fit and stay in reach. A save after
+   a change of tab reads the page once and leaves the coach where they were: with the open part in the
+   query (`?tab=`), Next drew the page again from its top, so it is kept after the `#`. An old link to
+   `#tp-join` opens the part that holds it, and printing from any part prints the team sheet.
 6. The coach deletes the team: the confirm button stays off until the team's name is typed,
    then the team and its members, link, requests and staff rows are gone and the page moves to
    `/team-members`.

@@ -53,6 +53,8 @@
 @media (max-width: 359px) { .tp-actions { grid-template-columns: 1fr; } }
 
 @media print {
+  /* Printing from any part of the page prints the team sheet. */
+  .tp-part[hidden]:has(#team-sheet) { display: grid; }
   html, body, .bds-page { background: #fff !important; }
   body * { visibility: hidden; }
   #team-sheet, #team-sheet * { visibility: visible; }

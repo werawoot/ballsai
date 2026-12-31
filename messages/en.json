@@ -3099,7 +3099,7 @@
     "sent": "Sent to {count} people",
     "sendFailed": "Could not send the announcement",
     "rule": "Everyone you pick is notified at once. Never put a phone number, address or a child's personal details in an announcement.",
-    "history": "Sent",
+    "history": "Sent (latest 10)",
     "none": "No announcements yet",
     "readCount": "Read by {read} of {total}",
     "audienceBoth": "Athletes + guardians",

@@ -103,8 +103,7 @@ phone home screen (Android's icons, `public/brand/app-*.png`, are made from it b
 Not moved yet, on purpose, each needing the owner:
 
 - the terms and privacy pages (`app/terms`, `app/privacy`), under legal review (T25);
-- guardian consent and privacy wording that names the site (`app/guardian/GuardianLinksClient.tsx`,
-  `app/sponsorships/SponsorshipsClient.tsx`, `profileHome.guardianInvite.text`), which is
+- guardian consent wording that names the site (`app/guardian/GuardianLinksClient.tsx`), which is
   never edited on the owner's behalf;
 - the e-mail sender name (`RESEND_FROM_EMAIL`, Supabase SMTP) and Google branding
   verification, set outside the repo. The domain itself moved on 25 Oct 2026: doensai.com on

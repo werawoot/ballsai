@@ -213,13 +213,13 @@ export default async function TeamPage(props: { params: Promise<{ teamId: string
   const showSkills = isHead && roster.length > 0
   const showNotes = isHead && roster.length > 0
 
-  // An own team's join link is on this page; a tournament team's athletes are invited from the team list.
-  const inviteLink = isHead && <Link href={isOwnTeam ? teamInviteHref(teamId) : '/team-members'}>{t('inviteLink')}</Link>
+  // An own team's join link is on this page (TeamTabs opens its part); a tournament team's athletes are invited from the team list.
+  const inviteLink = isHead && (isOwnTeam ? <a href={teamInviteHref(teamId)} data-no-progress>{t('inviteLink')}</a> : <Link href="/team-members">{t('inviteLink')}</Link>)
 
   return (
     <GlassPage className="tp" header={<PageHeader back={{ href: '/team-members', label: t('back') }} />} kicker={tournamentName ?? t('noTournament')} title={typedTeam.name}>
       {failed && <p className="tp-alert" role="alert">{t('loadFailed')}</p>}
-      <TeamTabs first={firstTeamTab({ members: roster.length, requests: joinRequests.length })} requests={joinRequests.length} parts={{
+      <TeamTabs first={firstTeamTab({ members: roster.length, requests: joinRequests.length, canInvite: isHead })} requests={joinRequests.length} parts={{
         events: <>
           <section className="tp-section" aria-labelledby="tp-events">
             <div className="tp-head"><h2 id="tp-events"><CalendarDays size={18} aria-hidden="true" />{te('title')}</h2><a className="tp-jump" href="#tp-news"><Megaphone size={16} aria-hidden="true" />{tn('title')}</a></div>
