@@ -2717,6 +2717,10 @@
     "pendingNext": "The request is in your child’s account. Ask them to open DOENSAI with their own account and accept it.",
     "pendingShare": "Send the link on LINE",
     "pendingShareText": "Please accept my guardian request on DOENSAI with this link {url}",
+    "cancelRequest": "Cancel request",
+    "cancelQuestion": "Cancel this request? If the email was wrong, you can send a new one right after.",
+    "cancelled": "Request cancelled. You can send a new one any time",
+    "cancelFailed": "The request could not be cancelled. Please try again",
     "linkAnother": "Link another child",
     "earlier": "Earlier requests"
   },

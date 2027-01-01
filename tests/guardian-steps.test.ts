@@ -114,6 +114,12 @@ describe('/guardian for a parent who has a child here', () => {
   it('tells a waiting parent what the child does next, with a link to send them', () => {
     const waiting = render({ isGuardian: true, links: [link('pending')], incoming: [] })
     expect(waiting).toContain(th.guardianPage.pendingNext)
+    // A request sent to the wrong person is taken back here; the link of a child who accepted is ended in its own words.
+    expect(waiting).toContain(`>${th.guardianPage.cancelRequest}</button>`)
+    expect(waiting).not.toContain(th.guardianPage.revoke)
+    for (const status of ['accepted', 'declined', 'revoked']) expect(render({ isGuardian: true, links: [link(status)], incoming: [] })).not.toContain(th.guardianPage.cancelRequest)
+    // The child answers a request; it is not theirs to take back.
+    expect(render({ isGuardian: false, links: [], incoming: [link('pending')] })).not.toContain(th.guardianPage.cancelRequest)
     const text = decodeURIComponent(waiting.match(/line\.me\/R\/share\?text=([^"]+)/)![1])
     expect(text).toMatch(/\/guardian\?openExternalBrowser=1$/)
   })

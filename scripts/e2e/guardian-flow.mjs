@@ -1,9 +1,9 @@
 // End-to-end check of a guardian's page in a real browser (owner, 1 Jan 2027: the easiest-first rule). Same harness as
 // athlete-flow.mjs. It walks:
 //   no child yet: the form is the page → a wrong email is refused beside the button → the request is sent, and the page
-//   is the child's at once, with what the child does next → the child accepts → the child's name, their week and their
-//   progress come first, the form folded → a second child can still be asked, and a linked one is not
-//   asked again → unlinking brings the form back.
+//   is the child's at once, with what the child does next → taken back and sent again → the child
+//   accepts → the child's name, their week and their progress come first, the form folded → a second child can still be
+//   asked, and a linked one is not asked again → unlinking brings the form back.
 // Every write is checked in the mock's rows; every page is audited with axe-core. See docs/e2e.md.
 import { E2E_ATHLETE, E2E_GUARDIAN } from './mock-supabase.mjs'
 import { createHarness } from './harness.mjs'
@@ -45,6 +45,26 @@ await step('the request is sent: the page is the child\'s at once and says what 
   expect(/\/guardian\?openExternalBrowser=1$/.test(text), text)
   await audit('/guardian (waiting)')
   await shot('waiting')
+})
+
+await step('a request sent to the wrong account is taken back, the profile stays as it was, and the form is there again', async () => {
+  const profile = state.tables.athlete_profiles.find(row => row.user_id === E2E_ATHLETE)
+  const wasPublic = profile.is_public
+  profile.is_public = true
+  await tap(page.getByRole('button', { name: 'ยกเลิกคำขอ', exact: true }))
+  await visible(/ยกเลิกคำขอนี้ไหม/)
+  expect(link().status === 'pending', 'one tap took it back')
+  await audit('/guardian (cancel?)')
+  await shot('cancel')
+  await tap(page.getByRole('button', { name: 'ยืนยัน', exact: true }))
+  await visible(/ยกเลิกคำขอแล้ว/)
+  await email.waitFor()
+  expect(link().status === 'revoked' && profile.is_public === true, JSON.stringify([link(), profile.is_public]))
+  expect(await inSight(page.locator('main [role=status]')), 'what was done is off the screen')
+  profile.is_public = wasPublic
+  await send('e2e-athlete@example.com')
+  await heading('ลูกของฉัน').waitFor()
+  expect(link().status === 'pending' && state.tables.guardian_links.length === 1, 'not asked again')
 })
 
 await step('the child accepts in their own account', async () => {

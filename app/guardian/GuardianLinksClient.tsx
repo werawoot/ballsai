@@ -81,13 +81,15 @@ export default function GuardianLinksClient({ isGuardian, links, incoming, joini
     setSending(false)
   }
 
-  const revoke = async (id: string) => {
+  // `waiting`: the child has not answered, so only the request ends (sql/136).
+  const revoke = async (id: string, waiting = false) => {
     setSending(true); setMessage(null)
     const response = await fetch(`/api/guardian-links/${id}`, { method: 'DELETE' }).catch(() => null)
     const result = await response?.json().catch(() => null) as { error?: string; code?: string } | null
     setSending(false)
-    if (!response?.ok) { setMessage({ ok: false, text: errorText(result, 'ยกเลิกการเชื่อมบัญชีไม่สำเร็จ'), at: id }); return }
-    setMessage({ ok: true, text: 'ยกเลิกการเชื่อมบัญชีแล้ว' })
+    if (!response?.ok) { setMessage({ ok: false, text: waiting && !result?.code ? tp('cancelFailed') : errorText(result, 'ยกเลิกการเชื่อมบัญชีไม่สำเร็จ'), at: id }); return }
+    setMessage({ ok: true, text: waiting ? tp('cancelled') : 'ยกเลิกการเชื่อมบัญชีแล้ว' })
+    setSent(null)
     reread()
   }
 
@@ -107,6 +109,9 @@ export default function GuardianLinksClient({ isGuardian, links, incoming, joini
       {!incomingCard && link.status === 'pending' && <>
         <p className="gp-muted">{tp('pendingNext')}</p>
         <a className="ui-btn tj-line" href={lineShareUrl(tp('pendingShareText', { url: openOutside(`${siteUrl()}/guardian`) }))} target="_blank" rel="noopener noreferrer">{tp('pendingShare')}</a>
+        <div className="guardian-unlink">
+          <ConfirmButton label={tp('cancelRequest')} question={tp('cancelQuestion')} disabled={busy} onConfirm={() => revoke(link.id, true)} />
+        </div>
       </>}
       {!incomingCard && link.status === 'accepted' && <>
         {typeof link.week === 'number' && <p className="guardian-week"><b>{link.week > 0 ? tp('week', { count: link.week }) : tp('weekNone')}</b>{link.week > 0 && <small>{tp('weekSource')}</small>}</p>}
