@@ -1838,7 +1838,8 @@
     "shareCopied": "Link copied",
     "viewFixtures": "Fixtures and results",
     "organizedBy": "Organized by {org} ({province})",
-    "draft": "Draft: only the organizer and admins can see it; registration is not open"
+    "draft": "Draft: only the organizer and admins can see it; registration is not open",
+    "manage": "Manage this tournament"
   },
   "player": {
     "back": "Athletes",
@@ -3021,7 +3022,13 @@
       "notes": "Notes",
       "manage": "Manage"
     },
-    "tabRequests": "Requests to join"
+    "tabRequests": "Requests to join",
+    "records": {
+      "label": "Choose what to record",
+      "notes": "Notes",
+      "minutes": "Minutes",
+      "skills": "Skills"
+    }
   },
   "coachSkills": {
     "title": "Skill assessment",

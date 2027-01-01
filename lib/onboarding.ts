@@ -46,10 +46,12 @@ const DESTINATIONS: Record<Choice, string> = {
 export const destinationFor = (choice: Choice): string => DESTINATIONS[choice]
 
 /** The first page of someone who has chosen their role (owner, 1 Jan 2027): a guardian and a coach open on
- * their day, an athlete where their mode starts, the others on "ของฉัน". */
-export function landingFor({ persona, role, mode }: { persona: string | null | undefined; role: string | null | undefined; mode: AppMode | null }): '/today' | '/profile' {
+ * their day, an athlete where their mode starts, somebody waiting to be an organizer on their request, the
+ * others on "ของฉัน". */
+export function landingFor({ persona, role, mode, waiting = false }: { persona: string | null | undefined; role: string | null | undefined; mode: AppMode | null; waiting?: boolean }): '/today' | '/profile' | '/organizer-request' {
   const kind = homeKind({ persona, role })
   if (kind === 'athlete') return appModeLanding(effectiveAppMode(mode))
+  if (kind === 'coach' && waiting) return '/organizer-request'
   return kind === 'guardian' || kind === 'coach' ? '/today' : '/profile'
 }
 

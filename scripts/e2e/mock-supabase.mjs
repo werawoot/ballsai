@@ -30,11 +30,11 @@ export const E2E_ADMIN = '77777777-7777-4777-8777-777777777777'
 
 export const bangkokToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)
 
-const READ_ONLY = new Set(['tournaments', 'match_results', 'player_ranks', 'player_ratings', 'team_events', 'team_event_responses', 'team_event_attendance'])
-const TABLES = ['measurement_consent', 'measurement_access', 'profiles', 'tournaments', 'payments', 'athlete_profiles', 'guardian_links', 'training_enrollments', 'training_checkins', 'athlete_training_goals', 'athlete_self_tests', 'teams', 'team_members', 'team_join_links', 'team_join_requests', 'team_staff', 'run_logs', 'run_goals', 'athlete_profile_holds', 'match_results', 'player_ranks', 'player_ratings', 'team_events', 'team_event_responses', 'team_event_attendance']
+const READ_ONLY = new Set(['organizer_requests', 'tournaments', 'match_results', 'player_ranks', 'player_ratings', 'team_events', 'team_event_responses', 'team_event_attendance'])
+const TABLES = ['measurement_consent', 'measurement_access', 'profiles', 'organizer_requests', 'tournaments', 'payments', 'athlete_profiles', 'guardian_links', 'training_enrollments', 'training_checkins', 'athlete_training_goals', 'athlete_self_tests', 'teams', 'team_members', 'team_join_links', 'team_join_requests', 'team_staff', 'run_logs', 'run_goals', 'athlete_profile_holds', 'match_results', 'player_ranks', 'player_ratings', 'team_events', 'team_event_responses', 'team_event_attendance']
 // Read by the bottom bar (notifications), the training pages (team_members), /career and the
 // /team-members inboxes; this athlete has no rows in any of them.
-const EMPTY_BY_DESIGN = new Set(['athlete_skill_assessments', 'coach_attestations', 'coach_skill_assessments', 'coach_athlete_notes', 'team_training_plans', 'team_announcements', 'team_match_minutes', 'team_match_minute_entries', 'notifications', 'athlete_highlights', 'athlete_videos', 'athlete_progress', 'athlete_xp_events', 'athlete_badges', 'public_ranking_provinces', 'public_athlete_rankings', 'public_athlete_directory', 'athlete_achievements', 'rating_events'])
+const EMPTY_BY_DESIGN = new Set(['organizer_revocations', 'athlete_skill_assessments', 'coach_attestations', 'coach_skill_assessments', 'coach_athlete_notes', 'team_training_plans', 'team_announcements', 'team_match_minutes', 'team_match_minute_entries', 'notifications', 'athlete_highlights', 'athlete_videos', 'athlete_progress', 'athlete_xp_events', 'athlete_badges', 'public_ranking_provinces', 'public_athlete_rankings', 'public_athlete_directory', 'athlete_achievements', 'rating_events'])
 
 export function createState({ athleteBirthDate = '2012-03-04', tournaments = [] } = {}) {
   const users = {
@@ -67,6 +67,8 @@ export function createState({ athleteBirthDate = '2012-03-04', tournaments = [] 
       athlete_self_tests: [],
       // An admin's hide of an athlete profile (sql/120); none by default.
       athlete_profile_holds: [],
+      // Requests to be an organizer (sql/89): a flow seeds one.
+      organizer_requests: [],
       // Tournaments a flow passes in (registration-flow.mjs); none by default, as before.
       tournaments,
       teams: [],

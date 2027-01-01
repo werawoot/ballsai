@@ -863,6 +863,10 @@ describe('/me, the athlete\'s profile tab (owner, 2 Nov 2026)', () => {
     expect(text(html)).toContain('athlete@example.com')
     expect(html).toContain('action="/auth/signout"')
     expect(text(html)).toContain('ลบข้อมูลของฉัน')
+    // One closed line at the end of the page, with every word of it still there (owner, 1 Jan 2027).
+    expect(html).toMatch(/<details[^>]* id="delete-data"(?![^>]* open)[^>]*>/)
+    for (const words of ['ลบทันที:', 'เก็บไว้แต่ลบชื่อออก:', 'ขั้นตอนสุดท้าย:', 'ขอลบข้อมูลของฉัน']) expect(text(html)).toContain(words)
+    expect(html).toContain('href="#delete-data"')
   })
 
   it('speaks English without leaking Thai, apart from the data-deletion notice', async () => {

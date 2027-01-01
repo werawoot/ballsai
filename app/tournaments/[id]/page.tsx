@@ -21,7 +21,7 @@ import '../../glass-page.css'
 import '../tournaments.css'
 
 // One tournament in the light glass design (ADR-014): a stadium head with what, when,
-// where and how much, and a glass panel with the countdown and the one way in; below, the
+// where and how much, and a glass panel with the countdown and the one way in (for its organizer, their tools); below, the
 // overview, how to enter and the venue. On a phone the way in also sits at the thumb.
 // The two steps below use the working pages' glass (app/glass-page.css). Entering a team is
 // ?step=team; paying for a team already entered is ?teamId=… (the link /team-members gives once the roster is ready).
@@ -41,6 +41,7 @@ type Tournament = {
   status: string | null
   fixtures_published_at?: string | null
   sport?: unknown
+  organizer_id?: string | null
 }
 
 export default async function TournamentPage(props: { params: Promise<{ id: string }>; searchParams: Promise<{ step?: string; teamId?: string }> }) {
@@ -48,8 +49,9 @@ export default async function TournamentPage(props: { params: Promise<{ id: stri
   const supabase = await createServerSupabaseClient()
   // "Organized by" (ADR-013, sql/89): the organization and province of an approved request;
   // nothing for a draft, for an organizer from before requests, or before sql/89 is applied.
-  const [{ data }, organizers, t, list, cover, locale] = await Promise.all([
+  const [{ data }, { data: { user } }, organizers, t, list, cover, locale] = await Promise.all([
     supabase.from('tournaments').select('*').eq('id', id).maybeSingle(),
+    supabase.auth.getUser(),
     supabase.rpc('public_tournament_organizers', { p_tournament_ids: [id] }),
     getTranslations('tournament'),
     getTranslations('tournaments'),
@@ -74,6 +76,7 @@ export default async function TournamentPage(props: { params: Promise<{ id: stri
   const finished = (tournament.end_date ?? tournament.start_date) < today
   const live = !finished && tournament.start_date < today
   const open = isOpenForTeams(tournament, today)
+  const mine = Boolean(user && tournament.organizer_id === user.id)
   const fee = tournamentFee(tournament.fee)
   const box = tournamentDayBox(locale, tournament.start_date)
   const summary = { ...box, name: tournament.name, line: [tournament.location, fee ? `${fee} ${t('perTeam')}` : t('free')].filter(Boolean).join(' · ') }
@@ -98,7 +101,7 @@ export default async function TournamentPage(props: { params: Promise<{ id: stri
     </main>
   }
 
-  if (searchParams.step === 'team' && open) {
+  if (searchParams.step === 'team' && open && !mine) {
     return <main className="bds-page tn-page tn-detail tn-step gl gl-scene is-quiet gp" style={glassSceneStyle(null)}>
       <PageHeader back={self} />
       <TeamStep free={!fee} summary={summary} tournamentId={tournament.id} />
@@ -114,8 +117,12 @@ export default async function TournamentPage(props: { params: Promise<{ id: stri
   const dates = tournamentDateRange(locale, tournament.start_date, tournament.end_date)
   const teams = Number(tournament.max_teams) > 0 ? Number(tournament.max_teams) : null
   const statusLabel = finished ? t('finished') : heading.status ? cover(`status.${heading.status}`) : null
-  const registerHref = `/tournaments/${tournament.id}?step=team`
-  const registerLabel = fee ? t('register', { fee }) : t('registerFree')
+  // The page's one main button. Its organizer goes to what comes next for them: a draft's form, the teams, or the
+  // results once it is over; anyone else enters a team while it is open.
+  const manageHref = tournament.status === 'draft' ? `/dashboard/tournaments/${tournament.id}/edit`
+    : finished ? `/dashboard/results?tournament=${tournament.id}` : `/dashboard/tournaments/${tournament.id}/teams`
+  const action = mine ? { href: manageHref, label: t('manage') }
+    : open ? { href: `/tournaments/${tournament.id}?step=team`, label: fee ? t('register', { fee }) : t('registerFree') } : null
   const fixturesHref = `/tournaments/${tournament.id}/fixtures`
   // A map search for the venue the organizer typed: a link out, no embedded map.
   const mapHref = heading.venue ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(heading.venue)}` : null
@@ -145,11 +152,10 @@ export default async function TournamentPage(props: { params: Promise<{ id: stri
               {organizer && <li><Building2 size={18} aria-hidden="true" /><span>{t('organizedBy', { org: organizer.org_name, province: provinceName(organizer.province, locale as Locale) })}</span></li>}
             </ul>
           </div>
-          <aside className="tn-d-cta gl-panel" aria-label={registerLabel}>
+          <aside className="tn-d-cta gl-panel" aria-label={action?.label ?? t('factStatus')}>
             {countdown && <div className="tn-d-count"><small>{t('startsIn')}</small><b className={`gl-num${countdown.kind === 'live' ? ' is-live' : ''}`}>{countdownText(countdown)}</b></div>}
-            {open
-              ? <Link className="gl-btn gl-btn-primary tn-d-register" href={registerHref}>{registerLabel}<ArrowRight size={18} aria-hidden="true" /></Link>
-              : <p className="tn-d-closed" role="status">{finished ? t('finished') : tournament.status === 'draft' ? t('draft') : t('closed')}</p>}
+            {!open && <p className="tn-d-closed" role="status">{finished ? t('finished') : tournament.status === 'draft' ? t('draft') : t('closed')}</p>}
+            {action && <Link className="gl-btn gl-btn-primary tn-d-register" href={action.href}>{action.label}<ArrowRight size={18} aria-hidden="true" /></Link>}
             <div className="tn-d-cta-row">
               <ShareButton title={tournament.name} label={t('share')} copiedLabel={t('shareCopied')} />
               <Link className="gl-btn gl-btn-secondary tn-d-fixtures" href={fixturesHref}><ListOrdered size={18} aria-hidden="true" />{t('fixturesTab')}</Link>
@@ -209,9 +215,9 @@ export default async function TournamentPage(props: { params: Promise<{ id: stri
         </div>
       </div>
 
-      {/* On a phone the way in also sits at the thumb; a closed tournament says so in the head. */}
-      {open && <div className="tn-dock tn-d-dock"><div className="tn-dock-inner">
-        <Link className="gl-btn gl-btn-primary" href={registerHref}>{registerLabel}</Link>
+      {/* On a phone the main button also sits at the thumb; a closed tournament says so in the head. */}
+      {action && <div className="tn-dock tn-d-dock"><div className="tn-dock-inner">
+        <Link className="gl-btn gl-btn-primary" href={action.href}>{action.label}</Link>
       </div></div>}
     </main>
   )

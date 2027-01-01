@@ -230,7 +230,7 @@ export default async function MePage() {
           </section>
 
           <DataRightsMenu userId={user.id} journal={offerJournalLink(age)} />
-          <div id="delete-data"><DeleteMyDataSection /></div>
+          <DeleteMyDataSection />
         </div>
       </div>
     </main>

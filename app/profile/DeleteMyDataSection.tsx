@@ -1,20 +1,34 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { AlertTriangle, Loader2, Trash2 } from 'lucide-react'
+import { AlertTriangle, ChevronDown, Loader2, Trash2 } from 'lucide-react'
 
 const CONFIRM_PHRASE = 'ลบข้อมูลของฉัน'
 
 // PDPA gives the athlete a way out, and it has to be readable by a child and their
-// guardian: what disappears, what stays, and why.
+// guardian: what disappears, what stays, and why. It is rarely needed, so it is one line at the end
+// of the page until it is opened, here or from "ข้อมูลและความเป็นส่วนตัว" (#delete-data).
+const HASH = '#delete-data'
 export default function DeleteMyDataSection() {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [confirm, setConfirm] = useState('')
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState<{ kind: 'success' | 'error'; text: string } | null>(null)
+
+  const fold = useRef<HTMLDetailsElement>(null)
+
+  // Opened by its link too. On the tap itself, before the browser scrolls: the address does not change when the
+  // link is tapped a second time, and not every browser opens what an address points at.
+  useEffect(() => {
+    const unfold = () => { if (fold.current) fold.current.open = true }
+    const tapped = (event: MouseEvent) => { if (event.target instanceof Element && event.target.closest('a')?.hash === HASH) unfold() }
+    if (window.location.hash === HASH) unfold()
+    document.addEventListener('click', tapped)
+    return () => document.removeEventListener('click', tapped)
+  }, [])
 
   const submit = async () => {
     setLoading(true)
@@ -42,16 +56,17 @@ export default function DeleteMyDataSection() {
   }
 
   return (
-    <section style={{ background: 'white', border: '1.5px solid #f2d0d0', borderRadius: 20, padding: 18, marginTop: 16 }}>
-      <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: 12 }}>
+    <details ref={fold} id="delete-data" className="pf-card pf-fold">
+      <summary>
         <span style={{ width: 32, height: 32, borderRadius: 8, background: '#fff1f1', color: '#B91C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-          <AlertTriangle size={17} />
+          <AlertTriangle size={17} aria-hidden="true" />
         </span>
         <span>
           <span style={{ display: 'block', fontSize: 17, fontWeight: 700, color: '#0B1220' }}>ลบข้อมูลของฉัน</span>
           <span style={{ display: 'block', fontSize: 13, color: '#475569', marginTop: 2 }}>สิทธิ์ตาม PDPA · ทำแล้วย้อนกลับไม่ได้</span>
         </span>
-      </div>
+        <ChevronDown size={18} aria-hidden="true" />
+      </summary>
 
       <ul style={{ margin: '0 0 12px', paddingLeft: 18, fontSize: 14, color: '#475569', lineHeight: 1.8 }}>
         <li><b>ลบทันที:</b> โปรไฟล์นักกีฬา, รูป, วิดีโอและไฮไลต์ที่อัปโหลด, ผลงาน, แต้ม, ระดับ และเหรียญทั้งหมด</li>
@@ -98,6 +113,6 @@ export default function DeleteMyDataSection() {
           </div>
         </div>
       )}
-    </section>
+    </details>
   )
 }

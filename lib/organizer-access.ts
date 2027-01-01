@@ -1,4 +1,5 @@
 import type { ApiErrorCode } from '@/lib/api-error'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { canonicalProvince } from '@/lib/thai-provinces'
 
 // Organizer access requests (ADR-013, sql/89). The database holds every rule; this module
@@ -63,6 +64,20 @@ export function organizerAccessState({ role, requests, lastRevocationAt, now }: 
     if (until > now) return { kind: 'cooldown', until, reason: lastReason }
   }
   return { kind: 'can_request', lastReason }
+}
+
+// Whether the app should open on the request: asked, not answered yet, and no team to run meanwhile. Anybody
+// with something on a coach's day keeps it: a team of their own or in a tournament, one they assist, or an
+// invitation to assist (fetchCoachDay). Nearly nobody has a request, so the teams are read only after one is
+// found. Every read is of the person's own rows, by an index; one that fails only means the day, as before.
+export async function waitsToOrganize(client: SupabaseClient, userId: string): Promise<boolean> {
+  const asked = await client.from('organizer_requests').select('id').eq('user_id', userId).eq('status', 'pending').limit(1)
+  if (!asked.data?.length) return false
+  const [own, assists] = await Promise.all([
+    client.from('teams').select('id').eq('created_by', userId).limit(1),
+    client.rpc('my_staff_teams'),
+  ])
+  return own.data?.length === 0 && assists.data?.length === 0
 }
 
 // An organizer's new tournament opens unless they keep it as a draft; anyone else's is a

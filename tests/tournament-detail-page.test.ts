@@ -7,10 +7,11 @@ import th from '@/messages/th.json'
 // /tournaments/[id] on the glass design: the facts the row holds, one way in when it is
 // open, and a map search for the venue the organizer typed. The data boundary is the
 // tournament row read.
-const db = vi.hoisted(() => ({ row: null as Record<string, unknown> | null, organizers: null as unknown }))
+const db = vi.hoisted(() => ({ row: null as Record<string, unknown> | null, organizers: null as unknown, user: null as string | null }))
 vi.mock('@/lib/supabase-server', () => ({
   createServerSupabaseClient: async () => ({
     from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: db.row, error: null }) }) }) }),
+    auth: { getUser: async () => ({ data: { user: db.user ? { id: db.user } : null } }) },
     rpc: async () => db.organizers ?? { data: null, error: { code: 'PGRST202', message: 'Could not find the function' } },
   }),
 }))
@@ -20,11 +21,11 @@ vi.mock('next-intl/server', () => ({ getLocale: async () => 'th', getTranslation
 
 import TournamentPage from '@/app/tournaments/[id]/page'
 
-const render = async () => renderToStaticMarkup(createElement(NextIntlClientProvider as ComponentType<never>, { locale: 'th', messages: th, timeZone: 'Asia/Bangkok' } as never,
-  await (TournamentPage as (props: never) => Promise<ReactElement>)({ params: Promise.resolve({ id: 't1' }), searchParams: Promise.resolve({}) } as never)))
+const render = async (query: Record<string, string> = {}) => renderToStaticMarkup(createElement(NextIntlClientProvider as ComponentType<never>, { locale: 'th', messages: th, timeZone: 'Asia/Bangkok' } as never,
+  await (TournamentPage as (props: never) => Promise<ReactElement>)({ params: Promise.resolve({ id: 't1' }), searchParams: Promise.resolve(query) } as never)))
 const cup = (overrides: Record<string, unknown> = {}) => ({ id: 't1', name: 'ศึกเยาวชนขอนแก่น', description: null, location: 'สนามกีฬากลาง อ.เมือง ขอนแก่น', start_date: '2026-10-24', end_date: '2026-10-25', fee: 500, max_teams: 8, promptpay: null, status: 'open', fixtures_published_at: null, ...overrides })
 
-beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date('2026-10-12T03:00:00Z')) })
+beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date('2026-10-12T03:00:00Z')); db.user = null })
 afterEach(() => vi.useRealTimers())
 
 describe('/tournaments/[id]', () => {
@@ -71,5 +72,34 @@ describe('/tournaments/[id]', () => {
   it('says the organizer has not described it yet, rather than leaving a blank', async () => {
     db.row = cup()
     expect(await render()).toContain(th.tournament.overviewEmpty)
+  })
+
+  // "สมัครทีม" is for the coaches; the organizer's way in is their own tools (owner, 1 Jan 2027).
+  it('offers its organizer their tools instead of entering a team, in every state', async () => {
+    db.user = 'org-1'
+    for (const [more, href] of [[{}, '/dashboard/tournaments/t1/teams'], [{ status: 'closed' }, '/dashboard/tournaments/t1/teams'], [{ start_date: '2026-09-01', end_date: '2026-09-02' }, '/dashboard/results?tournament=t1'], [{ status: 'draft' }, '/dashboard/tournaments/t1/edit']] as const) {
+      db.row = cup({ organizer_id: 'org-1', ...more })
+      // The same for the address of the form itself, which signing in there leads back to.
+      expect(await render({ step: 'team' })).not.toContain(th.tournament.teamTitle)
+      const html = await render()
+      expect(html).not.toContain('?step=team')
+      expect(html).not.toContain('สมัครทีม ·')
+      expect(html.split(`href="${href}">${th.tournament.manage}`)).toHaveLength(3)
+    }
+  })
+
+  it('keeps one way in for another coach, another organizer and a visitor', async () => {
+    db.row = cup({ organizer_id: 'org-1' })
+    for (const user of ['coach-1', 'org-2', null]) {
+      db.user = user
+      expect(await render({ step: 'team' })).toContain(th.tournament.teamTitle)
+      const html = await render()
+      expect(html).toContain('href="/tournaments/t1?step=team"')
+      expect(html).not.toContain('/dashboard/')
+    }
+    // A tournament with no organizer on record is nobody's.
+    db.user = null
+    db.row = cup({ organizer_id: null })
+    expect(await render()).not.toContain('/dashboard/')
   })
 })

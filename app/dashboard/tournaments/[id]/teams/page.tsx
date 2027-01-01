@@ -33,6 +33,9 @@ export default async function TournamentTeamsPage(props: { params: Promise<{ id:
     supabase.from('profiles').select('role').eq('id', user.id).single(),
     supabase.from('tournaments').select('id, name, organizer_id, status, start_date, end_date, fee, max_teams').eq('id', id).maybeSingle(),
   ])
+  // Their own tournament, but not an organizer (waiting, or taken back): where that is explained, as on the edit page.
+  // A profile that could not be read is not an answer.
+  if (profile && tournament?.organizer_id === user.id && !['organizer', 'admin'].includes(profile.role)) redirect('/organizer-request')
   const allowed = tournament && (profile?.role === 'admin' || (profile?.role === 'organizer' && tournament.organizer_id === user.id))
   const frame = (children: React.ReactNode) => (
     <GlassPage header={<PageHeader back={{ href: '/dashboard', label: header('back.dashboard') }} />} kicker={t('eyebrow')} title={tournament?.name ?? t('eyebrow')} className="od">{children}</GlassPage>

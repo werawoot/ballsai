@@ -467,6 +467,28 @@ describe('/team-members/[teamId]: five parts', () => {
     for (const [tab, headings] of Object.entries(ids)) for (const id of headings) expect(partOf(html, tab)).toContain(`id="${id}"`)
   })
 
+  it('asks what to record first, and shows that one alone', async () => {
+    seed()
+    const notes = partOf(await render(), 'notes')
+    const records = th.teamPage.records
+    expect([...notes.matchAll(/aria-pressed="(true|false)" data-record="(\w+)"/g)].map(match => [match[2], match[1]])).toEqual([['notes', 'true'], ['minutes', 'false'], ['skills', 'false']])
+    for (const name of [records.notes, records.minutes, records.skills]) expect(notes).toContain(name)
+    // The other two stay in the page, closed, so what was typed in them is kept.
+    expect(notes.match(/class="tp-record" hidden=""/g)).toHaveLength(2)
+    expect(notes).toMatch(/class="tp-record"><section[^>]*aria-labelledby="tp-notes"/)
+  })
+
+  it('asks nothing when there is one thing to record: an assistant coach has the minutes', async () => {
+    seed()
+    db.user = 'assist-1'
+    db.rpcs.team_for_staff = [{ id: 'team-1', name: 'ขอนแก่น U13', tournament_id: 'cup', tournament_name: 'Cup', start_date: '2026-10-24', is_head: false }]
+    db.rpcs.team_staff_list = []
+    const notes = partOf(await render(), 'notes')
+    expect(notes).toContain('id="tp-minutes"')
+    expect(notes).not.toContain('data-record=')
+    expect(notes).not.toContain('class="tp-record" hidden=""')
+  })
+
   it('opens the part the address names, and ignores one it does not know', async () => {
     seed()
     db.query = 'tab=notes'
