@@ -115,8 +115,12 @@ Not walked: a real phone. Installing, and signing in from the icon, have to be t
 1. A coach makes a team with no tournament (`create_my_team`); one club team row, and the page
    moves to it.
 2. The team page shows the team, "no requests yet" and a join link (`my_team_join_link`).
-3. Signed in as the athlete, the link's page shows the team; "ขอเข้าทีม" writes one pending
-   request. Asking again writes nothing.
+3. Signed in as the athlete with no birth date, the link's page asks for it before anything is sent (sql/134, ADR-017
+   decision 24); with a date under 11 and no guardian it shows the three guardian steps, says when no request is there
+   yet, and leads to the request once there is one. Still nothing is sent to the coach. Accepting the guardian leads back
+   to the team, and the request is then sent once; so it is for an adult back from signing in who types their date.
+   With a birth date the page shows the team; "ขอเข้าทีม" writes one pending request. Asking again writes nothing. A coach
+   accepting somebody who cannot join yet is told that, and not why.
 4. The coach sees the request and accepts it; the athlete is an accepted member and the request
    is closed.
 5. The team page's five parts (31 Dec 2026): with a player and nobody waiting it opens on the sessions;
@@ -131,7 +135,7 @@ Not walked: a real phone. Installing, and signing in from the icon, have to be t
 
 Asking again (step 3) waits for the app's own answer and requires `already_requested`. Not
 walked: the coach's direct invitation by email (`/api/teams/[id]/members`, `invite_team_member`),
-assistant coaches. Tournament entry is the registration flow below.
+assistant coaches. Tournament entry, and answering an invitation with no birth date yet, is the registration flow below.
 
 The mock's team functions check a subset of what sql/78, sql/79 and sql/83 check (owner,
 persona, name length, draft roster, the typed name, one pending request per athlete) and raise

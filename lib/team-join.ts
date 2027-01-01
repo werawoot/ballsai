@@ -31,6 +31,20 @@ export type JoinRequestRow = {
 
 export type ChildTeamRow = { member_id: string; athlete_name: string | null; team_name: string; status: string }
 
+// What sql/134 answers when an age or a guardian is missing (ADR-017 decision 24), each as the code a page words.
+// The first two are the athlete's own; the last is all a coach is told.
+const TEAM_GATE_REFUSALS = [
+  ['TEAM_BIRTH_DATE_REQUIRED', 'teamBirthDateRequired'],
+  ['TEAM_GUARDIAN_REQUIRED', 'teamGuardianRequired'],
+  ['TEAM_ATHLETE_NOT_READY', 'teamAthleteNotReady'],
+] as const
+export const teamGateCode = (message: string | undefined) => TEAM_GATE_REFUSALS.find(([refusal]) => message?.includes(refusal))?.[1] ?? null
+
+/** The step a person has to take before joining, from that code (app/team-members/TeamGate.tsx). */
+export type TeamGateStep = 'birthDate' | 'guardian'
+export const teamGateStep = (code: string | undefined): TeamGateStep | null =>
+  code === 'teamBirthDateRequired' ? 'birthDate' : code === 'teamGuardianRequired' ? 'guardian' : null
+
 // One call to /api/team-join; `body` carries the error code a page words with useApiErrorText.
 export type TeamJoinAction = 'link' | 'rotate' | 'open' | 'request' | 'decide' | 'leave' | 'remove'
 

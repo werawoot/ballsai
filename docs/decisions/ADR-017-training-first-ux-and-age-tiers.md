@@ -169,6 +169,20 @@ session by itself: that rule waits for a coach (`docs/training/coach-review-pack
       sessions than the programme does, and the whole plan keeps its number of sessions, so it may end a little later.
     - The number of days a week does not change, and the rest days are kept by the same rule as at the start.
     - The reminder (decision 21) follows the new days by itself.
+23. **Open to ages 11 and over first** (owner, 1 Jan 2027: "เปิดให้เด็ก 11 ปีขึ้นไปก่อนครับ"). Guardians, coaches and organizers
+    open with athletes of 11 and over who have an email of their own. Under 11 follows once a guardian can add a child
+    themselves (the first open point below). Before any real child uses it: the lawyer's answers on consent and terms (T25),
+    database backups (T29), and one full run with real adults in each role (T40).
+24. **The same age step before joining a team** (owner, 1 Jan 2027: "ทำระบบตรวจอายุก่อนเข้าทีมที่ 11 ปีเลยครับ"; T86, SQL134).
+    On a team a coach sees the athlete's name, position and birth year and writes notes about them, so joining one follows decisions
+    7 and 8, as training does:
+    - No birth date: the page asks for it, once. 11 and over ask to join at once, as before.
+    - Under 11: an accepted guardian link with its consent time first, then they may ask.
+    - It holds for every way onto a team: the join link, an invitation by email and the coach's answer. It is asked on the page
+      and kept in the database.
+    - A refusal tells the coach only that the athlete cannot join yet, not why. The birth year shown on a request stays as it was.
+    - Members of today stay, and a coach takes the members they have to a tournament without asking again.
+    - A birth date is what the person typed; this does not prove an age.
 
 ## Proposed (the assistant's reading; to confirm with the owner)
 

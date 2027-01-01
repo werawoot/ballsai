@@ -10,6 +10,8 @@ import { RegisterSteps } from '@/app/tournaments/[id]/RegisterSteps'
 import '@/app/tournaments/tournaments.css'
 import { NameFirst } from './NameFirst'
 import { useApiErrorText, type ApiErrorBody } from '@/lib/use-api-error-text'
+import { teamGateStep, type TeamGateStep } from '@/lib/team-join'
+import { BirthDateStep, GuardianStep } from './TeamGate'
 
 type TournamentRelation = { name: string | null; fee?: number | null } | { name: string | null; fee?: number | null }[] | null
 type Team = { id: string; name: string; tournament_id: string; status: string; tournaments?: TournamentRelation }
@@ -17,7 +19,8 @@ type Member = { id: string; team_id: string; athlete_id: string; status: string;
 
 // myName: the coach's own name as families see it; null when not set yet, undefined when unknown.
 // firstTeam: the team to open on; the page picks it, falling back to the first one.
-export default function TeamMembersClient({ teams, invites, counts, myName, firstTeam }: { teams: Team[]; invites: Member[]; counts: Record<string, { accepted: number; pending: number }> | null; myName?: string | null; firstTeam?: string }) {
+// me: who answers the invitations; asked for a birth date or a guardian when sql/134 says one is missing.
+export default function TeamMembersClient({ teams, invites, counts, myName, firstTeam, me }: { teams: Team[]; invites: Member[]; counts: Record<string, { accepted: number; pending: number }> | null; myName?: string | null; firstTeam?: string; me?: { id: string; email: string } }) {
   const tl = useTranslations('labels')
   const tInvite = useTranslations('teamInvite')
   const t = useTranslations('teamRoster')
@@ -29,6 +32,7 @@ export default function TeamMembersClient({ teams, invites, counts, myName, firs
   const [busy, setBusy] = useState(false)
   const [inviteOk, setInviteOk] = useState(false)
   const [inviteState, setInviteState] = useState(invites)
+  const [missing, setMissing] = useState<{ invite: string; step: TeamGateStep } | null>(null)
   const router = useRouter()
 
   const invite = async () => {
@@ -45,12 +49,17 @@ export default function TeamMembersClient({ teams, invites, counts, myName, firs
   const respond = async (id: string, status: 'accepted' | 'declined') => {
     setInviteMessage('')
     const response = await fetch(`/api/team-members/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) })
+    // The step stays open until the answer is here, so nothing can be pressed twice.
     if (response.ok) {
+      setMissing(null)
       setInviteState(items => items.map(item => item.id === id ? { ...item, status } : item))
       setInviteMessage(status === 'accepted' ? 'รับคำเชิญแล้ว คุณจะถูกเลือกลงผลแข่งให้ทีมนี้ได้เมื่อทีมได้รับการยืนยัน' : 'ปฏิเสธคำเชิญแล้ว')
       return
     }
-    const result = await response.json().catch(() => null) as { error?: string } | null
+    const result = await response.json().catch(() => null) as { code?: string; error?: string } | null
+    const step = teamGateStep(result?.code)
+    setMissing(step && { invite: id, step })
+    if (step) return
     setInviteMessage(result?.error ?? 'อัปเดตคำเชิญไม่สำเร็จ')
   }
 
@@ -108,9 +117,15 @@ export default function TeamMembersClient({ teams, invites, counts, myName, firs
       <div style={{ display: 'grid', gap: 10 }}>
         {inviteState.map(invite => <div key={invite.id} style={{ display: 'grid', gap: 10, border: '1px solid var(--ui-line)', borderRadius: 12, padding: 14 }}>
           <div><strong>{invite.teams?.name ?? 'ทีมของคุณ'}</strong><div style={{ color: 'var(--ui-mute)', fontSize: 12 }}>{invite.status === 'pending' ? 'รอการตอบรับ' : invite.status === 'accepted' ? 'เข้าร่วมแล้ว' : 'ปฏิเสธแล้ว'}</div></div>
+          {me && missing?.invite === invite.id && (missing.step === 'birthDate'
+            ? <BirthDateStep userId={me.id} submit={tInvite('saveAndJoin')} onSaved={() => respond(invite.id, 'accepted')} />
+            : <GuardianStep userId={me.id} email={me.email} back="/team-members" onAccepted={() => respond(invite.id, 'accepted')} />)}
           {invite.status === 'pending' && <div style={{ display: 'grid', gap: 8, width: '100%' }}>
-            <p style={{ margin: 0, color: 'var(--ui-mute)', fontSize: 13, lineHeight: 1.6 }}>{tInvite('ifJoin')}<br />{tInvite('ifDecline')}</p>
-            <button type="button" className="ui-btn ui-btn-primary" onClick={() => respond(invite.id, 'accepted')}>{tInvite('join')}</button>
+            {/* Once a step is open, that is the one thing to do; what joining means was read before pressing. */}
+            {missing?.invite !== invite.id && <>
+              <p style={{ margin: 0, color: 'var(--ui-mute)', fontSize: 13, lineHeight: 1.6 }}>{tInvite('ifJoin')}<br />{tInvite('ifDecline')}</p>
+              <button type="button" className="ui-btn ui-btn-primary" onClick={() => respond(invite.id, 'accepted')}>{tInvite('join')}</button>
+            </>}
             <button type="button" className="ui-btn ui-btn-ghost" onClick={() => respond(invite.id, 'declined')}>{tInvite('decline')}</button>
           </div>}
         </div>)}

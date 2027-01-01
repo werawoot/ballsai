@@ -165,6 +165,14 @@ const PROFILE_HOME_ATHLETE_COLUMNS = ['user_id', 'display_name', 'sport', 'posit
   'current_team', 'bio', 'profile_image_url', 'is_public', 'verification_level', 'verified_at', 'created_at', 'updated_at']
 const pick = (row, columns) => Object.fromEntries(columns.map(column => [column, row[column] ?? null]))
 
+// sql/134: joining a team needs a birth date and, under 11, an accepted guardian link with its consent time.
+function teamAgeGate(t, athleteId) {
+  const born = t.athlete_profiles.find(row => row.user_id === athleteId)?.birth_date
+  if (!born) return 'TEAM_BIRTH_DATE_REQUIRED'
+  const eleven = new Date(); eleven.setFullYear(eleven.getFullYear() - 11)
+  const linked = t.guardian_links.some(row => row.athlete_id === athleteId && row.status === 'accepted' && row.consent_at)
+  return born > eleven.toISOString().slice(0, 10) && !linked ? 'TEAM_GUARDIAN_REQUIRED' : null
+}
 // The rows of my_team_memberships (sql/82) for the caller.
 function myMemberships(t, me, limit) {
   const capped = Math.min(Math.max(1, Math.floor(Number(limit) || 50)), 100)
@@ -240,6 +248,13 @@ function rpc(state, me, name, body) {
       if (!link) return { status: 403, body: { code: '42501', message: 'GUARDIAN_LINK_NOT_FOUND' } }
       link.status = 'revoked'
       if (!t.guardian_links.some(row => row.athlete_id === link.athlete_id && row.status === 'accepted' && row.consent_at)) Object.assign(t.athlete_profiles.find(row => row.user_id === link.athlete_id) ?? {}, { guardian_consent_at: null, is_public: false })
+      return { status: 200, body: null }
+    }
+    // respond_guardian_link (sql/21): the athlete answers a guardian's open request.
+    case 'respond_guardian_link': {
+      const link = t.guardian_links.find(row => row.id === body.p_link_id && row.athlete_id === me && row.status === 'pending')
+      if (!link) return { status: 403, body: { code: '42501', message: 'GUARDIAN_LINK_NOT_FOUND' } }
+      link.status = body.p_status
       return { status: 200, body: null }
     }
     // respond_team_staff (sql/75), in short: the invitation is answered and leaves the list. Seed state.staffTeams.
@@ -457,6 +472,8 @@ function rpc(state, me, name, body) {
       const member = t.team_members.find(row => row.team_id === team.id && row.athlete_id === me)
       if (member?.status === 'accepted') return { status: 200, body: 'already_member' }
       if (t.team_join_requests.some(row => row.team_id === team.id && row.athlete_id === me && row.status === 'pending')) return { status: 200, body: 'already_requested' }
+      const missing = teamAgeGate(t, me)
+      if (missing) return raise(400, 'P0001', missing)
       t.team_join_requests.push({ id: crypto.randomUUID(), team_id: team.id, athlete_id: me, status: 'pending', created_at: new Date().toISOString() })
       state.writes.push('join:request')
       return { status: 200, body: 'requested' }
@@ -479,6 +496,7 @@ function rpc(state, me, name, body) {
       if (request.status !== 'pending') return { status: 200, body: request.status }
       if (body.p_accept) {
         if (team.status !== 'draft') return raise(409, '55000', 'ROSTER_LOCKED')
+        if (teamAgeGate(t, request.athlete_id)) return raise(400, 'P0001', 'TEAM_ATHLETE_NOT_READY')
         const member = t.team_members.find(row => row.team_id === team.id && row.athlete_id === request.athlete_id)
         if (member) member.status = 'accepted'
         else t.team_members.push({ id: crypto.randomUUID(), team_id: team.id, athlete_id: request.athlete_id, invited_by: me, status: 'accepted', invited_at: new Date().toISOString(), created_at: new Date().toISOString(), responded_at: new Date().toISOString() })
@@ -584,6 +602,8 @@ function rpc(state, me, name, body) {
       if (!['accepted', 'declined'].includes(body.p_status)) return raise(400, 'P0001', 'INVALID_STATUS')
       const member = t.team_members.find(row => row.id === body.p_member_id && row.athlete_id === me && row.status === 'pending')
       if (!member) return raise(400, 'P0001', 'INVITE_NOT_FOUND')
+      const missing = body.p_status === 'accepted' ? teamAgeGate(t, me) : null
+      if (missing) return raise(400, 'P0001', missing)
       Object.assign(member, { status: body.p_status, responded_at: new Date().toISOString() })
       state.writes.push(`team:invite-${body.p_status}`)
       return { status: 200, body: null }

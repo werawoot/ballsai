@@ -54,6 +54,62 @@ await step('the coach\'s home reads clearly, and so does the button that downloa
 
 const athlete = await h.signedIn(E2E_ATHLETE)
 
+// The age step before joining (ADR-017 decision 24, sql/134): one question at a time, and nothing sent until it is answered.
+const profile = state.tables.athlete_profiles.find(row => row.user_id === E2E_ATHLETE)
+const guardianLink = state.tables.guardian_links.find(row => row.athlete_id === E2E_ATHLETE)
+const before = { born: profile.birth_date, link: guardianLink.status }
+// What was sent to the coach, as the app itself sends it: once, whatever steps came before.
+const asked = []
+athlete.on('request', request => { if (request.method() === 'POST' && new URL(request.url()).pathname === '/api/team-join') asked.push(request.postData()) })
+const startAgain = () => { asked.length = 0; state.tables.team_join_requests = []; profile.birth_date = null }
+const shot = name => athlete.screenshot({ path: `${process.env.E2E_OUT || '.e2e-out/'}join-${name}.png`, fullPage: true })
+
+await step('the link asks for a birth date first; under 11 a guardian confirms', async () => {
+  profile.birth_date = null
+  guardianLink.status = 'revoked'
+  await go(`/join/${joinToken}?ask=1`, athlete)
+  await visible('เหลือแค่วันเกิดของคุณ', athlete)
+  await audit('/join/[token] (birth date)', athlete)
+  await shot('birth-date')
+  await athlete.getByLabel('วันเกิด').fill(`${new Date().getFullYear() - 8}-01-01`)
+  await tap(athlete.getByRole('button', { name: 'ขอเข้าทีม', exact: true }))
+  await visible('ให้ผู้ปกครองยืนยันก่อน', athlete)
+  await audit('/join/[token] (guardian first)', athlete)
+  await shot('guardian')
+  await tap(athlete.getByRole('button', { name: 'ผู้ปกครองส่งคำขอแล้ว' }))
+  await visible(/ยังไม่เห็นคำขอ/, athlete)
+  guardianLink.status = 'pending'
+  await tap(athlete.getByRole('button', { name: 'ผู้ปกครองส่งคำขอแล้ว' }))
+  await visible('ดูคำขอของผู้ปกครอง', athlete)
+  expect(!asked.length && !state.tables.team_join_requests.length, 'a request was sent before the guardian confirmed')
+  expect(profile.birth_date?.endsWith('-01-01'), `the birth date saved is ${profile.birth_date}`)
+})
+
+await step('accepting the guardian leads back to the team, and the request is sent once', async () => {
+  await tap(athlete.getByRole('link', { name: 'ดูคำขอของผู้ปกครอง' }))
+  await athlete.waitForURL('**/guardian?next=*')
+  await tap(athlete.getByRole('button', { name: 'รับคำขอ' }))
+  await tap(athlete.getByRole('link', { name: 'เข้าทีมต่อ' }))
+  await visible(/ส่งคำขอแล้ว รอโค้ช/, athlete)
+  expect(asked.length === 1 && state.tables.team_join_requests.length === 1, `sent ${asked.length} times`)
+  // Back to the page of before: nothing waits for an answer any more, so it goes straight on.
+  await go(`/guardian?next=${encodeURIComponent(`/join/${joinToken}`)}`, athlete)
+  await athlete.waitForURL(`**/join/${joinToken}`)
+  expect(guardianLink.status === before.link, `the link is ${guardianLink.status}`)
+})
+
+await step('back from signing in with no birth date: it is asked, then the request is sent once', async () => {
+  startAgain()
+  await go(`/join/${joinToken}?ask=1`, athlete)
+  await athlete.getByLabel('วันเกิด').fill('1990-01-01')
+  await tap(athlete.getByRole('button', { name: 'ขอเข้าทีม', exact: true }))
+  await visible(/ส่งคำขอแล้ว รอโค้ช/, athlete)
+  await athlete.waitForTimeout(500)
+  expect(asked.length === 1, `sent ${asked.length} times`)
+  startAgain()
+  profile.birth_date = before.born
+})
+
 await step('an athlete opens the link and asks to join', async () => {
   await go(`/join/${joinToken}`, athlete)
   await visible(TEAM_NAME, athlete)
@@ -72,6 +128,15 @@ await step('asking again changes nothing', async () => {
   const body = await (await answer).json().catch(() => null)
   expect(body?.data === 'already_requested', `the app answered ${JSON.stringify(body)}`)
   expect(state.tables.team_join_requests.filter(row => row.athlete_id === E2E_ATHLETE).length === 1, 'a second request was written')
+})
+
+await step('a coach accepting somebody who cannot join yet is not told why', async () => {
+  profile.birth_date = null
+  await go(teamPath, coach)
+  await tap(coach.getByRole('button', { name: 'รับเข้าทีม', exact: true }))
+  await visible(/นักกีฬาคนนี้ยังเข้าทีมไม่ได้/, coach)
+  expect(!state.tables.team_members.length, 'the athlete is on the roster')
+  profile.birth_date = before.born
 })
 
 await step('the coach accepts, and the athlete is on the roster', async () => {

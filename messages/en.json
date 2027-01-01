@@ -873,7 +873,10 @@
     "athleteListMissing": "The request was incomplete. Reload the page and try again.",
     "teamsNotConfirmed": "Results can be recorded only for teams the organizer has confirmed. Confirm both teams on the dashboard first.",
     "repeatMatch": "These two teams already have a result recorded just now. Check whether it is the same match.",
-    "scoreOnlyNotReady": "A score alone cannot be recorded yet, and nothing was saved. If a team has athletes, name at least one who played and it can be recorded."
+    "scoreOnlyNotReady": "A score alone cannot be recorded yet, and nothing was saved. If a team has athletes, name at least one who played and it can be recorded.",
+    "teamBirthDateRequired": "Add your birth date first, then join the team.",
+    "teamGuardianRequired": "Under 11, a guardian must confirm before you join a team.",
+    "teamAthleteNotReady": "This athlete cannot join yet. Ask them to open the join link again and follow what it says."
   },
   "about": {
     "metaTitle": "About us · DOENSAI",
@@ -1026,7 +1029,8 @@
       "saving": "Saving...",
       "saved": "Name saved",
       "failed": "Could not save the name. Try again."
-    }
+    },
+    "saveAndJoin": "Save and join the team"
   },
   "notOrganizer": {
     "eyebrow": "Organizer dashboard",
@@ -2696,7 +2700,8 @@
     "badges": "Badges",
     "startTraining": "Choose training days",
     "revoke": "Unlink this account",
-    "revokeQuestion": "Unlink {name}? You will no longer see your child's progress or get new team news. If no other guardian is linked, your child's public profile is turned off at once, and a child under 11 can no longer record training."
+    "revokeQuestion": "Unlink {name}? You will no longer see your child's progress or get new team news. If no other guardian is linked, your child's public profile is turned off at once, and a child under 11 can no longer record training.",
+    "joinTeam": "Go on to join the team"
   },
   "careerPage": {
     "trending": "Trending",
@@ -4339,5 +4344,27 @@
     "inviteTitle": "Want athletes to be rated?",
     "inviteText": "Let the coach enter the team through the link. Then it has a roster, and athletes you name in a result are rated. A team you add yourself only has scores.",
     "failed": "That did not work. Check your connection and try again"
+  },
+  "teamGate": {
+    "birthTitle": "Just your birth date left",
+    "nameTitle": "Just your name and birth date left",
+    "birthText": "You enter it once, for every team.",
+    "birthLabel": "Birth date",
+    "birthPrivate": "The coach sees the year only, not the day and month.",
+    "birthWrong": "This birth date is not right. The age must be 5 to 80.",
+    "birthFailed": "Could not save. Try again.",
+    "saving": "Saving…",
+    "guardianTitle": "A guardian confirms first",
+    "guardianText": "Under 11, you can join a team once a guardian has confirmed.",
+    "step1": "Your guardian opens DOENSAI.com on their own device, signs up and chooses \"Guardian\"",
+    "step2": "They enter the email of this account and send the request",
+    "step3": "Come back to this page and press the button below",
+    "check": "My guardian has sent it",
+    "checking": "Checking…",
+    "notYet": "No request yet. Ask your guardian to check that the email is {email}, then try again.",
+    "checkFailed": "Could not load. Try again.",
+    "requested": "Your guardian has sent a request. Accept it, then go on to join the team.",
+    "accept": "See the guardian request",
+    "wrongDate": "Wrong birth date? Change it in the profile"
   }
 }

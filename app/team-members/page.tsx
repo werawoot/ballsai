@@ -209,7 +209,7 @@ export default async function TeamMembersPage(props: { searchParams?: Promise<{ 
           page, out of sight while it has nothing to say (team-hub.css). */}
       <section data-empty={!hub.sections.includes('todo') || undefined} id="tm-todo" className="tm-section is-todo" aria-labelledby="tm-todo-title">
         {head('todo', <BellRing size={18} aria-hidden="true" />, hub.waiting > 0 ? <span className="tm-count">{hub.waiting}</span> : null)}
-        {pendingInvites.length > 0 && <TeamMembersClient teams={[]} invites={pendingInvites as never[]} counts={null} />}
+        {pendingInvites.length > 0 && <TeamMembersClient teams={[]} invites={pendingInvites as never[]} counts={null} me={{ id: user.id, email: user.email ?? '' }} />}
         <StaffInvitesPanel rows={pendingStaff} />
         {!attestationError && <AthleteAttestationInbox attestations={attestations} />}
         <AthleteSkillInbox proposals={skillProposals} />
