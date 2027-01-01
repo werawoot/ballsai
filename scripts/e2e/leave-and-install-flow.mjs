@@ -265,9 +265,9 @@ await step('the icon opens each role\'s own first page, and nobody is sent away 
   const coach = await h.signedIn(E2E_COACH)
   await go(START, coach)
   expect(new URL(coach.url()).pathname === '/profile', `a coach landed on ${coach.url()}`)
-  // "ไปฝึกวันนี้" on the home page, for a coach who wants to train too.
+  // "ไปฝึกวันนี้" on the home page opens the coach's own day (role-today-flow.mjs).
   await go('/today', coach)
-  await visible('เริ่มจากเลือกโปรแกรมฝึก', coach)
+  await visible('เริ่มจากสร้างทีมของคุณ', coach)
   await coach.context().close()
 })
 

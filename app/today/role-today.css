@@ -1,0 +1,49 @@
+/* /today of a guardian and of a coach (RoleToday.tsx), on the working pages' glass (app/glass-page.css). */
+.rt .gp-wrap { --gp-width: 560px; }
+.rt .gp-head > div { max-width: 560px; }
+.rt .ui-btn { min-height: 52px; }
+.rt .gp-stack > .gp-title { margin: 0; }
+.rt-event { align-items: flex-start; display: flex; gap: 14px; }
+.rt-event > div { flex: 1; min-width: 0; }
+.rt-event b { color: var(--gl-navy); display: block; font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }
+.rt-event div small { color: var(--gl-text-2); display: block; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.rt-event div small svg { vertical-align: -2px; }
+.rt-time { background: var(--gl-navy); border-radius: 14px; color: #fff; flex: none; font-size: 20px; font-variant-numeric: tabular-nums; font-weight: 700; line-height: 1.1; padding: 10px 12px; text-align: center; }
+.rt-time small { display: block; font-size: 13px; font-weight: 500; margin-top: 3px; }
+.rt-tag, .rt-count, .rt-text em { background: #FEF3C7; border-radius: 99px; color: #8A5A00; font-size: 13px; font-style: normal; font-weight: 700; padding: 3px 12px; }
+.rt-tag { justify-self: start; }
+.rt-text em { margin-left: 8px; padding: 1px 9px; }
+.rt .rt-question { color: var(--gl-navy); font: 700 17px/1.45 var(--gl-font); margin: 2px 0 0; overflow-wrap: anywhere; }
+.rt-two { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+.rt-link { align-items: center; color: var(--gl-green-ink); display: flex; font-size: 15px; font-weight: 600; gap: 2px; justify-content: center; margin: -4px 0; min-height: 44px; text-decoration: none; }
+.rt-rows { padding: 8px 18px; }
+.rt-rows > .gp-title { margin: 8px 0 2px; }
+.rt-row { align-items: center; color: var(--gl-text-2); display: flex; gap: 12px; min-height: 62px; padding: 6px 0; text-decoration: none; }
+.rt-row + .rt-row { border-top: 1px solid var(--gl-line); }
+.rt-row > svg { flex: none; }
+.rt a:focus-visible { border-radius: 8px; outline: 3px solid var(--gl-navy); outline-offset: 2px; }
+.rt-icon { background: var(--gl-green-surface); border-radius: 12px; color: var(--gl-green-ink-on-tint); display: grid; flex: none; height: 40px; place-items: center; width: 40px; }
+.rt-icon.is-waiting { background: #FEF3C7; color: #8A5A00; }
+.rt-text { flex: 1; min-width: 0; }
+.rt-text b { color: var(--gl-navy); display: block; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
+.rt-text small { -webkit-box-orient: vertical; -webkit-line-clamp: 2; display: -webkit-box; font-size: 14px; line-height: 1.5; overflow: hidden; overflow-wrap: anywhere; }
+/* The week, as the child recorded it. */
+.rt-week { color: var(--gl-text-2); display: grid; font-size: 14px; grid-template-columns: repeat(7, 1fr); list-style: none; margin: 0; padding: 0; }
+.rt-week li { display: grid; gap: 4px; justify-items: center; }
+.rt-week i { background: #EEF2F6; border: 2px solid transparent; border-radius: 50%; box-sizing: border-box; color: var(--gl-navy); display: grid; height: 34px; place-items: center; width: 34px; }
+.rt-week .is-planned i { background: #fff; border: 2px dashed var(--gl-green-ink); }
+.rt-week .is-done i { background: var(--gl-green); }
+.rt-week .is-today { color: var(--gl-navy); font-weight: 700; }
+.rt-week .is-today i { outline: 2px solid var(--gl-navy); outline-offset: 2px; }
+.rt-week-words { color: var(--gl-text); font-size: 15px; margin: 0; }
+/* Who can come. */
+.rt-bar { display: flex; gap: 3px; height: 12px; }
+.rt-bar i { border-radius: 6px; flex-basis: 0; }
+.rt-bar .is-yes { background: var(--gl-green); }
+.rt-bar .is-no { background: var(--gl-line-strong); }
+.rt-bar .is-waiting { background: var(--gl-warning); }
+.rt-counts { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; text-align: center; }
+.rt-counts div { display: flex; flex-direction: column-reverse; }
+.rt-counts dt { color: var(--gl-text-2); font-size: 14px; }
+.rt-counts dd { color: var(--gl-navy); font-size: 26px; font-variant-numeric: tabular-nums; font-weight: 700; line-height: 1.2; margin: 0; }
+.rt-counts .is-waiting dd { color: #8A5A00; }

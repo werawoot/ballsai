@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Bell, ChartColumnIncreasing, CircleUserRound, ClipboardCheck, ClipboardList, Dumbbell, House, IdCard, LayoutDashboard, Shield, Trophy, User, Users, type LucideIcon } from 'lucide-react'
+import { Bell, ChartColumnIncreasing, CircleUserRound, ClipboardCheck, ClipboardList, Dumbbell, House, IdCard, LayoutDashboard, Shield, Sun, Trophy, User, Users, type LucideIcon } from 'lucide-react'
 import { createClient } from '@/lib/supabase'
 import { fetchUnreadNotificationCount } from '@/lib/notification-count'
 import { unreadBadge } from '@/lib/notification-unread'
@@ -49,6 +49,7 @@ const ICONS: Record<NavItemId, LucideIcon> = {
   myHome: House,
   progress: ChartColumnIncreasing,
   me: CircleUserRound,
+  today: Sun,
 }
 
 // The role seen last in this tab, with the account it belongs to (lib/site-nav rolePlan).

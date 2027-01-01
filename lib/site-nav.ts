@@ -23,6 +23,8 @@ export type NavItemId = 'home' | 'compete' | 'tournaments' | 'notifications' | '
   | 'myHome' | 'me'
   // The athlete's progress tab (ADR-015, owner 8 Nov 2026).
   | 'progress'
+  // The day of a guardian or a coach (owner, 1 Jan 2027).
+  | 'today'
 
 export type NavItem = {
   id: NavItemId
@@ -68,9 +70,13 @@ const NOTIFICATIONS = NAV_ITEMS.find(item => item.id === 'notifications')!
 // Role bars keep their own tournaments tab.
 const TOURNAMENTS: NavItem = { id: 'tournaments', href: '/tournaments', owns: ['/tournaments'] }
 
-function roleBar(first: NavItem[], middle: NavItem[] = []): readonly NavItem[] {
+// A guardian's and a coach's bar opens on their day (owner, 1 Jan 2027; lib/role-today.ts).
+const TODAY: NavItem = { id: 'today', href: '/today', owns: ['/today'] }
+
+/** `under`: pages without a tab of their own in this bar, kept under the profile tab. */
+function roleBar(first: NavItem[], middle: NavItem[] = [], under: readonly string[] = []): readonly NavItem[] {
   const claimed = [...first, ...middle].flatMap(item => item.owns)
-  const profile: NavItem = { ...GENERAL_PROFILE, owns: GENERAL_PROFILE.owns.filter(prefix => !claimed.includes(prefix)) }
+  const profile: NavItem = { ...GENERAL_PROFILE, owns: [...GENERAL_PROFILE.owns.filter(prefix => !claimed.includes(prefix)), ...under] }
   return [...first, ...middle, NOTIFICATIONS, profile]
 }
 
@@ -100,11 +106,13 @@ const athleteTrainingBar: readonly NavItem[] = [
 
 export const ROLE_NAV: Readonly<Record<'athlete' | 'guardian' | 'coach' | 'organizer', readonly NavItem[]>> = {
   athlete: athleteBar,
-  guardian: roleBar([{ id: 'kids', href: '/guardian', owns: ['/guardian'] }], [TOURNAMENTS]),
+  guardian: roleBar([TODAY, { id: 'kids', href: '/guardian', owns: ['/guardian'] }], [TOURNAMENTS]),
+  // Five tabs is the ceiling: tournaments are a row of the coach's /profile (lib/role-home.ts).
   coach: roleBar([
+    TODAY,
     { id: 'team', href: '/team-members', owns: ['/team-members'] },
     { id: 'plan', href: '/match-plan', owns: ['/match-plan'] },
-  ], [TOURNAMENTS]),
+  ], [], TOURNAMENTS.owns),
   organizer: roleBar([
     { id: 'manage', href: '/dashboard', owns: ['/dashboard'] },
     { id: 'results', href: '/dashboard/results', owns: ['/dashboard/results'] },

@@ -30,11 +30,11 @@ export const E2E_ADMIN = '77777777-7777-4777-8777-777777777777'
 
 export const bangkokToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)
 
-const READ_ONLY = new Set(['tournaments', 'match_results', 'player_ranks', 'player_ratings'])
-const TABLES = ['measurement_consent', 'measurement_access', 'profiles', 'tournaments', 'payments', 'athlete_profiles', 'guardian_links', 'training_enrollments', 'training_checkins', 'athlete_training_goals', 'athlete_self_tests', 'teams', 'team_members', 'team_join_links', 'team_join_requests', 'team_staff', 'run_logs', 'run_goals', 'athlete_profile_holds', 'match_results', 'player_ranks', 'player_ratings']
+const READ_ONLY = new Set(['tournaments', 'match_results', 'player_ranks', 'player_ratings', 'team_events', 'team_event_responses', 'team_event_attendance'])
+const TABLES = ['measurement_consent', 'measurement_access', 'profiles', 'tournaments', 'payments', 'athlete_profiles', 'guardian_links', 'training_enrollments', 'training_checkins', 'athlete_training_goals', 'athlete_self_tests', 'teams', 'team_members', 'team_join_links', 'team_join_requests', 'team_staff', 'run_logs', 'run_goals', 'athlete_profile_holds', 'match_results', 'player_ranks', 'player_ratings', 'team_events', 'team_event_responses', 'team_event_attendance']
 // Read by the bottom bar (notifications), the training pages (team_members), /career and the
 // /team-members inboxes; this athlete has no rows in any of them.
-const EMPTY_BY_DESIGN = new Set(['athlete_skill_assessments', 'coach_attestations', 'coach_skill_assessments', 'coach_athlete_notes', 'team_training_plans', 'team_announcements', 'team_events', 'team_match_minutes', 'team_match_minute_entries', 'notifications', 'athlete_highlights', 'athlete_videos', 'athlete_progress', 'athlete_xp_events', 'athlete_badges', 'public_ranking_provinces', 'public_athlete_rankings', 'public_athlete_directory', 'athlete_achievements', 'rating_events'])
+const EMPTY_BY_DESIGN = new Set(['athlete_skill_assessments', 'coach_attestations', 'coach_skill_assessments', 'coach_athlete_notes', 'team_training_plans', 'team_announcements', 'team_match_minutes', 'team_match_minute_entries', 'notifications', 'athlete_highlights', 'athlete_videos', 'athlete_progress', 'athlete_xp_events', 'athlete_badges', 'public_ranking_provinces', 'public_athlete_rankings', 'public_athlete_directory', 'athlete_achievements', 'rating_events'])
 
 export function createState({ athleteBirthDate = '2012-03-04', tournaments = [] } = {}) {
   const users = {
@@ -81,6 +81,10 @@ export function createState({ athleteBirthDate = '2012-03-04', tournaments = [] 
       match_results: [],
       player_ranks: [],
       player_ratings: [],
+      // Team sessions (sql/70): a flow seeds them; their answers and marks come through the functions.
+      team_events: [],
+      team_event_responses: [],
+      team_event_attendance: [],
     },
     // Files uploaded to Storage: { bucket, path, contentType, size, owner, bytes }. Only the slips bucket.
     storage: [],
@@ -125,7 +129,9 @@ function matches(row, key, raw) {
   }
 }
 
-const QUERY_PARAMS = new Set(['select', 'order', 'limit', 'offset'])
+const QUERY_PARAMS = new Set(['select', 'order', 'limit', 'offset',
+  // Of an embedded list: applied where it is embedded (withEmbeds).
+  'team_event_attendance.limit', 'team_members.limit', 'team_members.status'])
 
 // The filter operators of a request that the mock cannot apply, or [] when it can apply all.
 function unsupported(params) {
@@ -190,6 +196,17 @@ function myMemberships(t, me, limit) {
     })
 }
 
+// The rows of my_upcoming_team_events (sql/70): the sessions to come of the caller and of a guardian's children.
+function myEvents(t, me) {
+  const people = [me, ...t.guardian_links.filter(row => row.guardian_id === me && row.status === 'accepted' && row.consent_at).map(row => row.athlete_id)]
+  return t.team_events.filter(event => !event.cancelled_at && event.starts_at > new Date().toISOString())
+    .flatMap(event => t.team_members.filter(row => row.team_id === event.team_id && row.status === 'accepted' && people.includes(row.athlete_id)).map(row => ({
+      event_id: event.id, team_id: event.team_id, team_name: t.teams.find(team => team.id === event.team_id)?.name, kind: event.kind, title: event.title, starts_at: event.starts_at,
+      location: event.location ?? null, note: event.note ?? null, athlete_id: row.athlete_id, athlete_name: t.athlete_profiles.find(item => item.user_id === row.athlete_id)?.display_name ?? '',
+      answer: t.team_event_responses.find(item => item.event_id === event.id && item.athlete_id === row.athlete_id)?.answer ?? null,
+    }))).sort((a, b) => a.starts_at.localeCompare(b.starts_at)).slice(0, 30)
+}
+
 // The read rules of sql/135: a rank row goes with the profile behind it. A visitor reads only public profiles; for a
 // signed-in caller the mock leaves athlete_profiles open, as before.
 function readable(state, me, table, rows) {
@@ -209,6 +226,15 @@ function withEmbeds(state, table, rows, select) {
   if (['teams', 'payments'].includes(table) && /\btournaments(!inner)?\(/.test(select)) {
     out = out.map(row => (row.tournament_id ? { ...row, tournaments: state.tables.tournaments.find(item => item.id === row.tournament_id) ?? null } : row))
     if (select.includes('tournaments!inner(')) out = out.filter(row => row.tournaments)
+  }
+  if (table === 'team_event_responses' && select.includes('team_events!inner(')) {
+    out = out.map(row => ({ ...row, team_events: state.tables.team_events.find(item => item.id === row.event_id) })).filter(row => row.team_events)
+  }
+  if (table === 'team_events' && select.includes('team_event_attendance(')) {
+    out = out.map(row => ({ ...row, team_event_attendance: state.tables.team_event_attendance.filter(item => item.event_id === row.id).slice(0, 1) }))
+  }
+  if (table === 'teams' && select.includes('team_members(')) {
+    out = out.map(row => ({ ...row, team_members: state.tables.team_members.filter(item => item.team_id === row.id && item.status === 'accepted').slice(0, 1) }))
   }
   if (table === 'teams' && select.includes('profiles:created_by(')) {
     out = out.map(row => ({ ...row, profiles: { email: state.users[row.created_by]?.email ?? null } }))
@@ -302,10 +328,10 @@ function rpc(state, me, name, body) {
       return { status: 200, body: reminderOf(state, me, body.p_athlete_id) }
     // my_team_memberships (sql/82): the caller's own team_members rows, newest first, at most 100.
     case 'my_team_memberships': return { status: 200, body: myMemberships(t, me, body.p_limit ?? 50) }
-    // my_team_hub (sql/92): the ten lists of /team-members and /guardian in one call. Only the
-    // memberships are modelled; the other nine are empty in these flows, as their functions below.
+    // my_team_hub (sql/92): the ten lists of /team-members and /guardian in one call. The memberships and the events to
+    // come are modelled; news is what a flow puts in state.news, and the rest are empty in these flows.
     case 'my_team_hub': return { status: 200, body: {
-      memberships: myMemberships(t, me, 100), entries: [], events: [], child_teams: [], news: [], plans: [],
+      memberships: myMemberships(t, me, 100), entries: [], events: myEvents(t, me), child_teams: [], news: state.news ?? [], plans: [],
       notes: [], minutes: [], staff_teams: state.staffTeams ?? [], team_staff: [],
     } }
     // my_profile_home (sql/91): /profile's own data in one call, under the caller's own rows.
@@ -505,6 +531,30 @@ function rpc(state, me, name, body) {
       t.team_join_requests.push({ id: crypto.randomUUID(), team_id: team.id, athlete_id: me, status: 'pending', created_at: new Date().toISOString() })
       state.writes.push('join:request')
       return { status: 200, body: 'requested' }
+    }
+    // sql/70 and sql/71, in short. The caller's rights are the functions' own; a notification is not modelled.
+    case 'respond_team_event': case 'remind_team_event': case 'set_team_attendance': {
+      if (!me) return raise(401, '42501', 'AUTH_REQUIRED')
+      const event = t.team_events.find(row => row.id === body.p_event_id), members = t.team_members.filter(row => row.team_id === event?.team_id && row.status === 'accepted')
+      const open = event && !event.cancelled_at && event.starts_at > new Date().toISOString()
+      if (name === 'respond_team_event') {
+        const mine = body.p_athlete_id === me || t.guardian_links.some(row => row.guardian_id === me && row.athlete_id === body.p_athlete_id && row.status === 'accepted' && row.consent_at)
+        if (!mine || !members.some(row => row.athlete_id === body.p_athlete_id)) return raise(403, '42501', 'NOT_ALLOWED')
+        if (!open) return raise(400, '55000', 'EVENT_CLOSED')
+        t.team_event_responses = [...t.team_event_responses.filter(row => row.event_id !== event.id || row.athlete_id !== body.p_athlete_id), { event_id: event.id, athlete_id: body.p_athlete_id, answer: body.p_answer, responded_by: me }]
+        state.writes.push('event:respond')
+        return { status: 200, body: event.id }
+      }
+      if (!t.teams.some(row => row.id === event?.team_id && row.created_by === me)) return raise(403, '42501', 'NOT_ALLOWED')
+      if (name === 'set_team_attendance') {
+        t.team_event_attendance = [...t.team_event_attendance.filter(row => row.event_id !== event.id), ...members.map(row => ({ event_id: event.id, athlete_id: row.athlete_id, present: body.p_present.includes(row.athlete_id) }))]
+        return { status: 200, body: members.length }
+      }
+      if (!open) return raise(400, '55000', 'EVENT_CLOSED')
+      if (event.reminded_at && Date.parse(event.reminded_at) > Date.now() - 6 * 3600e3) return raise(400, '55000', 'REMINDED_RECENTLY')
+      event.reminded_at = new Date().toISOString()
+      state.writes.push('event:remind')
+      return { status: 200, body: members.filter(row => !t.team_event_responses.some(item => item.event_id === event.id && item.athlete_id === row.athlete_id)).length }
     }
     case 'team_join_requests_for': {
       if (!me) return raise(401, '42501', 'AUTH_REQUIRED')

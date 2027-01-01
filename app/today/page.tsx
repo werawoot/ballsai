@@ -22,6 +22,10 @@ import { programmeAfter } from '@/lib/training/programme-end'
 import { todaySummary, weekLine, type TodaySession } from '@/lib/training/today-page'
 import { tryClock } from '@/lib/training/try'
 import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
+import { homeKind } from '@/lib/role-home'
+import { fetchCoachDay, fetchGuardianDay } from '@/lib/role-today-data'
+import CoachToday from './CoachToday'
+import GuardianToday from './GuardianToday'
 import RestQuiz from './RestQuiz'
 import UnsavedSession from './UnsavedSession'
 import '../glass.css'
@@ -32,7 +36,8 @@ import './today.css'
 // row, minutes and the calendar are on /progress. The ring counts the athlete's own check-ins
 // (SQL63) and says so. Minutes are the length of the session timer the button opens, so this page
 // and the session never disagree. When a programme's sessions are over it says so and offers the next one
-// or another round (owner, 25 Dec 2026), instead of a rest day for ever.
+// or another round (owner, 25 Dec 2026), instead of a rest day for ever. A guardian and a coach have a
+// day of their own (owner, 1 Jan 2027; lib/role-today.ts): their child's, and their team's.
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('todayPage')
@@ -44,8 +49,14 @@ export default async function TodayPage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login?next=/today')
 
-  const [t, locale, training, reminder] = await Promise.all([getTranslations('todayPage'), getLocale(), fetchMyTraining(supabase, user.id), fetchReminder(supabase, user.id)])
-  const today = thaiDate(new Date())
+  const [t, locale, training, reminder, { data: profile }] = await Promise.all([getTranslations('todayPage'), getLocale(), fetchMyTraining(supabase, user.id), fetchReminder(supabase, user.id), supabase.from('profiles').select('onboarding_persona, role').eq('id', user.id).maybeSingle()])
+  const at = new Date(), now = at.getTime(), today = thaiDate(at)
+  // What a session kept on this phone is called (UnsavedSession): the programmes being followed.
+  const titles = Object.fromEntries(training.enrollments.flatMap(item => { const program = getProgram(item.program_id); return program ? [[item.id, say(program.title, locale)]] : [] }))
+  const kind = homeKind({ persona: profile?.onboarding_persona, role: profile?.role })
+  const own = training.enrollments.length > 0 ? { userId: user.id, today, titles } : null
+  if (kind === 'guardian') return <GuardianToday day={await fetchGuardianDay(supabase, user.id, now, (await getTranslations('guardianPage'))('childFallback'))} now={now} own={own} />
+  if (kind === 'coach') return <CoachToday day={await fetchCoachDay(supabase, user.id, now)} now={now} own={own} />
   const summary = todaySummary(training.available ? trainingToday(training, today) : null)
   // The plan the session opens with, easier after "very hard".
   const plan = (item: TodaySession) => {
@@ -54,8 +65,8 @@ export default async function TodayPage() {
     return { drills: drills.length, minutes: stepMinutes(plans.first), short: stepMinutes(plans.short) }
   }
   const open = summary.sessions.filter(item => !item.done)
-  const [now, ...later] = open
-  const length = now ? plan(now) : null
+  const [session, ...later] = open
+  const length = session ? plan(session) : null
   const recorded = timedDay(training, today)
   const nextLine = summary.next && t('next', {
     date: new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${summary.next.date}T00:00:00Z`)),
@@ -69,8 +80,6 @@ export default async function TodayPage() {
   // First what fits best: the next programme after a whole one, the same one again after a broken one.
   const choices = (ended?.end === 'completed' ? [next, again] : [again, next]).filter(choice => choice !== null)
   const alsoEnded = summary.state !== 'ended' ? summary.ended[0] : null
-  // What a session kept on this phone is called (UnsavedSession): the programmes being followed.
-  const titles = Object.fromEntries(training.enrollments.flatMap(item => { const program = getProgram(item.program_id); return program ? [[item.id, say(program.title, locale)]] : [] }))
   const week = summary.week
   // The reminder, or the home screen: offered once there is something to come back for, and never beside the start button.
   const offer = summary.state !== 'train' && Object.values(training.checkins).some(days => days.length > 0)
@@ -102,11 +111,11 @@ export default async function TodayPage() {
             <Link href="/training/try" className="td-go is-line">{t('tryFirst')}</Link>
           </>}
 
-          {summary.state === 'train' && now && length && <>
-            <h1 id="td-title">{say(now.program.title, locale)}</h1>
+          {summary.state === 'train' && session && length && <>
+            <h1 id="td-title">{say(session.program.title, locale)}</h1>
             <p>{t('planLine', { count: length.drills, minutes: length.minutes })}</p>
-            <Link href={`/training/${now.programId}/session`} className="td-go"><Play size={18} aria-hidden="true" />{t('start')}</Link>
-            {length.short < length.minutes && <Link href={`/training/${now.programId}/session?short=1`} className="td-go is-line">{t('shortCta', { minutes: length.short })}</Link>}
+            <Link href={`/training/${session.programId}/session`} className="td-go"><Play size={18} aria-hidden="true" />{t('start')}</Link>
+            {length.short < length.minutes && <Link href={`/training/${session.programId}/session?short=1`} className="td-go is-line">{t('shortCta', { minutes: length.short })}</Link>}
             {later.length > 0 && <div className="td-later">
               <h2>{t('more')}</h2>
               {later.map(item => <Link href={`/training/${item.programId}/session`} key={item.programId}>
