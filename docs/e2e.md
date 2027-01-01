@@ -173,7 +173,8 @@ First runs (15 Nov 2026) found and fixed two accessibility errors on the team pa
    link for LINE. The child's name is not shown before they accept, as RLS has it.
 3. The child accepts in their own account. The guardian then sees the child first, the sessions of the last seven days
    (two of three made-up ones fall inside) and the way to their progress, all on the first screen; the form is folded.
-4. Another child can be asked for from the fold; unlinking the only child brings the form back.
+4. Another child can be asked for from the fold; asking again for the linked one says so, on the screen, and leaves the
+   link as it is; unlinking the only child brings the form back.
 
 Not walked: two children linked at once, and the team panels between the card and the form (`tests/guardian-page.test.ts`).
 

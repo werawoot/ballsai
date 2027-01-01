@@ -251,15 +251,19 @@ function rpc(state, me, name, body) {
   switch (name) {
     // The training reminder (sql/129), in short: who may, the time, the pause and the phones. Seed state.pushKey to offer it.
     case 'push_public_key': return { status: 200, body: state.pushKey ?? null }
-    // revoke_guardian_link (sql/21): the guardian's own link; with no other one left the child's profile is no longer public.
+    // revoke_guardian_link (sql/136): the guardian's own link; when an accepted one ends with no other left, the child's profile
+    // is no longer public. A request that was not accepted only ends.
     case 'revoke_guardian_link': {
       const link = t.guardian_links.find(row => row.id === body.p_link_id && row.guardian_id === me)
       if (!link) return { status: 403, body: { code: '42501', message: 'GUARDIAN_LINK_NOT_FOUND' } }
-      link.status = 'revoked'
+      const before = link.status
+      if (['pending', 'accepted'].includes(before)) link.status = 'revoked'
+      if (before !== 'accepted') return { status: 200, body: null }
       if (!t.guardian_links.some(row => row.athlete_id === link.athlete_id && row.status === 'accepted' && row.consent_at)) Object.assign(t.athlete_profiles.find(row => row.user_id === link.athlete_id) ?? {}, { guardian_consent_at: null, is_public: false })
       return { status: 200, body: null }
     }
-    // request_guardian_link (sql/21): the child must have an account and an athlete profile; asking again opens the same row.
+    // request_guardian_link (sql/136): the child must have an account and an athlete profile; asking again opens the same row,
+    // unless it is accepted already.
     // The embedded name is not the guardian's to read before the child accepts (RLS on athlete_profiles).
     case 'request_guardian_link': {
       const child = Object.values(state.users).find(user => user.email === String(body.p_athlete_email ?? '').trim().toLowerCase())
@@ -268,6 +272,7 @@ function rpc(state, me, name, body) {
       if (!child) return refuse('ATHLETE_NOT_FOUND')
       if (!t.athlete_profiles.some(row => row.user_id === child.id)) return refuse('ATHLETE_PROFILE_REQUIRED')
       let link = t.guardian_links.find(row => row.guardian_id === me && row.athlete_id === child.id)
+      if (link?.status === 'accepted') return refuse('GUARDIAN_ALREADY_LINKED')
       if (!link) t.guardian_links.push(link = { id: crypto.randomUUID(), guardian_id: me, athlete_id: child.id })
       Object.assign(link, { status: 'pending', consent_at: new Date().toISOString(), requested_at: new Date().toISOString(), athlete_profiles: null })
       return { status: 200, body: link.id }

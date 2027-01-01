@@ -776,6 +776,7 @@
     "notAllowed": "You are not allowed to do this",
     "featureNotReady": "This feature is not switched on yet. Please contact the team",
     "alreadyAnswered": "This was already answered. Please reload",
+    "guardianAlreadyLinked": "This account is already linked to you. No new request is needed",
     "actionFailed": "That did not work. Please check and try again",
     "eventClosed": "This event no longer takes answers (it started or was cancelled)",
     "eventNotStarted": "Attendance opens close to the start time",
