@@ -1,5 +1,7 @@
 /* /organizer-request on the light glass design (ADR-014). */
 .or-page { min-height: 100vh; }
+/* No photo behind the head here: dark like the working pages, or its white name is 2:1 on the light ground. */
+.or-page.gl > .bds-page-header { background: var(--gl-head-dark); }
 .or-wrap { margin: 0 auto; max-width: 600px; padding: 24px 16px 96px; }
 .or-eyebrow { color: var(--gl-green-ink); font-size: 13px; font-weight: 700; margin: 0; }
 .or-title { color: var(--gl-navy); font-size: clamp(26px, 7vw, 34px); font-weight: 800; line-height: 1.2; margin: 6px 0 8px; overflow-wrap: anywhere; }
