@@ -44,6 +44,8 @@ ${read('sql/120-admin-user-control-v1.sql').match(/create policy "player_ranks_s
 create view public_ranking_provinces with (security_invoker = true) as select distinct sport, season, province from player_ranks;
 grant usage on schema auth, public to anon, authenticated;
 grant select on player_ranks, public_ranking_provinces, athlete_profiles, profiles to anon, authenticated;
+-- As on the real projects: Supabase grants a visitor every right on the table and RLS decides; SQL35 took the writes from signed-in accounts.
+grant all on player_ranks to anon;
 grant select on guardian_links to authenticated;
 grant update on athlete_profiles to authenticated;`)
 
@@ -66,7 +68,14 @@ check('before: the row does not follow the profile yet', await sees(CLOSED), '1'
 const main = read('sql/135-ranking-follows-profile-v1.sql')
 console.log(load(`\\x\n${read('sql/135-ranking-follows-profile-precheck.sql')}`))
 load(main); load(main)
-console.log(load(`\\x\n${read('sql/135-ranking-follows-profile-postcheck.sql')}`))
+const after = load(`\\x\n${read('sql/135-ranking-follows-profile-postcheck.sql')}`)
+console.log(after)
+check('the postcheck finds nobody who can write the flag', /writable\|f/.test(after), true)
+for (const [who, user] of [['a visitor', null], ['the athlete', CLOSED]]) {
+  await q(`update player_ranks set profile_private = false, pts = 1`, user, user ? 'authenticated' : 'anon')
+  await q(`delete from player_ranks`, user, user ? 'authenticated' : 'anon')
+  check(`${who} writes no rank row`, await q(`select count(1) filter (where profile_private) || ' ' || count(1) filter (where pts = 1) || ' ' || count(1) from player_ranks`), '2 0 5')
+}
 
 // Who reads what, with the rows that were there before.
 check('a visitor: the public one and the row with no account', await names(), 'name 11,name 12,no account')
