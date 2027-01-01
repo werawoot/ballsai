@@ -1,20 +1,14 @@
 /* One consent: its words, whether it is given, and one button (components/ConsentChoice.tsx). */
-.consent-choice { border-top: 1px solid rgb(11 18 32 / 12%); display: grid; gap: 8px; justify-items: start; padding-top: 14px; }
+.consent-choice { border-top: 1px solid var(--gl-line); display: grid; gap: 8px; justify-items: start; padding-top: 14px; }
 .consent-choice:first-of-type { border-top: 0; padding-top: 0; }
-.consent-title { color: #0B1220; font-size: 15px; line-height: 1.5; margin: 0; }
-.consent-title span { color: #4b5563; display: inline-block; font-size: 13px; font-weight: 600; }
-.consent-title .is-given { color: #0F7A3F; }
-.consent-body { color: #374151; font-size: 14px; line-height: 1.65; margin: 0; white-space: pre-line; }
+.consent-title { color: var(--gl-navy); font-size: 15px; line-height: 1.5; margin: 0; outline: none; }
+.consent-title span { color: var(--gl-text-2); display: inline-block; font-size: 13px; font-weight: 600; }
+.consent-title .is-given { color: var(--gl-green-ink); }
+.consent-body { color: var(--gl-text-2); font-size: 14px; line-height: 1.65; margin: 0; white-space: pre-line; }
 .consent-choice .cf-ask { justify-content: flex-start; }
 .consent-choice .cf-question { line-height: 1.55; text-align: left; }
-.consent-failed { color: #b91c1c; font-size: 14px; margin: 0; }
+.consent-failed { color: var(--gl-danger); font-size: 14px; margin: 0; }
 /* On /profile/edit: reached by a link, under the sticky tabs; and the words beside the switch. */
 .consent-anchor { scroll-margin-top: 84px; }
 .consent-choice.consent-open { margin-top: 14px; }
-/* Folded inside a child's card (app/guardian): the fold of .gp-card, with the inset's own padding. */
-.gp-inset.gp-fold > summary { margin: -12px; min-height: 48px; padding: 0 12px; }
-.gp-inset.gp-fold[open] > summary { margin-bottom: 0; }
-/* The boxes of a guardian's request: the title in bold, then the words of that box. */
-.consent-box b, .consent-box small { display: block; }
-.consent-box small { color: #4b5563; font-size: 13px; }
-.consent-box span { white-space: pre-line; }
+.consent-ask { display: grid; gap: 6px; justify-items: start; margin-top: 10px; }

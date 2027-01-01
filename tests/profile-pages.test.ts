@@ -568,6 +568,9 @@ describe('/profile/edit', () => {
       expect(html).toMatch(/role="switch"[^>]*aria-checked="false"[^>]*disabled=""/)
       expect(text(html)).toContain(th.consent.askGuardian.health)
       expect(text(html)).toContain(th.consent.askGuardian.public)
+      // The guardian is linked: the next step is theirs, so the child is given the link to send, not a page with nothing on it.
+      expect(text(html)).toContain(th.profileHome.guardianInvite.button)
+      expect(text(html)).not.toContain(th.profileEdit.privacy.goGuardian)
       expect(html).not.toContain('consent-choice')
     })
 

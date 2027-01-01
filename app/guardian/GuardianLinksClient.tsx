@@ -140,7 +140,7 @@ export default function GuardianLinksClient({ isGuardian, links, incoming, joini
         {link.athleteId && <Link href={`/guardian/${link.athleteId}/progress`} className="ui-btn ui-btn-primary">{tProgress('open')}<ChevronRight size={18} aria-hidden="true" /></Link>}
         {/* From 20 both are the athlete's own, so there is nothing to choose here. */}
         {consents && link.athleteId && consents.people[link.athleteId] && !consentOf(consents, link.athleteId).adult && <details className="gp-inset gp-fold">
-          <summary><b>{tc('title')}</b></summary>
+          <summary><span><b>{tc('title')}</b> <small>{tc('count', { count: (['health', 'public'] as const).filter(purpose => consentOf(consents, link.athleteId!)[purpose]).length })}</small></span></summary>
           <div className="gp-stack">
             <p className="gp-muted">{tc('sub')}</p>
             {(['health', 'public'] as const).map(purpose => <ConsentChoice key={purpose} athleteId={link.athleteId!} purpose={purpose} text={consents.texts[purpose]} version={consents.version} given={consentOf(consents, link.athleteId!)[purpose]} />)}
@@ -148,7 +148,7 @@ export default function GuardianLinksClient({ isGuardian, links, incoming, joini
         </details>}
         <div className="guardian-unlink">
           {/* Two taps: it also turns the child's public profile off when no other guardian is linked (sql/136). */}
-          <ConfirmButton label={tp('revoke')} question={tp(consents ? 'revokeQuestionConsents' : 'revokeQuestion', { name: athlete?.display_name ?? tp('childFallback') })} disabled={busy} onConfirm={() => end(link)} />
+          <ConfirmButton label={tp('revoke')} question={tp(!consents ? 'revokeQuestion' : link.athleteId && consentOf(consents, link.athleteId).adult ? 'revokeQuestionAdult' : 'revokeQuestionConsents', { name: athlete?.display_name ?? tp('childFallback') })} disabled={busy} onConfirm={() => end(link)} />
         </div>
       </>}
       {refusal(link.id)}

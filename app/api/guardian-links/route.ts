@@ -28,7 +28,9 @@ export async function POST(request: Request) {
   if (!error) return NextResponse.json({ ok: true, linkId: data })
 
   // The words changed while the page was open, or a page from before the boxes: the request without them is closed then.
-  if (error.message.includes('CONSENT_TEXT_CHANGED') || error.message.includes('permission denied for function')) return apiError('consentTextChanged', 409)
+  const closed = typeof body.version !== 'string' && error.code === '42501' && error.message.includes('permission denied for function')
+  if (closed) console.warn(JSON.stringify({ level: 'warn', event: 'guardian_request_without_boxes' }))
+  if (closed || error.message.includes('CONSENT_TEXT_CHANGED')) return apiError('consentTextChanged', 409)
 
   // Asked for somebody already linked: the link stays as it is (sql/136).
   if (error.message.includes('GUARDIAN_ALREADY_LINKED')) return apiError('guardianAlreadyLinked', 409)

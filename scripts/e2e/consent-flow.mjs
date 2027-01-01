@@ -61,6 +61,8 @@ await step('the child accepts: a height can be typed, the public switch still wa
   expect(child.height_cm === 152, `the height is ${child.height_cm}`)
   await visible(/เปิดสาธารณะได้ เมื่อผู้ปกครองที่เชื่อมบัญชียินยอม/, kid)
   expect(await kid.getByRole('switch').isDisabled(), 'the switch is open')
+  // The guardian is linked, so the next step is theirs: the child gets the link to send, not a page with nothing on it.
+  expect(await kid.getByRole('button', { name: 'ส่งลิงก์ให้ผู้ปกครอง' }).count() === 1 && await kid.getByRole('link', { name: 'ไปหน้าผู้ปกครอง' }).count() === 0, 'no way to ask the guardian')
   await audit('/profile/edit (a child, health given)', kid)
   await shot('child-edit', kid)
 })

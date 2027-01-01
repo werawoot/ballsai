@@ -10,7 +10,7 @@
 
   const REF = 'vorpnkedpscsqhnrssrl'
   const API = 'https://' + REF + '.supabase.co/rest/v1'
-  const SIGNED_OUT_CLOSED_TABLES = ["profiles","guardian_links","team_members","teams","payments","notifications","coach_attestations","coach_verified_fields","account_deletion_requests","organizations","organization_members","organization_teams","match_plans","tournament_fixtures","venue_booking_requests","venue_booking_coordination","data_disputes","scout_shortlists","training_enrollments","training_checkins","athlete_training_goals","athlete_self_tests"]
+  const SIGNED_OUT_CLOSED_TABLES = ["profiles","guardian_links","consent_versions","consent_records","team_members","teams","payments","notifications","coach_attestations","coach_verified_fields","account_deletion_requests","organizations","organization_members","organization_teams","match_plans","tournament_fixtures","venue_booking_requests","venue_booking_coordination","data_disputes","scout_shortlists","training_enrollments","training_checkins","athlete_training_goals","athlete_self_tests"]
   const TRAINING_TABLES = ["training_enrollments","training_checkins","athlete_training_goals","athlete_self_tests"]
   function buildMinorDataChecks(ids) {
     const checks = []

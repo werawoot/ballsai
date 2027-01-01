@@ -64,10 +64,12 @@ describe('a guardian\'s request with boxes', () => {
 
   it('words that changed meanwhile, or a page from before the boxes: says to read and choose again', async () => {
     for (const [sent, message] of [[body, 'CONSENT_TEXT_CHANGED'], [{ athleteEmail: 'child@example.com', consent: true }, 'permission denied for function request_guardian_link']] as const) {
+      const spy = vi.spyOn(console, 'warn').mockImplementation(() => {})
       state.rpcError = { code: '42501', message }
       const response = await post(ask, sent)
       expect(response.status).toBe(409)
       expect(await response.json()).toEqual({ error: th.apiErrors.consentTextChanged, code: 'consentTextChanged' })
+      spy.mockRestore()
     }
   })
 })

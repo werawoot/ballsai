@@ -5,7 +5,7 @@
 
 select (select bool_and(c.relrowsecurity) from pg_class c where c.oid in ('public.consent_versions'::regclass, 'public.consent_records'::regclass))
          and not has_table_privilege('anon', 'public.consent_records', 'SELECT')
-         and not has_table_privilege('authenticated', 'public.consent_records', 'INSERT')
+         and not has_table_privilege('authenticated', 'public.consent_records', 'SELECT')
          and not has_table_privilege('authenticated', 'public.consent_versions', 'SELECT') as tables_closed,
        (select count(1) from pg_trigger t where not t.tgisinternal and t.tgenabled = 'O' and t.tgname in ('consent_versions_kept', 'training_checkins_health_consent',
           'athlete_profiles_purpose_consent', 'athlete_profiles_purpose_recorded', 'guardian_links_consent_end')) as triggers,

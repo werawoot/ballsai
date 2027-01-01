@@ -252,3 +252,11 @@
 .tg-quiet { align-items: center; color: var(--gl-text-2); display: flex; font-size: 14px; justify-content: center; min-height: 44px; text-align: center; }
 /* Inside an invitation it is a part of that card, not one more card in it. */
 .tm-page.gl .tm-section .tg { -webkit-backdrop-filter: none; backdrop-filter: none; background: none; border: 0; box-shadow: none; padding: 0; }
+/* The consents folded inside a child's card (sql/138): the fold of .gp-card, with the inset's own padding. */
+.gp-inset.gp-fold > summary { margin: -12px; min-height: 48px; padding: 0 12px; }
+.gp-inset.gp-fold[open] > summary { margin-bottom: 0; }
+/* The boxes of a guardian's request: the title in bold, then the words of that box. */
+.consent-box b, .consent-box small { display: block; }
+.consent-box small { color: var(--gl-text-2); font-size: 13px; }
+.consent-box span { white-space: pre-line; }
+.gp-inset.gp-fold > summary small { color: var(--gl-text-2); font-size: 13px; }

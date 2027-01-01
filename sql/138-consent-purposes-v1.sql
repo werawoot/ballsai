@@ -9,7 +9,9 @@
 --   health    how hard a session felt (training_checkins.effort) and the height
 --   public    the profile may be open to everybody
 -- Under 20 a linked guardian gives health and public; the child, or any linked guardian, takes them back. From 20 the
--- athlete decides alone: health here, public with the switch of their own profile, which is recorded as the consent.
+-- athlete decides alone: health here, public with the switch of their own profile, which is recorded as the consent (with the
+-- version that is on when it is saved). What a guardian gave before stays until the athlete takes it back; the end of the link
+-- then changes nothing of theirs. A child cannot become 20 by typing another birth date while a guardian is linked.
 --
 -- The words live in consent_versions, not in the app and not in this file. While none is active everything works exactly as
 -- before. start_consent_version(version), run as postgres once the words are approved, switches them on: from then on what has
@@ -69,11 +71,8 @@ create index if not exists consent_records_withdrawn_by_idx on public.consent_re
 alter table public.consent_versions enable row level security;
 alter table public.consent_records enable row level security;
 revoke all on public.consent_versions, public.consent_records from public, anon, authenticated;
--- Each side reads its own record (the app's download of one's data); only the functions below write.
-grant select on public.consent_records to authenticated;
-drop policy if exists consent_records_own_select on public.consent_records;
-create policy consent_records_own_select on public.consent_records for select to authenticated
-using (athlete_id = (select auth.uid()) or given_by = (select auth.uid()));
+-- No page or call reads either table: the functions below answer. A guardian who only asked would otherwise learn from their own
+-- rows whether the athlete is under 20, before the athlete accepted them.
 
 create or replace function public.consent_version_kept()
 returns trigger
@@ -108,7 +107,7 @@ stable
 set search_path = ''
 as $$ select coalesce(p_birth_date <= (public.training_today() - interval '20 years')::date, false) $$;
 
--- Is there a consent that counts: the athlete's own from 20, or one of a guardian who is linked now.
+-- Is there a consent that counts: the athlete's own from 20, or one of a guardian who is linked now (from 20: or was).
 create or replace function public.consent_allows(p_athlete_id uuid, p_purpose text, p_birth_date date)
 returns boolean
 language sql
@@ -121,7 +120,8 @@ as $$
     where c.athlete_id = p_athlete_id and c.purpose = p_purpose and c.withdrawn_at is null
       and case when c.given_by = c.athlete_id then public.consent_adult(p_birth_date)
         else exists (select 1 from public.guardian_links g where g.guardian_id = c.given_by and g.athlete_id = c.athlete_id
-                       and g.status = 'accepted' and g.consent_at is not null) end)
+                       and g.consent_at is not null
+                       and (g.status = 'accepted' or (g.status = 'revoked' and public.consent_adult(p_birth_date)))) end)
 $$;
 
 -- Removes what no consent covers any more. Holds the athlete's profile row until the end of the transaction.
@@ -177,6 +177,17 @@ set search_path = ''
 as $$
 begin
   if public.consent_version_now() is null then return new; end if;
+  if tg_op = 'UPDATE' then
+    if new.user_id = auth.uid() and old.birth_date is not null and not public.consent_adult(old.birth_date) and public.consent_adult(new.birth_date)
+       and exists (select 1 from public.guardian_links g where g.athlete_id = new.user_id and g.status = 'accepted') then
+      raise exception 'BIRTH_DATE_GUARDIAN_LINKED' using errcode = 'P0001';
+    end if;
+    -- revoke_guardian_link (SQL136) closes the profile together with the guardian's consent. From 20 it is not the guardian's to close.
+    if old.is_public and not new.is_public and old.guardian_consent_at is not null and new.guardian_consent_at is null
+       and new.user_id is distinct from auth.uid() and public.consent_adult(new.birth_date) then
+      new.is_public := true;
+    end if;
+  end if;
   if new.height_cm is not null and not public.consent_allows(new.user_id, 'health', new.birth_date) then new.height_cm := null; end if;
   if new.is_public and not public.consent_adult(new.birth_date) and not public.consent_allows(new.user_id, 'public', new.birth_date) then
     raise exception 'PUBLIC_REQUIRES_CONSENT' using errcode = 'P0001';
@@ -217,16 +228,20 @@ drop trigger if exists athlete_profiles_purpose_recorded on public.athlete_profi
 create trigger athlete_profiles_purpose_recorded after insert or update of is_public, birth_date on public.athlete_profiles
 for each row execute function public.athlete_profiles_purpose_recorded();
 
--- A link that ends, or is declined, takes back everything that guardian gave.
+-- A link that ends, or is declined, takes back everything that guardian gave; once the athlete is 20, only the first box.
 create or replace function public.guardian_links_consent_end()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  v_born date;
 begin
+  select p.birth_date into v_born from public.athlete_profiles p where p.user_id = new.athlete_id for update;
   update public.consent_records set withdrawn_at = now(), withdrawn_by = auth.uid()
-  where athlete_id = new.athlete_id and given_by = new.guardian_id and withdrawn_at is null;
+  where athlete_id = new.athlete_id and given_by = new.guardian_id and withdrawn_at is null
+    and (purpose = 'training' or old.status = 'pending' or not public.consent_adult(v_born));
   perform public.consent_settle(new.athlete_id);
   return null;
 end;
@@ -326,7 +341,9 @@ as $$
 $$;
 
 -- As postgres, once the words are approved. It DELETES every effort and height no consent covers, and closes the profiles of
--- those under 20 without one; adults who opened theirs themselves stay open. The old request without boxes stops working.
+-- those under 20 without one; adults who opened theirs themselves stay open. The old request without boxes stops working, and
+-- those still waiting for the athlete end: they never said what the words say now. Until it is done nobody can save a session or
+-- a profile (5 to 20 seconds among 100,000 athletes with 200,000 to a million efforts), so run it at a quiet hour.
 create or replace function public.start_consent_version(p_version text)
 returns void
 language plpgsql
@@ -347,6 +364,7 @@ begin
   update public.consent_versions set active = false where active and version <> p_version;
   update public.consent_versions set active = true, started_at = coalesce(started_at, now()) where version = p_version;
   revoke execute on function public.request_guardian_link(text, boolean) from authenticated;
+  update public.guardian_links set status = 'revoked', revoked_at = now() where status = 'pending' and consent_version = 'guardian-link-v1';
   update public.training_checkins c set effort = null from public.athlete_profiles p
   where c.effort is not null and p.user_id = c.athlete_id and not public.consent_allows(p.user_id, 'health', p.birth_date);
   update public.athlete_profiles p set is_public = false

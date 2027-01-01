@@ -101,6 +101,8 @@ await q(`select request_guardian_link('${mail(CHILD)}', true)`, MUM); await answ
 check('not started: one box links, and opens the profile, as SQL21 has it', `${await setPublic(CHILD)}${await profile(CHILD)}`, 'true 152 23')
 await q(`select request_guardian_link('${mail(ADULT)}', true)`, STRANGER); await answer(STRANGER, ADULT)
 
+await q(`select request_guardian_link('${mail(KID2)}', true)`, STRANGER)
+
 // Starting a version.
 const words = blank => JSON.stringify(Object.fromEntries(['th', 'en'].map(lang => [lang, Object.fromEntries(['training', 'health', 'public'].map(purpose => [purpose, { title: `${lang} ${purpose}`, body: blank === purpose ? ' ' : 'words' }]))])))
 load(`insert into consent_versions (version, texts) values ('draft-0', '${words('health')}'), ('draft-1', '${words()}'), ('draft-2', '${words()}')`)
@@ -109,6 +111,7 @@ check('nor a version nobody wrote', refusal(`select start_consent_version('draft
 check('nobody from the app starts one', `${(await q(`select start_consent_version('draft-1')`, ADULT)).includes('permission denied')} ${(await q('select texts from consent_versions', ADULT)).includes('permission denied')}`, 'true true')
 load(`select start_consent_version('draft-1')`); load(`select start_consent_version('draft-1')`)
 check('started: a child with one old box is private, without height or effort', await profile(CHILD), 'false - --')
+check('a request without boxes that still waited has ended', `${await q(`select status from guardian_links where guardian_id = '${STRANGER}' and athlete_id = '${KID2}'`)} ${await q(`select count(1) from guardian_links where status = 'pending'`)}`, 'revoked 0')
 check('and still linked', await q(`select status from guardian_links where athlete_id = '${CHILD}'`), 'accepted')
 check('an adult who opened theirs stays open; the height and the effort go', `${await profile(OPEN)} | ${await profile(ADULT)}`, 'true - - | false - -')
 check('the words that were shown cannot be changed or removed', `${refusal(`update consent_versions set texts = '{}' where version = 'draft-1'`)} ${refusal(`delete from consent_versions where version = 'draft-1'`)}`, 'CONSENT_VERSION_KEPT CONSENT_VERSION_KEPT')
@@ -172,23 +175,28 @@ check('one saved open again and again is one record', `${await setPublic(ADULT)}
 check('a birth date changed to a child\'s while open is refused', await q(`update athlete_profiles set birth_date = training_today() - interval '12 years' where user_id = '${ADULT}'`, ADULT), 'PUBLIC_REQUIRES_CONSENT')
 await setPublic(ADULT, false)
 check('and while private, what they gave as an adult no longer counts', `${await q(`update athlete_profiles set birth_date = training_today() - interval '12 years' where user_id = '${ADULT}'`, ADULT)}${(await profile(ADULT)).slice(0, 7)} ${await q(`select count(effort) from training_checkins where athlete_id = '${ADULT}'`)} ${await train(ADULT)}`, 'false - 0 saved without')
-await q(`update athlete_profiles set birth_date = '1990-01-01' where user_id = '${ADULT}'`, ADULT); await set(ADULT, ADULT, 'health', false)
+check('with a guardian linked, a child does not become 20 by typing it', await q(`update athlete_profiles set birth_date = '1990-01-01' where user_id = '${ADULT}'`, ADULT), 'BIRTH_DATE_GUARDIAN_LINKED')
+await q(`update athlete_profiles set birth_date = '1990-01-01' where user_id = '${ADULT}'`); await set(ADULT, ADULT, 'health', false)
 check('the adult takes health back alone', await open(ADULT), 'none')
 await ask(MUM, TEEN, true, true); await answer(MUM, TEEN); await setHeight(TEEN); await setPublic(TEEN)
 check('the day before 20: the guardian\'s consent', `${await profile(TEEN)} ${await set(TEEN, TEEN, 'health', true)}`, 'true 160 - CONSENT_NOT_ALLOWED')
 load(`alter table athlete_profiles disable trigger user; update athlete_profiles set birth_date = birth_date - 1 where user_id = '${TEEN}'; alter table athlete_profiles enable trigger user`)
 check('the day they turn 20: nothing is lost, and from now on it is theirs', `${await profile(TEEN)} ${await train(TEEN)} ${await set(MUM, TEEN, 'health', false)} ${await set(TEEN, TEEN, 'health', false)}${(await profile(TEEN)).slice(0, 6)}`, 'true 160 - 3 CONSENT_NOT_ALLOWED true -')
-check('closing the profile takes back what the guardian gave for it', `${await setPublic(TEEN, false)}${await open(TEEN)}`, 'training:1')
+await set(TEEN, TEEN, 'health', true); await setHeight(TEEN); await train(TEEN); await setPublic(TEEN)
+await ask(DAD, TEEN, true, true); await answer(DAD, TEEN); await end(DAD, TEEN); await end(MUM, TEEN)
+check('from 20 the guardians end their links: the profile stays open and nothing of the health data goes', `${await profile(TEEN)} ${await q(`select guardian_consent_at is null from athlete_profiles where user_id = '${TEEN}'`)}`, 'true 160 --3 t')
+await ask(MUM, TEEN, true, true); await answer(MUM, TEEN)
+check('closing the profile takes back the consent for it', `${await setPublic(TEEN, false)}${await open(TEEN)}`, 'health:15 training:1')
 await ask(DAD, TEEN, true, true)
-check('a guardian asks an adult with every box: only the first is kept, and the answer does not say why', await open(TEEN), 'training:1 training:2')
+check('a guardian asks an adult with every box: only the first is kept, and the answer does not say why', await open(TEEN), 'health:15 training:1 training:2')
 
 // Who reads the records.
-check('each side reads its own, nobody else', `${await q(`select count(1) > 0 from consent_records where athlete_id = '${CHILD}'`, CHILD)} ${await q(`select count(1) > 0 from consent_records where athlete_id = '${CHILD}'`, MUM)} ${await q('select count(1) from consent_records', STRANGER)} ${(await q('select 1 from consent_records', null, 'anon')).includes('permission denied')}`, 't t 0 t'.replace(/t$/, 'true'))
+for (const [who, role] of [[CHILD], [MUM], [null, 'anon']]) check(`nobody reads them directly (${role ?? who.slice(7, 8)})`, (await q('select 1 from consent_records', who, role)).includes('permission denied'), true)
 check('nobody writes one', (await q(`insert into consent_records (athlete_id, given_by, purpose, version) values ('${CHILD}', '${CHILD}', 'health', 'draft-1')`, CHILD)).includes('permission denied'), true)
 
 // New words.
 load(`select start_consent_version('draft-2')`)
-check('a new version: one is active, and earlier consents keep the words they were given for', `${await q(`select string_agg(version, ' ') from consent_versions where active`)} ${await open(TEEN)} ${await ask(MUM, CHILD, true, true)}`, 'draft-2 training:1 training:2 CONSENT_TEXT_CHANGED')
+check('a new version: one is active, and earlier consents keep the words they were given for', `${await q(`select string_agg(version, ' ') from consent_versions where active`)} ${await open(TEEN)} ${await ask(MUM, CHILD, true, true)}`, 'draft-2 health:15 training:1 training:2 CONSENT_TEXT_CHANGED')
 
 // The same moment.
 const many = Array.from({ length: 40 }, (_, n) => id(1000 + n))
@@ -221,6 +229,19 @@ const insert = await ms(`insert into training_checkins (enrollment_id, athlete_i
 const shown = await ms(`select consent_form(array[${list(many)}]::uuid[])`, MUM)
 const back = await ms(`select set_consent('${many[0]}', 'health', false)`, MUM)
 console.log(`among 100,000 athletes: a session ${insert.toFixed(1)} ms, the form for 40 children ${shown.toFixed(1)} ms, taking back with 1,000 sessions ${back.toFixed(1)} ms`)
+// Starting a version, and switching it off: all of 100,000 heights and 200,000 efforts, none of them covered.
+load(`set session_replication_role = replica;
+update consent_records set withdrawn_at = now() where withdrawn_at is null;
+update athlete_profiles set height_cm = 150;
+insert into training_checkins (enrollment_id, athlete_id, session_date, drills_done, effort) select md5(n::text)::uuid, md5(n::text)::uuid, d, 3, 2 from generate_series(1, 100000) n, unnest(array[date '2026-01-01', date '2026-01-02']) d; analyze;`)
+const from = Date.now()
+load(`select start_consent_version('draft-2')`)
+const took = Date.now() - from
+console.log(`starting a version with 100,000 heights and 200,000 efforts to delete: ${(took / 1000).toFixed(1)} s, during which nobody saves`)
+check('a start leaves none of them', await q(`select (select count(effort) from training_checkins) || ' ' || count(height_cm) from athlete_profiles`), '0 0')
+load(`update consent_versions set active = false where active; grant execute on function request_guardian_link(text, boolean) to authenticated`)
+check('switched off by hand, it is as before any version', `${await q('select consent_form(null) is null', MUM)} ${(await q(`select request_guardian_link('${mail(KID2)}', true)`, MUM)).includes('permission')}`, 't false')
+load(`select start_consent_version('draft-2')`)
 check('each takes under 150 ms', insert < 150 && shown < 150 && back < 150, true)
 
 // Rolled back.

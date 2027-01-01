@@ -10,6 +10,7 @@ import { ACTIVE_SPORT } from '@/lib/season'
 import { ageOn, birthDateIssue, saveAthleteProfile, thaiDate } from '@/lib/athlete-private'
 import { MINOR_UNDER } from '@/lib/profile-readiness'
 import ConsentChoice from '@/components/ConsentChoice'
+import GuardianInviteButton from './GuardianInviteButton'
 import { consentOf, type ConsentForm } from '@/lib/consent'
 import { THAI_PROVINCES, canonicalProvince, provinceName } from '@/lib/thai-provinces'
 import type { Locale } from '@/i18n/config'
@@ -62,6 +63,7 @@ function saveErrorKey(message: string): MessageKey {
   if (message.includes('PUBLIC_REQUIRES_GUARDIAN_LINK')) return 'needsGuardianLink'
   if (message.includes('PUBLIC_REQUIRES_GUARDIAN_CONSENT')) return 'minorNeedsConsent'
   if (message.includes('PUBLIC_REQUIRES_CONSENT')) return 'publicNeedsConsent'
+  if (message.includes('BIRTH_DATE_GUARDIAN_LINKED')) return 'birthDateGuardian'
   if (message.includes('PUBLIC_REQUIRES_BIRTH_DATE')) return 'needsBirthDate'
   // An admin hid the profile (sql/120); only an admin can lift it.
   if (message.includes('PROFILE_HIDDEN_BY_ADMIN')) return 'hiddenByAdmin'
@@ -157,6 +159,10 @@ export default function EditProfileForm({
   const isMinor = age !== null && age < MINOR_UNDER
   // A birth date that gives no believable age cannot say whether a guardian must consent,
   // so the profile stays private until the date is fixed.
+  // A linked guardian is sent the link to choose; before that, /guardian is where the child answers the request.
+  const linked = Boolean(athleteProfile?.guardian_consent_at)
+  const goGuardian = <Link href="/guardian">{t('privacy.goGuardian')}</Link>
+  const askGuardian = <div className="consent-ask"><GuardianInviteButton className="pf-btn-line pf-btn-sm" /></div>
   const canPublish = !adminHold && Boolean(fields.birthDate) && !birthDateWrong && (!isMinor || hasGuardianConsent)
   const displayedImageUrl = imagePreviewUrl || (removeCurrentImage || !profileImageUrl ? '' : avatarUrl ?? '')
   const dirty = selectedImage !== null || removeCurrentImage || (Object.keys(fields) as (keyof typeof fields)[]).some(key => fields[key] !== saved[key])
@@ -392,7 +398,7 @@ export default function EditProfileForm({
               {consents && consent && hasProfile && <div id="health" className="consent-anchor">
                 {consent.adult || consent.health
                   ? <ConsentChoice athleteId={userId} purpose="health" text={consents.texts.health} version={consents.version} given={consent.health} onSaved={given => { if (!given) { set('height')(''); setSaved(current => ({ ...current, height: '' })) } }} />
-                  : <p className="pf-help" style={{ margin: 0 }}>{tc('askGuardian.health')} <Link href="/guardian">{t('privacy.goGuardian')}</Link></p>}
+                  : <><p className="pf-help" style={{ margin: 0 }}>{tc('askGuardian.health')} {!linked && goGuardian}</p>{linked && askGuardian}</>}
               </div>}
 
               <div className="pf-field">
@@ -413,7 +419,8 @@ export default function EditProfileForm({
             {birthDateWrong && <div className="pf-callout is-warn"><ShieldAlert size={18} aria-hidden="true" style={{ flex: 'none' }} /><span>{t('privacy.fixBirthDate')}</span></div>}
             {isMinor && (hasGuardianConsent
               ? <div className="pf-callout is-ok"><CheckCircle2 size={18} aria-hidden="true" style={{ flex: 'none' }} /><span>{t('privacy.minorOk')}</span></div>
-              : <div className="pf-callout is-warn"><ShieldAlert size={18} aria-hidden="true" style={{ flex: 'none' }} /><span>{consents ? tc('askGuardian.public') : t('privacy.minorWaiting')} <Link href="/guardian">{t('privacy.goGuardian')}</Link></span></div>)}
+              : <div className="pf-callout is-warn"><ShieldAlert size={18} aria-hidden="true" style={{ flex: 'none' }} /><span>{consents ? tc('askGuardian.public') : t('privacy.minorWaiting')} {!(consents && linked) && goGuardian}</span></div>)}
+            {isMinor && consents && linked && !hasGuardianConsent && askGuardian}
             {consents && !isMinor && canPublish && <div className="consent-choice consent-open"><p className="consent-title"><b>{tc('openIsConsent')}</b></p><p className="consent-body">{consents.texts.public.body}</p></div>}
             {athleteProfile?.verification_level && athleteProfile.verification_level !== 'self' && <div className="pf-callout is-ok"><BadgeCheck size={18} aria-hidden="true" style={{ flex: 'none' }} /><span>{t(`privacy.verified.${athleteProfile.verification_level}`)}</span></div>}
           </Section>

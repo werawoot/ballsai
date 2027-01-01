@@ -350,6 +350,7 @@ function rpc(state, me, name, body) {
       if (!link) return { status: 403, body: { code: '42501', message: 'GUARDIAN_LINK_NOT_FOUND' } }
       link.status = body.p_status
       if (link.status === 'declined') takeBack(state, row => row.athlete_id === me && row.given_by === link.guardian_id)
+      if (link.status === 'accepted') Object.assign(t.athlete_profiles.find(row => row.user_id === me) ?? {}, { guardian_consent_at: link.consent_at ?? new Date().toISOString() })
       if (link.status === 'accepted') link.athlete_profiles = { display_name: t.athlete_profiles.find(row => row.user_id === me)?.display_name }
       return { status: 200, body: null }
     }
