@@ -397,6 +397,19 @@ describe('/team-members: a coach\'s own team (sql/78, docs/coach-own-team-v1.md)
     expect(html).not.toContain('เก็บเป็นทีมของฉัน')
   })
 
+  // Owner, 1 Jan 2027: one thing at a time. The card is the step; a second team and the email invitation wait folded.
+  it('folds the email invitation and a second team once there is an own team', async () => {
+    db.user = 'u1'; db.failing = new Set()
+    const coach = { team_members: [], coach_attestations: [], profiles: [{ id: 'u1', role: 'user', onboarding_persona: 'coach_organizer' }] }
+    db.tables = { ...coach, teams: [club] }
+    const html = await render()
+    const folds = html.split('<details').slice(1).filter(part => part.includes('tm-more')).map(part => part.split('</details>')[0])
+    expect(folds.some(part => part.includes('type="email"') && !/^[^>]* open/.test(part))).toBe(true)
+    expect(folds.some(part => part.includes(th.ownTeam.createAnother) && part.includes(th.ownTeam.namePlaceholder) && !/^[^>]* open/.test(part))).toBe(true)
+    db.tables = { ...coach, teams: [] }
+    expect(await render()).not.toContain('tm-more')
+  })
+
   it('offers to keep an old tournament team as my team', async () => {
     db.user = 'u1'; db.failing = new Set()
     db.tables = { teams: [{ ...team, status: 'confirmed', kind: 'entry' }], team_members: [], coach_attestations: [], profiles: [{ id: 'u1', role: 'user', onboarding_persona: 'coach_organizer' }] }

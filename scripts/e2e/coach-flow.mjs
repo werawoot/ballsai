@@ -44,6 +44,18 @@ await step('the coach\'s home and team list lead to the join link in one tap', a
   }
 })
 
+await step('with a team, a second one and the email invitation wait folded; the link to create one opens it', async () => {
+  await go('/team-members', coach)
+  const name = coach.getByLabel('ชื่อทีม'), email = coach.getByLabel('อีเมลที่นักกีฬาใช้สมัคร')
+  expect(!await name.isVisible() && !await email.isVisible(), 'a form is open')
+  await tap(coach.getByText('เชิญด้วยอีเมล', { exact: true }))
+  await email.waitFor()
+  await audit('/team-members (coach, own team)', coach)
+  await go('/profile', coach)
+  await tap(coach.locator('a[href="/team-members#create"]'))
+  await name.waitFor()
+})
+
 await step('the coach\'s home reads clearly, and so does the button that downloads their data', async () => {
   await go('/profile', coach)
   // White on the dark card: axe cannot measure text over a gradient, and it was navy on navy (25 Dec 2026).
@@ -210,6 +222,7 @@ await step('saving after a change of tab reads the page once, stays in place and
   await draft.fill('เอาน้ำมาเองด้วยนะครับ')
   await tap(tab('นักกีฬา'))
   const close = coach.getByRole('button', { name: 'ปิดรับคำขอ', exact: true })
+  await tap(coach.getByText('ตั้งค่าลิงก์', { exact: true }))
   await close.waitFor()
   await coach.evaluate(() => window.scrollTo(0, 200))
   const reads = []
@@ -221,6 +234,11 @@ await step('saving after a change of tab reads the page once, stays in place and
   coach.off('request', count)
   expect(reads.length === 1, `the page was read ${reads.length} times`)
   expect(await coach.evaluate(() => window.scrollY) >= 150, 'the page jumped to its top')
+  // A closed link is not sent to anybody; taking requests again brings the buttons back.
+  const line = coach.getByRole('link', { name: 'ส่งเข้า LINE', exact: true })
+  expect(await line.count() === 0, 'a closed link can be sent')
+  await tap(coach.getByRole('button', { name: 'เปิดรับคำขอ', exact: true }))
+  await line.waitFor()
   await tap(tab('นัดหมาย'))
   expect(await draft.inputValue() === 'เอาน้ำมาเองด้วยนะครับ', 'the draft was lost')
 })

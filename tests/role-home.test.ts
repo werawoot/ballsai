@@ -77,6 +77,10 @@ describe('coach: ทีมของฉัน', () => {
     expect(home.tools?.[0]).toEqual({ key: 'createTeam', href: '/team-members#create' })
     expect(home.tools?.map(tool => tool.key)).toEqual(['createTeam', 'drills', 'programmes', 'findAthletes'])
   })
+  it('offers a second team last to a coach who has their own (owner, 1 Jan 2027)', () => {
+    const home = roleHome('coach', { teams: [{ ...team('draft', 3), kind: 'club' as const }], ownTeams: true })
+    expect(home.tools?.map(tool => tool.key)).toEqual(['drills', 'programmes', 'findAthletes', 'createTeam'])
+  })
   it('invites athletes while nobody has accepted', () => {
     expect(roleHome('coach', { teams: [team('draft', 0, 2)] }).primary).toEqual({ key: 'inviteAthletes', href: '/team-members?team=t#tm-teams' })
   })

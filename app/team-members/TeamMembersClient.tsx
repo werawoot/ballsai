@@ -93,7 +93,8 @@ export default function TeamMembersClient({ teams, invites, counts, myName, firs
       {/* A coach's own team (sql/78, no tournament) is never submitted: no registration steps. */}
       {registering && <RegisterSteps current={2} free={selectedFree} />}
       <p className="ui-eyebrow" style={{ letterSpacing: 0, textTransform: 'none', fontSize: 13, margin: 0 }}>{selected?.name}{selectedTournamentName ? ` · ${selectedTournamentName}` : ''}</p>
-      <h2 className="ui-h1" style={{ margin: 0 }}>{own ? t('inviteByEmail') : (counts?.[selectedTeam]?.accepted ?? 0) + (counts?.[selectedTeam]?.pending ?? 0) === 0 ? t('inviteFirst') : t('invite')}</h2>
+      {/* An own team's form sits in a fold that is its heading. */}
+      {!own && <h2 className="ui-h1" style={{ margin: 0 }}>{(counts?.[selectedTeam]?.accepted ?? 0) + (counts?.[selectedTeam]?.pending ?? 0) === 0 ? t('inviteFirst') : t('invite')}</h2>}
       {teams.length > 1 && <select aria-label={t('team')} value={selectedTeam} onChange={e => setSelectedTeam(e.target.value)} style={{ width: '100%', padding: 11, borderRadius: 10, border: '1px solid var(--ui-line)' }}>
         {teams.map(team => <option key={team.id} value={team.id}>{team.name}</option>)}
       </select>}

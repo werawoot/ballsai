@@ -94,9 +94,11 @@ function coachHome({ teams, ownTeams = false }: HomeFacts['coach']): RoleHome {
     : newest.status !== 'draft' ? action('teamStatus', '/team-members')
     : newest.accepted > 0 ? action('submitTeam', teamForm(newest.id)) : action('inviteAthletes', teamForm(newest.id))
   const rows = [...(primary.key === 'inviteByLink' ? [] : [action('inviteAthletes', '/team-members')]), action('matchPlan', '/match-plan'), action('findTournament', '/tournaments')]
-  // A coach whose team came from a tournament can still start their own team (owner, 15 Oct 2026).
+  // A coach whose team came from a tournament can still start their own team (owner, 15 Oct 2026); one who has
+  // their own is rarely here for a second, so it comes last (owner, 1 Jan 2027).
   const tools = COACH_TOOLS.filter(tool => tool.key !== 'findTournament')
-  return { primary, rows: without(rows, primary), tools: ownTeams ? [action('createTeam', '/team-members#create'), ...tools] : tools }
+  const create = ownTeams ? [action('createTeam', '/team-members#create')] : []
+  return { primary, rows: without(rows, primary), tools: teams.some(team => team.kind === 'club') ? [...tools, ...create] : [...create, ...tools] }
 }
 
 // A result is recorded between two confirmed teams, so before there are two the organizer is

@@ -1,7 +1,7 @@
 // End-to-end check of adding a team by name in a real browser (owner, 31 Dec 2026: "เริ่มส่วนที่ 2
 // ผู้จัดเพิ่มทีมด้วยชื่อเองเลยครับ"; ADR-018 part 2). Same harness as score-flow.mjs. An organizer whose
 // tournament has no team:
-//   /dashboard → ทีม → types two names one after the other, the field empty and ready each time → a name already
+//   /dashboard → เพิ่มทีมด้วยชื่อ → types two names one after the other, the field empty and ready each time → a name already
 //   there is refused → an answer lost on the way loses no team → a name is corrected → both teams play: a score is recorded → a team with a result cannot be
 //   taken out, another can → with every place taken the field gives way to the edit page → before sql/133 the
 //   app says it is not ready, and saves nothing.
@@ -24,7 +24,8 @@ const add = async name => { await field.fill(name); await tap(button('เพิ�
 
 await step('from the dashboard to the tournament\'s teams, which are none yet', async () => {
   await go('/dashboard')
-  await tap(page.getByRole('link', { name: 'ทีม', exact: true }))
+  await audit('/dashboard (one tournament, no teams)')
+  await tap(page.getByRole('link', { name: 'เพิ่มทีมด้วยชื่อ', exact: true }))
   await visible('ยังไม่มีทีม เพิ่มทีมแรกได้ที่ช่องด้านบน')
   await audit('/dashboard/tournaments/[id]/teams (empty)')
 })

@@ -2688,9 +2688,11 @@
   },
   "guardianPage": {
     "title": "Link to your child’s account",
+    "titleAsked": "A request from your guardian",
+    "subAsked": "Accept it if the sender is your parent or guardian",
+    "sent": "Request sent",
     "sub": "You can see your child’s progress once they accept",
     "next": "Next: wait for your child to accept in their own account",
-    "athleteFallback": "DOENSAI athlete",
     "notGuardian": {
       "body": "This page is for a parent linking to their child’s account. If you are a parent, change your role first.",
       "changeRole": "Change role"
@@ -2701,7 +2703,18 @@
     "startTraining": "Choose training days",
     "revoke": "Unlink this account",
     "revokeQuestion": "Unlink {name}? You will no longer see your child's progress or get new team news. If no other guardian is linked, your child's public profile is turned off at once, and a child under 11 can no longer record training.",
-    "joinTeam": "Go on to join the team"
+    "joinTeam": "Go on to join the team",
+    "titleLinked": "My children",
+    "subLinked": "Your child’s training, schedule and team news in one place",
+    "childFallback": "Your child",
+    "week": "{count, plural, one {# session} other {# sessions}} in the last 7 days",
+    "weekNone": "No training recorded in the last 7 days",
+    "weekSource": "Recorded by your child",
+    "pendingNext": "The request is in your child’s account. Ask them to open DOENSAI with their own account and accept it.",
+    "pendingShare": "Send the link on LINE",
+    "pendingShareText": "Please accept my guardian request on DOENSAI with this link {url}",
+    "linkAnother": "Link another child",
+    "earlier": "Earlier requests"
   },
   "careerPage": {
     "trending": "Trending",
@@ -2934,8 +2947,7 @@
       "freeNoSlip": "Free tournament: no slip needed. Check the roster, then confirm the team",
       "noPendingTitle": "No team waiting",
       "noPendingText": "Teams that coaches submit appear here for you to check and confirm",
-      "back": "Dashboard",
-      "heroTop": "ORGANIZER"
+      "back": "Dashboard"
     }
   },
   "cardGuide": {
@@ -3376,7 +3388,8 @@
     "deleting": "Deleting…",
     "deleteFailed": "Could not delete the team",
     "deleteLocked": "This team has been sent to the organizer, so it cannot be deleted. Contact the organizer to withdraw it.",
-    "withdrawHint": "Not going to this tournament? You can withdraw until your coach submits the entry. Your coach will see it; the organizer sees no names until the coach submits."
+    "withdrawHint": "Not going to this tournament? You can withdraw until your coach submits the entry. Your coach will see it; the organizer sees no names until the coach submits.",
+    "createAnother": "Create another team"
   },
   "teamJoin": {
     "linkTitle": "Invite athletes to the team",
@@ -3434,7 +3447,8 @@
     "leaveChildQuestion": "Take {name} out of {team}? The coach will see a guardian did it.",
     "leaveFailed": "Could not leave the team. Try again.",
     "removeOpenLabel": "Remove {name} from the team: choose a reason first",
-    "removedNoReason": "{name} was removed (this system does not send the reason to athletes yet)"
+    "removedNoReason": "{name} was removed (this system does not send the reason to athletes yet)",
+    "manage": "Link settings"
   },
   "joinPage": {
     "home": "Home",
@@ -3549,6 +3563,8 @@
     "revokeConfirm": "Confirm revoke"
   },
   "tournamentDraft": {
+    "createdTitle": "Tournament created!",
+    "createdText": "Taking you to your organizer page to add teams…",
     "savedTitle": "Saved as a draft",
     "savedText": "Only you and admins can see it. You can open registration once you are approved as an organizer.",
     "badge": "Draft (not open)",

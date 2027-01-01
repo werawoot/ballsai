@@ -80,7 +80,8 @@ await step('somebody else records in between: the confirm asks instead of record
   await tap(button('ยืนยันผลนี้'))
   await visible(/บันทึกไว้แล้วเมื่อ \d\d:\d\d น\. \(1–0\)/)
   expect(results().length === 3, `${results().length} results`)
-  expect((await page.locator('.mr-history').innerText()).includes('เสือ 0 - 1 สิงโต'), 'the list does not show the other result')
+  // The page reads the list again after the answer, so it comes a moment after the message.
+  await page.locator('.mr-history').getByText('เสือ 0 - 1 สิงโต').waitFor()
   await tap(button('กลับไปแก้'))
   expect(await board() === '1–0', `the score was lost: ${await board()}`)
 })

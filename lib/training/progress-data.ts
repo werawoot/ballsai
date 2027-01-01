@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { readAll, type Page } from '../read-all'
 import { isMissingTable, type Enrollment } from './data'
 import type { HistoryCheckin } from './progress'
 
@@ -8,22 +9,7 @@ import type { HistoryCheckin } from './progress'
 // limit and no row is skipped or repeated between pages. If any page fails, `complete` is false
 // and the page says so instead of showing totals that are short.
 
-const PAGE = 1000
-
 export type TrainingHistory = { available: boolean; complete: boolean; enrollments: Enrollment[]; checkins: HistoryCheckin[] }
-
-type Page<Row> = { data: Row[] | null; error: { code?: string } | null }
-
-async function readAll<Row>(page: (from: number, to: number) => PromiseLike<Page<Row>>): Promise<{ rows: Row[]; error: { code?: string } | null }> {
-  const rows: Row[] = []
-  for (let start = 0; ; start += PAGE) {
-    const { data, error } = await page(start, start + PAGE - 1)
-    if (error) return { rows, error }
-    const got = data ?? []
-    rows.push(...got)
-    if (got.length < PAGE) return { rows, error: null }
-  }
-}
 
 export async function fetchTrainingHistory(client: SupabaseClient, userId: string): Promise<TrainingHistory> {
   const enrollments = await readAll<Enrollment>((from, to) => client.from('training_enrollments')
@@ -57,4 +43,18 @@ export async function countTrainingCheckins(client: SupabaseClient, userId: stri
     return 0
   }
   return count ?? 0
+}
+
+/** How many sessions each of these athletes recorded since a day, by athlete; null when they could not be read. */
+export async function countCheckinsSince(client: SupabaseClient, athleteIds: string[], since: string): Promise<Map<string, number> | null> {
+  const counts = new Map(athleteIds.map(id => [id, 0]))
+  if (athleteIds.length === 0) return counts
+  const { rows, error } = await readAll<{ athlete_id: string }>((from, to) => client.from('training_checkins')
+    .select('athlete_id').in('athlete_id', athleteIds).gte('session_date', since).order('id').range(from, to))
+  if (error) {
+    if (!isMissingTable(error)) console.error(JSON.stringify({ level: 'error', event: 'training_count_failed', code: error.code ?? null }))
+    return null
+  }
+  for (const row of rows) counts.set(row.athlete_id, (counts.get(row.athlete_id) ?? 0) + 1)
+  return counts
 }

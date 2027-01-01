@@ -7,9 +7,12 @@ import { Lock, Unlock } from 'lucide-react'
 export default function ToggleTournamentStatusButton({
   tournamentId,
   status,
+  main = false,
 }: {
   tournamentId: string
   status: string
+  /** A draft waits for this button: it is the card's main one. */
+  main?: boolean
 }) {
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
@@ -39,7 +42,7 @@ export default function ToggleTournamentStatusButton({
 
   return (
     <div>
-      <button type="button" onClick={toggle} disabled={loading} className="ui-btn ui-btn-ghost ui-btn-sm">
+      <button type="button" onClick={toggle} disabled={loading} className={main ? 'ui-btn ui-btn-primary' : 'ui-btn ui-btn-ghost ui-btn-sm'}>
         {isOpen ? <Lock size={16} aria-hidden="true" /> : <Unlock size={16} aria-hidden="true" />}
         {loading ? 'กำลังบันทึก...' : isOpen ? 'ปิดรับสมัคร' : 'เปิดรับสมัคร'}
       </button>

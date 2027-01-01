@@ -5,8 +5,7 @@
 .od-fee { color: var(--gl-navy); font: 700 17px/1.4 var(--gl-font); font-variant-numeric: tabular-nums; }
 .od-buttons { align-items: start; display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
 .od-buttons .ui-btn { width: 100%; }
-/* LINE's own green; dark ink on it is 8.5:1, white is 2.26:1. */
-.gp .od-share { background: #06c755; color: var(--gl-navy); flex: 1 1 210px; }
+.od-buttons > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .od-wait { color: var(--gl-text); display: block; margin-top: 2px; }
 .od-slip { border: 1px solid var(--gl-line); border-radius: 14px; display: block; overflow: hidden; text-decoration: none; }
 .od-slip img { background: var(--ui-sunk); display: block; height: auto; max-height: 160px; object-fit: contain; width: 100%; }
