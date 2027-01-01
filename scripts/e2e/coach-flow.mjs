@@ -39,7 +39,7 @@ await step('the coach\'s home and team list lead to the join link in one tap', a
   for (const [path, name] of [['/profile', 'ชวนนักกีฬา'], ['/team-members', 'ชวนนักกีฬาด้วยลิงก์หรือ LINE']]) {
     await go(path, coach)
     await tap(coach.getByRole('link', { name, exact: true }))
-    await coach.waitForURL(url => new URL(url).pathname === teamPath && new URL(url).hash === '#tp-join', { timeout: 15000 })
+    await coach.waitForURL(url => new URL(url).pathname === teamPath && new URL(url).search === '?tab=squad' && new URL(url).hash === '#tp-join', { timeout: 15000 })
     await visible('ส่งเข้า LINE', coach)
   }
 })
@@ -84,12 +84,107 @@ await step('the coach accepts, and the athlete is on the roster', async () => {
   const members = state.tables.team_members.filter(row => row.athlete_id === E2E_ATHLETE && row.status === 'accepted')
   expect(members.length === 1, `members: ${JSON.stringify(state.tables.team_members)}`)
   expect(state.tables.team_join_requests[0].status === 'accepted', `the request is ${state.tables.team_join_requests[0].status}`)
-  await go(teamPath, coach)
+  await go(`${teamPath}?tab=squad`, coach)
   await visible('ยังไม่มีคำขอ ส่งลิงก์ด้านล่างให้นักกีฬาเพื่อเริ่ม', coach)
   await audit(`${teamPath} (coach, one member)`, coach)
 })
 
+// The five parts of the team page (T85, owner 31 Dec 2026): each one tap away, by the address too.
+const tab = name => coach.getByRole('navigation', { name: 'ส่วนของหน้าทีม' }).getByRole('link', { name, exact: true })
+const heading = name => coach.getByRole('heading', { name, level: 2 })
+
+await step('with a player and nobody waiting, the team opens on its sessions; every part is one tap away, with no request', async () => {
+  await go(teamPath, coach)
+  await visible('+ สร้างนัด', coach)
+  const requests = []
+  // A font the browser had not needed until now is not the app asking for data.
+  const count = request => { if (request.resourceType() !== 'font') requests.push(request.url()) }
+  coach.on('request', count)
+  for (const [name, title] of [['นักกีฬา', 'สถิติทีม'], ['แผนซ้อม', 'แผนซ้อมทีม'], ['บันทึก', 'โน้ตโค้ชรายคน'], ['จัดการ', 'ทีมงาน'], ['นัดหมาย', 'ประกาศถึงทีม']]) {
+    await tap(tab(name))
+    await heading(title).waitFor({ timeout: 2000 })
+    expect(await coach.locator('.tp-part:visible').count() === 1, `more than one part shows with ${name}`)
+    expect(await tab(name).getAttribute('aria-current') === 'page', `${name} is not marked as the open part`)
+  }
+  // Announcements stand below the sessions: one tap from the top of the part, clear of the tabs.
+  await tap(coach.locator('a[href="#tp-news"]'))
+  const [title, bar] = await Promise.all([heading('ประกาศถึงทีม'), coach.locator('.tp-tabs')].map(item => item.boundingBox()))
+  expect(title.y >= bar.y + bar.height, `the heading is under the tabs: ${title.y} < ${bar.y + bar.height}`)
+  coach.off('request', count)
+  expect(requests.length === 0, `changing the part asked for ${requests.join(' ')}`)
+})
+
+await step('after the jump to the announcements, Back from another page shows the team again', async () => {
+  await tap(coach.getByRole('link', { name: 'ทีมของฉัน' }).first())
+  await coach.waitForURL(url => new URL(url).pathname === '/team-members', { timeout: 15000 })
+  await visible('ชวนนักกีฬาด้วยลิงก์หรือ LINE', coach)
+  await coach.goBack()
+  await heading('ประกาศถึงทีม').waitFor({ timeout: 10000 })
+})
+
+await step('what was typed stays while the coach looks at another part, and a reload opens the same part', async () => {
+  const draft = coach.locator('[data-part=events] textarea')
+  await draft.fill('พรุ่งนี้ใส่เสื้อสีเขียว')
+  await tap(tab('นักกีฬา'))
+  await heading('สถิติทีม').waitFor()
+  await tap(tab('นัดหมาย'))
+  expect(await draft.inputValue() === 'พรุ่งนี้ใส่เสื้อสีเขียว', 'the draft was lost')
+  await tap(tab('บันทึก'))
+  h.expectLoad()
+  await coach.reload({ waitUntil: 'networkidle' })
+  await heading('โน้ตโค้ชรายคน').waitFor()
+  for (const part of ['events', 'plan', 'notes', 'manage']) {
+    await go(`${teamPath}?tab=${part}`, coach)
+    await audit(`${teamPath}?tab=${part} (coach)`, coach)
+  }
+})
+
+await step('saving after a change of tab reads the page once, stays in place and keeps what is typed elsewhere', async () => {
+  await go(teamPath, coach)
+  const draft = coach.locator('[data-part=events] textarea')
+  await draft.fill('เอาน้ำมาเองด้วยนะครับ')
+  await tap(tab('นักกีฬา'))
+  const close = coach.getByRole('button', { name: 'ปิดรับคำขอ', exact: true })
+  await close.waitFor()
+  await coach.evaluate(() => window.scrollTo(0, 200))
+  const reads = []
+  const count = request => { if (request.headers().rsc && !request.headers()['next-router-prefetch'] && new URL(request.url()).pathname === teamPath) reads.push(request.url()) }
+  coach.on('request', count)
+  await tap(close)
+  await coach.getByRole('button', { name: 'เปิดรับคำขอ', exact: true }).waitFor({ timeout: 10000 })
+  await coach.waitForTimeout(1000)
+  coach.off('request', count)
+  expect(reads.length === 1, `the page was read ${reads.length} times`)
+  expect(await coach.evaluate(() => window.scrollY) >= 150, 'the page jumped to its top')
+  await tap(tab('นัดหมาย'))
+  expect(await draft.inputValue() === 'เอาน้ำมาเองด้วยนะครับ', 'the draft was lost')
+})
+
+await step('a link to a heading opens the part that holds it, and any part prints the team sheet', async () => {
+  await go('/team-members', coach) // a link is opened from another page
+  await go(`${teamPath}#tp-join`, coach)
+  await visible('ส่งเข้า LINE', coach)
+  await go(`${teamPath}?tab=plan`, coach)
+  await coach.emulateMedia({ media: 'print' })
+  const sheet = coach.locator('#team-sheet')
+  expect(await sheet.isVisible() && (await sheet.boundingBox()).height > 60, 'the print has no team sheet')
+  await coach.emulateMedia({ media: null })
+})
+
+await step('on a small phone the tabs fit, and stay in reach far down a part', async () => {
+  await coach.setViewportSize({ width: 320, height: 640 })
+  await go(`${teamPath}?tab=notes`, coach)
+  expect(await coach.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the page scrolls sideways')
+  expect(await coach.locator('.tp-tabs a').evaluateAll(links => links.every(link => link.scrollWidth <= link.clientWidth && link.getBoundingClientRect().height >= 44)), 'a tab is cut off or too small')
+  await coach.evaluate(() => window.scrollTo(0, 700))
+  await tap(tab('แผนซ้อม'))
+  const top = await heading('แผนซ้อมทีม').evaluate(title => title.getBoundingClientRect().top)
+  expect(top > 60 && top < 320, `the part does not start at its top: ${top}`)
+  await coach.setViewportSize({ width: 390, height: 844 })
+})
+
 await step('the coach deletes the team by typing its name', async () => {
+  await tap(tab('จัดการ'))
   await coach.getByText('ลบทีม', { exact: true }).click()
   const confirm = coach.getByRole('button', { name: 'ลบทีมนี้ถาวร', exact: true })
   expect(await confirm.isDisabled(), 'delete was possible before the name was typed')

@@ -32,7 +32,7 @@ describe('guardian', () => {
 describe('coach', () => {
   it('invites to an own team from its page, where the LINE link is', () => {
     const club = { id: 'c', name: 'c', status: 'draft', accepted: 0, pending: 0, kind: 'club' as const }
-    expect(roleHome('coach', { teams: [club], ownTeams: true }).primary).toEqual({ key: 'inviteByLink', href: '/team-members/c#tp-join' })
+    expect(roleHome('coach', { teams: [club], ownTeams: true }).primary).toEqual({ key: 'inviteByLink', href: '/team-members/c?tab=squad#tp-join' })
   })
   it('still invites to a tournament team by its registration form', () => {
     const entry = { id: 'e', name: 'e', status: 'draft', accepted: 0, pending: 0, kind: 'entry' as const }

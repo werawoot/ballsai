@@ -6,7 +6,7 @@ import th from '@/messages/th.json'
 
 // /team-members/[teamId]: only the coach who created the team sees it, numbers come from
 // confirmed results only, and the team sheet holds a name and a position.
-const db = vi.hoisted(() => ({ user: 'coach-1', tables: {} as Record<string, Record<string, unknown>[]>, missing: [] as string[], rpcs: {} as Record<string, unknown[]> }))
+const db = vi.hoisted(() => ({ user: 'coach-1', query: '', tables: {} as Record<string, Record<string, unknown>[]>, missing: [] as string[], rpcs: {} as Record<string, unknown[]> }))
 vi.mock('@/lib/supabase-server', () => ({ createServerSupabaseClient: async () => ({
   auth: { getUser: async () => ({ data: { user: { id: db.user } } }) },
   // Functions by name; one that is not listed is missing, as before its SQL file is applied.
@@ -34,7 +34,7 @@ vi.mock('@/lib/supabase-server', () => ({ createServerSupabaseClient: async () =
 vi.mock('next/navigation', () => ({
   notFound: () => { throw new Error('not found') },
   redirect: (to: string) => { throw new Error(`redirect ${to}`) },
-  usePathname: () => '/', useRouter: () => ({ push: () => {} }), useSearchParams: () => new URLSearchParams(),
+  usePathname: () => '/', useRouter: () => ({ push: () => {} }), useSearchParams: () => new URLSearchParams(db.query),
 }))
 vi.mock('next-intl/server', () => ({ getLocale: async () => 'th', getTranslations: async (namespace: string) => createTranslator({ locale: 'th', messages: th, namespace: namespace as never }) }))
 
@@ -43,8 +43,13 @@ import TeamPage from '@/app/team-members/[teamId]/page'
 const render = async () => renderToStaticMarkup(createElement(NextIntlClientProvider as ComponentType<never>, { locale: 'th', messages: th, timeZone: 'Asia/Bangkok' } as never,
   await (TeamPage as (props: never) => Promise<ReactElement>)({ params: Promise.resolve({ teamId: 'team-1' }) } as never)))
 
+// The markup of one part of the page (TeamTabs), and the part that is open.
+const partOf = (html: string, tab: string) => html.slice(html.indexOf(`data-part="${tab}"`)).split('data-part="').at(1) ?? ''
+const openParts = (html: string) => [...html.matchAll(/data-part="(\w+)"(?! hidden)/g)].map(match => match[1])
+
 const seed = () => {
   db.user = 'coach-1'
+  db.query = ''
   db.missing = []
   db.rpcs = {}
   db.tables = {
@@ -354,14 +359,14 @@ describe('/team-members/[teamId] W1 fixes', () => {
     db.tables.team_members = []
     const html = await render()
     expect(html).toContain(th.teamNews.noRecipients)
-    const news = html.slice(html.indexOf('id="tp-news"'), html.indexOf('id="tp-events"'))
+    const news = html.slice(html.indexOf('id="tp-news"'), html.indexOf('data-part="squad"'))
     expect(news).toMatch(/<button[^>]*disabled=""[^>]*>(<svg[\s\S]*?<\/svg>)?ส่งประกาศ<\/button>/)
   })
 
   it('F6: marks the chosen audience with a tick, not only a colour', async () => {
     seed()
     const html = await render()
-    const news = html.slice(html.indexOf('id="tp-news"'), html.indexOf('id="tp-events"'))
+    const news = html.slice(html.indexOf('id="tp-news"'), html.indexOf('data-part="squad"'))
     expect(news.match(/aria-pressed="true"[^>]*>(<svg[^>]*class="[^"]*tn-tick)/g)).toHaveLength(2)
   })
 })
@@ -393,7 +398,7 @@ describe('/team-members/[teamId]: a coach\'s own team (sql/78)', () => {
     db.tables.tournaments = [{ id: 'cup', name: 'ศึกชิงถ้วย', start_date: '2026-10-24', location: 'ขอนแก่น', status: 'open' }]
     const html = await render()
     expect(html).toContain('พาทีมลงแข่ง')
-    expect(html.indexOf('พาทีมลงแข่ง')).toBeLessThan(html.indexOf('tp-stats'))
+    expect(partOf(html, 'manage')).toContain('พาทีมลงแข่ง')
   })
 
   it('does not offer it on a tournament team', async () => {
@@ -434,3 +439,64 @@ describe('/team-members/[teamId]: delete the team (sql/79)', () => {
   })
 })
 
+
+// One part at a time, each one tap away (T85; owner, 31 Dec 2026).
+describe('/team-members/[teamId]: five parts', () => {
+  const ownTeam = () => { db.tables.teams = [{ id: 'team-1', name: 'Lions', tournament_id: null, status: 'draft', created_by: 'coach-1', tournaments: null }] }
+  const request = { request_id: 'q1', display_name: 'ฟ้า', athlete_position: 'MF', birth_year: 2013, created_at: '2026-12-30T00:00:00Z' }
+
+  it('has a tab for every part and shows one of them, with nothing lost from the page', async () => {
+    seed()
+    const html = await render()
+    for (const tab of ['events', 'squad', 'plan', 'notes', 'manage'] as const) {
+      expect(html).toMatch(new RegExp(`<a href="\\?tab=${tab}"[^>]*>(<svg[\\s\\S]*?</svg>)?${th.teamPage.tabs[tab]}`))
+    }
+    expect(openParts(html)).toEqual(['events'])
+    expect(html.match(/aria-current="page"[^>]*>/g)).toHaveLength(1)
+    expect(partOf(html, 'events')).toContain('href="#tp-news"')
+    const ids = { events: ['tp-events', 'tp-news'], squad: ['tp-stats', 'tp-sheet'], plan: ['tp-training'], notes: ['tp-notes', 'tp-minutes', 'tp-skills'], manage: ['tp-staff'] }
+    for (const [tab, headings] of Object.entries(ids)) for (const id of headings) expect(partOf(html, tab)).toContain(`id="${id}"`)
+  })
+
+  it('opens the part the address names, and ignores one it does not know', async () => {
+    seed()
+    db.query = 'tab=notes'
+    expect(openParts(await render())).toEqual(['notes'])
+    db.query = 'tab=nope'
+    expect(openParts(await render())).toEqual(['events'])
+  })
+
+  it('opens on the players, with the join link, while nobody has joined; a part with nobody to write about says so', async () => {
+    seed()
+    ownTeam()
+    db.tables.team_members = []
+    const html = await render()
+    expect(openParts(html)).toEqual(['squad'])
+    expect(partOf(html, 'notes')).toContain(th.teamPage.noMembers)
+    expect(partOf(html, 'notes')).toContain('href="/team-members/team-1?tab=squad#tp-join"')
+  })
+
+  it('opens on the players while somebody waits for an answer, and says how many on the tab', async () => {
+    seed()
+    ownTeam()
+    db.rpcs.my_team_join_link = [{ token: 'a'.repeat(32), open: true }]
+    db.rpcs.team_join_requests_for = [request]
+    const html = await render()
+    expect(openParts(html)).toEqual(['squad'])
+    expect(html).toMatch(/<span class="tp-tab-count"><span class="sr-only">คำขอเข้าทีม <\/span>1<\/span>/)
+    db.rpcs.team_join_requests_for = []
+    expect(await render()).not.toContain('tp-tab-count')
+  })
+
+  it('shows three sessions of each list and folds the rest, none left out', async () => {
+    seed()
+    const at = (days: number) => new Date(Date.now() + days * 86400000).toISOString()
+    db.tables.team_events = [-1, -2, -3, -4, -5, 1, 2, 3].map(day => ({ id: `e${day}`, team_id: 'team-1', kind: 'training', title: `ซ้อม(${day})`, starts_at: at(day), location: null, cancelled_at: null }))
+    const html = partOf(await render(), 'events')
+    expect(html.match(/tp-rest/g)).toHaveLength(1)
+    expect(html).toContain('ดูอีก 2 นัด')
+    const fold = html.slice(html.indexOf('tp-rest'))
+    for (const day of [-4, -5]) expect(fold).toContain(`ซ้อม(${day})`)
+    for (const day of [-1, -2, -3, 1, 2, 3]) expect(html.slice(0, html.indexOf('tp-rest'))).toContain(`ซ้อม(${day})`)
+  })
+})

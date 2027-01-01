@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ChevronRight, UserPlus } from 'lucide-react'
 import type { AttestationState, CoachTeamView } from '@/lib/coach-team-overview'
+import { teamInviteHref } from '@/lib/team-tabs'
 import CoachRosterActions from './CoachRosterActions'
 import KeepTeamButton from './KeepTeamButton'
 
@@ -61,7 +62,7 @@ export default function CoachTeamOverview({
       </p>}
 
       {statsLabel && <Link href={`/team-members/${team.id}`} className="ui-btn ui-btn-primary tm-open">{statsLabel}<ChevronRight size={18} aria-hidden="true" /></Link>}
-      {inviteLabel && team.isClub && <Link href={`/team-members/${team.id}#tp-join`} className="ui-btn ui-btn-ghost tm-open"><UserPlus size={18} aria-hidden="true" />{inviteLabel}</Link>}
+      {inviteLabel && team.isClub && <Link href={teamInviteHref(team.id)} className="ui-btn ui-btn-ghost tm-open"><UserPlus size={18} aria-hidden="true" />{inviteLabel}</Link>}
       {canKeep && !team.isClub && <div className="tm-keep"><KeepTeamButton teamId={team.id} /></div>}
 
       {!rosterError && <details className="tm-fold">

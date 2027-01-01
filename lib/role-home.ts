@@ -7,6 +7,8 @@
 // and the organizer are one choice in /welcome (`coach_organizer`); only the granted role says
 // organizer, so a coach is never sent to the organizer dashboard.
 
+import { teamInviteHref } from '@/lib/team-tabs'
+
 export type HomeKind = 'athlete' | 'guardian' | 'coach' | 'organizer' | 'venue' | 'sponsor'
 
 const organizes = (role: string | null | undefined) => role === 'organizer' || role === 'admin'
@@ -88,7 +90,7 @@ function coachHome({ teams, ownTeams = false }: HomeFacts['coach']): RoleHome {
   // An own team (sql/78) is never submitted: its page has the join link for LINE, and everything
   // else once someone has joined.
   const primary = newest.kind === 'club'
-    ? (newest.accepted + newest.pending === 0 ? action('inviteByLink', `/team-members/${encodeURIComponent(newest.id)}#tp-join`) : action('openTeam', `/team-members/${newest.id}`))
+    ? (newest.accepted + newest.pending === 0 ? action('inviteByLink', teamInviteHref(newest.id)) : action('openTeam', `/team-members/${newest.id}`))
     : newest.status !== 'draft' ? action('teamStatus', '/team-members')
     : newest.accepted > 0 ? action('submitTeam', teamForm(newest.id)) : action('inviteAthletes', teamForm(newest.id))
   const rows = [...(primary.key === 'inviteByLink' ? [] : [action('inviteAthletes', '/team-members')]), action('matchPlan', '/match-plan'), action('findTournament', '/tournaments')]

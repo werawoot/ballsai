@@ -6,6 +6,7 @@ import { BellRing, CalendarPlus, Check, MapPin, X } from 'lucide-react'
 import { bangkokIso, eventCounts, eventTimeParts, type EventKind } from '@/lib/team-events'
 import { useApiErrorText } from '@/lib/use-api-error-text'
 import ConfirmButton from '@/components/ConfirmButton'
+import ShortList from './ShortList'
 
 type Member = { athleteId: string; name: string }
 export type PanelEvent = {
@@ -157,9 +158,9 @@ export default function TeamEventsPanel({ teamId, members, upcoming, past, ready
         : <button type="button" className="ui-btn ui-btn-primary te-new" onClick={open}><CalendarPlus size={17} aria-hidden="true" />{t('create')}</button>}
 
       <h3 className="te-sub">{t('upcoming')}</h3>
-      {upcoming.length ? upcoming.map(event => card(event, false)) : <p className="tp-empty">{t('none')}</p>}
+      {upcoming.length ? <ShortList items={upcoming.map(event => card(event, false))} more={count => t('more', { count })} /> : <p className="tp-empty">{t('none')}</p>}
       <h3 className="te-sub">{t('past')}</h3>
-      {past.length ? past.map(event => card(event, true)) : <p className="tp-empty">{t('noPast')}</p>}
+      {past.length ? <ShortList items={past.map(event => card(event, true))} more={count => t('more', { count })} /> : <p className="tp-empty">{t('noPast')}</p>}
     </div>
   )
 }
