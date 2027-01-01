@@ -97,7 +97,13 @@ await step('the athlete accepts the invitation', async () => {
   await go('/team-members', athlete)
   await visible(TEAM_NAME, athlete)
   await audit('/team-members (athlete, invited)', athlete)
+  // No birth date yet (sql/134): it is asked in the same card, and the invitation is then accepted by itself.
+  state.tables.athlete_profiles.find(row => row.user_id === E2E_ATHLETE).birth_date = null
   await tap(athlete.getByRole('button', { name: 'เข้าร่วมทีม', exact: true }))
+  await athlete.getByLabel('วันเกิด').fill('1990-01-01')
+  await audit('/team-members (athlete, invited, birth date)', athlete)
+  await athlete.screenshot({ path: `${process.env.E2E_OUT || '.e2e-out/'}invite-birth-date.png`, fullPage: true })
+  await tap(athlete.getByRole('button', { name: 'บันทึกแล้วเข้าร่วมทีม' }))
   for (let waited = 0; state.tables.team_members[0]?.status !== 'accepted' && waited < 10000; waited += 100) await athlete.waitForTimeout(100)
   expect(state.tables.team_members[0]?.status === 'accepted', `the invite is ${state.tables.team_members[0]?.status}`)
 })

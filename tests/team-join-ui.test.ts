@@ -13,6 +13,7 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/lib/supabase-server', () => ({
   createServerSupabaseClient: async () => ({
     rpc: async () => ({ data: db.preview, error: null }),
+    from: () => { const query: Record<string, unknown> = { then: (done: (value: unknown) => void) => done({ data: null, error: null }) }; for (const step of ['select', 'eq', 'in', 'maybeSingle']) query[step] = () => query; return query },
     auth: { getUser: async () => ({ data: { user: db.user } }) },
   }),
 }))

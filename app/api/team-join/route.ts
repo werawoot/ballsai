@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { checkAddressRateLimit, checkUserRateLimit } from '@/lib/rate-limit'
 import { apiError, type ApiErrorCode } from '@/lib/api-error'
-import { isJoinToken, isRemovalReason, removalNote } from '@/lib/team-join'
+import { isJoinToken, isRemovalReason, removalNote, teamGateCode } from '@/lib/team-join'
 
 // Per account, behind a ceiling per address of ADDRESS_CEILING_MULTIPLIER times this (lib/rate-limit.ts, T65).
 const RATE_LIMIT = { scope: 'team-join', limit: 30, windowSeconds: 5 * 60 }
@@ -77,6 +77,8 @@ export async function POST(request: Request) {
   if (usedFallback && fallback) ({ data: result, error } = await db.rpc(fallback[0], fallback[1]))
   if (error) {
     if (MISSING.includes(error.code ?? '')) return apiError('featureNotReady', 503)
+    const gate = teamGateCode(error.message)
+    if (gate) return apiError(gate, 409)
     const refusal = REFUSALS.find(([message]) => error.message?.includes(message))
     if (refusal) return apiError(refusal[1], refusal[2])
     if (error.code === '42501') return apiError('notAllowed', 403)

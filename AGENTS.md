@@ -87,6 +87,19 @@ Known places that break this rule today (to fix, design agreed first):
 - An athlete and a guardian see team features only after a coach's invitation.
 - `/match-plan` needs a registered team.
 
+## UX rule: easiest first, like a modern app (owner, 1 Jan 2027)
+
+"Ux ui ต้องเข้าใจง่ายสุด ให้เหมาะกับ app สไลต์โมเดลน่าใช้ นะคับจำไว้เลย 3 บทบาทนี้ ที่เรากำลังสร้างลูกค้าจะได้กลับมาใช้
+และอยากจ่าย เงินรายเดือนเรา". It holds for the guardian, the coach and the organizer as it does for the athlete. Before handing
+back any page, look at it on a phone-sized screen and check:
+
+- **One thing at a time.** The next step is clear at a glance, with one main button. Ask only what this step needs.
+- **Plain words.** Short Thai that a parent or a volunteer coach understands the first time; no system terms.
+- **No dead end.** A refusal says what to do next, and does it in the same place where it can.
+- **An app, not a form.** ADR-014's glass look, large touch targets, and the main action in reach of the thumb.
+- **Worth coming back to, and worth a monthly price.** Each role sees something useful and new to them on opening. It earns the
+  return by being useful; never by pressure, hidden terms or streak guilt, least of all on a child.
+
 ## Target: nationwide use
 
 The owner's goal is a system all of Thailand can use. Build every change for that, not
