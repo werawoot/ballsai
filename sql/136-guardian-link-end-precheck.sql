@@ -4,7 +4,8 @@
 -- No backslash or asterisk, so it survives copy and paste from chat.
 
 select (to_regclass('public.guardian_links') is not null and to_regprocedure('public.request_guardian_link(text, boolean)') is not null
-        and to_regprocedure('public.revoke_guardian_link(uuid)') is not null) as needs_ok,
+        and to_regprocedure('public.revoke_guardian_link(uuid)') is not null
+        and exists (select 1 from pg_trigger where tgname = 'athlete_profiles_guardian_consent_guard' and tgrelid = 'public.athlete_profiles'::regclass and tgenabled = 'O')) as needs_ok,
        exists (select 1 from pg_indexes where schemaname = 'auth' and tablename = 'users' and indexname = 'users_instance_id_email_idx') as email_index,
        (select count(1) from auth.users u where u.instance_id is distinct from '00000000-0000-0000-0000-000000000000') as other_instances,
        (select count(1) from public.athlete_profiles p where p.is_public and p.birth_date > current_date - interval '20 years'

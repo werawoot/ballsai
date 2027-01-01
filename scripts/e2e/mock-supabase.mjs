@@ -256,9 +256,9 @@ function rpc(state, me, name, body) {
     case 'revoke_guardian_link': {
       const link = t.guardian_links.find(row => row.id === body.p_link_id && row.guardian_id === me)
       if (!link) return { status: 403, body: { code: '42501', message: 'GUARDIAN_LINK_NOT_FOUND' } }
-      const ended = link.status
-      if (['pending', 'accepted'].includes(ended)) link.status = 'revoked'
-      if (ended !== 'accepted') return { status: 200, body: null }
+      const before = link.status
+      if (['pending', 'accepted'].includes(before)) link.status = 'revoked'
+      if (before !== 'accepted') return { status: 200, body: null }
       if (!t.guardian_links.some(row => row.athlete_id === link.athlete_id && row.status === 'accepted' && row.consent_at)) Object.assign(t.athlete_profiles.find(row => row.user_id === link.athlete_id) ?? {}, { guardian_consent_at: null, is_public: false })
       return { status: 200, body: null }
     }

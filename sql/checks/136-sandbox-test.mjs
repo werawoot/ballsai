@@ -66,6 +66,18 @@ const before = load(`\\x\n${read('sql/136-guardian-link-end-precheck.sql')}`)
 console.log(before)
 check('the precheck is ready', /needs_ok\|t/.test(before) && /email_index\|t/.test(before) && /other_instances\|0/.test(before) && /minors_without_consent\|0/.test(before) && /already_there\|f/.test(before), true)
 const main = read('sql/136-guardian-link-end-v1.sql')
+// It stops when what it finds is not what it was written for.
+const refusal = () => { try { load(main); return 'applied' } catch (error) { return String(error.stderr).split('\n').find(line => line.includes('ERROR:'))?.split('ERROR:')[1].trim() } }
+const kid = `'${CHILD}'`
+load(`alter table athlete_profiles disable trigger athlete_profiles_guardian_consent_guard; update athlete_profiles set is_public = true where user_id = ${kid};`)
+check('without the consent guard: refused', refusal().startsWith('SQL136 needs SQL21 and the consent guard'), true)
+load('alter table athlete_profiles enable trigger athlete_profiles_guardian_consent_guard')
+check('a public child with no accepted guardian: refused', refusal().startsWith('SQL136: a public profile of somebody under 20'), true)
+load(`update athlete_profiles set is_public = false where user_id = ${kid}; update auth.users set instance_id = null where id = ${kid}`)
+check('an account of another instance: refused', refusal(), 'SQL136: auth.users is not as expected')
+load(`update auth.users set instance_id = default where id = ${kid}; create or replace function revoke_guardian_link(p_link_id uuid) returns void language sql as 'select null::void'`)
+check('another version of a function: refused', refusal().startsWith('SQL136: a function is not the one'), true)
+load(functionOf(LINKS, 'revoke_guardian_link'))
 load(main); load(main)
 const after = load(`\\x\n${read('sql/136-guardian-link-end-postcheck.sql')}`)
 console.log(after)

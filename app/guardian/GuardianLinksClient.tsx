@@ -12,6 +12,7 @@ import { needsGuardianSteps } from '@/lib/guardian-steps'
 import { openOutside } from '@/lib/in-app-browser'
 import { siteUrl } from '@/lib/seo'
 import { lineShareUrl } from '@/lib/team-join'
+import { useApiErrorText } from '@/lib/use-api-error-text'
 
 export type GuardianLink = {
   id: string
@@ -29,6 +30,7 @@ export default function GuardianLinksClient({ isGuardian, links, incoming, joini
   const [email, setEmail] = useState('')
   const tp = useTranslations('guardianPage')
   const tProgress = useTranslations('guardianProgress')
+  const errorText = useApiErrorText()
   const router = useRouter()
   const [consent, setConsent] = useState(false)
   // A refusal stays where its button is, the form or a card (`at`, its link); what was done is said at the top, which the
@@ -41,7 +43,10 @@ export default function GuardianLinksClient({ isGuardian, links, incoming, joini
   const [sent, setSent] = useState<string | null>(null)
   const [requests, setRequests] = useState(incoming)
   const top = useRef<HTMLParagraphElement>(null)
+  const refused = useRef<HTMLParagraphElement>(null)
   useEffect(() => {
+    // The bar at the bottom covers what opens just under the button.
+    if (message && !message.ok) refused.current?.scrollIntoView({ block: 'center' })
     if (!message?.ok) return
     top.current?.focus({ preventScroll: true })
     top.current?.scrollIntoView({ block: 'center' })
@@ -57,9 +62,9 @@ export default function GuardianLinksClient({ isGuardian, links, incoming, joini
   const requestLink = async () => {
     setSending(true); setMessage(null)
     const response = await fetch('/api/guardian-links', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ athleteEmail: email, consent }) }).catch(() => null)
-    const result = await response?.json().catch(() => null) as { error?: string; linkId?: string } | null
+    const result = await response?.json().catch(() => null) as { error?: string; code?: string; linkId?: string } | null
     setSending(false)
-    if (!response?.ok) { setMessage({ ok: false, text: result?.error ?? 'ส่งคำขอไม่สำเร็จ', at: 'form' }); return }
+    if (!response?.ok) { setMessage({ ok: false, text: errorText(result, 'ส่งคำขอไม่สำเร็จ'), at: 'form' }); return }
     setMessage({ ok: true, text: tp('sent') })
     setEmail(''); setConsent(false); setSent(result?.linkId ?? null)
     reread()
@@ -68,25 +73,25 @@ export default function GuardianLinksClient({ isGuardian, links, incoming, joini
   const respond = async (id: string, status: 'accepted' | 'declined') => {
     setSending(true); setMessage(null)
     const response = await fetch(`/api/guardian-links/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) }).catch(() => null)
-    const result = await response?.json().catch(() => null) as { error?: string } | null
+    const result = await response?.json().catch(() => null) as { error?: string; code?: string } | null
     if (response?.ok) {
       setRequests(items => items.map(item => item.id === id ? { ...item, status } : item))
       setMessage({ ok: true, text: status === 'accepted' ? 'เชื่อมบัญชีผู้ปกครองแล้ว' : 'ปฏิเสธคำขอแล้ว' })
-    } else setMessage({ ok: false, text: result?.error ?? 'อัปเดตคำขอไม่สำเร็จ', at: id })
+    } else setMessage({ ok: false, text: errorText(result, 'อัปเดตคำขอไม่สำเร็จ'), at: id })
     setSending(false)
   }
 
   const revoke = async (id: string) => {
     setSending(true); setMessage(null)
     const response = await fetch(`/api/guardian-links/${id}`, { method: 'DELETE' }).catch(() => null)
-    const result = await response?.json().catch(() => null) as { error?: string } | null
+    const result = await response?.json().catch(() => null) as { error?: string; code?: string } | null
     setSending(false)
-    if (!response?.ok) { setMessage({ ok: false, text: result?.error ?? 'ยกเลิกการเชื่อมบัญชีไม่สำเร็จ', at: id }); return }
+    if (!response?.ok) { setMessage({ ok: false, text: errorText(result, 'ยกเลิกการเชื่อมบัญชีไม่สำเร็จ'), at: id }); return }
     setMessage({ ok: true, text: 'ยกเลิกการเชื่อมบัญชีแล้ว' })
     reread()
   }
 
-  const refusal = (at: string) => message?.at === at && <p role="alert" className="gp-alert">{message.text}</p>
+  const refusal = (at: string) => message?.at === at && <p ref={refused} role="alert" className="gp-alert">{message.text}</p>
 
   // `Name`: a card under a heading of its own list is one level lower.
   const card = (link: GuardianLink, Name: 'h2' | 'h3', incomingCard = false) => {

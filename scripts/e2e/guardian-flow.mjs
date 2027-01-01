@@ -83,6 +83,7 @@ await step('asking again for a linked child says so, and the link stays', async 
   await send('e2e-athlete@example.com')
   await visible('บัญชีนี้เชื่อมกับคุณอยู่แล้ว ไม่ต้องส่งคำขอซ้ำ')
   expect(state.tables.guardian_links.length === 1 && link().status === 'accepted', JSON.stringify(state.tables.guardian_links))
+  expect(await inSight(page.locator('.gp-alert')), 'the refusal is off the screen')
   await shot('already-linked')
 })
 

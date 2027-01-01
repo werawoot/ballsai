@@ -69,6 +69,6 @@ describe('sql/136', () => {
   it('the browser mock follows the same rule', () => {
     const mock = readFileSync('scripts/e2e/mock-supabase.mjs', 'utf8')
     expect(mock).toContain("refuse('GUARDIAN_ALREADY_LINKED')")
-    expect(mock).toMatch(/if \(ended !== 'accepted'\) return/)
+    expect(mock).toMatch(/if \(before !== 'accepted'\) return/)
   })
 })
