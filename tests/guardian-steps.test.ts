@@ -114,6 +114,15 @@ describe('/guardian for a parent who has a child here', () => {
   it('tells a waiting parent what the child does next, with a link to send them', () => {
     const waiting = render({ isGuardian: true, links: [link('pending')], incoming: [] })
     expect(waiting).toContain(th.guardianPage.pendingNext)
+    // Two that wait look the same until the child accepts, so each says when it was sent (Thai time).
+    expect(render({ isGuardian: true, links: [link('pending', { requested_at: '2026-10-01T20:05:00Z' })], incoming: [] })).toMatch(/ส่งเมื่อ 2 ต\.ค\.\D*03:05/)
+    expect(render({ isGuardian: true, links: [link('pending', { requested_at: '' })], incoming: [] })).not.toContain('ส่งเมื่อ')
+    // A request sent to the wrong person is taken back here; the link of a child who accepted is ended in its own words.
+    expect(waiting).toContain(`>${th.guardianPage.cancelRequest}</button>`)
+    expect(waiting).not.toContain(th.guardianPage.revoke)
+    for (const status of ['accepted', 'declined', 'revoked']) expect(render({ isGuardian: true, links: [link(status)], incoming: [] })).not.toContain(th.guardianPage.cancelRequest)
+    // The child answers a request; it is not theirs to take back.
+    expect(render({ isGuardian: false, links: [], incoming: [link('pending')] })).not.toContain(th.guardianPage.cancelRequest)
     const text = decodeURIComponent(waiting.match(/line\.me\/R\/share\?text=([^"]+)/)![1])
     expect(text).toMatch(/\/guardian\?openExternalBrowser=1$/)
   })

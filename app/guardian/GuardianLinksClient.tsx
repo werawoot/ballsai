@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 import { Check, ChevronRight, HeartHandshake, ShieldCheck, X } from 'lucide-react'
 import '../team-members/team-page.css'
 import ConfirmButton from '@/components/ConfirmButton'
@@ -30,7 +30,9 @@ export default function GuardianLinksClient({ isGuardian, links, incoming, joini
   const [email, setEmail] = useState('')
   const tp = useTranslations('guardianPage')
   const tProgress = useTranslations('guardianProgress')
+  const tErrors = useTranslations('apiErrors')
   const errorText = useApiErrorText()
+  const format = useFormatter()
   const router = useRouter()
   const [consent, setConsent] = useState(false)
   // A refusal stays where its button is, the form or a card (`at`, its link); what was done is said at the top, which the
@@ -81,13 +83,20 @@ export default function GuardianLinksClient({ isGuardian, links, incoming, joini
     setSending(false)
   }
 
-  const revoke = async (id: string) => {
+  // A request that waits and a link that was accepted end in different words; the server ends only what was asked.
+  const end = async (link: GuardianLink) => {
+    const request = link.status === 'pending'
     setSending(true); setMessage(null)
-    const response = await fetch(`/api/guardian-links/${id}`, { method: 'DELETE' }).catch(() => null)
+    const response = await fetch(`/api/guardian-links/${link.id}${request ? '?waiting=1' : ''}`, { method: 'DELETE' }).catch(() => null)
     const result = await response?.json().catch(() => null) as { error?: string; code?: string } | null
     setSending(false)
-    if (!response?.ok) { setMessage({ ok: false, text: errorText(result, 'ยกเลิกการเชื่อมบัญชีไม่สำเร็จ'), at: id }); return }
-    setMessage({ ok: true, text: 'ยกเลิกการเชื่อมบัญชีแล้ว' })
+    if (!response?.ok) {
+      setMessage({ ok: false, text: errorText(result, request ? tErrors('guardianCancelFailed') : 'ยกเลิกการเชื่อมบัญชีไม่สำเร็จ'), at: link.id })
+      if (response?.status === 409) reread()
+      return
+    }
+    setMessage({ ok: true, text: request ? tp('cancelled') : 'ยกเลิกการเชื่อมบัญชีแล้ว' })
+    setSent(null)
     reread()
   }
 
@@ -106,7 +115,12 @@ export default function GuardianLinksClient({ isGuardian, links, incoming, joini
       </div>}
       {!incomingCard && link.status === 'pending' && <>
         <p className="gp-muted">{tp('pendingNext')}</p>
+        {/* The child's name is not ours to show before they accept, so two that wait are told apart by the time. */}
+        {link.requested_at && <p className="gp-muted">{tp('requestedAt', { when: format.dateTime(new Date(link.requested_at), { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) })}</p>}
         <a className="ui-btn tj-line" href={lineShareUrl(tp('pendingShareText', { url: openOutside(`${siteUrl()}/guardian`) }))} target="_blank" rel="noopener noreferrer">{tp('pendingShare')}</a>
+        <div className="guardian-unlink">
+          <ConfirmButton label={tp('cancelRequest')} question={tp('cancelQuestion')} disabled={busy} onConfirm={() => end(link)} />
+        </div>
       </>}
       {!incomingCard && link.status === 'accepted' && <>
         {typeof link.week === 'number' && <p className="guardian-week"><b>{link.week > 0 ? tp('week', { count: link.week }) : tp('weekNone')}</b>{link.week > 0 && <small>{tp('weekSource')}</small>}</p>}
@@ -119,7 +133,7 @@ export default function GuardianLinksClient({ isGuardian, links, incoming, joini
         {link.athleteId && <Link href={`/guardian/${link.athleteId}/progress`} className="ui-btn ui-btn-primary">{tProgress('open')}<ChevronRight size={18} aria-hidden="true" /></Link>}
         <div className="guardian-unlink">
           {/* Two taps: it also turns the child's public profile off when no other guardian is linked (sql/136). */}
-          <ConfirmButton label={tp('revoke')} question={tp('revokeQuestion', { name: athlete?.display_name ?? tp('childFallback') })} disabled={busy} onConfirm={() => revoke(link.id)} />
+          <ConfirmButton label={tp('revoke')} question={tp('revokeQuestion', { name: athlete?.display_name ?? tp('childFallback') })} disabled={busy} onConfirm={() => end(link)} />
         </div>
       </>}
       {refusal(link.id)}

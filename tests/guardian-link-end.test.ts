@@ -6,11 +6,20 @@ import en from '@/messages/en.json'
 // What a guardian's request does, and what its end does, is decided in the database (sql/136). The app asks no more
 // often than a person would, and says a refusal in plain words.
 
-const state = vi.hoisted(() => ({ user: null as { id: string } | null, address: true, account: true, rpcError: null as { message: string } | null, calls: [] as unknown[][] }))
+const state = vi.hoisted(() => ({ user: null as { id: string } | null, address: true, account: true, rpcError: null as { message: string } | null, calls: [] as unknown[][], status: 'pending' as string | null, readFails: false, asked: [] as unknown[][], tags: 0 }))
+vi.mock('next/cache', () => ({ revalidateTag: () => { state.tags += 1 } }))
 vi.mock('@/lib/supabase-server', () => ({
   createServerSupabaseClient: async () => ({
     auth: { getUser: async () => ({ data: { user: state.user } }) },
     rpc: async (...call: unknown[]) => { state.calls.push(call); return { data: state.rpcError ? null : 'link-1', error: state.rpcError } },
+    from: (table: string) => {
+      const query = {
+        select: () => query,
+        eq: (...pair: unknown[]) => { state.asked.push([table, ...pair]); return query },
+        maybeSingle: async () => state.readFails ? { data: null, error: { message: 'timeout' } } : { data: state.status && { status: state.status }, error: null },
+      }
+      return query
+    },
   }),
 }))
 vi.mock('@/lib/rate-limit', () => ({
@@ -19,10 +28,11 @@ vi.mock('@/lib/rate-limit', () => ({
 }))
 
 import { POST } from '@/app/api/guardian-links/route'
+import { DELETE } from '@/app/api/guardian-links/[linkId]/route'
 
 const ask = () => POST(new Request('http://localhost/api/guardian-links', { method: 'POST', body: JSON.stringify({ athleteEmail: ' child@example.com ', consent: true }) }))
 
-beforeEach(() => { Object.assign(state, { user: { id: 'me' }, address: true, account: true, rpcError: null, calls: [] }) })
+beforeEach(() => { Object.assign(state, { user: { id: 'me' }, address: true, account: true, rpcError: null, calls: [], status: 'pending', readFails: false, asked: [], tags: 0 }) })
 
 describe('a guardian asks to be linked', () => {
   it('the request goes to the database as it was typed, without the spaces', async () => {
@@ -48,6 +58,42 @@ describe('a guardian asks to be linked', () => {
       state[limit] = true
     }
     expect(state.calls).toEqual([])
+  })
+})
+
+const end = (query = '') => DELETE(new Request(`http://localhost/api/guardian-links/link-1${query}`, { method: 'DELETE' }), { params: Promise.resolve({ linkId: 'link-1' }) })
+
+describe('a guardian takes back a request', () => {
+  it('that still waits: it ends, and the public pages keep their copies', async () => {
+    expect((await end('?waiting=1')).status).toBe(200)
+    expect(state.asked).toEqual([['guardian_links', 'id', 'link-1'], ['guardian_links', 'guardian_id', 'me']])
+    expect(state.calls).toEqual([['revoke_guardian_link', { p_link_id: 'link-1' }]])
+    expect(state.tags).toBe(0)
+  })
+
+  it('that the child accepted meanwhile: nothing ends, and it says so', async () => {
+    state.status = 'accepted'
+    const response = await end('?waiting=1')
+    expect(response.status).toBe(409)
+    expect(await response.json()).toEqual({ error: th.apiErrors.guardianRequestAccepted, code: 'guardianRequestAccepted' })
+    expect(en.apiErrors.guardianRequestAccepted).toBeTruthy()
+    expect(state.calls).toEqual([])
+  })
+
+  it('when its state cannot be read: nothing ends', async () => {
+    state.readFails = true
+    expect((await end('?waiting=1')).status).toBe(400)
+    state.readFails = false
+    state.status = null
+    expect((await end('?waiting=1')).status).toBe(400)
+    expect(state.calls).toEqual([])
+  })
+
+  it('an accepted link is ended only when that is what was asked', async () => {
+    state.status = 'accepted'
+    expect((await end()).status).toBe(200)
+    expect(state.calls).toHaveLength(1)
+    expect(state.tags).toBeGreaterThan(0)
   })
 })
 
