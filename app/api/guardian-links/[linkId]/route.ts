@@ -30,7 +30,7 @@ export async function DELETE(request: Request, props: { params: Promise<{ linkId
   if (!userRateLimit.allowed) return apiError('tooManyRequests', 429, { retryAfter: String(userRateLimit.retryAfterSeconds) })
   const { error } = await supabase.rpc('revoke_guardian_link', { p_link_id: params.linkId })
   if (error) return NextResponse.json({ error: 'ยกเลิกการเชื่อมบัญชีไม่สำเร็จ' }, { status: 400 })
-  // Without the consent the profile is no longer public (sql/21).
+  // Without the consent the profile is no longer public (sql/136).
   refreshPublicAthletePages()
   return NextResponse.json({ ok: true })
 }

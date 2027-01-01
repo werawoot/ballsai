@@ -2,7 +2,8 @@
 // athlete-flow.mjs. It walks:
 //   no child yet: the form is the page → a wrong email is refused beside the button → the request is sent, and the page
 //   is the child's at once, with what the child does next → the child accepts → the child's name, their week and their
-//   progress come first, the form folded → a second child can still be asked → unlinking brings the form back.
+//   progress come first, the form folded → a second child can still be asked, and a linked one is not
+//   asked again → unlinking brings the form back.
 // Every write is checked in the mock's rows; every page is audited with axe-core. See docs/e2e.md.
 import { E2E_ATHLETE, E2E_GUARDIAN } from './mock-supabase.mjs'
 import { createHarness } from './harness.mjs'
@@ -76,6 +77,13 @@ await step('another child can still be asked for', async () => {
   await send('e2e-new@example.com')
   await visible('นักกีฬาต้องทำ onboarding ก่อนจึงเชื่อมบัญชีได้')
   expect(state.tables.guardian_links.length === 1, 'a link was made')
+})
+
+await step('asking again for a linked child says so, and the link stays', async () => {
+  await send('e2e-athlete@example.com')
+  await visible('บัญชีนี้เชื่อมกับคุณอยู่แล้ว ไม่ต้องส่งคำขอซ้ำ')
+  expect(state.tables.guardian_links.length === 1 && link().status === 'accepted', JSON.stringify(state.tables.guardian_links))
+  await shot('already-linked')
 })
 
 await step('unlinking the only child brings the form back', async () => {

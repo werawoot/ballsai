@@ -113,7 +113,7 @@ export default function GuardianLinksClient({ isGuardian, links, incoming, joini
         </div>}
         {link.athleteId && <Link href={`/guardian/${link.athleteId}/progress`} className="ui-btn ui-btn-primary">{tProgress('open')}<ChevronRight size={18} aria-hidden="true" /></Link>}
         <div className="guardian-unlink">
-          {/* Two taps: it also turns the child's public profile off when no other guardian is linked (sql/21). */}
+          {/* Two taps: it also turns the child's public profile off when no other guardian is linked (sql/136). */}
           <ConfirmButton label={tp('revoke')} question={tp('revokeQuestion', { name: athlete?.display_name ?? tp('childFallback') })} disabled={busy} onConfirm={() => revoke(link.id)} />
         </div>
       </>}
