@@ -23,9 +23,9 @@ export default function DeleteMyDataSection() {
   // Opened by its link too. On the tap itself, before the browser scrolls: the address does not change when the
   // link is tapped a second time, and not every browser opens what an address points at.
   useEffect(() => {
-    const open = () => { if (fold.current) fold.current.open = true }
-    const tapped = (event: MouseEvent) => { if (event.target instanceof Element && event.target.closest('a')?.hash === HASH) open() }
-    if (window.location.hash === HASH) open()
+    const unfold = () => { if (fold.current) fold.current.open = true }
+    const tapped = (event: MouseEvent) => { if (event.target instanceof Element && event.target.closest('a')?.hash === HASH) unfold() }
+    if (window.location.hash === HASH) unfold()
     document.addEventListener('click', tapped)
     return () => document.removeEventListener('click', tapped)
   }, [])

@@ -66,14 +66,18 @@ export function organizerAccessState({ role, requests, lastRevocationAt, now }: 
   return { kind: 'can_request', lastReason }
 }
 
-// Whether the app should open on the request: asked, not answered yet, and no own team to run meanwhile (a coach
-// with a team keeps their day). Both reads are of the person's own rows, by an index (sql/89, sql/78); a read
-// that fails only means the day they had before.
+// Whether the app should open on the request: asked, not answered yet, and no team to run meanwhile. Anybody
+// with something on a coach's day keeps it: a team of their own or in a tournament, one they assist, or an
+// invitation to assist (fetchCoachDay). Nearly nobody has a request, so the teams are read only after one is
+// found. Every read is of the person's own rows, by an index; one that fails only means the day, as before.
 export async function waitsToOrganize(client: SupabaseClient, userId: string): Promise<boolean> {
   const asked = await client.from('organizer_requests').select('id').eq('user_id', userId).eq('status', 'pending').limit(1)
   if (!asked.data?.length) return false
-  const team = await client.from('teams').select('id').eq('created_by', userId).eq('kind', 'club').limit(1)
-  return team.data?.length === 0
+  const [own, assists] = await Promise.all([
+    client.from('teams').select('id').eq('created_by', userId).limit(1),
+    client.rpc('my_staff_teams'),
+  ])
+  return own.data?.length === 0 && assists.data?.length === 0
 }
 
 // An organizer's new tournament opens unless they keep it as a draft; anyone else's is a

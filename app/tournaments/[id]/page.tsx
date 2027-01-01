@@ -76,6 +76,7 @@ export default async function TournamentPage(props: { params: Promise<{ id: stri
   const finished = (tournament.end_date ?? tournament.start_date) < today
   const live = !finished && tournament.start_date < today
   const open = isOpenForTeams(tournament, today)
+  const mine = Boolean(user && tournament.organizer_id === user.id)
   const fee = tournamentFee(tournament.fee)
   const box = tournamentDayBox(locale, tournament.start_date)
   const summary = { ...box, name: tournament.name, line: [tournament.location, fee ? `${fee} ${t('perTeam')}` : t('free')].filter(Boolean).join(' · ') }
@@ -100,7 +101,7 @@ export default async function TournamentPage(props: { params: Promise<{ id: stri
     </main>
   }
 
-  if (searchParams.step === 'team' && open) {
+  if (searchParams.step === 'team' && open && !mine) {
     return <main className="bds-page tn-page tn-detail tn-step gl gl-scene is-quiet gp" style={glassSceneStyle(null)}>
       <PageHeader back={self} />
       <TeamStep free={!fee} summary={summary} tournamentId={tournament.id} />
@@ -116,9 +117,11 @@ export default async function TournamentPage(props: { params: Promise<{ id: stri
   const dates = tournamentDateRange(locale, tournament.start_date, tournament.end_date)
   const teams = Number(tournament.max_teams) > 0 ? Number(tournament.max_teams) : null
   const statusLabel = finished ? t('finished') : heading.status ? cover(`status.${heading.status}`) : null
-  // The page's one main button: its organizer goes to their own tools, a draft's to its form; anyone else enters a team while it is open.
-  const mine = Boolean(user && tournament.organizer_id === user.id)
-  const action = mine ? { href: `/dashboard/tournaments/${tournament.id}/${tournament.status === 'draft' ? 'edit' : 'teams'}`, label: t('manage') }
+  // The page's one main button. Its organizer goes to what comes next for them: a draft's form, the teams, or the
+  // results once it is over; anyone else enters a team while it is open.
+  const manageHref = tournament.status === 'draft' ? `/dashboard/tournaments/${tournament.id}/edit`
+    : finished ? `/dashboard/results?tournament=${tournament.id}` : `/dashboard/tournaments/${tournament.id}/teams`
+  const action = mine ? { href: manageHref, label: t('manage') }
     : open ? { href: `/tournaments/${tournament.id}?step=team`, label: fee ? t('register', { fee }) : t('registerFree') } : null
   const fixturesHref = `/tournaments/${tournament.id}/fixtures`
   // A map search for the venue the organizer typed: a link out, no embedded map.
@@ -212,7 +215,7 @@ export default async function TournamentPage(props: { params: Promise<{ id: stri
         </div>
       </div>
 
-      {/* On a phone the way in also sits at the thumb; a closed tournament says so in the head. */}
+      {/* On a phone the main button also sits at the thumb; a closed tournament says so in the head. */}
       {action && <div className="tn-dock tn-d-dock"><div className="tn-dock-inner">
         <Link className="gl-btn gl-btn-primary" href={action.href}>{action.label}</Link>
       </div></div>}

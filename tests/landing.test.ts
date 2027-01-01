@@ -21,6 +21,7 @@ vi.mock('@/lib/supabase-server', () => ({
       }
       return query
     },
+    rpc: async (name: string) => (db.failing.includes(name) ? { data: null, error: { code: '42883' } } : { data: db.tables[name] ?? [], error: null }),
   }),
 }))
 import WelcomePage from '@/app/welcome/page'
@@ -93,13 +94,21 @@ describe('somebody waiting to be an organizer', () => {
     db.tables = asked('pending', 'somebody-else')
     expect(await welcome()).toBe('/today')
   })
-  it('keeps the day of a coach who already has a team', async () => {
-    db.tables = { ...asked('pending'), teams: [{ id: 't1', created_by: 'u1', kind: 'club' }] }
-    expect(await welcome()).toBe('/today')
+  it('keeps the day of a coach who has a team: their own, one in a tournament, or one they assist', async () => {
+    const having: (typeof db.tables)[] = [
+      { teams: [{ id: 't1', created_by: 'u1', kind: 'club' }] },
+      { teams: [{ id: 't1', created_by: 'u1', kind: 'entry' }] },
+      { my_staff_teams: [{ team_id: 't2', status: 'accepted' }] },
+      { my_staff_teams: [{ team_id: 't2', status: 'pending' }] },
+    ]
+    for (const teams of having) {
+      db.tables = { ...asked('pending'), ...teams }
+      expect(await welcome()).toBe('/today')
+    }
   })
-  it('opens on their day when the request or the team cannot be read', async () => {
+  it('opens on their day when the request or the teams cannot be read', async () => {
     db.tables = asked('pending')
-    for (const table of ['organizer_requests', 'teams']) {
+    for (const table of ['organizer_requests', 'teams', 'my_staff_teams']) {
       db.failing = [table]
       expect(await welcome()).toBe('/today')
     }
