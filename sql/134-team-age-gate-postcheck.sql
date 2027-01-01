@@ -1,5 +1,5 @@
 -- Read-only postcheck for SQL134, the project you are on.
--- Expected: definer true, empty_search_path true, anyone_can_call false, gates 2, fingerprint ce23537f.
+-- Expected: definer true, empty_search_path true, anyone_can_call false, gates 2, fingerprint ea013598.
 -- No backslash or asterisk, so it survives copy and paste from chat.
 
 select p.prosecdef as definer,

@@ -17,7 +17,7 @@ export type GuardianLink = {
   athlete?: { display_name: string; is_public: boolean; progress?: { xp_total: number; current_level: number } | null; badge_count?: number } | null
 }
 
-export default function GuardianLinksClient({ isGuardian, links, incoming }: { isGuardian: boolean; links: GuardianLink[]; incoming: GuardianLink[] }) {
+export default function GuardianLinksClient({ isGuardian, links, incoming, joining = null }: { isGuardian: boolean; links: GuardianLink[]; incoming: GuardianLink[]; joining?: string | null }) {
   const [email, setEmail] = useState('')
   const tp = useTranslations('guardianPage')
   const tProgress = useTranslations('guardianProgress')
@@ -92,7 +92,7 @@ export default function GuardianLinksClient({ isGuardian, links, incoming }: { i
     </section>}
     {isGuardian && <section className="gp-stack"><h2 className="gp-title"><Link2 size={18} aria-hidden="true" /> นักกีฬาที่เชื่อมแล้ว</h2>{myLinks.length ? myLinks.map(link => card(link)) : <p className="gp-card gp-muted">ยังไม่มีนักกีฬาที่เชื่อมบัญชี</p>}</section>}
     {requests.length > 0 && <section className="gp-stack"><h2 className="gp-title"><ShieldCheck size={18} aria-hidden="true" /> คำขอผู้ปกครองที่รอการตอบรับ</h2>{requests.map(link => card(link, true))}</section>}
-    {requests.some(item => item.status === 'accepted') && <Link href="/training" className="ui-btn ui-btn-primary">{tp('startTraining')}</Link>}
+    {requests.some(item => item.status === 'accepted') && <Link href={joining ?? '/training'} className="ui-btn ui-btn-primary">{tp(joining ? 'joinTeam' : 'startTraining')}</Link>}
     {message && <p role={message.ok ? 'status' : 'alert'} className={message.ok ? 'gp-ok' : 'gp-alert'}>{message.text}</p>}
   </div>
 }

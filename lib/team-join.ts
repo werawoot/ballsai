@@ -33,7 +33,7 @@ export type ChildTeamRow = { member_id: string; athlete_name: string | null; tea
 
 // What sql/134 answers when an age or a guardian is missing (ADR-017 decision 24), each as the code a page words.
 // The first two are the athlete's own; the last is all a coach is told.
-export const TEAM_GATE_REFUSALS = [
+const TEAM_GATE_REFUSALS = [
   ['TEAM_BIRTH_DATE_REQUIRED', 'teamBirthDateRequired'],
   ['TEAM_GUARDIAN_REQUIRED', 'teamGuardianRequired'],
   ['TEAM_ATHLETE_NOT_READY', 'teamAthleteNotReady'],

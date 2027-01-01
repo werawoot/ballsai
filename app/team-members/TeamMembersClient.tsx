@@ -119,7 +119,7 @@ export default function TeamMembersClient({ teams, invites, counts, myName, firs
           <div><strong>{invite.teams?.name ?? 'ทีมของคุณ'}</strong><div style={{ color: 'var(--ui-mute)', fontSize: 12 }}>{invite.status === 'pending' ? 'รอการตอบรับ' : invite.status === 'accepted' ? 'เข้าร่วมแล้ว' : 'ปฏิเสธแล้ว'}</div></div>
           {me && missing?.invite === invite.id && (missing.step === 'birthDate'
             ? <BirthDateStep userId={me.id} submit={tInvite('saveAndJoin')} onSaved={() => respond(invite.id, 'accepted')} />
-            : <GuardianStep userId={me.id} email={me.email} onAccepted={() => respond(invite.id, 'accepted')} />)}
+            : <GuardianStep userId={me.id} email={me.email} back="/team-members" onAccepted={() => respond(invite.id, 'accepted')} />)}
           {invite.status === 'pending' && <div style={{ display: 'grid', gap: 8, width: '100%' }}>
             {/* Once a step is open, that is the one thing to do; what joining means was read before pressing. */}
             {missing?.invite !== invite.id && <>

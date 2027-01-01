@@ -250,6 +250,13 @@ function rpc(state, me, name, body) {
       if (!t.guardian_links.some(row => row.athlete_id === link.athlete_id && row.status === 'accepted' && row.consent_at)) Object.assign(t.athlete_profiles.find(row => row.user_id === link.athlete_id) ?? {}, { guardian_consent_at: null, is_public: false })
       return { status: 200, body: null }
     }
+    // respond_guardian_link (sql/21): the athlete answers a guardian's open request.
+    case 'respond_guardian_link': {
+      const link = t.guardian_links.find(row => row.id === body.p_link_id && row.athlete_id === me && row.status === 'pending')
+      if (!link) return { status: 403, body: { code: '42501', message: 'GUARDIAN_LINK_NOT_FOUND' } }
+      link.status = body.p_status
+      return { status: 200, body: null }
+    }
     // respond_team_staff (sql/75), in short: the invitation is answered and leaves the list. Seed state.staffTeams.
     case 'respond_team_staff': state.staffTeams = (state.staffTeams ?? []).filter(row => row.staff_id !== body.p_staff_id); return { status: 200, body: body.p_accept ? 'accepted' : 'declined' }
     case 'my_reminded_athlete': return { status: 200, body: (t.training_reminders ?? []).filter(row => row.user_id === me).sort((a, b) => Number(b.athlete_id === me) - Number(a.athlete_id === me))[0]?.athlete_id ?? null }

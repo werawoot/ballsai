@@ -233,7 +233,7 @@
 .tg h2 { color: var(--gl-navy); font: 700 20px/1.35 var(--gl-font); margin: 0; }
 .tg p { line-height: 1.6; margin: 0; }
 .tg small { color: var(--gl-text-2); font-size: 13px; line-height: 1.5; }
-.tg small.is-wrong { color: #b91c1c; font-weight: 700; }
+.tg small.is-wrong { color: var(--gl-danger); font-weight: 700; }
 .tg .ui-field input { min-height: 34px; width: 100%; }
 .tg .ui-btn { min-height: 52px; width: 100%; }
 .tg ol { counter-reset: tg; display: grid; gap: 14px; list-style: none; margin: 4px 0; padding: 0; }

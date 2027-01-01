@@ -11,10 +11,10 @@
 --   * under 11, an accepted guardian link with its consent time (the proof SQL21 and SQL127 ask).
 -- The athlete is told which of the two is missing. Anyone else (the coach who accepts) is told only that
 -- this athlete cannot join yet.
--- A coach taking their own team to a tournament moves members they already have, so that is not asked again.
+-- Somebody already on the team, and a coach taking their own team to a tournament, are not asked again.
 -- Members of today stay members: nothing already saved is changed, and declining, leaving and removing
 -- are never refused. A birth date is what the person typed; this does not prove an age.
--- Nationwide: each join reads one profile, one athlete's links and at most one team, all by index.
+-- Nationwide: each join reads one profile, one athlete's links and teams, and at most one team, all by index.
 -- Running it twice changes nothing.
 
 begin;
@@ -45,8 +45,9 @@ begin
     if new.status is distinct from 'accepted' then return new; end if;
     if tg_op = 'UPDATE' then
       if old.status = 'accepted' and old.athlete_id = new.athlete_id and old.team_id = new.team_id then return new; end if;
-    elsif exists (select 1 from public.teams t join public.team_members m on m.team_id = t.source_team_id
-                  where t.id = new.team_id and t.kind = 'entry' and m.athlete_id = new.athlete_id and m.status = 'accepted') then
+    elsif exists (select 1 from public.team_members m
+                  where m.athlete_id = new.athlete_id and m.status = 'accepted'
+                    and (m.team_id = new.team_id or m.team_id = (select t.source_team_id from public.teams t where t.id = new.team_id and t.kind = 'entry'))) then
       return new;
     end if;
   end if;

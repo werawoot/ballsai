@@ -180,7 +180,7 @@ session by itself: that rule waits for a coach (`docs/training/coach-review-pack
     - Under 11: an accepted guardian link with its consent time first, then they may ask.
     - It holds for every way onto a team: the join link, an invitation by email and the coach's answer. It is asked on the page
       and kept in the database.
-    - The coach is told only that the athlete cannot join yet, never the age or what is missing.
+    - A refusal tells the coach only that the athlete cannot join yet, not why. The birth year shown on a request stays as it was.
     - Members of today stay, and a coach takes the members they have to a tournament without asking again.
     - A birth date is what the person typed; this does not prove an age.
 

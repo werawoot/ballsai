@@ -2700,7 +2700,8 @@
     "badges": "Badges",
     "startTraining": "Choose training days",
     "revoke": "Unlink this account",
-    "revokeQuestion": "Unlink {name}? You will no longer see your child's progress or get new team news. If no other guardian is linked, your child's public profile is turned off at once, and a child under 11 can no longer record training."
+    "revokeQuestion": "Unlink {name}? You will no longer see your child's progress or get new team news. If no other guardian is linked, your child's public profile is turned off at once, and a child under 11 can no longer record training.",
+    "joinTeam": "Go on to join the team"
   },
   "careerPage": {
     "trending": "Trending",
@@ -4346,6 +4347,7 @@
   },
   "teamGate": {
     "birthTitle": "Just your birth date left",
+    "nameTitle": "Just your name and birth date left",
     "birthText": "You enter it once, for every team.",
     "birthLabel": "Birth date",
     "birthPrivate": "The coach sees the year only, not the day and month.",
@@ -4361,7 +4363,7 @@
     "checking": "Checking…",
     "notYet": "No request yet. Ask your guardian to check that the email is {email}, then try again.",
     "checkFailed": "Could not load. Try again.",
-    "requested": "Your guardian has sent a request. Accept it, then come back to join the team.",
+    "requested": "Your guardian has sent a request. Accept it, then go on to join the team.",
     "accept": "See the guardian request",
     "wrongDate": "Wrong birth date? Change it in the profile"
   }

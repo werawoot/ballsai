@@ -63,6 +63,21 @@ describe('/guardian heading', () => {
   })
 })
 
+// A child who came here from joining a team (TeamGate.tsx) goes back to it; any other address is ignored.
+describe('/guardian?next', () => {
+  const open = (next: string) => render((() => (GuardianPage as never as (props: unknown) => Promise<ReactElement>)({ searchParams: Promise.resolve({ next }) })) as never)
+  it('goes straight back to the team when no request waits', async () => {
+    db.persona = 'athlete'
+    await expect(open('/join/abc?ask=1')).rejects.toThrow('redirect /join/abc?ask=1')
+    await expect(open('/team-members')).rejects.toThrow('redirect /team-members')
+    for (const other of ['https://example.com', '//example.com/join/', '/admin']) expect(text(await open(other))).toContain(th.guardianPage.notGuardian.body)
+    db.persona = 'guardian'
+  })
+  it('a guardian stays on their page', async () => {
+    expect(text(await open('/join/abc'))).toContain('เชื่อมกับบัญชีของลูก')
+  })
+})
+
 // Chrome test, 8 Oct 2026: someone who chose another role landed here and was told to "เริ่ม
 // onboarding ใหม่" with nothing to press. They get one button that lets them choose again.
 describe('/guardian for someone who did not choose ผู้ปกครอง', () => {

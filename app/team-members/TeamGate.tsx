@@ -33,7 +33,7 @@ export function BirthDateStep({ userId, asksName, submit, onSaved }: { userId: s
   }
 
   return <form method="post" className="ui-card tg" onSubmit={event => { event.preventDefault(); void save() }}>
-    <h2>{t('birthTitle')}</h2>
+    <h2>{t(asksName ? 'nameTitle' : 'birthTitle')}</h2>
     <p>{t('birthText')}</p>
     {asksName && <label className="ui-field"><span>{tj('nameLabel')}</span>
       <input autoComplete="name" minLength={2} maxLength={60} required value={name} onChange={event => setName(event.target.value)} /></label>}
@@ -45,10 +45,11 @@ export function BirthDateStep({ userId, asksName, submit, onSaved }: { userId: s
   </form>
 }
 
-/** How a guardian confirms, through the link that already exists (/guardian, sql/21). */
-export function GuardianStep({ userId, email, requested: first, onAccepted }: { userId: string; email: string; requested?: boolean; onAccepted: () => unknown }) {
+/** How a guardian confirms, through the link that already exists (/guardian, sql/21). `back`: where the person goes on joining
+ * once they have accepted it there. */
+export function GuardianStep({ userId, email, requested: sentAlready = false, back, onAccepted }: { userId: string; email: string; requested?: boolean; back: string; onAccepted: () => unknown }) {
   const t = useTranslations('teamGate')
-  const [requested, setRequested] = useState(Boolean(first))
+  const [requested, setRequested] = useState(sentAlready)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<'notYet' | 'checkFailed' | null>(null)
 
@@ -69,7 +70,7 @@ export function GuardianStep({ userId, email, requested: first, onAccepted }: { 
     {requested
       ? <>
           <p role="status">{t('requested')}</p>
-          <Link className="ui-btn ui-btn-primary" href="/guardian">{t('accept')}</Link>
+          <Link className="ui-btn ui-btn-primary" href={`/guardian?next=${encodeURIComponent(back)}`}>{t('accept')}</Link>
         </>
       : <>
           <p>{t('guardianText')}</p>

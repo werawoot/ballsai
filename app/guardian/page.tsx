@@ -15,6 +15,7 @@ import Link from 'next/link'
 import GlassPage from '@/components/GlassPage'
 import PageHeader from '@/components/PageHeader'
 import { CHANGE_ROLE_PATH } from '@/lib/onboarding'
+import { safeNextPath } from '@/lib/safe-next'
 
 type Profile = { onboarding_persona: string | null }
 type LinkRow = {
@@ -46,7 +47,11 @@ function mapLink(row: LinkRow, fallbackName: string): GuardianLink {
   }
 }
 
-export default async function GuardianPage() {
+// ?next: a child who came from joining a team goes back to it after accepting their guardian (TeamGate.tsx).
+export default async function GuardianPage(props: { searchParams?: Promise<{ next?: string | string[] }> } = {}) {
+  const asked = (await props.searchParams)?.next
+  const next = safeNextPath(typeof asked === 'string' ? asked : null)
+  const joining = next === '/team-members' || next.startsWith('/join/') ? next : null
   const cookieStore = await cookies()
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     cookies: { getAll: () => cookieStore.getAll(), setAll: values => values.forEach(({ name, value, options }) => cookieStore.set(name, value, options)) },
@@ -73,6 +78,8 @@ export default async function GuardianPage() {
   const isGuardian = (profile as Profile | null)?.onboarding_persona === 'guardian'
   const links = ((guardianRows ?? []) as unknown as LinkRow[]).map(row => mapLink(row, tp('athleteFallback')))
   const incoming = ((incomingRows ?? []) as unknown as LinkRow[]).map(row => mapLink(row, tp('athleteFallback')))
+  // Nothing waits for an answer here any more: the page they came from says what is next.
+  if (joining && !isGuardian && incoming.length === 0) redirect(joining)
 
   return <GlassPage header={<PageHeader back={{ href: '/profile', label: t('back.profile') }} />} title={tp('title')} lead={tp('sub')}>
     {!isGuardian && incoming.length === 0 && <section className="gp-card gp-stack">
@@ -86,6 +93,6 @@ export default async function GuardianPage() {
     <MyTrainingPanel rows={plans} thisWeek={planDay.thisWeek} today={planDay.today} />
     <MyEventsPanel rows={events} viewerId={user.id} />
     <MyTeamStaffPanel rows={teamStaff} />
-    <GuardianLinksClient isGuardian={isGuardian} links={links} incoming={incoming} />
+    <GuardianLinksClient isGuardian={isGuardian} links={links} incoming={incoming} joining={joining} />
   </GlassPage>
 }

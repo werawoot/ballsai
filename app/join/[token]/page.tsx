@@ -6,7 +6,7 @@ import PageHeader from '@/components/PageHeader'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { isJoinToken, joinPath } from '@/lib/team-join'
 import { fetchStartGate } from '@/lib/training/age-gate-data'
-import JoinRequestButton from './JoinRequestButton'
+import JoinRequestButton, { type JoinGate } from './JoinRequestButton'
 import '../../team-members/team-page.css'
 import '../../glass.css'
 import '../../team-members/team-glass.css'
@@ -30,7 +30,8 @@ export default async function JoinTeamPage(props: { params: Promise<{ token: str
   const [profile, start] = user && team?.open
     ? await Promise.all([supabase.from('athlete_profiles').select('display_name').eq('user_id', user.id).maybeSingle(), fetchStartGate(supabase, user.id)])
     : [null, null]
-  const first = !profile?.data ? null : start?.gate === 'askBirthDate' ? 'birthDate' as const : start?.gate === 'waitGuardian' ? 'guardian' as const : null
+  const step = start?.gate === 'askBirthDate' ? 'birthDate' as const : start?.gate === 'waitGuardian' ? 'guardian' as const : null
+  const gate: JoinGate = { step: profile?.data ? step : null, asksName: !profile?.data?.display_name?.trim(), guardianAccepted: Boolean(start?.guardianAccepted), guardianRequested: Boolean(start?.guardianRequested) }
   const back = `${joinPath(token)}?ask=1`
 
   return <main className="bds-page tp tp-join gl gl-scene" style={glassSceneStyle(PAGE_PHOTOS.join)}>
@@ -53,8 +54,7 @@ export default async function JoinTeamPage(props: { params: Promise<{ token: str
             {!team.open
               ? <p className="tp-alert" role="status">{t('closed')}</p>
               : user
-                ? <JoinRequestButton token={token} auto={ask === '1'} userId={user.id} email={user.email ?? ''} first={first} asksName={!profile?.data?.display_name?.trim()}
-                    guardian={start?.guardianAccepted ? 'accepted' : start?.guardianRequested ? 'requested' : null} welcomePath={`/welcome?again=1&next=${encodeURIComponent(back)}`} />
+                ? <JoinRequestButton token={token} auto={ask === '1'} userId={user.id} email={user.email ?? ''} back={back} gate={gate} welcomePath={`/welcome?again=1&next=${encodeURIComponent(back)}`} />
                 : <>
                     <Link className="ui-btn ui-btn-primary" href={`/login?next=${encodeURIComponent(back)}`}>{t('signIn')}</Link>
                     <p className="tp-note">{t('signInHint')}</p>

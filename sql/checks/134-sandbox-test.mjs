@@ -109,6 +109,10 @@ check('a member\'s row given to somebody else', await q(`update team_members set
 check('a member\'s row moved to another team', await q(`update team_members set team_id = '${CLUB2}' where athlete_id = '${OLD}'`, COACH, 'authenticated'), NOT_READY)
 
 // Members of before, and the coach's own roster.
+await q(`insert into team_join_requests (id, team_id, athlete_id) values ('${id(42)}', '${CLUB}', '${ADULT}')`)
+await q(`update athlete_profiles set birth_date = null where user_id = '${ADULT}'`)
+check('a request left open by somebody already on the team can still be accepted', await decide(id(42), true), 'accepted')
+await q(`update athlete_profiles set birth_date = '1990-01-01' where user_id = '${ADULT}'`)
 check('a member of before is kept, and other changes to the row pass', `${await q(`update team_members set responded_at = now() where athlete_id = '${OLD}'`, COACH, 'authenticated')}${await status(OLD, CLUB)}`, 'accepted')
 const entry = await q(`select enter_tournament_from_team('${CLUB}', '${CUP}', array['${OLD}', '${TEN_OK}', '${ADULT}']::uuid[])`, COACH, 'authenticated')
 check('a team is taken to a tournament with its members of today', await q(`select count(1) from team_members where team_id = '${entry}' and status = 'accepted'`), '3')
