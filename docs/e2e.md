@@ -12,6 +12,7 @@ GitHub runs every flow on each commit of a pull request, and on `main` after a m
 | `trial` | An adult's first try: its timer and both share pictures |
 | `signup` | A new account to its first schedule (24 Dec 2026) |
 | `today` | Every state of `/today` on one phone screen, and the short session (24 Dec 2026) |
+| `role-today` | `/today` of a guardian and of a coach: each state at three phone sizes with one main button, answering for a child, reminding, attendance (1 Jan 2027) |
 | `keep-going` | What would make a person stop (25 Dec 2026, below) |
 | `leave-and-install` | Leaving a programme, and the app on the home screen (26 Dec 2026, below) |
 | `moving-drill` | The drill that moves with the timer, and the still picture where it cannot (26 Dec 2026) |
@@ -102,7 +103,7 @@ Android phone.
    on a computer, or before a first session.
 7. Opened from an iPhone's icon (`navigator.standalone`), `/login` has the email code and no Google or Facebook.
    The icon opens `/profile` for a coach and `/today` for an athlete in training mode; a coach who opens `/today`
-   from the home page stays there.
+   from the home page stays there, on the team's day.
 8. Chromium's own check (`Page.getInstallabilityErrors`) has no objection but the private window it runs in.
 9. A drill names its source in Thai. Every kind of answer carries the four security headers, and a page on another
    address that frames `/login` shows nothing.

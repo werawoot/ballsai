@@ -13,8 +13,8 @@ describe('a bottom bar per role', () => {
     // training, progress and profile. The card and tournaments live under profile now;
     // notifications stay the bell on the home page.
     expect(ids('athlete')).toEqual(['myHome', 'training', 'progress', 'me'])
-    expect(ids('guardian')).toEqual(['kids', 'tournaments', 'notifications', 'profile'])
-    expect(ids('coach')).toEqual(['team', 'plan', 'tournaments', 'notifications', 'profile'])
+    expect(ids('guardian')).toEqual(['today', 'kids', 'tournaments', 'notifications', 'profile'])
+    expect(ids('coach')).toEqual(['today', 'team', 'plan', 'notifications', 'profile'])
     expect(ids('organizer')).toEqual(['manage', 'results', 'tournaments', 'notifications', 'profile'])
   })
 

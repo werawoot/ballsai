@@ -20,7 +20,8 @@ export async function fetchMyTraining(client: SupabaseClient, userId: string, kn
     .order('created_at', { ascending: false })
   if (error) {
     if (!isMissingTable(error)) console.error(JSON.stringify({ level: 'error', event: 'training_enrollments_failed', code: error.code ?? null }))
-    return { available: !isMissingTable(error), enrollments: [], checkins: {} }
+    // Not "no programme": the pages say training cannot be shown, as for a failed read of the sessions below.
+    return { available: false, enrollments: [], checkins: {} }
   }
   const enrollments = (data ?? []) as Enrollment[]
   return withCheckins(client, userId, enrollments)
