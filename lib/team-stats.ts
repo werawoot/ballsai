@@ -7,7 +7,7 @@
 export type TeamMember = { athleteId: string; name: string; position: string | null }
 export type MatchRow = { id: string; team_a_id: string; team_b_id: string; status: string }
 export type PerformanceRow = { player_rank_id: string; goals?: number | null; assists?: number | null; mvp?: boolean | null }
-export type RankLink = { id: string; player_id: string | null }
+export type RankLink = { player_rank_id: string; player_id: string | null }
 export type TeamStatRow = TeamMember & { matches: number | null; goals: number | null; assists: number | null; mvps: number | null }
 export type TeamSheetRow = { no: number; name: string; position: string | null }
 
@@ -20,7 +20,7 @@ export function teamMatchIds(matches: MatchRow[], teamId: string): string[] {
 }
 
 export function teamSeasonStats(roster: TeamMember[], performances: PerformanceRow[], ranks: RankLink[]): TeamStatRow[] {
-  const athleteOfRank = new Map(ranks.filter(rank => rank.player_id).map(rank => [rank.id, rank.player_id as string]))
+  const athleteOfRank = new Map(ranks.filter(rank => rank.player_id).map(rank => [rank.player_rank_id, rank.player_id as string]))
   const totals = new Map<string, { matches: number; goals: number; assists: number; mvps: number }>()
   for (const row of performances) {
     const athleteId = athleteOfRank.get(row.player_rank_id)

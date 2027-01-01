@@ -40,6 +40,7 @@ export type PlayerRecord = {
 
 export type AthleteProfile = {
   user_id: string
+  is_public?: boolean
   display_name: string
   position?: string | null
   province?: string | null
@@ -69,7 +70,7 @@ export type PublicPlayerPage = {
   badges: AthleteBadge[]
   age: number | null
   rating: SeasonRating | null
-  position: { rankId: string; position: number; page: number } | null
+  position: { position: number; page: number } | null
   events: RatingEventRow[]
 }
 
@@ -79,7 +80,8 @@ const USER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 // shared copy, the viewer's own session otherwise. The id is a player_ranks id or, for an
 // athlete with no rank row yet (a STARTER card), their user id. Null when neither is
 // visible to this client, a private profile included; the page then sends the viewer on.
-export async function fetchPublicPlayer(client: SupabaseClient, id: string): Promise<PublicPlayerPage | null> {
+// `visitor` reads what anyone reads: the place in the ranking is counted as the table shows it.
+export async function fetchPublicPlayer(client: SupabaseClient, id: string, visitor: SupabaseClient = client): Promise<PublicPlayerPage | null> {
   // A failed read throws rather than reading as "not found": the shared copy is cached,
   // and a cached miss would send every visitor away until it expires.
   const found = <T>(result: { data: T | null; error: unknown }) => {
@@ -112,7 +114,7 @@ export async function fetchPublicPlayer(client: SupabaseClient, id: string): Pro
     // This season's verified results behind the rank row (public read, written only by
     // verified match results).
     rank && !isSampleId(rank.id) ? client.from('player_ratings').select('id, power_rating, matches_played, wins, draws, losses, goals, assists, clean_sheets, mvps').eq('player_rank_id', rank.id).eq('sport', rankSport).eq('season', rankSeason).maybeSingle() : null,
-    rank && typeof rank.pts === 'number' && !isSampleId(rank.id) ? fetchRankPosition(client, { sport: rankSport, season: rankSeason, id: rank.id, pts: rank.pts }).catch(() => null) : null,
+    rank && typeof rank.pts === 'number' && !isSampleId(rank.id) ? fetchRankPosition(visitor, { sport: rankSport, season: rankSeason, id: rank.id, pts: rank.pts }).catch(() => null) : null,
   ])
   // The photo is a private object (T51): signed only if this client may see it.
   const profileRow = profileResult ? found(profileResult) : null
@@ -136,7 +138,8 @@ export async function fetchPublicPlayer(client: SupabaseClient, id: string): Pro
     badges: (badgeResult?.data ?? []) as AthleteBadge[],
     age: age ?? null,
     rating,
-    position: position ?? null,
+    // The table leaves out the row of a profile that is not public (sql/135): no place to show.
+    position: rank?.player_id && !profile?.is_public ? null : position ?? null,
     events: (eventsResult?.data ?? []) as RatingEventRow[],
   }
 }

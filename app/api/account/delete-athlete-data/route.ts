@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { revalidateTag } from 'next/cache'
+import { refreshPublicAthletePages } from '@/lib/public-cache'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { logServerError, logServerEvent } from '@/lib/monitoring'
 import { checkAddressRateLimit, checkUserRateLimit } from '@/lib/rate-limit'
@@ -117,8 +117,7 @@ export async function POST(request: Request) {
     },
   })
 
-  revalidateTag('public-athletes', { expire: 0 })
-  revalidateTag('public-ranking', { expire: 0 })
+  refreshPublicAthletePages()
 
   return NextResponse.json({
     ok: true,

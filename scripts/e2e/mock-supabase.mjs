@@ -34,7 +34,7 @@ const READ_ONLY = new Set(['tournaments', 'match_results', 'player_ranks', 'play
 const TABLES = ['measurement_consent', 'measurement_access', 'profiles', 'tournaments', 'payments', 'athlete_profiles', 'guardian_links', 'training_enrollments', 'training_checkins', 'athlete_training_goals', 'athlete_self_tests', 'teams', 'team_members', 'team_join_links', 'team_join_requests', 'team_staff', 'run_logs', 'run_goals', 'athlete_profile_holds', 'match_results', 'player_ranks', 'player_ratings']
 // Read by the bottom bar (notifications), the training pages (team_members), /career and the
 // /team-members inboxes; this athlete has no rows in any of them.
-const EMPTY_BY_DESIGN = new Set(['athlete_skill_assessments', 'coach_attestations', 'coach_skill_assessments', 'coach_athlete_notes', 'team_training_plans', 'team_announcements', 'team_events', 'team_match_minutes', 'team_match_minute_entries', 'notifications', 'athlete_highlights', 'athlete_videos', 'athlete_progress', 'athlete_xp_events', 'athlete_badges'])
+const EMPTY_BY_DESIGN = new Set(['athlete_skill_assessments', 'coach_attestations', 'coach_skill_assessments', 'coach_athlete_notes', 'team_training_plans', 'team_announcements', 'team_events', 'team_match_minutes', 'team_match_minute_entries', 'notifications', 'athlete_highlights', 'athlete_videos', 'athlete_progress', 'athlete_xp_events', 'athlete_badges', 'public_ranking_provinces', 'public_athlete_rankings', 'public_athlete_directory', 'athlete_achievements', 'rating_events'])
 
 export function createState({ athleteBirthDate = '2012-03-04', tournaments = [] } = {}) {
   const users = {
@@ -190,6 +190,15 @@ function myMemberships(t, me, limit) {
     })
 }
 
+// The read rules of sql/135: a rank row goes with the profile behind it. A visitor reads only public profiles; for a
+// signed-in caller the mock leaves athlete_profiles open, as before.
+function readable(state, me, table, rows) {
+  if (!['player_ranks', 'athlete_profiles'].includes(table) || isAdmin(state, me)) return rows
+  const open = new Set(state.tables.athlete_profiles.filter(row => row.is_public).map(row => row.user_id))
+  if (table === 'athlete_profiles') return me ? rows : rows.filter(row => open.has(row.user_id))
+  const guards = athlete => state.tables.guardian_links.some(row => row.guardian_id === me && row.athlete_id === athlete && row.status === 'accepted' && row.consent_at)
+  return rows.filter(row => !row.player_id || open.has(row.player_id) || (me && (row.player_id === me || guards(row.player_id))))
+}
 const isAdmin = (state, me) => state.tables.profiles.some(row => row.id === me && row.role === 'admin')
 
 // PostgREST resource embedding, for the reads the organizer pages make: a team's or a payment's
@@ -858,7 +867,7 @@ export function startMock(state, port = 54399) {
       state.writes.push(`delete:${table}`)
       return send(res, 200, hit)
     }
-    const { total, rows: page } = query(withEmbeds(state, table, rows, url.searchParams.get('select') ?? ''), url.searchParams)
+    const { total, rows: page } = query(withEmbeds(state, table, readable(state, me, table, rows), url.searchParams.get('select') ?? ''), url.searchParams)
     const range = `0-${Math.max(0, page.length - 1)}/${total}`
     if (req.method === 'HEAD') { res.writeHead(200, { 'content-range': range, 'access-control-allow-origin': '*', 'access-control-expose-headers': 'content-range' }); return res.end() }
     if (single) return page.length ? send(res, 200, page[0]) : send(res, 406, { code: 'PGRST116', message: 'no rows' })

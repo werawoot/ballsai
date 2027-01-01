@@ -252,7 +252,8 @@ export async function POST(request: Request) {
 
   const typedPlayerRanks = (playerRanks ?? []) as PlayerRank[]
   if (typedPlayerRanks.length !== playerRankIds.length) {
-    return NextResponse.json({ error: 'พบนักกีฬาบางคนที่ไม่มีในระบบ ranking' }, { status: 400 })
+    // The row is there but not for this organizer: the athlete's profile is not public (sql/135).
+    return apiError('athleteNotPublic', 400)
   }
 
   // A rank row is public, so one is created only for a public profile: the athlete (and,
@@ -267,10 +268,7 @@ export async function POST(request: Request) {
     : { data: [] }
   const typedNewProfiles = (newProfiles ?? []) as { user_id: string; display_name: string | null; position: string | null }[]
   if (typedNewProfiles.length !== newAthleteIds.length) {
-    return NextResponse.json(
-      { error: 'นักกีฬาบางคนยังไม่เปิดโปรไฟล์สาธารณะ จึงยังบันทึกผลไม่ได้ ให้นักกีฬาเปิดโปรไฟล์ก่อน (ผู้เยาว์ต้องมีความยินยอมของผู้ปกครอง)' },
-      { status: 400 },
-    )
+    return apiError('athleteNotPublic', 400)
   }
   const newPlayers: PlayerRank[] = typedNewProfiles.map(profile => ({
     id: `new:${profile.user_id}`,

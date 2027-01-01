@@ -76,33 +76,43 @@ describe('ranking pages', () => {
 })
 
 describe('my position', () => {
+  // `visitor` is what anyone reads, `own` what the signed-in athlete reads.
+  const mine = (userId: string, visitor = athletes, own = athletes) => fetchMyRankingPosition(fakeClient(visitor).client, fakeClient(own).client, { ...base, userId })
+
   it('counts who is ahead, ties broken by id, and gives the page to open', async () => {
-    const { client } = fakeClient(athletes)
     // u87 is r087; r086 has the same Power and a smaller id, so it is one place ahead.
-    const mine = await fetchMyRankingPosition(client, { ...base, userId: 'u87' })
-    expect(mine).toEqual({ rankId: 'r087', position: 88, page: 2 })
-    expect((await fetchMyRankingPosition(client, { ...base, userId: 'u0' }))?.position).toBe(1)
-    expect(await fetchMyRankingPosition(client, { ...base, userId: 'u129' })).toEqual({ rankId: 'r129', position: 130, page: 3 })
+    expect(await mine('u87')).toEqual({ rankId: 'r087', place: { position: 88, page: 2 } })
+    expect((await mine('u0'))?.place?.position).toBe(1)
+    expect(await mine('u129')).toEqual({ rankId: 'r129', place: { position: 130, page: 3 } })
   })
 
   it('agrees with the position the pages show', async () => {
     const { client } = fakeClient(athletes)
-    const mine = await fetchMyRankingPosition(client, { ...base, userId: 'u87' })
-    const page = await fetchRankingPage(client, { ...base, page: mine!.page })
-    const index = page.rows.findIndex(row => row.id === mine!.rankId)
-    expect(page.firstRank + index).toBe(mine!.position)
+    const me = await mine('u87')
+    const page = await fetchRankingPage(client, { ...base, page: me!.place!.page })
+    expect(page.firstRank + page.rows.findIndex(row => row.id === me!.rankId)).toBe(me!.place!.position)
+  })
+
+  // A guardian, or an athlete with a closed profile, reads rows the table leaves out (sql/135): they do not count.
+  it('counts as the table does, not as this person reads', async () => {
+    const table = athletes.filter(row => row.id !== 'r003')
+    expect((await mine('u87', table))?.place?.position).toBe(87)
+  })
+
+  // Decided from what anyone can read, so it is right before sql/135 and after it.
+  it('has no place when their row is theirs to read and nobody else\'s', async () => {
+    expect(await mine('u87', athletes.filter(row => row.id !== 'r087'))).toEqual({ rankId: 'r087', place: null })
   })
 
   it('is empty for someone with no rank row this season', async () => {
-    const { client } = fakeClient(athletes)
-    expect(await fetchMyRankingPosition(client, { ...base, userId: 'nobody' })).toBeNull()
+    expect(await mine('nobody')).toBeNull()
   })
 })
 
 describe('the position of any rank row (a public profile)', () => {
   it('is the same number the table and "my position" give', async () => {
     const { client } = fakeClient(athletes)
-    expect(await fetchRankPosition(client, { ...base, id: 'r087', pts: 2000 - 43 * 5 })).toEqual({ rankId: 'r087', position: 88, page: 2 })
+    expect(await fetchRankPosition(client, { ...base, id: 'r087', pts: 2000 - 43 * 5 })).toEqual({ position: 88, page: 2 })
     expect((await fetchRankPosition(client, { ...base, id: 'r000', pts: 2000 }))?.position).toBe(1)
   })
 })

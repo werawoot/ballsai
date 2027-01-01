@@ -11,7 +11,7 @@ import { ACTIVE_SEASON } from '@/lib/season'
 import { seasonSummary } from '@/lib/player-profile'
 import { FORM_EVENT_LIMIT, formHistory, playerTab } from '@/lib/player-form'
 import { fetchPublicPlayer, servesSharedPlayerCopy } from '@/lib/public-player'
-import { getPublicPlayer } from '@/lib/public-data'
+import { getPublicPlayer, publicSupabase } from '@/lib/public-data'
 import PageHeader from '@/components/PageHeader'
 import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
 import ReportHighlightButton from './ReportHighlightButton'
@@ -54,7 +54,7 @@ export default async function PlayerPage(props: { params: Promise<{ id: string }
         },
       }
     )
-    return fetchPublicPlayer(supabase, params.id)
+    return fetchPublicPlayer(supabase, params.id, publicSupabase)
   }
   const data = await readPage().catch(error => {
     console.error(JSON.stringify({ level: 'error', event: 'public_player_fetch_failed', message: (error as Error)?.message ?? String(error) }))
@@ -158,7 +158,7 @@ export default async function PlayerPage(props: { params: Promise<{ id: string }
             {athleteProfile && <dl className="pp-quick">{facts.map(item => <div key={item.label}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}</dl>}
             <div className="pp-actions">
               <ShareProfileButton name={displayName} />
-              {position && <Link className="ui-btn ui-btn-ghost-d pp-rank-link" href={`/ranking?page=${position.page}#rank-${position.rankId}`}>{t('inRanking')}</Link>}
+              {position && <Link className="ui-btn ui-btn-ghost-d pp-rank-link" href={`/ranking?page=${position.page}#rank-${rank!.id}`}>{t('inRanking')}</Link>}
             </div>
           </div>
         </div>

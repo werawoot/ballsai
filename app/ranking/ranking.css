@@ -38,6 +38,8 @@
 .rk-me span { flex: 1; font-size: 14px; font-weight: 700; }
 .rk-me b { font: 700 22px var(--gl-font); font-variant-numeric: tabular-nums; }
 .rk-me em { color: var(--gl-green); font-size: 12.5px; font-style: normal; font-weight: 700; }
+/* A private profile has no place in the table: the same card says so, and the eye is an outline. */
+.rk-me.is-hidden { padding-block: 10px; } .rk-me.is-hidden svg { fill: none; } .rk-me.is-hidden em { flex: none; }
 
 /* Podium: three frosted cards, the first lifted and edged in gold. */
 .rk-podium { align-items: end; display: grid; gap: 8px; grid-template-columns: 1fr 1.12fr 1fr; margin-top: 24px; }
