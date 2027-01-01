@@ -361,6 +361,11 @@ time from the step's start: `mock` lines are reads and writes the app made, `bro
 the page-data requests (`rsc`, `prefetch`) and what became of them (`headers`, `done`,
 `aborted`).
 
+## Around midnight in Bangkok (2 Jan 2027)
+
+Three steps failed on runs at 23:45 to 00:01: the day changed half-way, or a page's fake clock ran into tomorrow. A flow that would
+start in the last two minutes of the day now waits them out (`run.mjs`), and a fake clock starts 50 minutes back (`fakeClockStart`).
+
 ## Findings (26 Dec 2026)
 
 - **A page could be drawn twice, and what was typed until then was lost.** Found while making these flows

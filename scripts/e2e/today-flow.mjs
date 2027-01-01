@@ -1,6 +1,6 @@
 // /today (owner, 24 Dec 2026): one ring, one session, one button, all on one phone screen; then the
 // short session, saved as a session of the week with its real time. Set-up as athlete-flow.mjs.
-import { bangkokToday, E2E_ATHLETE } from './mock-supabase.mjs'
+import { bangkokToday, E2E_ATHLETE, fakeClockStart } from './mock-supabase.mjs'
 import { createHarness } from './harness.mjs'
 
 const h = await createHarness()
@@ -60,7 +60,7 @@ await step('short on time: five drills, one set each, saved with the real time',
   await tap(page.getByRole('button', { name: 'กลับไปทำเต็มโปรแกรม' }))
   await visible('จับเวลารวม 14 นาที')
   await tap(page.getByRole('button', { name: /วันนี้มีเวลาน้อย/ }))
-  await page.clock.install()
+  await page.clock.install({ time: fakeClockStart() })
   await tap(page.getByRole('button', { name: 'เริ่มแบบสั้น' }))
   await tap(page.getByRole('button', { name: 'เริ่ม', exact: true }))
   await page.clock.runFor(275 * 1000)

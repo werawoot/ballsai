@@ -48,9 +48,18 @@ async function runFlow(name) {
   }
 }
 
+// A flow walks one day: started just before midnight in Bangkok, its "today" would be yesterday half-way. Two minutes at most.
+const pastMidnight = async () => {
+  const left = 864e5 - (Date.now() + 7 * 36e5) % 864e5
+  if (left > 120e3) return
+  console.log(`waiting ${Math.ceil(left / 1000)} s for midnight in Bangkok to pass`)
+  await wait(left + 1000)
+}
+
 const results = []
 for (const name of asked.length ? asked : flows) {
   console.log(`\n=== ${name} ===`)
+  await pastMidnight()
   const startedAt = Date.now()
   results.push({ name, ok: await runFlow(name), seconds: Math.round((Date.now() - startedAt) / 1000) })
 }

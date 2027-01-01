@@ -29,6 +29,8 @@ export const E2E_ORGANIZER = '66666666-6666-4666-8666-666666666666'
 export const E2E_ADMIN = '77777777-7777-4777-8777-777777777777'
 
 export const bangkokToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)
+/** Where a page's fake clock starts: 50 minutes ago, but today in Bangkok, so running it ahead late in the evening stays today. */
+export const fakeClockStart = () => Math.max(Date.now() - 50 * 60e3, Date.parse(`${bangkokToday()}T00:00:00+07:00`))
 
 const READ_ONLY = new Set(['organizer_requests', 'tournaments', 'match_results', 'player_ranks', 'player_ratings', 'team_events', 'team_event_responses', 'team_event_attendance'])
 const TABLES = ['measurement_consent', 'measurement_access', 'consent_records', 'profiles', 'organizer_requests', 'tournaments', 'payments', 'athlete_profiles', 'guardian_links', 'training_enrollments', 'training_checkins', 'athlete_training_goals', 'athlete_self_tests', 'teams', 'team_members', 'team_join_links', 'team_join_requests', 'team_staff', 'run_logs', 'run_goals', 'athlete_profile_holds', 'match_results', 'player_ranks', 'player_ratings', 'team_events', 'team_event_responses', 'team_event_attendance']

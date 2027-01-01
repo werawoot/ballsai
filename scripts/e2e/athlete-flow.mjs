@@ -8,7 +8,7 @@
 //   again → the guardian's view of the child, and a not-found for a child who is not theirs.
 // On every page it also runs axe-core (WCAG 2.1 A/AA rules) and fails on serious or critical
 // findings. It writes nothing outside the mock's memory. See docs/e2e.md.
-import { bangkokToday, E2E_ATHLETE, E2E_GUARDIAN } from './mock-supabase.mjs'
+import { bangkokToday, E2E_ATHLETE, E2E_GUARDIAN, fakeClockStart } from './mock-supabase.mjs'
 import { createHarness } from './harness.mjs'
 
 const h = await createHarness()
@@ -81,7 +81,7 @@ async function trainThrough(tab, effort) {
 await step('a legacy check-in warns that time and effort were not confirmed', async () => {
   const tab = h.watch(await page.context().newPage())
   h.focus(tab)
-  await tab.clock.install()
+  await tab.clock.install({ time: fakeClockStart() })
   h.expectLoad()
   await tab.goto(BASE + `${programPath}/session`, { waitUntil: 'networkidle' })
   let writes = 0
@@ -109,7 +109,7 @@ await step('train the guided session to the end, say how hard it was, and save',
   const sessionTab = h.watch(await page.context().newPage())
   secondTab = h.watch(await page.context().newPage())
   for (const tab of [sessionTab, secondTab]) {
-    await tab.clock.install()
+    await tab.clock.install({ time: fakeClockStart() })
     h.expectLoad()
     await tab.goto(BASE + `${programPath}/session`, { waitUntil: 'networkidle' })
   }
@@ -265,8 +265,8 @@ await step('log a run on the running tab; a retried save is one run', async () =
   const runs = () => state.tables.run_logs.filter(row => row.user_id === E2E_ATHLETE)
   expect(runs().length === 1 && runs()[0].distance_m === 5000 && runs()[0].duration_s === 1800, `runs: ${JSON.stringify(runs())}`)
   await visible('6:00 /กม.')
-  // The same request twice (a retry after a lost answer): one run. The day is this computer's: the page's clock was run ahead
-  // for the session, and late in the evening that is tomorrow.
+  // The same request twice (a retry after a lost answer): one run. The day is this computer's: the page's own clock is the
+  // fake one of the session.
   const answers = await page.evaluate(async date => {
     const body = JSON.stringify({ action: 'add', requestId: '1b2c3d4e-5f60-4a7b-8c9d-0e1f2a3b4c5d', date, km: '3', minutes: '20', seconds: '0' })
     const send = () => fetch('/api/runs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }).then(response => response.json())

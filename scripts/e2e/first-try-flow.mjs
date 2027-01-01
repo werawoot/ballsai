@@ -1,6 +1,6 @@
 // A first try that becomes the first session (owner, ADR-017 decision 3), then an easier session
 // after "very hard". Same set-up as athlete-flow.mjs; see docs/e2e.md. Writes only to the mock.
-import { bangkokToday, E2E_ATHLETE } from './mock-supabase.mjs'
+import { bangkokToday, E2E_ATHLETE, fakeClockStart } from './mock-supabase.mjs'
 import { createHarness } from './harness.mjs'
 
 const h = await createHarness()
@@ -15,7 +15,7 @@ await step('try a session, and nothing is kept before "sign up"', async () => {
   await tap(page.getByRole('button', { name: /^10–13 ปี/ }))
   await tap(page.getByRole('button', { name: /คุมบอลดีขึ้น/ }))
   await tap(page.getByRole('button', { name: 'เริ่มฝึก', exact: true }))
-  await page.clock.install()
+  await page.clock.install({ time: fakeClockStart() })
   await tap(page.getByRole('button', { name: 'เริ่ม', exact: true }))
   await page.clock.runFor(125 * 1000)
   await tap(page.getByRole('button', { name: 'จบการฝึกวันนี้', exact: true }))
