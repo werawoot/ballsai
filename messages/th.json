@@ -3994,11 +3994,12 @@
         "planned": "วันนี้ {name} มีซ้อม",
         "rest": "วันนี้ {name} พัก",
         "noProgramme": "{name} ยังไม่ได้เลือกโปรแกรมฝึก",
-        "unavailable": "วันนี้ของ {name}"
+        "unavailable": "วันนี้ของ {name}",
+        "ended": "โปรแกรมของ {name} จบแล้ว"
       },
       "titleMany": "วันนี้ของลูก ๆ",
       "leadAsk": "{count, plural, =1 {มีนัดทีมรอคุณตอบ} other {มีนัดทีมรอคุณตอบ # นัด}}",
-      "leadPlanned": "ลูกซ้อมเสร็จแล้วกดบันทึก จะเห็นที่นี่",
+      "leadPlanned": "เมื่อลูกซ้อมและกดบันทึกแล้ว คุณจะเห็นที่นี่",
       "leadNone": "ไม่มีอะไรที่คุณต้องทำ",
       "ask": "รอคุณตอบ",
       "question": "{name} มาได้ไหม",
@@ -4014,9 +4015,6 @@
       "progress": "ดูพัฒนาการ",
       "next": "ต่อไป",
       "nextTraining": "{when} ซ้อมเอง",
-      "nextTrainingOf": "{when} {name} ซ้อมเอง",
-      "coming": "ตอบแล้ว: มาได้",
-      "comingOf": "{name} · ตอบแล้ว: มาได้",
       "news": "ข่าวจากโค้ช",
       "newsNew": "ใหม่",
       "more": "ดูลูกอีก {count} คน",
@@ -4034,7 +4032,16 @@
       "programmes": "ดูโปรแกรมฝึกตามอายุ",
       "programmesHint": "ให้รู้ว่าลูกจะได้ฝึกอะไร",
       "tournaments": "หารายการแข่ง",
-      "tournamentsHint": "รายการที่เปิดรับสมัคร"
+      "tournamentsHint": "รายการที่เปิดรับสมัคร",
+      "leadAskToday": "มีนัดทีม{part}รอคุณตอบ",
+      "leadAskLeft": "เหลือนัดทีม{part}ที่รอคุณตอบ",
+      "leadTeamFailed": "ยังดูนัดของทีมไม่ได้ตอนนี้",
+      "ended": "ฝึกจบโปรแกรมแล้ว",
+      "nextTrainingHint": "{title} · ราว {minutes} นาที",
+      "answered": "ตอบแล้ว: {answer}",
+      "answeredOf": "{name} · ตอบแล้ว: {answer}",
+      "said": "{name} · {session} · ตอบแล้ว: {answer}",
+      "allNext": "ดูนัดทีมทั้งหมด"
     },
     "coach": {
       "title": {
@@ -4053,7 +4060,7 @@
       "leadUnmarked": "เริ่มแล้ว เหลือเช็กชื่อ",
       "leadMarked": "เช็กชื่อแล้ว มา {count} คน",
       "leadTasks": "มีเรื่องรอคุณ {count} เรื่อง",
-      "leadClear": "ไม่มีงานค้าง",
+      "leadClear": "งานที่ค้างทำครบแล้ว",
       "nextTitle": "นัดต่อไป",
       "yes": "มาได้",
       "no": "มาไม่ได้",
@@ -4089,7 +4096,11 @@
       "board": "ลองวางแผนแข่ง",
       "boardHint": "ใช้ได้เลย ไม่ต้องมีทีม",
       "drills": "ดูคลังท่าฝึก",
-      "drillsHint": "เลือกท่าไปใช้ในการซ้อม"
+      "drillsHint": "เลือกท่าไปใช้ในการซ้อม",
+      "counts": "มาได้ {yes} · มาไม่ได้ {no} · ยังไม่ตอบ {waiting}",
+      "accept": "ดูคนที่ขอเข้าทีม {count} คน",
+      "acceptHint": "รับเข้าทีมแล้วค่อยสร้างนัด",
+      "createNew": "สร้างนัดใหม่"
     }
   },
   "todayPage": {

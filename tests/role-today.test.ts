@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { childDay, coachFocus, coachAction, dayPart, guardianDay, waitingAnswers, type CoachEvent } from '@/lib/role-today'
+import { fetchCoachDay, fetchGuardianDay } from '@/lib/role-today-data'
+import { fetchMyTraining } from '@/lib/training/data'
 import { activeNavItem, navItemsFor } from '@/lib/site-nav'
 import { todaySummary } from '@/lib/training/today-page'
 import { trainingToday } from '@/lib/training/today'
@@ -27,7 +29,7 @@ describe("the coach's day", () => {
     expect(coachFocus([event('a', '2027-01-06T17:30:00Z')], NOW)).toMatchObject({ focus: { id: 'a' }, today: false })
   })
 
-  const ask = (more: Partial<Parameters<typeof coachAction>[0]> = {}) => coachAction({ event: event('a', '2027-01-06T10:00:00Z'), today: true, started: false, members: 18, waiting: 4, marked: false, own: true, now: NOW, ...more })
+  const ask = (more: Partial<Parameters<typeof coachAction>[0]> = {}) => coachAction({ event: event('a', '2027-01-06T10:00:00Z'), today: true, started: false, members: 18, asking: 0, waiting: 4, marked: false, own: true, club: true, now: NOW, ...more })
   it('offers one thing to do about it', () => {
     expect(ask()).toBe('remind')
     expect(ask({ waiting: 0 })).toBe('open')
@@ -35,6 +37,9 @@ describe("the coach's day", () => {
     expect(ask({ started: true })).toBe('attendance')
     expect(ask({ started: true, marked: true })).toBe('open')
     expect(ask({ members: 0, waiting: 0 })).toBe('invite')
+    // Somebody is at the door already; a tournament's entry has no link to send.
+    expect(ask({ members: 0, waiting: 0, asking: 2 })).toBe('accept')
+    expect(ask({ members: 0, waiting: 0, club: false })).toBe('open')
     // Another day's session is not chased yet.
     expect(ask({ today: false })).toBe('open')
     expect(ask({ today: false, event: event('a', '2027-01-09T01:00:00Z', { kind: 'match' }) })).toBe('plan')
@@ -44,8 +49,8 @@ describe("the coach's day", () => {
     expect(ask({ event: event('a', '2027-01-06T10:00:00Z', { reminded_at: '2027-01-05T22:00:00Z' }) })).toBe('remind')
   })
   it("leaves an assistant what is theirs: no invitation and no match plan of the head coach's team", () => {
-    expect(ask({ own: false, members: 0, waiting: 0 })).toBe('open')
-    expect(ask({ own: false, waiting: 0, event: event('a', '2027-01-06T10:00:00Z', { kind: 'match' }) })).toBe('open')
+    expect(ask({ own: false, club: false, members: 0, waiting: 0 })).toBe('open')
+    expect(ask({ own: false, club: false, waiting: 0, event: event('a', '2027-01-06T10:00:00Z', { kind: 'match' }) })).toBe('open')
   })
 
   it('names the part of the day', () => {
@@ -73,6 +78,8 @@ describe("the guardian's day", () => {
     expect(childDay(child('a', summaryOf([0, 4])), [answer('x', 'b', '2027-01-06T10:00:00Z')], TODAY)).toBe('rest')
     // It started, so it is no longer among the ones to come.
     expect(childDay(child('a', summaryOf([0, 4])), [], TODAY, ['a'])).toBe('team')
+    // A programme whose weeks are over is not one more day of rest.
+    expect(childDay({ ...child('a'), summary: { ...summaryOf([0, 4]).summary, state: 'ended' } }, [], TODAY)).toBe('ended')
     expect(childDay({ id: 'a', name: 'a', summary: todaySummary(null), week: [] }, [], TODAY)).toBe('unavailable')
     expect(childDay({ id: 'a', name: 'a', summary: todaySummary(trainingToday({ available: true, enrollments: [], checkins: {} }, TODAY)), week: [] }, [], TODAY)).toBe('noProgramme')
   })
@@ -82,13 +89,59 @@ describe("the guardian's day", () => {
     expect(waitingAnswers(events, ['a']).map(row => row.event_id)).toEqual(['soon', 'late'])
   })
 
-  it('puts what comes next in order: own training first on a day, then sessions already answered', () => {
-    const day = guardianDay({ children: [child('a')], events: [answer('sat', 'a', '2027-01-09T01:00:00Z', 'yes'), answer('no', 'a', '2027-01-07T01:00:00Z', 'no'), answer('ask', 'a', '2027-01-08T01:00:00Z')], today: TODAY })
+  it('puts what comes next in order: own training first on a day, then sessions already answered, a no too', () => {
+    const day = guardianDay({ children: [child('a')], linked: ['a'], events: [answer('sat', 'a', '2027-01-09T01:00:00Z', 'yes'), answer('no', 'a', '2027-01-07T01:00:00Z', 'no'), answer('ask', 'a', '2027-01-08T01:00:00Z')], today: TODAY })
     expect(day.asks.map(row => row.event_id)).toEqual(['ask'])
     expect(day.next).toEqual([
-      expect.objectContaining({ type: 'training', date: '2027-01-08', child: 'a' }),
+      expect.objectContaining({ type: 'team', event: expect.objectContaining({ event_id: 'no' }) }),
+      expect.objectContaining({ type: 'training', date: '2027-01-08' }),
       expect.objectContaining({ type: 'team', event: expect.objectContaining({ event_id: 'sat' }) }),
     ])
+  })
+})
+
+// Answers each read by its table or function: rows, or an error. The filters are the browser flow's to prove.
+type Answer = { data?: unknown; error?: { code: string }; count?: number }
+function fake(answers: Record<string, Answer | ((select: string, filters: string[]) => Answer)>) {
+  const reply = (name: string, select: string, filters: string[]) => { const answer = answers[name] ?? { data: [] }; return { data: null, error: null, count: null, ...(typeof answer === 'function' ? answer(select, filters) : answer) } }
+  const from = (table: string) => {
+    let select = ''; const filters: string[] = []
+    const builder: Record<string, unknown> = { select: (columns: string) => { select = columns; return builder }, then: (resolve: (value: unknown) => unknown) => Promise.resolve(reply(table, select, filters)).then(resolve) }
+    for (const name of ['eq', 'in', 'is', 'gt', 'gte', 'lte', 'order', 'limit', 'range']) builder[name] = (...args: unknown[]) => { filters.push([name, ...args].join(' ')); return builder }
+    return builder
+  }
+  return { from, rpc: async (name: string) => reply(name, '', []) } as never
+}
+
+describe('what is read for the day', () => {
+  const club = { id: 't1', name: 'U13', kind: 'club' }
+  const started = { ...event('a', '2027-01-05T10:00:00Z'), team_event_attendance: [] }
+  const past = (rows: unknown[]) => (select: string) => ({ data: select.includes('attendance') ? rows : [] })
+  it('says that it failed, never that the day is empty', async () => {
+    const broken = { error: { code: '57014' } }
+    for (const table of ['teams', 'my_staff_teams', 'team_events', 'team_join_requests_for', 'team_members']) {
+      expect(await fetchCoachDay(fake({ teams: { data: [club] }, team_events: past([started]), [table]: broken }), 'me', NOW), table).toEqual({ state: 'failed' })
+    }
+    expect(await fetchGuardianDay(fake({ guardian_links: broken }), 'me', NOW, 'ลูก')).toEqual({ state: 'failed' })
+    const link = { athlete_id: 'a', status: 'accepted', athlete_profiles: { display_name: 'a' } }
+    expect(await fetchGuardianDay(fake({ guardian_links: { data: [link] }, my_team_hub: broken }), 'me', NOW, 'ลูก')).toMatchObject({ state: 'day', teamFailed: true })
+    // A programme that could not be read is not "no programme".
+    expect(await fetchMyTraining(fake({ training_enrollments: broken }), 'a')).toMatchObject({ available: false })
+  })
+  it('asks for attendance only where somebody could come, in a team they assist too, and says when there may be more', async () => {
+    const staff = { data: [{ staff_id: 's', team_id: 't2', team_name: 'U15', status: 'accepted' }] }
+    const day = (rows: unknown[], members: unknown[]) => fetchCoachDay(fake({ my_staff_teams: staff, team_events: past(rows), team_members: { data: members } }), 'me', NOW)
+    const theirs = { ...started, team_id: 't2' }
+    expect(await day([theirs], [])).toMatchObject({ unmarked: [] })
+    expect(await day([theirs], [{ team_id: 't2' }])).toMatchObject({ unmarked: [{ id: 'a' }], unmarkedMore: false })
+    // Ten sessions are read: one of them marked, and there may still be an eleventh.
+    const ten = Array.from({ length: 10 }, (_, index) => ({ ...theirs, id: `e${index}`, team_event_attendance: index ? [] : [{ event_id: 'e0' }] }))
+    expect(await day(ten, [{ team_id: 't2' }])).toMatchObject({ unmarked: { length: 9 }, unmarkedMore: true })
+  })
+  it("asks about a child's session even when there are more children than the page shows", async () => {
+    const links = Array.from({ length: 8 }, (_, index) => ({ athlete_id: `k${index}`, status: 'accepted', athlete_profiles: { display_name: `k${index}` } }))
+    const day = await fetchGuardianDay(fake({ guardian_links: { data: links }, my_team_hub: { data: { events: [{ event_id: 'x', team_name: 'U13', kind: 'training', title: 'ซ้อมทีม', starts_at: '2027-01-06T10:00:00Z', location: null, athlete_id: 'k7', athlete_name: 'k7', answer: null }] } } }), 'me', NOW, 'ลูก')
+    expect(day).toMatchObject({ more: 2, asks: [{ event_id: 'x' }], children: { length: 6 } })
   })
 })
 

@@ -74,6 +74,9 @@ await step('a team session waits for the answer: given there, kept, and said', a
   await tap(parent.getByRole('button', { name: 'มาไม่ได้', exact: true }))
   await visible('ไม่มีอะไรที่คุณต้องทำ', parent)
   await visible('ตอบแล้ว: มาได้', parent)
+  await visible('น้องภู · แข่งกับเทศบาล 2 · ตอบแล้ว: มาไม่ได้', parent)
+  // A mistaken answer is still there, one tap from being changed.
+  expect(await parent.locator('.rt-row[href="/guardian#me-events"]').count() === 2, 'an answered session has no way back')
   expect(t.team_event_responses.find(row => row.event_id === t.team_events[1].id)?.answer === 'no', JSON.stringify(t.team_event_responses))
   await audit('/today (guardian, nothing to do)', parent)
   await fits(parent, 'guardian-quiet')
@@ -88,6 +91,18 @@ await step('a session called off while the page was open is refused, and is aske
   await parent.locator('main [role=alert]').waitFor()
   await parent.getByRole('button', { name: 'มาได้', exact: true }).waitFor({ state: 'detached' })
   expect(t.team_event_responses.length === 0, 'an answer was kept')
+})
+
+await step("the team's sessions cannot be read: said at the top too, and the day is not called free", async () => {
+  state.hubFails = true
+  t.training_checkins = []; const kept = t.training_enrollments; t.training_enrollments = []
+  await go('/today', parent)
+  await heading(parent, 'วันนี้ของ น้องภู')
+  await visible('ยังดูนัดของทีมไม่ได้ตอนนี้', parent)
+  await parent.locator('main [role=alert]').waitFor()
+  expect(await parent.getByText('ไม่มีอะไรที่คุณต้องทำ').count() === 0, 'an unread day is called empty')
+  state.hubFails = false; t.training_enrollments = kept
+  t.training_checkins = [{ id: 'c1', enrollment_id: 'e1', athlete_id: E2E_ATHLETE, session_date: bangkokToday(), drills_done: 8, created_at: iso(Date.now()) }]
 })
 
 await step('two children: a week each, by name', async () => {
@@ -119,6 +134,12 @@ await step('a team nobody has joined is invited first; then comes the first sess
   await go('/today', coach)
   await visible('ชวนนักกีฬาเข้าทีมก่อน', coach)
   await fits(coach, 'coach-empty')
+  // Somebody asks to join: letting them in comes before inviting more.
+  t.team_join_requests = [{ id: crypto.randomUUID(), team_id: TEAM, athlete_id: E2E_ATHLETE, status: 'pending', created_at: iso(Date.now()) }]
+  await go('/today', coach)
+  await tap(coach.getByRole('link', { name: 'ดูคนที่ขอเข้าทีม 1 คน' }))
+  await coach.waitForURL(url => new URL(url).hash === '#tp-requests')
+  t.team_join_requests = []
   t.team_members = [member(E2E_ATHLETE), member(E2E_NEW), member(E2E_ORGANIZER)]
   await go('/today', coach)
   await visible('ยังไม่มีนัดต่อไป', coach)
@@ -160,18 +181,23 @@ await step('once it has started the button is attendance, and then it is over', 
   t.team_event_attendance = [E2E_ATHLETE, E2E_NEW, E2E_ORGANIZER].map(athlete_id => ({ event_id: t.team_events[0].id, athlete_id, present: athlete_id !== E2E_NEW }))
   await go('/today', coach)
   await visible('เช็กชื่อแล้ว มา 2 คน', coach)
+  await visible('สร้างนัดใหม่', coach)
 })
 
 await step('a day without a session looks to the next match', async () => {
   t.team_events = [event(3, day(3), { kind: 'match', title: 'แข่งกับเทศบาล 2' })]
+  // A newer team: the match is planned with the team that plays it.
+  t.teams.push({ id: '99999999-9999-4999-8999-000000000002', name: 'เชียงใหม่ U15', kind: 'club', tournament_id: null, created_by: E2E_COACH, status: 'draft', created_at: iso(Date.now() + 1000) })
   await go('/today', coach)
   await heading(coach, 'วันนี้ไม่มีนัดทีม')
-  await visible('ไม่มีงานค้าง', coach)
+  await visible('งานที่ค้างทำครบแล้ว', coach)
+  await visible('มาได้ 0 · มาไม่ได้ 0 · ยังไม่ตอบ 3', coach)
   await visible('นัดต่อไป', coach)
   await audit('/today (coach, next match)', coach)
   await fits(coach, 'coach-match')
   await tap(coach.getByRole('link', { name: 'จัดแผนแข่ง', exact: true }))
-  await coach.waitForURL(/\/match-plan$/)
+  await coach.waitForURL(url => new URL(url).pathname === '/match-plan' && new URL(url).searchParams.get('team') === TEAM)
+  await visible(/ขอนแก่น U13/, coach)
 })
 
 await h.finish()

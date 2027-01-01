@@ -29,7 +29,8 @@ export const REQUESTS_READ = 50
 
 type PastEvent = CoachEvent & { team_event_attendance: { event_id: string }[] }
 type TeamRow = { id: string; name: string; kind?: 'club' | 'entry' | null }
-export type CoachTeamRef = { id: string; name: string; own: boolean }
+/** `own`: made by this coach, not one they assist; `club`: an own team that athletes join by a link. */
+export type CoachTeamRef = { id: string; name: string; own: boolean; club: boolean }
 export type CoachDay =
   | { state: 'failed' }
   | { state: 'noTeam'; staffInvites: number }
@@ -42,6 +43,8 @@ export type CoachDay =
     empty: CoachTeamRef | null
     requests: { team: CoachTeamRef; count: number }[]
     unmarked: CoachEvent[]
+    /** There may be older ones: as many sessions as are read took place in the week. */
+    unmarkedMore: boolean
     staffInvites: number
   }
 
@@ -55,8 +58,8 @@ export async function fetchCoachDay(client: SupabaseClient, userId: string, now:
   const staff = (staffRows ?? []) as MyStaffTeamRow[]
   const staffInvites = staff.filter(row => row.status === 'pending').length
   const teams: CoachTeamRef[] = [
-    ...own.map(team => ({ id: team.id, name: team.name, own: true })),
-    ...staff.filter(row => row.status === 'accepted').map(row => ({ id: row.team_id, name: row.team_name, own: false })),
+    ...own.map(team => ({ id: team.id, name: team.name, own: true, club: team.kind === 'club' })),
+    ...staff.filter(row => row.status === 'accepted').map(row => ({ id: row.team_id, name: row.team_name, own: false, club: false })),
   ]
   if (teams.length === 0) return { state: 'noTeam', staffInvites }
   const teamOf = new Map(teams.map(team => [team.id, team]))
@@ -88,13 +91,15 @@ export async function fetchCoachDay(client: SupabaseClient, userId: string, now:
     rosterOf ? client.from('team_members').select('athlete_id').eq('team_id', rosterOf).eq('status', 'accepted').limit(1000) : none,
     focus ? client.from('team_event_responses').select('athlete_id, answer').eq('event_id', focus.id).limit(1000) : none,
     focus && marked(focus.id) ? client.from('team_event_attendance').select('athlete_id', { count: 'exact', head: true }).eq('event_id', focus.id).eq('present', true) : Promise.resolve({ count: null, error: null }),
-    // A session nobody could come to has no attendance to take.
-    pastTeams.length ? client.from('teams').select('id, team_members(id)').in('id', pastTeams).eq('team_members.status', 'accepted').limit(1, { referencedTable: 'team_members' }) : none,
+    // A session nobody could come to has no attendance to take. One row a team says enough; an assistant reads them too.
+    Promise.all(pastTeams.map(async id => ({ id, ...await client.from('team_members').select('team_id').eq('team_id', id).eq('status', 'accepted').limit(1) }))),
   ])
-  const late = roster.error ?? answers.error ?? came.error ?? pastRosters.error
+  const late = roster.error ?? answers.error ?? came.error ?? pastRosters.find(item => item.error)?.error
   if (late) { report('coach_day_roster_failed', late); return { state: 'failed' } }
   const members = ((roster.data ?? []) as { athlete_id: string }[]).map(row => row.athlete_id)
-  const nobody = new Set(((pastRosters.data ?? []) as { id: string; team_members: unknown[] }[]).filter(team => team.team_members.length === 0).map(team => team.id))
+  const nobody = new Set(pastRosters.filter(item => !item.data?.length).map(item => item.id))
+
+  const waiting = requests.map(item => ({ team: item.team, count: ((item.data ?? []) as unknown[]).length })).filter(item => item.count > 0)
 
   let about: Extract<CoachDay, { state: 'day' }>['focus'] = null
   if (focus) {
@@ -103,14 +108,16 @@ export async function fetchCoachDay(client: SupabaseClient, userId: string, now:
     about = {
       event: focus, team, today, started, members: members.length, counts,
       present: came.count,
-      action: coachAction({ event: focus, today, started, members: members.length, waiting: counts.waiting, marked: marked(focus.id), own: team.own, now }),
+      action: coachAction({ event: focus, today, started, members: members.length, asking: waiting.find(item => item.team.id === team.id)?.count ?? 0, waiting: counts.waiting, marked: marked(focus.id), own: team.own, club: team.club, now }),
     }
   }
+  const unmarked = pastEvents.filter(event => event.id !== focus?.id && !nobody.has(event.team_id) && !marked(event.id))
   return {
-    state: 'day', teams, focus: about, others, staffInvites,
+    state: 'day', teams, focus: about, staffInvites,
+    // One that is waiting for attendance is said there.
+    others: others.filter(event => !unmarked.some(item => item.id === event.id)),
     empty: alone && members.length === 0 ? alone : null,
-    requests: requests.map(item => ({ team: item.team, count: ((item.data ?? []) as unknown[]).length })).filter(item => item.count > 0),
-    unmarked: pastEvents.filter(event => event.id !== focus?.id && !nobody.has(event.team_id) && !marked(event.id)),
+    requests: waiting, unmarked, unmarkedMore: pastEvents.length === UNMARKED_READ,
   }
 }
 
@@ -155,6 +162,6 @@ export async function fetchGuardianDay(client: SupabaseClient, userId: string, n
   return {
     state: 'day', children, more: accepted.length - shown.length, teamFailed: hub.failed || Boolean(started.error),
     news: fresh && { body: fresh.body, team_name: fresh.team_name, unread: !fresh.read_at },
-    ...guardianDay({ children, events: hub.events, today, came: ((started.data ?? []) as { athlete_id: string }[]).map(row => row.athlete_id) }),
+    ...guardianDay({ children, linked: accepted.map(link => link.athlete_id), events: hub.events, today, came: ((started.data ?? []) as { athlete_id: string }[]).map(row => row.athlete_id) }),
   }
 }

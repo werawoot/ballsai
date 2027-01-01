@@ -108,7 +108,7 @@ const UNIQUE = {
   payments: { keys: ['team_id'], where: row => row.status !== 'rejected' },
 }
 
-const OPERATORS = new Set(['eq', 'neq', 'is', 'lt', 'lte', 'gt', 'gte', 'in', 'not'])
+const OPERATORS = new Set(['ilike', 'eq', 'neq', 'is', 'lt', 'lte', 'gt', 'gte', 'in', 'not'])
 
 function matches(row, key, raw) {
   // A filter on an embedded table (tournaments.organizer_id) reads the embedded row.
@@ -118,6 +118,8 @@ function matches(row, key, raw) {
   switch (op) {
     // An array is written {0,2} in a filter, as Postgres does.
     case 'eq': return (Array.isArray(value) ? `{${value}}` : String(value)) === arg
+    // Only %text%, as /match-plan searches.
+    case 'ilike': return String(value ?? '').toLowerCase().includes(arg.replace(/^%|%$/g, '').toLowerCase())
     case 'neq': return String(value) !== arg
     case 'is': return arg === 'null' ? value == null : String(value) === arg
     case 'lt': return value != null && String(value) < arg
@@ -131,7 +133,7 @@ function matches(row, key, raw) {
 
 const QUERY_PARAMS = new Set(['select', 'order', 'limit', 'offset',
   // Of an embedded list: applied where it is embedded (withEmbeds).
-  'team_event_attendance.limit', 'team_members.limit', 'team_members.status'])
+  'team_event_attendance.limit'])
 
 // The filter operators of a request that the mock cannot apply, or [] when it can apply all.
 function unsupported(params) {
@@ -233,9 +235,6 @@ function withEmbeds(state, table, rows, select) {
   if (table === 'team_events' && select.includes('team_event_attendance(')) {
     out = out.map(row => ({ ...row, team_event_attendance: state.tables.team_event_attendance.filter(item => item.event_id === row.id).slice(0, 1) }))
   }
-  if (table === 'teams' && select.includes('team_members(')) {
-    out = out.map(row => ({ ...row, team_members: state.tables.team_members.filter(item => item.team_id === row.id && item.status === 'accepted').slice(0, 1) }))
-  }
   if (table === 'teams' && select.includes('profiles:created_by(')) {
     out = out.map(row => ({ ...row, profiles: { email: state.users[row.created_by]?.email ?? null } }))
   }
@@ -330,7 +329,8 @@ function rpc(state, me, name, body) {
     case 'my_team_memberships': return { status: 200, body: myMemberships(t, me, body.p_limit ?? 50) }
     // my_team_hub (sql/92): the ten lists of /team-members and /guardian in one call. The memberships and the events to
     // come are modelled; news is what a flow puts in state.news, and the rest are empty in these flows.
-    case 'my_team_hub': return { status: 200, body: {
+    case 'my_team_hub': if (state.hubFails) return raise(500, '57014', 'canceling statement due to statement timeout')
+      return { status: 200, body: {
       memberships: myMemberships(t, me, 100), entries: [], events: myEvents(t, me), child_teams: [], news: state.news ?? [], plans: [],
       notes: [], minutes: [], staff_teams: state.staffTeams ?? [], team_staff: [],
     } }

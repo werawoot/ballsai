@@ -34,12 +34,13 @@ export function coachFocus(events: CoachEvent[], now: number): CoachFocus {
 const REMIND_AGAIN_MS = 6 * 60 * 60 * 1000
 export const remindedLately = (event: CoachEvent, now: number) => event.reminded_at !== null && Date.parse(event.reminded_at) > now - REMIND_AGAIN_MS
 
-export type CoachAction = 'invite' | 'attendance' | 'remind' | 'plan' | 'open'
-/** The one main button. `own`: the coach made the team; an assistant neither invites nor plans its matches. */
-export function coachAction({ event, today, started, members, waiting, marked, own, now }: {
-  event: CoachEvent; today: boolean; started: boolean; members: number; waiting: number; marked: boolean; own: boolean; now: number
+export type CoachAction = 'accept' | 'invite' | 'attendance' | 'remind' | 'plan' | 'open'
+/** The one main button. `own`: the coach made the team, so may plan its matches; an assistant may not. `club`: and it takes
+ * athletes by a link (sql/83), which a tournament's entry does not. `asking`: athletes waiting to be let in. */
+export function coachAction({ event, today, started, members, asking, waiting, marked, own, club, now }: {
+  event: CoachEvent; today: boolean; started: boolean; members: number; asking: number; waiting: number; marked: boolean; own: boolean; club: boolean; now: number
 }): CoachAction {
-  if (members === 0) return own ? 'invite' : 'open'
+  if (members === 0) return !club ? 'open' : asking > 0 ? 'accept' : 'invite'
   if (started) return marked ? 'open' : 'attendance'
   if (today && waiting > 0 && !remindedLately(event, now)) return 'remind'
   return event.kind === 'match' && own ? 'plan' : 'open'
@@ -48,15 +49,16 @@ export function coachAction({ event, today, started, members, waiting, marked, o
 // --- Guardian ---------------------------------------------------------------------------------------------------
 
 export type ChildToday = { id: string; name: string; summary: TodaySummary; week: WeekDay[] }
-export type ChildDay = 'unavailable' | 'trained' | 'team' | 'planned' | 'rest' | 'noProgramme'
+export type ChildDay = 'unavailable' | 'trained' | 'team' | 'planned' | 'rest' | 'ended' | 'noProgramme'
 
 /** What today is for the child, from what the child recorded and the team sessions they have not turned down. `events`
  * are the ones still to come; `came`: the children who said yes to one that started today. */
 export function childDay(child: ChildToday, events: MyEventRow[], today: string, came: string[] = []): ChildDay {
   if (child.week.some(day => day.isToday && day.done)) return 'trained'
   if (came.includes(child.id) || events.some(event => event.athlete_id === child.id && event.answer !== 'no' && dayOf(event.starts_at) === today)) return 'team'
-  if (child.summary.state === 'unavailable' || child.summary.state === 'noProgramme') return child.summary.state
-  return child.summary.state === 'train' ? 'planned' : 'rest'
+  const { state } = child.summary
+  if (state === 'unavailable' || state === 'noProgramme' || state === 'ended') return state
+  return state === 'train' ? 'planned' : 'rest'
 }
 
 /** The sessions of these children that nobody has answered, the soonest first. */
@@ -64,16 +66,16 @@ export const waitingAnswers = (events: MyEventRow[], children: string[]) =>
   events.filter(event => event.answer === null && children.includes(event.athlete_id)).sort(soonest)
 
 export type NextItem =
-  | { type: 'training'; date: string; child: string; program: NonNullable<TodaySummary['next']>['program'] }
+  | { type: 'training'; date: string; program: NonNullable<TodaySummary['next']>['program'] }
   | { type: 'team'; date: string; event: MyEventRow }
 
-/** What waits for an answer, and what comes next: each child's next own session and the team sessions they come to. */
-export function guardianDay({ children, events, today, came = [] }: { children: ChildToday[]; events: MyEventRow[]; today: string; came?: string[] }) {
-  const ids = children.map(child => child.id)
+/** What waits for an answer, and what comes next: an only child's own session (several have a week each that shows it) and
+ * the team sessions already answered, a "no" too, which may still change. `linked`: every child, those not shown too. */
+export function guardianDay({ children, linked, events, today, came = [] }: { children: ChildToday[]; linked: string[]; events: MyEventRow[]; today: string; came?: string[] }) {
   const next: NextItem[] = [
-    ...children.flatMap((child): NextItem[] => child.summary.next ? [{ type: 'training', date: child.summary.next.date, child: child.name, program: child.summary.next.program }] : []),
-    ...events.filter(event => event.answer === 'yes' && ids.includes(event.athlete_id)).sort(soonest).map((event): NextItem => ({ type: 'team', date: dayOf(event.starts_at), event })),
+    ...(linked.length > 1 ? [] : children).flatMap((child): NextItem[] => child.summary.next ? [{ type: 'training', date: child.summary.next.date, program: child.summary.next.program }] : []),
+    ...events.filter(event => event.answer !== null && linked.includes(event.athlete_id)).sort(soonest).map((event): NextItem => ({ type: 'team', date: dayOf(event.starts_at), event })),
   ]
   // A stable sort: a child's own training stays before the team's on the same day.
-  return { asks: waitingAnswers(events, ids), next: next.sort((a, b) => a.date.localeCompare(b.date)), days: children.map(child => childDay(child, events, today, came)) }
+  return { asks: waitingAnswers(events, linked), next: next.sort((a, b) => a.date.localeCompare(b.date)), days: children.map(child => childDay(child, events, today, came)) }
 }

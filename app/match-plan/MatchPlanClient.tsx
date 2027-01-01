@@ -47,8 +47,10 @@ function Face({ member, name, size }: { member: RosterMember | undefined; name: 
   </span>
 }
 
-export default function MatchPlanClient({ teams, head, toolbar, pagination, empty = false, emptyText = '' }: {
+export default function MatchPlanClient({ teams, first, head, toolbar, pagination, empty = false, emptyText = '' }: {
   teams: MatchPlanTeam[]
+  /** The team to open on, when it is in the list. */
+  first?: string
   head?: ReactNode
   toolbar?: ReactNode
   pagination?: ReactNode
@@ -58,7 +60,7 @@ export default function MatchPlanClient({ teams, head, toolbar, pagination, empt
 }) {
   const t = useTranslations('matchPlan')
   const tl = useTranslations('labels')
-  const [teamId, setTeamId] = useState(teams[0]?.id ?? '')
+  const [teamId, setTeamId] = useState((teams.find(team => team.id === first) ?? teams[0])?.id ?? '')
   const [payload, setPayload] = useState<PlanPayload | null>(null)
   const [loading, setLoading] = useState(!empty)
   const [draftPlayers, setDraftPlayers] = useState<RosterMember[]>([])

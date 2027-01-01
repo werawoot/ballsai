@@ -13,7 +13,7 @@ import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
 import '../glass.css'
 
 export default async function MatchPlanPage(
-  props: { searchParams?: Promise<{ scope?: string; page?: string; q?: string }> }
+  props: { searchParams?: Promise<{ scope?: string; page?: string; q?: string; team?: string }> }
 ) {
   const tl = await getTranslations('labels')
   const searchParams = (await props.searchParams) ?? {}
@@ -43,8 +43,8 @@ export default async function MatchPlanPage(
     <main className="bds-page mp-page gl gl-scene" style={glassSceneStyle(PAGE_PHOTOS.matchPlan)}>
       <PageHeader back={crumb} />
 
-      {/* Keyed by the list shown, so a new scope, search or page starts on its first team. */}
-      <MatchPlanClient key={`${scope}:${search}:${page}`} teams={teams as unknown as MatchPlanTeam[]} empty={Boolean(search) && teams.length === 0}
+      {/* Keyed by the list shown, so a new scope, search or page starts on its first team, or on the one a link names (/today). */}
+      <MatchPlanClient key={`${scope}:${search}:${page}:${searchParams.team ?? ''}`} first={searchParams.team} teams={teams as unknown as MatchPlanTeam[]} empty={Boolean(search) && teams.length === 0}
         head={<>
           <nav className="mp-crumb" aria-label={t('crumbLabel')}><Link href={crumb.href}>{crumb.label}</Link><ChevronRight size={16} aria-hidden="true" /><span>{t('crumbHere')}</span></nav>
           <h1>{t('heroTitle')}</h1>

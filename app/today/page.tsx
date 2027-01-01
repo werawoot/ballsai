@@ -26,6 +26,7 @@ import { homeKind } from '@/lib/role-home'
 import { fetchCoachDay, fetchGuardianDay } from '@/lib/role-today-data'
 import CoachToday from './CoachToday'
 import GuardianToday from './GuardianToday'
+import { TodayFailed } from './RoleToday'
 import RestQuiz from './RestQuiz'
 import UnsavedSession from './UnsavedSession'
 import '../glass.css'
@@ -49,12 +50,14 @@ export default async function TodayPage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login?next=/today')
 
-  const [t, locale, training, reminder, { data: profile }] = await Promise.all([getTranslations('todayPage'), getLocale(), fetchMyTraining(supabase, user.id), fetchReminder(supabase, user.id), supabase.from('profiles').select('onboarding_persona, role').eq('id', user.id).maybeSingle()])
+  const [t, locale, training, reminder, { data: profile, error: roleError }] = await Promise.all([getTranslations('todayPage'), getLocale(), fetchMyTraining(supabase, user.id), fetchReminder(supabase, user.id), supabase.from('profiles').select('onboarding_persona, role').eq('id', user.id).maybeSingle()])
   const at = new Date(), now = at.getTime(), today = thaiDate(at)
   // What a session kept on this phone is called (UnsavedSession): the programmes being followed.
   const titles = Object.fromEntries(training.enrollments.flatMap(item => { const program = getProgram(item.program_id); return program ? [[item.id, say(program.title, locale)]] : [] }))
   const kind = homeKind({ persona: profile?.onboarding_persona, role: profile?.role })
   const own = training.enrollments.length > 0 ? { userId: user.id, today, titles } : null
+  // Not knowing whose day it is, the page says so; somebody with a programme of their own still has it.
+  if (roleError && !own) { console.error(JSON.stringify({ level: 'error', event: 'today_role_failed', code: roleError.code ?? null })); return <TodayFailed now={now} /> }
   if (kind === 'guardian') return <GuardianToday day={await fetchGuardianDay(supabase, user.id, now, (await getTranslations('guardianPage'))('childFallback'))} now={now} own={own} />
   if (kind === 'coach') return <CoachToday day={await fetchCoachDay(supabase, user.id, now)} now={now} own={own} />
   const summary = todaySummary(training.available ? trainingToday(training, today) : null)

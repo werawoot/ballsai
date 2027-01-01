@@ -24,6 +24,16 @@ export async function RoleTodayPage({ now, title, lead, own, children }: { now: 
   </GlassPage>
 }
 
+/** The day could not be read: said, with the way to try again. */
+export async function TodayFailed({ now, title, own = null }: { now: number; title?: string; own?: OwnTraining }) {
+  const [t, td] = await Promise.all([getTranslations('roleToday'), getTranslations('todayPage')])
+  return <RoleTodayPage now={now} title={title ?? td('metaTitle')} lead="" own={own}>
+    <p role="alert" className="gp-alert">{t('failed')}</p>
+    {/* A whole new load, not a tap inside the app, which may answer from what it has. */}
+    <a href="/today" className="ui-btn ui-btn-primary">{t('retry')}</a>
+  </RoleTodayPage>
+}
+
 /** When a session is, in words: "today · 17:00", or its weekday and date. */
 export async function sessionWhen() {
   const [t, te] = await Promise.all([getTranslations('roleToday'), getTranslations('teamEvents')])
