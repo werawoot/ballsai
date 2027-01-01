@@ -169,6 +169,10 @@ session by itself: that rule waits for a coach (`docs/training/coach-review-pack
       sessions than the programme does, and the whole plan keeps its number of sessions, so it may end a little later.
     - The number of days a week does not change, and the rest days are kept by the same rule as at the start.
     - The reminder (decision 21) follows the new days by itself.
+23. **Open to ages 11 and over first** (owner, 1 Jan 2027: "เปิดให้เด็ก 11 ปีขึ้นไปก่อนครับ"). Guardians, coaches and organizers
+    open with athletes of 11 and over who have an email of their own. Under 11 follows once a guardian can add a child
+    themselves (the first open point below). Before any real child uses it: the lawyer's answers on consent and terms (T25),
+    database backups (T29), and one full run with real adults in each role (T40).
 
 ## Proposed (the assistant's reading; to confirm with the owner)
 
