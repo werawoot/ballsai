@@ -49,12 +49,12 @@ export function createState({ athleteBirthDate = '2012-03-04', tournaments = [] 
     users,
     tables: {
       profiles: [
-        { id: E2E_ATHLETE, full_name: 'ทดสอบ อัตโนมัติ', role: 'player', onboarding_persona: 'athlete' },
+        { id: E2E_ATHLETE, full_name: 'ทดสอบ อัตโนมัติ', role: 'player', onboarding_persona: 'athlete', onboarding_completed_at: '2026-01-01T00:00:00Z' },
         { id: E2E_NEW, full_name: null, role: 'player', onboarding_persona: null, onboarding_completed_at: null },
-        { id: E2E_GUARDIAN, full_name: 'ผู้ปกครอง ทดสอบ', role: 'player', onboarding_persona: 'guardian' },
-        { id: E2E_COACH, full_name: 'โค้ช ทดสอบ', role: 'player', onboarding_persona: 'coach_organizer', province: 'เชียงใหม่' },
-        { id: E2E_ORGANIZER, full_name: 'ผู้จัด ทดสอบ', role: 'organizer', onboarding_persona: 'coach_organizer' },
-        { id: E2E_ADMIN, full_name: 'แอดมิน ทดสอบ', role: 'admin' },
+        { id: E2E_GUARDIAN, full_name: 'ผู้ปกครอง ทดสอบ', role: 'player', onboarding_persona: 'guardian', onboarding_completed_at: '2026-01-01T00:00:00Z' },
+        { id: E2E_COACH, full_name: 'โค้ช ทดสอบ', role: 'player', onboarding_persona: 'coach_organizer', province: 'เชียงใหม่', onboarding_completed_at: '2026-01-01T00:00:00Z' },
+        { id: E2E_ORGANIZER, full_name: 'ผู้จัด ทดสอบ', role: 'organizer', onboarding_persona: 'coach_organizer', onboarding_completed_at: '2026-01-01T00:00:00Z' },
+        { id: E2E_ADMIN, full_name: 'แอดมิน ทดสอบ', role: 'admin', onboarding_completed_at: '2026-01-01T00:00:00Z' },
       ],
       athlete_profiles: [{ user_id: E2E_ATHLETE, created_at: '2026-01-01T00:00:00Z', display_name: 'ทดสอบ อัตโนมัติ', position: 'MF', province: 'กรุงเทพมหานคร', is_public: false, verification_level: 'self', birth_date: athleteBirthDate, guardian_consent_at: '2026-01-01T00:00:00Z' }],
       // The embedded athlete_profiles object stands in for PostgREST's resource embedding.

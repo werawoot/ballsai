@@ -20,6 +20,7 @@ import {
   linkNavigationTarget,
   navigationTarget,
   NAVIGATION_START_EVENT,
+  NAV_KIND_KEY,
   navItemsFor,
   navigationPhase,
   rolePlan,
@@ -54,9 +55,8 @@ const ICONS: Record<NavItemId, LucideIcon> = {
 
 // The role seen last in this tab, with the account it belongs to (lib/site-nav rolePlan).
 // Per tab and per session only: a convenience, never a permission.
-const KIND_KEY = 'bds-nav-kind'
 const readCachedRole = (): string | null => {
-  try { return window.sessionStorage.getItem(KIND_KEY) } catch { return null }
+  try { return window.sessionStorage.getItem(NAV_KIND_KEY) } catch { return null }
 }
 
 /** How long the progress bar takes to fill and fade once the new route has arrived. */
@@ -167,8 +167,8 @@ export default function SiteNav() {
       setKind(role)
       setMode(appMode)
       try {
-        if (userId && role) window.sessionStorage.setItem(KIND_KEY, JSON.stringify({ userId, kind: role, mode: appMode }))
-        else window.sessionStorage.removeItem(KIND_KEY)
+        if (userId && role) window.sessionStorage.setItem(NAV_KIND_KEY, JSON.stringify({ userId, kind: role, mode: appMode }))
+        else window.sessionStorage.removeItem(NAV_KIND_KEY)
       } catch { /* the bar still works without it */ }
     }
     // A badge must never be the reason navigation breaks.
@@ -184,7 +184,7 @@ export default function SiteNav() {
       setMode(next)
       try {
         const saved = JSON.parse(readCachedRole() ?? 'null') as Record<string, unknown> | null
-        if (saved) window.sessionStorage.setItem(KIND_KEY, JSON.stringify({ ...saved, mode: next }))
+        if (saved) window.sessionStorage.setItem(NAV_KIND_KEY, JSON.stringify({ ...saved, mode: next }))
       } catch { /* the bar still follows without it */ }
     }
     window.addEventListener(APP_MODE_EVENT, onMode)

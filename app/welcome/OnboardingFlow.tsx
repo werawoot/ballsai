@@ -13,6 +13,7 @@ import GuardianSteps from "@/components/GuardianSteps";
 import { guardianStepsApply } from "@/lib/guardian-steps";
 import { CHOICES, afterWelcome, goalFor, personaOf, savedAnswers, type Choice } from "@/lib/onboarding";
 import { ACTIVE_SPORT } from "@/lib/season";
+import { NAV_KIND_KEY } from "@/lib/site-nav";
 import { PAGE_PHOTOS, photoSizes } from "@/lib/stock-photos";
 import "../glass.css";
 import "./welcome.css";
@@ -78,6 +79,8 @@ export default function OnboardingFlow({ nextPath, userId }: { email: string; ne
       }
     }
 
+    // The bar remembers the role for this tab: forget it, so the next page draws the new role's tabs.
+    try { window.sessionStorage.removeItem(NAV_KIND_KEY); } catch { /* the bar reads it again on /profile */ }
     go(afterWelcome(choice, nextPath, skip));
   };
 

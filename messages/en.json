@@ -207,8 +207,8 @@
     "starting": "Getting started...",
     "finish": {
       "athlete": "Start training",
-      "guardian": "Go to my page",
-      "coach": "Go to my page",
+      "guardian": "Go to today",
+      "coach": "Go to today",
       "organizer": "Ask to organize",
       "venue_owner": "Manage my venue",
       "sponsor_brand": "Go to the sponsor page"
@@ -263,7 +263,7 @@
     },
     "nextNote": {
       "athlete": "Next: choose a training programme for your age",
-      "guardian": "Next: programmes by age right away, then link your child's account",
+      "guardian": "Next: link your child's account, or look at programmes by age first",
       "coach": "Next: coach tools work straight away, no team needed",
       "organizer": "Next: send an organizer request; while you wait you can draft 3 tournaments",
       "venue_owner": "Next: add a venue and open free times",

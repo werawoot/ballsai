@@ -18,7 +18,7 @@ describe('what the phone is told about the app', () => {
   const app = manifest()
 
   it('opens on the person\'s own first page, in a window of its own', () => {
-    expect(app).toMatchObject({ id: '/', name: 'DOENSAI', short_name: 'DOENSAI', start_url: '/profile', scope: '/', display: 'standalone', lang: 'th' })
+    expect(app).toMatchObject({ id: '/', name: 'DOENSAI', short_name: 'DOENSAI', start_url: '/welcome', scope: '/', display: 'standalone', lang: 'th' })
     expect(app.description).toBe(th.meta.description)
   })
 

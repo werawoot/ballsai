@@ -3,8 +3,9 @@ import { LANDING_PATH } from '@/lib/safe-next'
 import th from '@/messages/th.json'
 
 // What a phone needs to keep DOENSAI on its home screen (owner, 26 Dec 2026; T71). It opens where signing in does:
-// /profile is each role's own first page, and sends an athlete in training mode on to /today. One file for
-// everyone, asked for without cookies, so it is in Thai. The icons come from scripts/make-app-icons.mjs.
+// /welcome sends each role to its first page (landingFor in lib/onboarding.ts), and to sign in first when signed
+// out. An icon kept from before opens /profile, which still works. One file for everyone, asked for without
+// cookies, so it is in Thai. The icons come from scripts/make-app-icons.mjs.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',

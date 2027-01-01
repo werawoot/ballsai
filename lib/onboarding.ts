@@ -3,6 +3,9 @@
 // is gone, but the answers saved to `profiles` are the ones the database already accepts
 // (profiles_onboarding_persona_check and profiles_onboarding_goal_check, sql/27): no SQL change.
 
+import { appModeLanding, effectiveAppMode, type AppMode } from '@/lib/app-mode'
+import { homeKind } from '@/lib/role-home'
+
 /** What the person taps. Coach and organizer are two choices so each reads as itself. */
 export type Choice = 'athlete' | 'guardian' | 'coach' | 'organizer' | 'venue_owner' | 'sponsor_brand'
 /** What `profiles.onboarding_persona` stores. */
@@ -26,13 +29,14 @@ const GOALS: Record<Persona, Goal> = {
 }
 export const goalFor = (choice: Choice): Goal => GOALS[personaOf(choice)]
 
+// The first step right after choosing a role. Every later sign-in opens on landingFor below.
 const DESTINATIONS: Record<Choice, string> = {
   // Training first (ADR-015, owner 8 Nov 2026): choose a programme before the card.
   athlete: '/training',
-  // Their own home first, usable before a child is linked (AGENTS.md product rule).
-  guardian: '/profile',
-  // Their own home first, where a coach can work at once (AGENTS.md product rule).
-  coach: '/profile',
+  // Their day (owner, 1 Jan 2027): before a child is linked or a team exists it shows the first step and
+  // what they can do meanwhile on their own (AGENTS.md product rule).
+  guardian: '/today',
+  coach: '/today',
   // The request form (ADR-013): ask, then draft tournaments while an admin checks. An account
   // that is already an organizer is sent on to its dashboard from there.
   organizer: '/organizer-request',
@@ -40,6 +44,14 @@ const DESTINATIONS: Record<Choice, string> = {
   sponsor_brand: '/sponsor',
 }
 export const destinationFor = (choice: Choice): string => DESTINATIONS[choice]
+
+/** The first page of someone who has chosen their role (owner, 1 Jan 2027): a guardian and a coach open on
+ * their day, an athlete where their mode starts, the others on "ของฉัน". */
+export function landingFor({ persona, role, mode }: { persona: string | null | undefined; role: string | null | undefined; mode: AppMode | null }): '/today' | '/profile' {
+  const kind = homeKind({ persona, role })
+  if (kind === 'athlete') return appModeLanding(effectiveAppMode(mode))
+  return kind === 'guardian' || kind === 'coach' ? '/today' : '/profile'
+}
 
 type RoleRead = { data: { onboarding_persona: string | null; role: string | null } | null; error: unknown }
 
@@ -53,7 +65,7 @@ export function mayBecomeAthlete({ data, error }: RoleRead): boolean {
 
 /** Where /welcome goes next. A team join link (ADR-011) always brings the person back to send
  * their request; an athlete who came from a training page (the first try, owner 3 Dec 2026)
- * goes back to that programme; otherwise the role's own home. */
+ * goes back to that programme; otherwise the role's first step (DESTINATIONS). */
 export function afterWelcome(choice: Choice | null, nextPath: string, skipped: boolean): string {
   if (skipped || !choice || nextPath.startsWith('/join/')) return nextPath
   if (personaOf(choice) === 'athlete' && nextPath.startsWith('/training/')) return nextPath

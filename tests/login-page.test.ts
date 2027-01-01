@@ -16,11 +16,11 @@ const open = (searchParams: Record<string, string>) => LoginPage({ searchParams:
 
 // Chrome test, 8 Oct 2026: a signed-in person who opened /login saw the sign-in form again.
 describe('/login', () => {
-  it('sends someone already signed in on to where they were going, or ของฉัน', async () => {
+  it('sends someone already signed in on to where they were going, or to their role\'s first page', async () => {
     auth.user = { id: 'u1' }
-    await expect(open({})).rejects.toThrow('redirect /profile')
+    await expect(open({})).rejects.toThrow('redirect /welcome')
     await expect(open({ next: '/card' })).rejects.toThrow('redirect /card')
-    await expect(open({ next: '//evil.example' })).rejects.toThrow('redirect /profile')
+    await expect(open({ next: '//evil.example' })).rejects.toThrow('redirect /welcome')
   })
   it('shows the form to someone signed out, and the admin form even when signed in', async () => {
     auth.user = null
@@ -56,6 +56,6 @@ describe('/login opened inside another app', () => {
     expect(await outside({ next: '/join/abc' })).toEqual({ app: 'line', href: '/login?next=%2Fjoin%2Fabc&openExternalBrowser=1', tried: false })
   })
   it('knows when LINE was asked and stayed, and never passes an outside address on', async () => {
-    expect(await outside({ next: '//evil.example', openExternalBrowser: '1' })).toEqual({ app: 'line', href: '/login?next=%2Fprofile&openExternalBrowser=1', tried: true })
+    expect(await outside({ next: '//evil.example', openExternalBrowser: '1' })).toEqual({ app: 'line', href: '/login?next=%2Fwelcome&openExternalBrowser=1', tried: true })
   })
 })

@@ -65,9 +65,9 @@ describe('what the six choices save', () => {
     expect([may(null, 'organizer'), may(null, 'admin'), may(null, 'user', { code: 'XX000' }), mayBecomeAthlete({ data: null, error: null })]).toEqual([false, false, false, false])
   })
 
-  it('takes the other roles to the same place as before', () => {
-    expect(destinationFor('guardian')).toBe('/profile')
-    expect(destinationFor('coach')).toBe('/profile')
+  it('takes a guardian and a coach to their day (owner, 1 Jan 2027), and the others where they work', () => {
+    expect(destinationFor('guardian')).toBe('/today')
+    expect(destinationFor('coach')).toBe('/today')
     expect(destinationFor('venue_owner')).toBe('/venue')
     expect(destinationFor('sponsor_brand')).toBe('/sponsor')
   })
