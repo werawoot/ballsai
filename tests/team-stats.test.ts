@@ -6,7 +6,7 @@ const roster = [
   { athleteId: 'a-palm', name: 'ปาล์ม', position: 'GK' },
   { athleteId: 'a-new', name: 'เจ', position: null },
 ]
-const ranks = [{ id: 'r-ton', player_id: 'a-ton' }, { id: 'r-palm', player_id: 'a-palm' }, { id: 'r-gone', player_id: 'a-gone' }]
+const ranks = [{ player_rank_id: 'r-ton', player_id: 'a-ton' }, { player_rank_id: 'r-palm', player_id: 'a-palm' }, { player_rank_id: 'r-gone', player_id: 'a-gone' }]
 
 describe("a team's confirmed matches", () => {
   it('keeps only confirmed matches this team played in', () => {

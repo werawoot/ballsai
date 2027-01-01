@@ -72,7 +72,9 @@ const seed = () => {
       { match_result_id: 'm1', team_id: 'team-1', player_rank_id: 'r-ton', goals: 2, assists: 0, mvp: true },
       { match_result_id: 'm2', team_id: 'team-1', player_rank_id: 'r-ton', goals: 7, assists: 0, mvp: false },
     ],
-    player_ranks: [{ id: 'r-ton', player_id: 'a-ton' }],
+    // No rank row: a coach cannot read the one of a member whose profile is not public (sql/135), and still sees their numbers.
+    player_ranks: [],
+    player_ratings: [{ id: 'pr-ton', player_rank_id: 'r-ton', player_id: 'a-ton' }],
   }
 }
 
@@ -86,6 +88,13 @@ describe('/team-members/[teamId]', () => {
     expect(html).not.toContain('รอตอบ')
     expect(html).not.toContain('>7<')
     expect(html).not.toContain(th.teamPage.loadFailed)
+  })
+
+  it('follows an account an admin corrected on the rank row, where the coach can read it', async () => {
+    seed()
+    db.tables.player_ratings = [{ id: 'pr-ton', player_rank_id: 'r-ton', player_id: 'wrong-account' }]
+    db.tables.player_ranks = [{ id: 'r-ton', player_id: 'a-ton' }]
+    expect(await render()).toMatch(/ต้น<small>FW<\/small><\/th><td>1<\/td><td>2<\/td>/)
   })
 
   it('puts the keeper first on the team sheet and states what it leaves out', async () => {

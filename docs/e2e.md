@@ -23,6 +23,7 @@ GitHub runs every flow on each commit of a pull request, and on `main` after a m
 | `about` | Where the training comes from: `/about` from the home page, the drills and the old `/impact` (28 Dec 2026) |
 | `coach` | A coach's own team (15 Nov 2026, below) |
 | `guardian` | A guardian's page: the form, a refusal, a waiting child, a linked child first, unlinking (1 Jan 2027, below) |
+| `ranking` | The ranking follows the profile: opened, closed, opened again, and the guardian's consent taken back, each seen by a visitor at once (1 Jan 2027, sql/135) |
 | `registration` | Entering a tournament, paying and being confirmed (19 Nov 2026, below) |
 | `added-teams` | An organizer adds teams by name: add, rename, take out, record a score between them (31 Dec 2026, ADR-018) |
 | `score` | Recording a match: a score alone, the question about a repeat, athletes named (31 Dec 2026, ADR-018) |

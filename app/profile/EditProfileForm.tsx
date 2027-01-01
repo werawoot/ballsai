@@ -179,6 +179,7 @@ export default function EditProfileForm({
     if (birthDateWrong) return setDetailsStatus({ kind: 'error', key: 'birthDateRange' })
     if (fields.isPublic && !canPublish) return setDetailsStatus({ kind: 'error', key: adminHold ? 'hiddenByAdmin' : 'minorNeedsConsent' })
 
+    const isPublic = fields.isPublic && canPublish
     const supabase = createClient()
     setSaving(true)
     const previousAvatarPath = avatarPath(profileImageUrl, userId)
@@ -225,7 +226,7 @@ export default function EditProfileForm({
         current_team: fields.team.trim() || null,
         bio: fields.bio.trim() || null,
         profile_image_url: nextProfileImageUrl || null,
-        is_public: fields.isPublic && canPublish,
+        is_public: isPublic,
       }, hasProfile),
     ])
     setSaving(false)
@@ -245,6 +246,8 @@ export default function EditProfileForm({
     // A new photo keeps showing from the local preview until the page brings its signed URL.
     if (!uploadedAvatarPath) setImagePreviewUrl('')
     setRemoveCurrentImage(false)
+    // Opened or closed: the public pages follow now. If this call fails, they do at their next refresh.
+    if (isPublic !== saved.isPublic) void fetch('/api/profile/visibility', { method: 'POST', keepalive: true }).catch(() => {})
     setSaved(fields)
     setDetailsStatus({ kind: 'success', key: 'saved' })
     router.refresh()

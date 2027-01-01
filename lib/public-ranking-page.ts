@@ -26,20 +26,22 @@ export async function fetchRankingPage(client: SupabaseClient, { sport, season, 
   return { rows: rows.slice(0, RANKING_PAGE_SIZE), hasNext: rows.length > RANKING_PAGE_SIZE, firstRank: from + 1 }
 }
 
-// Where a signed-in athlete stands in the overall table (no filters). Null when the
-// athlete has no rank row this season.
-export async function fetchMyRankingPosition(client: SupabaseClient, { sport, season, userId }: { sport: string; season: string; userId: string }) {
-  const { data: mine, error } = await client.from('player_ranks').select('id, pts')
-    .eq('player_id', userId).eq('sport', sport).eq('season', season).maybeSingle()
-  if (error) throw error
-  if (!mine) return null
-  const { id, pts } = mine as { id: string; pts: number }
-  return fetchRankPosition(client, { sport, season, id, pts })
+// Where a signed-in athlete stands in the overall table (no filters). Null when they have no rank
+// row this season; no place when the row is theirs to read and nobody else's, because their profile is
+// not public (sql/135). `visitor` reads what anyone reads, so the count is the table's own.
+export async function fetchMyRankingPosition(visitor: SupabaseClient, own: SupabaseClient, { sport, season, userId }: { sport: string; season: string; userId: string }) {
+  const row = (client: SupabaseClient) => client.from('player_ranks').select('id, pts').eq('player_id', userId).eq('sport', sport).eq('season', season).maybeSingle()
+  const [shown, mine] = await Promise.all([row(visitor), row(own)])
+  if (shown.error ?? mine.error) throw shown.error ?? mine.error
+  const { id, pts } = (shown.data ?? mine.data ?? {}) as { id?: string; pts?: number }
+  if (!id) return null
+  return { rankId: id, place: shown.data ? await fetchRankPosition(visitor, { sport, season, id, pts: pts! }) : null }
 }
 
 // The overall position of one rank row: everyone with more Power, plus those with equal
 // Power and a smaller id, are ahead. Two counts on the index, never a read of the table.
-// The same order as fetchRankingPage, so the number matches the row's place in the table.
+// The same order as fetchRankingPage, so the number matches the row's place in the table, when `client`
+// reads what the table shows: a visitor's.
 export async function fetchRankPosition(client: SupabaseClient, { sport, season, id, pts }: { sport: string; season: string; id: string; pts: number }) {
   const count = () => client.from('player_ranks').select('id', { count: 'exact', head: true }).eq('sport', sport).eq('season', season)
   const [above, tiedAhead] = await Promise.all([
@@ -49,5 +51,5 @@ export async function fetchRankPosition(client: SupabaseClient, { sport, season,
   if (above.error) throw above.error
   if (tiedAhead.error) throw tiedAhead.error
   const position = (above.count ?? 0) + (tiedAhead.count ?? 0) + 1
-  return { rankId: id, position, page: Math.ceil(position / RANKING_PAGE_SIZE) }
+  return { position, page: Math.ceil(position / RANKING_PAGE_SIZE) }
 }

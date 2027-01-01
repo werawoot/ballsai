@@ -54,7 +54,7 @@ function fakeSupabase(tables: Record<string, Row[]>, age: number | null = null, 
 const U1 = '11111111-1111-4111-8111-111111111111'
 const ranked = {
   player_ranks: [{ id: 'r1', player_id: U1, player_name: 'Nong A', sport: 'football', season: '2026', pts: 900 }],
-  athlete_profiles: [{ user_id: U1, display_name: 'Nong A', profile_image_url: null, verification_level: 'self' }],
+  athlete_profiles: [{ user_id: U1, display_name: 'Nong A', profile_image_url: null, verification_level: 'self', is_public: true }],
   player_ratings: [{ id: 'pr1', player_rank_id: 'r1', sport: 'football', season: '2026', matches_played: 3, power_rating: 1100 }],
   rating_events: [{ player_rating_id: 'pr1', result: 'win', created_at: '2026-10-01T00:00:00Z' }],
 }
@@ -100,5 +100,19 @@ describe('what a public athlete page reads', () => {
   it('throws instead of answering "not found" when the rank or profile read fails', async () => {
     await expect(fetchPublicPlayer(fakeSupabase(ranked, null, ['player_ranks']).client, 'r1')).rejects.toThrow()
     await expect(fetchPublicPlayer(fakeSupabase(ranked, null, ['athlete_profiles']).client, 'r1')).rejects.toThrow()
+  })
+})
+
+// The athlete, their guardian and admins may read rows the ranking leaves out (sql/135).
+describe('the place in the ranking', () => {
+  const open = fakeSupabase(ranked).client
+  it('is counted as a visitor reads the table, whoever is looking', async () => {
+    const more = { ...ranked, player_ranks: [...ranked.player_ranks, { id: 'r0', player_id: 'x', player_name: 'Nong B', sport: 'football', season: '2026', pts: 2000 }] }
+    expect((await fetchPublicPlayer(fakeSupabase(more).client, 'r1', open))?.position).toEqual({ position: 1, page: 1 })
+  })
+  it('is not given while the profile is not public', async () => {
+    const closed = await fetchPublicPlayer(fakeSupabase({ ...ranked, athlete_profiles: [{ ...ranked.athlete_profiles[0], is_public: false }] }).client, 'r1', open)
+    expect(closed?.rank?.id).toBe('r1')
+    expect(closed?.position).toBeNull()
   })
 })

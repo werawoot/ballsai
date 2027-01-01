@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ACTIVE_SEASON } from '@/lib/season'
+import th from '@/messages/th.json'
 
 // T32: /api/match-results accepts an athlete who has no rank row yet (key new:<athlete>).
 // The preview computes their rating from the starting point without writing anything;
@@ -97,6 +98,14 @@ describe('an athlete\'s first verified match', () => {
     const response = await send('preview', [{ playerRankId: `new:${PRIVATE}`, teamId: TEAM_B }])
     expect(response.status).toBe(400)
     expect((await response.json()).error).toMatch(/สาธารณะ/)
+  })
+
+  it('says the same of a ranked athlete whose row is no longer there to read (sql/135)', async () => {
+    db.tables.player_ranks = []
+    const response = await send('preview', [{ playerRankId: 'rank-1', teamId: TEAM_A }])
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({ code: 'athleteNotPublic', error: th.apiErrors.athleteNotPublic })
+    expect(th.apiErrors.athleteNotPublic).toMatch(/สาธารณะ/)
   })
 
   it('refuses a new athlete who is not on that team\'s accepted roster', async () => {

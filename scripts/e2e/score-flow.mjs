@@ -89,6 +89,8 @@ await step('somebody else records in between: the confirm asks instead of record
 await step('naming athletes is folded, optional and part of the score', async () => {
   state.tables.teams.push(team(EAGLES, 'อินทรี'))
   state.tables.team_members.push({ id: id(4), team_id: EAGLES, athlete_id: E2E_ATHLETE, status: 'accepted', created_at: new Date().toISOString() })
+  // A ranked athlete is offered while their profile is public (sql/135).
+  state.tables.athlete_profiles.find(row => row.user_id === E2E_ATHLETE).is_public = true
   state.tables.player_ranks.push({ id: id(5), player_id: E2E_ATHLETE, player_name: 'ทดสอบ อัตโนมัติ', sport: 'football', season: '2027', position: 'MF', pts: 1000 })
   state.tables.player_ratings.push({ id: id(6), player_rank_id: id(5), sport: 'football', season: '2027', power_rating: 1000, matches_played: 0 })
   await open()

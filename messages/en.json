@@ -717,6 +717,7 @@
   "apiErrors": {
     "promptpayRequired": "A tournament with a fee needs a PromptPay number, so teams know where to pay.",
     "promptpayInvalid": "The PromptPay number must be a 10-digit phone number or a 13-digit ID.",
+    "athleteNotPublic": "Some of the athletes you chose have no public profile, so they cannot be named in the result. Reload this page for the latest list, or record just the score.",
     "playerGoalsOverScore": "Players' goals add up to more than the team's score. Check the score or each player's goals.",
     "signInFirst": "Please sign in first.",
     "signInAgain": "Please sign in again.",
@@ -1144,7 +1145,7 @@
     "selected": "Recording results for",
     "notFound": "This tournament was not found, or you do not organise it",
     "history": "Showing this tournament's {count} latest results",
-    "unrecordable": "{count} team members have no Ranking and no public profile yet, so they are not listed. Once their profile is public (a minor needs guardian consent), their first confirmed result creates their Ranking."
+    "unrecordable": "{count} team members have no public profile, so they are not listed. You can record the score as usual. If they make it public (a minor needs guardian consent), they appear here by themselves."
   },
   "matchPlan": {
     "scopeLabel": "Choose which teams",
@@ -1972,6 +1973,8 @@
       "emerging": "Under-18 athletes with public profiles · top 50",
       "mvp": "MVPs and goals from verified results · top 50"
     },
+    "hiddenTitle": "Your profile is private, so your name is not in the ranking",
+    "hiddenLink": "See the setting",
     "myRank": "My rank",
     "onThisPage": "On this page",
     "goToPage": "Go to page {page}",

@@ -1,10 +1,10 @@
 import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
-import { ChevronRight, Star, Trophy } from 'lucide-react'
+import { ChevronRight, EyeOff, Star, Trophy } from 'lucide-react'
 import RankingFilter from './RankingFilter'
 import DiscoverTabs from '@/components/DiscoverTabs'
 import { samplePlayerRanks, showDemoData } from '@/lib/sample-data'
-import { getPublicIdentityRankingData, getPublicRankingPage, getPublicRankingProvinces } from '@/lib/public-data'
+import { getPublicIdentityRankingData, getPublicRankingPage, getPublicRankingProvinces, publicSupabase } from '@/lib/public-data'
 import { fetchMyRankingPosition } from '@/lib/public-ranking-page'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { parsePage } from '@/lib/pagination'
@@ -46,7 +46,7 @@ export default async function RankingPage(
   // tabs are top-50 lists by nature and say so.
   const page = view === 'overall' ? parsePage(searchParams.page) : 1
 
-  const [rankingPage, provinces, identityData, myPosition, t, tSport, locale] = await Promise.all([
+  const [rankingPage, provinces, identityData, mine, t, tSport, locale] = await Promise.all([
     getPublicRankingPage({ sport, season: ACTIVE_SEASON, province, position, search, page }),
     getPublicRankingProvinces(sport, ACTIVE_SEASON),
     getPublicIdentityRankingData(),
@@ -114,12 +114,19 @@ export default async function RankingPage(
 
             {/* MY POSITION (T46): a signed-in athlete can always find their place. A plain
                 link: a full load lets the browser scroll to the row by its #id. */}
-            {view === 'overall' && myPosition && (
-              <a className="rk-me" href={`/ranking?page=${myPosition.page}#rank-${myPosition.rankId}`}>
+            {view === 'overall' && mine && !mine.place && (
+              <Link className="rk-me is-hidden" href="/profile/edit#privacy">
+                <EyeOff size={16} aria-hidden="true" />
+                <span>{t('hiddenTitle')}</span>
+                <em>{t('hiddenLink')}</em>
+              </Link>
+            )}
+            {view === 'overall' && mine?.place && (
+              <a className="rk-me" href={`/ranking?page=${mine.place.page}#rank-${mine.rankId}`}>
                 <Star size={16} aria-hidden="true" />
                 <span>{t('myRank')}</span>
-                <b>#{myPosition.position.toLocaleString('en-US')}</b>
-                <em>{myPosition.page === page && !filtered ? t('onThisPage') : t('goToPage', { page: myPosition.page })}</em>
+                <b>#{mine.place.position.toLocaleString('en-US')}</b>
+                <em>{mine.place.page === page && !filtered ? t('onThisPage') : t('goToPage', { page: mine.place.page })}</em>
               </a>
             )}
 
@@ -140,7 +147,7 @@ export default async function RankingPage(
           </aside>
 
           <section className="rk-main">
-            <p className="rk-hint">{view === 'overall' ? t('viewHint.overall', { from: firstRank.toLocaleString('en-US'), to: lastShown.toLocaleString('en-US') }) : t(`viewHint.${view}`)}</p>
+            {rows.length > 0 && <p className="rk-hint">{view === 'overall' ? t('viewHint.overall', { from: firstRank.toLocaleString('en-US'), to: lastShown.toLocaleString('en-US') }) : t(`viewHint.${view}`)}</p>}
             {rest.length > 0 && <>
               {showPodium && <h2 className="rk-rest-title">{t('restTitle', { from: listStart.toLocaleString('en-US'), to: lastShown.toLocaleString('en-US') })}</h2>}
               <div className="rk-head" aria-hidden="true"><span>{t('table.rank')}</span><span>{t('table.athlete')}</span><span>{t('table.position')}</span><span>{t('table.province')}</span><span>{t('table.power')}</span><span>{t('table.change')}</span></div>
@@ -148,7 +155,7 @@ export default async function RankingPage(
                 {rest.map((p, i) => {
                   const c = change(p.rank_change)
                   return <li key={p.id}>
-                    <Link className={`rk-row${myPosition?.rankId === p.id ? ' is-mine' : ''}`} href={`/players/${p.id}`} id={`rank-${p.id}`}>
+                    <Link className={`rk-row${mine?.rankId === p.id ? ' is-mine' : ''}`} href={`/players/${p.id}`} id={`rank-${p.id}`}>
                       <span className="rk-n">{(listStart + i).toLocaleString('en-US')}</span>
                       <span className="rk-who">
                         <span className="rk-av" style={{ background: tone(p.id) }} aria-hidden="true">{initials(p.player_name)}</span>
@@ -188,7 +195,7 @@ async function findMyPosition(sport: string) {
     const supabase = await createServerSupabaseClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return null
-    return await fetchMyRankingPosition(supabase, { sport, season: ACTIVE_SEASON, userId: user.id })
+    return await fetchMyRankingPosition(publicSupabase, supabase, { sport, season: ACTIVE_SEASON, userId: user.id })
   } catch {
     return null
   }
