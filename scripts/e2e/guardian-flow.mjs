@@ -67,13 +67,19 @@ await step('a request sent to the wrong account is taken back, the profile stays
   expect(link().status === 'pending' && state.tables.guardian_links.length === 1, 'not asked again')
 })
 
-await step('the child accepts in their own account', async () => {
+await step('the child accepts while this page still says waiting: cancelling ends nothing and says so', async () => {
   const child = await h.signedIn(E2E_ATHLETE)
   await go('/guardian', child)
   await tap(child.getByRole('button', { name: 'รับคำขอ' }))
   await visible('เชื่อมบัญชีผู้ปกครองแล้ว', child)
   expect(link().status === 'accepted', link().status)
   await child.context().close()
+  await tap(page.getByRole('button', { name: 'ยกเลิกคำขอ', exact: true }))
+  await tap(page.getByRole('button', { name: 'ยืนยัน', exact: true }))
+  await visible(/ลูกกดรับคำขอแล้ว/)
+  await page.getByRole('button', { name: 'ยกเลิกการเชื่อมบัญชี', exact: true }).waitFor()
+  expect(link().status === 'accepted' && await inSight(page.locator('.gp-alert')), 'the link was ended, or the reason is off the screen')
+  await shot('accepted-meanwhile')
 })
 
 await step('the child comes first: name, this week, and one button to their progress', async () => {

@@ -777,6 +777,8 @@
     "featureNotReady": "This feature is not switched on yet. Please contact the team",
     "alreadyAnswered": "This was already answered. Please reload",
     "guardianAlreadyLinked": "This account is already linked to you. No new request is needed",
+    "guardianRequestAccepted": "Your request was accepted, so the accounts are linked. If this is not your child, unlink the account",
+    "guardianCancelFailed": "The request could not be cancelled. Please try again",
     "actionFailed": "That did not work. Please check and try again",
     "eventClosed": "This event no longer takes answers (it started or was cancelled)",
     "eventNotStarted": "Attendance opens close to the start time",
@@ -2720,7 +2722,7 @@
     "cancelRequest": "Cancel request",
     "cancelQuestion": "Cancel this request? If the email was wrong, you can send a new one right after.",
     "cancelled": "Request cancelled. You can send a new one any time",
-    "cancelFailed": "The request could not be cancelled. Please try again",
+    "requestedAt": "Sent {when}",
     "linkAnother": "Link another child",
     "earlier": "Earlier requests"
   },
