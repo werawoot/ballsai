@@ -590,3 +590,11 @@ textarea.pf-input { min-height:110px; resize:vertical; }
 .pf.gl .me-mode-option[aria-disabled='true'] { cursor: progress; opacity: .7; }
 .pf.gl .me-mode-problem { color: #B42318; }
 .pf.gl .me-mode .pf-note a { color: #0F7A3F; font-weight: 700; }
+
+/* Something rarely needed: one line until it is opened (DeleteMyDataSection). */
+.pf.gl .pf-fold > summary { align-items: center; cursor: pointer; display: flex; gap: 10px; list-style: none; margin: -20px; min-height: 64px; padding: 10px 20px; }
+.pf.gl .pf-fold > summary::-webkit-details-marker { display: none; }
+.pf.gl .pf-fold > summary > svg { color: var(--pf-muted); flex: none; margin-left: auto; }
+.pf.gl .pf-fold[open] > summary { margin-bottom: 0; }
+.pf.gl .pf-fold[open] > summary > svg { transform: rotate(180deg); }
+.pf.gl .pf-fold > summary:focus-visible { border-radius: 20px; outline: 3px solid var(--gl-navy); outline-offset: -3px; }

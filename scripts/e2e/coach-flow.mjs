@@ -254,6 +254,22 @@ await step('a link to a heading opens the part that holds it, and any part print
   await coach.emulateMedia({ media: null })
 })
 
+await step('the coach picks what to record, sees that form alone, and a half-written note stays', async () => {
+  await go(`${teamPath}?tab=notes`, coach)
+  const pick = name => coach.getByRole('group', { name: 'เลือกสิ่งที่จะบันทึก' }).getByRole('button', { name, exact: true })
+  const note = coach.locator('[data-part=notes] textarea')
+  await note.fill('รับบอลเท้าซ้ายดีขึ้น')
+  await coach.screenshot({ path: `${process.env.E2E_OUT || '.e2e-out/'}records-notes.png`, fullPage: true })
+  for (const [name, title] of [['นาทีลงเล่น', 'นาทีลงเล่น'], ['ทักษะ', 'ประเมินทักษะ']]) {
+    await tap(pick(name))
+    await heading(title).waitFor()
+    expect(await coach.locator('.tp-record:visible').count() === 1, `more than one form with ${name}`)
+    await audit(`${teamPath}?tab=notes (${name})`, coach)
+  }
+  await tap(pick('โน้ต'))
+  expect(await note.inputValue() === 'รับบอลเท้าซ้ายดีขึ้น', 'the note was lost')
+})
+
 await step('on a small phone the tabs fit, and stay in reach far down a part', async () => {
   await coach.setViewportSize({ width: 320, height: 640 })
   await go(`${teamPath}?tab=notes`, coach)

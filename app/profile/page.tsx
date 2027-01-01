@@ -322,7 +322,7 @@ export default async function ProfilePage() {
           </section>
 
           <DataRightsMenu userId={user.id} journal={offerJournalLink(age)} />
-          <div id="delete-data"><DeleteMyDataSection /></div>
+          <DeleteMyDataSection />
           </>}
         </div>
       </div>

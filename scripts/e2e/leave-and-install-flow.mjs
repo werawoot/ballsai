@@ -279,6 +279,50 @@ await step('the icon opens each role\'s own first page, and nobody is sent away 
   }
 })
 
+// "ผู้จัด" is saved as a coach until an admin approves it (ADR-013); without this they opened on a coach's empty day.
+await step('the icon opens on the request of somebody waiting to be an organizer, and on the day again once answered', async () => {
+  const person = await h.signedIn(E2E_COACH)
+  const request = { id: 'or-1', user_id: E2E_COACH, status: 'pending', created_at: '2027-01-01T00:00:00Z', decided_at: null, decision_reason: null, org_name: 'ชมรมฟุตบอลทดสอบ', province: 'เชียงใหม่' }
+  state.tables.organizer_requests = [request]
+  await go(START, person)
+  expect(new URL(person.url()).pathname === '/organizer-request', `opened ${person.url()}`)
+  await visible('ชมรมฟุตบอลทดสอบ', person)
+  await person.screenshot({ path: `${OUT}organizer-waiting.png`, fullPage: true })
+  await audit('/organizer-request (waiting)', person)
+  request.status = 'declined'
+  await go(START, person)
+  expect(new URL(person.url()).pathname === '/today', `once answered: ${person.url()}`)
+  state.tables.organizer_requests = []
+  await person.context().close()
+})
+
+await step('deleting my data is one line at the end of the page, which its link opens every time', async () => {
+  const person = await h.signedIn(E2E_COACH)
+  await go('/profile', person)
+  const card = person.locator('#delete-data')
+  const ask = card.getByRole('button', { name: 'ขอลบข้อมูลของฉัน' })
+  const closed = (await card.boundingBox()).height
+  expect(closed <= 90 && !await ask.isVisible(), `closed it is ${closed} high`)
+  await audit('/profile (coach)', person)
+  for (let time = 0; time < 2; time++) {
+    await tap(person.locator('a[href="#delete-data"]'))
+    await ask.waitFor()
+    await person.waitForTimeout(400)
+    const { y } = await card.boundingBox()
+    expect(y >= 0 && y < 844, `the card is out of sight: ${y}`)
+    await person.screenshot({ path: `${OUT}delete-open.png` })
+    if (!time) await audit('/profile (delete card open)', person)
+    await tap(card.locator('summary'))
+    await ask.waitFor({ state: 'hidden' })
+  }
+  await person.screenshot({ path: `${OUT}delete-closed.png`, fullPage: true })
+  // An address that names it opens it as well.
+  await go('/today', person)
+  await go('/profile#delete-data', person)
+  await ask.waitFor()
+  await person.context().close()
+})
+
 await step('the browser accepts the app\'s file as installable', async () => {
   await go('/')
   const cdp = await page.context().newCDPSession(page)

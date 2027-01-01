@@ -30,6 +30,15 @@ await step('from the dashboard to the tournament\'s teams, which are none yet', 
   await audit('/dashboard/tournaments/[id]/teams (empty)')
 })
 
+await step('their own tournament page leads to their tools, not to entering a team', async () => {
+  await go(`/tournaments/${TOURNAMENT}`)
+  expect(await page.locator('a[href*="step=team"]').count() === 0, 'the organizer is asked to enter a team')
+  await audit('/tournaments/[id] (its organizer)')
+  await page.screenshot({ path: `${process.env.E2E_OUT || '.e2e-out/'}tournament-organizer.png` })
+  await tap(page.getByRole('link', { name: 'จัดการรายการนี้' }).last())
+  await page.waitForURL(`**/dashboard/tournaments/${TOURNAMENT}/teams`)
+})
+
 await step('two names one after the other: confirmed at once, no coach, the field ready for the next', async () => {
   await add('โรงเรียนวัดใหม่ U13')
   await visible('เพิ่มทีม โรงเรียนวัดใหม่ U13 แล้ว')

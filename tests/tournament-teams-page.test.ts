@@ -70,6 +70,11 @@ describe('/dashboard/tournaments/[id]/teams (ADR-018 part 2)', () => {
     await expect(render()).rejects.toThrow('redirect /login?next=/dashboard/tournaments/cup/teams')
   })
 
+  it('sends the owner of a tournament who is not an organizer, or not any more, to where that is explained', async () => {
+    db.tables.profiles = [{ id: 'org-1', role: 'player' }]
+    await expect(render()).rejects.toThrow('redirect /organizer-request')
+  })
+
   it('asks for a team name only, and still points to inviting the coach', async () => {
     const html = await render()
     expect(html).toContain(text.hint)

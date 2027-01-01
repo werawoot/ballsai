@@ -103,7 +103,9 @@ Android phone.
    on a computer, or before a first session.
 7. Opened from an iPhone's icon (`navigator.standalone`), `/login` has the email code and no Google or Facebook.
    The icon opens `/today` for a coach, a guardian and an athlete in training mode, and `/profile` for an organizer;
-   "ของฉัน" still opens for each of them, also when it was asked for while signed out.
+   "ของฉัน" still opens for each of them, also when it was asked for while signed out. Somebody waiting to be an
+   organizer opens on `/organizer-request`, and on `/today` again once it is answered. On "ของฉัน" the delete-data card
+   is one closed line, which its link opens each time it is tapped, and so does an address ending in `#delete-data`.
 8. Chromium's own check (`Page.getInstallabilityErrors`) has no objection but the private window it runs in.
 9. A drill names its source in Thai. Every kind of answer carries the four security headers, and a page on another
    address that frames `/login` shows nothing.
@@ -131,7 +133,8 @@ Not walked: a real phone. Installing, and signing in from the icon, have to be t
    reload opens the same part, and at 320 pixels the tabs fit and stay in reach. A save after
    a change of tab reads the page once and leaves the coach where they were: with the open part in the
    query (`?tab=`), Next drew the page again from its top, so it is kept after the `#`. An old link to
-   `#tp-join` opens the part that holds it, and printing from any part prints the team sheet.
+   `#tp-join` opens the part that holds it, and printing from any part prints the team sheet. "บันทึก" asks what to
+   record (a note, minutes, skills), shows that form alone, and keeps a half-written note while another is looked at.
 6. The coach deletes the team: the confirm button stays off until the team's name is typed,
    then the team and its members, link, requests and staff rows are gone and the page moves to
    `/team-members`.

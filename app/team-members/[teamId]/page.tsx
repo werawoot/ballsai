@@ -21,6 +21,7 @@ import { rosterProfiles } from '@/lib/roster-names'
 import EnterTournamentPanel, { type OpenTournament } from './EnterTournamentPanel'
 import DeleteTeamPanel from './DeleteTeamPanel'
 import TeamTabs from './TeamTabs'
+import RecordPicker from './RecordPicker'
 import JoinLinkPanel from './JoinLinkPanel'
 import JoinRequestsPanel from './JoinRequestsPanel'
 import { joinPath, type JoinRequestRow } from '@/lib/team-join'
@@ -285,18 +286,20 @@ export default async function TeamPage(props: { params: Promise<{ teamId: string
         </>,
         notes: <>
           {roster.length === 0 && <p className="tp-empty">{t('noMembers')} {inviteLink}</p>}
-          {showNotes && <section className="tp-section" aria-labelledby="tp-notes">
-            <div className="tp-head"><h2 id="tp-notes"><NotebookPen size={18} aria-hidden="true" />{tc('title')}</h2><span className="ui-chip is-coach">{t('coachChip')}</span></div>
-            <CoachNotesPanel teamId={teamId} members={roster.map(member => ({ athleteId: member.athleteId, name: member.name }))} notes={notes} ready={!noteError} />
-          </section>}
-          {roster.length > 0 && <section className="tp-section" aria-labelledby="tp-minutes">
-            <div className="tp-head"><h2 id="tp-minutes"><Timer size={18} aria-hidden="true" />{tm('title')}</h2><span className="ui-chip is-coach">{tm('source')}</span></div>
-            <MatchMinutesPanel teamId={teamId} members={roster.map(member => ({ athleteId: member.athleteId, name: member.name }))} matches={minutesMatches} ready={!sheetError} />
-          </section>}
-          {showSkills && <section className="tp-section" aria-labelledby="tp-skills">
-            <div className="tp-head"><h2 id="tp-skills"><Gauge size={18} aria-hidden="true" />{ts('title')}</h2><span className="ui-chip is-coach">{t('coachChip')}</span></div>
-            <CoachSkillPanel teamId={teamId} members={roster.map(member => ({ athleteId: member.athleteId, name: member.name }))} latest={latest} ready={!proposalError} />
-          </section>}
+          <RecordPicker parts={[
+            ...(showNotes ? [{ key: 'notes' as const, panel: <section className="tp-section" aria-labelledby="tp-notes">
+              <div className="tp-head"><h2 id="tp-notes"><NotebookPen size={18} aria-hidden="true" />{tc('title')}</h2><span className="ui-chip is-coach">{t('coachChip')}</span></div>
+              <CoachNotesPanel teamId={teamId} members={roster.map(member => ({ athleteId: member.athleteId, name: member.name }))} notes={notes} ready={!noteError} />
+            </section> }] : []),
+            ...(roster.length > 0 ? [{ key: 'minutes' as const, panel: <section className="tp-section" aria-labelledby="tp-minutes">
+              <div className="tp-head"><h2 id="tp-minutes"><Timer size={18} aria-hidden="true" />{tm('title')}</h2><span className="ui-chip is-coach">{tm('source')}</span></div>
+              <MatchMinutesPanel teamId={teamId} members={roster.map(member => ({ athleteId: member.athleteId, name: member.name }))} matches={minutesMatches} ready={!sheetError} />
+            </section> }] : []),
+            ...(showSkills ? [{ key: 'skills' as const, panel: <section className="tp-section" aria-labelledby="tp-skills">
+              <div className="tp-head"><h2 id="tp-skills"><Gauge size={18} aria-hidden="true" />{ts('title')}</h2><span className="ui-chip is-coach">{t('coachChip')}</span></div>
+              <CoachSkillPanel teamId={teamId} members={roster.map(member => ({ athleteId: member.athleteId, name: member.name }))} latest={latest} ready={!proposalError} />
+            </section> }] : []),
+          ]} />
         </>,
         manage: <>
           {isOwnTeam && <section className="tp-section" aria-labelledby="tp-enter">
