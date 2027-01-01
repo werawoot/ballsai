@@ -21,6 +21,7 @@ import { CHANGE_ROLE_PATH } from '@/lib/onboarding'
 import { safeNextPath } from '@/lib/safe-next'
 
 type Profile = { onboarding_persona: string | null }
+type Progress = { xp_total: number; current_level: number }
 type LinkRow = {
   id: string
   athlete_id?: string | null
@@ -29,7 +30,8 @@ type LinkRow = {
   athlete_profiles: {
     display_name: string
     is_public: boolean
-    athlete_progress: { xp_total: number; current_level: number }[] | null
+    /** One object from PostgREST, since the key is the athlete; a list is read too. */
+    athlete_progress: Progress | Progress[] | null
     athlete_badges: { badge_key: string }[] | null
   } | null
 }
@@ -44,7 +46,7 @@ function mapLink(row: LinkRow, fallbackName: string): GuardianLink {
     athlete: athlete ? {
       display_name: athlete.display_name || fallbackName,
       is_public: athlete.is_public,
-      progress: athlete.athlete_progress?.[0] ?? null,
+      progress: [athlete.athlete_progress].flat()[0] ?? null,
       badge_count: athlete.athlete_badges?.length ?? 0,
     } : null,
   }
@@ -52,8 +54,8 @@ function mapLink(row: LinkRow, fallbackName: string): GuardianLink {
 
 // ?next: a child who came from joining a team goes back to it after accepting their guardian (TeamGate.tsx).
 export default async function GuardianPage(props: { searchParams?: Promise<{ next?: string | string[] }> } = {}) {
-  const asked = (await props.searchParams)?.next
-  const next = safeNextPath(typeof asked === 'string' ? asked : null)
+  const from = (await props.searchParams)?.next
+  const next = safeNextPath(typeof from === 'string' ? from : null)
   const joining = next === '/team-members' || next.startsWith('/join/') ? next : null
   const cookieStore = await cookies()
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
@@ -83,16 +85,16 @@ export default async function GuardianPage(props: { searchParams?: Promise<{ nex
   // Nothing waits for an answer here any more: the page they came from says what is next.
   if (joining && !isGuardian && incoming.length === 0) redirect(joining)
 
-  // The child's own record of the last seven days, one count each; RLS answers for an accepted child only (sql/63).
-  const weekStart = addDays(thaiDate(new Date()), -6)
-  const links = await Promise.all(((guardianRows ?? []) as unknown as LinkRow[]).map(async row => ({
-    ...mapLink(row, tp('childFallback')),
-    week: row.status === 'accepted' && row.athlete_id ? await countCheckinsSince(supabase, row.athlete_id, weekStart) : null,
-  })))
+  const rows = (guardianRows ?? []) as unknown as LinkRow[]
+  // The children's own record of the last seven days, one read for all of them; RLS answers for an accepted child only (sql/63).
+  const children = isGuardian ? rows.flatMap(row => row.status === 'accepted' && row.athlete_id ? [row.athlete_id] : []) : []
+  const week = await countCheckinsSince(supabase, children, addDays(thaiDate(new Date()), -6))
+  const links = rows.map(row => ({ ...mapLink(row, tp('childFallback')), week: week?.get(row.athlete_id ?? '') ?? null }))
   const following = isGuardian && !needsGuardianSteps(links)
   const linked = links.some(link => link.status === 'accepted')
+  const asked = !isGuardian && incoming.length > 0
 
-  return <GlassPage header={<PageHeader back={{ href: '/profile', label: t('back.profile') }} />} title={tp(following ? 'titleLinked' : 'title')} lead={tp(following && linked ? 'subLinked' : 'sub')}>
+  return <GlassPage header={<PageHeader back={{ href: '/profile', label: t('back.profile') }} />} title={tp(asked ? 'titleAsked' : following ? 'titleLinked' : 'title')} lead={tp(asked ? 'subAsked' : following && linked ? 'subLinked' : 'sub')}>
     {!isGuardian && incoming.length === 0 && <section className="gp-card gp-stack">
       <p className="gp-muted">{tp('notGuardian.body')}</p>
       <Link href={CHANGE_ROLE_PATH} className="ui-btn ui-btn-primary">{tp('notGuardian.changeRole')}</Link>

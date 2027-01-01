@@ -207,6 +207,17 @@ describe('/dashboard tournament cards (owner, 31 Dec 2026: round one)', () => {
       expect(hrefs(html).some(href => href.startsWith('/dashboard/results') || href.endsWith('/fixtures'))).toBe(false)
     }
   })
+  it('asks for nothing on the card while the teams above wait for an answer, or once it is over without two teams', async () => {
+    const waiting = await card({}, [entered('a', 'confirmed'), entered('b', 'pending')])
+    const own = (html: string) => html.slice(html.indexOf('id="my-tournaments"'))
+    expect(main(own(waiting))).toEqual([])
+    expect(hrefs(own(waiting))).toContain('/dashboard/tournaments/cup-1/teams')
+    expect(main(own(await card({ start_date: '2020-03-14', end_date: '2020-03-15' }, [])))).toEqual([])
+    expect(main(own(await card({ start_date: '2020-03-14', end_date: null }, [])))).toEqual([])
+  })
+  it('keeps the match plan one tap away', async () => {
+    expect(hrefs(await card({}, two))).toContain('/match-plan')
+  })
   it('then for the schedule, with the results one tap away', async () => {
     const html = await card({}, two)
     expect(main(html)).toEqual(['/dashboard/tournaments/cup-1/fixtures'])

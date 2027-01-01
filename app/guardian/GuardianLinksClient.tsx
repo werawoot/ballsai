@@ -31,8 +31,9 @@ export default function GuardianLinksClient({ isGuardian, links, incoming, joini
   const tProgress = useTranslations('guardianProgress')
   const router = useRouter()
   const [consent, setConsent] = useState(false)
-  // A refusal stays by the form's button; what was done is said at the top, where its card is.
-  const [message, setMessage] = useState<{ ok: boolean; text: string; byForm?: boolean } | null>(null)
+  // A refusal stays where its button is, the form or a card (`at`, its link); what was done is said at the top, which the
+  // focus moves to, because the button pressed is gone.
+  const [message, setMessage] = useState<{ ok: boolean; text: string; at?: string } | null>(null)
   const [sending, setSending] = useState(false)
   const [reading, startReading] = useTransition()
   const busy = sending || reading
@@ -40,7 +41,11 @@ export default function GuardianLinksClient({ isGuardian, links, incoming, joini
   const [sent, setSent] = useState<string | null>(null)
   const [requests, setRequests] = useState(incoming)
   const top = useRef<HTMLParagraphElement>(null)
-  useEffect(() => { if (message && !message.byForm) top.current?.scrollIntoView({ block: 'center' }) }, [message])
+  useEffect(() => {
+    if (!message?.ok) return
+    top.current?.focus({ preventScroll: true })
+    top.current?.scrollIntoView({ block: 'center' })
+  }, [message])
 
   const mine: GuardianLink[] = sent && !links.some(link => link.id === sent) ? [{ id: sent, status: 'pending', requested_at: '' }, ...links] : links
   const accepted = mine.filter(link => link.status === 'accepted')
@@ -54,8 +59,8 @@ export default function GuardianLinksClient({ isGuardian, links, incoming, joini
     const response = await fetch('/api/guardian-links', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ athleteEmail: email, consent }) }).catch(() => null)
     const result = await response?.json().catch(() => null) as { error?: string; linkId?: string } | null
     setSending(false)
-    if (!response?.ok) { setMessage({ ok: false, text: result?.error ?? 'ส่งคำขอไม่สำเร็จ', byForm: true }); return }
-    setMessage({ ok: true, text: 'ส่งคำขอแล้ว' })
+    if (!response?.ok) { setMessage({ ok: false, text: result?.error ?? 'ส่งคำขอไม่สำเร็จ', at: 'form' }); return }
+    setMessage({ ok: true, text: tp('sent') })
     setEmail(''); setConsent(false); setSent(result?.linkId ?? null)
     reread()
   }
@@ -67,7 +72,7 @@ export default function GuardianLinksClient({ isGuardian, links, incoming, joini
     if (response?.ok) {
       setRequests(items => items.map(item => item.id === id ? { ...item, status } : item))
       setMessage({ ok: true, text: status === 'accepted' ? 'เชื่อมบัญชีผู้ปกครองแล้ว' : 'ปฏิเสธคำขอแล้ว' })
-    } else setMessage({ ok: false, text: result?.error ?? 'อัปเดตคำขอไม่สำเร็จ' })
+    } else setMessage({ ok: false, text: result?.error ?? 'อัปเดตคำขอไม่สำเร็จ', at: id })
     setSending(false)
   }
 
@@ -76,17 +81,20 @@ export default function GuardianLinksClient({ isGuardian, links, incoming, joini
     const response = await fetch(`/api/guardian-links/${id}`, { method: 'DELETE' }).catch(() => null)
     const result = await response?.json().catch(() => null) as { error?: string } | null
     setSending(false)
-    if (!response?.ok) { setMessage({ ok: false, text: result?.error ?? 'ยกเลิกการเชื่อมบัญชีไม่สำเร็จ' }); return }
+    if (!response?.ok) { setMessage({ ok: false, text: result?.error ?? 'ยกเลิกการเชื่อมบัญชีไม่สำเร็จ', at: id }); return }
     setMessage({ ok: true, text: 'ยกเลิกการเชื่อมบัญชีแล้ว' })
     reread()
   }
 
-  const card = (link: GuardianLink, incomingCard = false) => {
+  const refusal = (at: string) => message?.at === at && <p role="alert" className="gp-alert">{message.text}</p>
+
+  // `Name`: a card under a heading of its own list is one level lower.
+  const card = (link: GuardianLink, Name: 'h2' | 'h3', incomingCard = false) => {
     const athlete = link.athlete
     const progress = athlete?.progress
     const statusText = link.status === 'accepted' ? 'เชื่อมแล้ว' : link.status === 'pending' ? 'รอตอบรับ' : link.status === 'declined' ? 'ปฏิเสธแล้ว' : 'ยกเลิกแล้ว'
     return <article key={link.id} className="gp-card gp-stack">
-      <div className="gp-title-row"><b className="guardian-name">{athlete?.display_name ?? (incomingCard ? 'คำขอจากผู้ปกครอง' : tp('childFallback'))}</b><span className={`gl-status ${link.status === 'accepted' ? 'is-open' : link.status === 'pending' ? 'is-warn' : 'is-muted'}`}>{statusText}</span></div>
+      <div className="gp-title-row"><Name className="guardian-name">{athlete?.display_name ?? (incomingCard ? 'คำขอจากผู้ปกครอง' : tp('childFallback'))}</Name><span className={`gl-status ${link.status === 'accepted' ? 'is-open' : link.status === 'pending' ? 'is-warn' : 'is-muted'}`}>{statusText}</span></div>
       {incomingCard && link.status === 'pending' && <div className="gp-actions">
         <button type="button" disabled={busy} onClick={() => respond(link.id, 'accepted')} className="ui-btn ui-btn-primary"><Check size={18} aria-hidden="true" /> รับคำขอ</button>
         <button type="button" disabled={busy} onClick={() => respond(link.id, 'declined')} className="ui-btn ui-btn-ghost is-danger"><X size={18} aria-hidden="true" /> ปฏิเสธ</button>
@@ -97,7 +105,7 @@ export default function GuardianLinksClient({ isGuardian, links, incoming, joini
       </>}
       {!incomingCard && link.status === 'accepted' && <>
         {typeof link.week === 'number' && <p className="guardian-week"><b>{link.week > 0 ? tp('week', { count: link.week }) : tp('weekNone')}</b>{link.week > 0 && <small>{tp('weekSource')}</small>}</p>}
-        {/* From verified matches only: a level nobody has earned yet is not shown (AGENTS.md rule 8). */}
+        {/* As recorded, never a made-up start: without a row there is nothing to show (AGENTS.md rule 8). */}
         {progress && <div className="gp-figures">
           <div className="gp-inset gp-figure"><small>{tp('level')}</small><b>{progress.current_level}</b></div>
           <div className="gp-inset gp-figure"><small>{tp('xp')}</small><b>{progress.xp_total.toLocaleString()}</b></div>
@@ -109,6 +117,7 @@ export default function GuardianLinksClient({ isGuardian, links, incoming, joini
           <ConfirmButton label={tp('revoke')} question={tp('revokeQuestion', { name: athlete?.display_name ?? tp('childFallback') })} disabled={busy} onConfirm={() => revoke(link.id)} />
         </div>
       </>}
+      {refusal(link.id)}
     </article>
   }
 
@@ -117,21 +126,21 @@ export default function GuardianLinksClient({ isGuardian, links, incoming, joini
     <input value={email} onChange={event => setEmail(event.target.value)} type="email" placeholder="อีเมลบัญชีนักกีฬา" aria-label="อีเมลบัญชีนักกีฬา" className="gp-input guardian-email" />
     <label className="gp-check"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} />ฉันเป็นผู้ปกครองหรือผู้มีอำนาจดูแล และยินยอมให้ BallDoenSai แสดงข้อมูลความก้าวหน้าของนักกีฬาบัญชีนี้แก่ฉัน</label>
     <button type="button" disabled={busy || !email || !consent} onClick={requestLink} className="ui-btn ui-btn-primary">{sending ? 'กำลังส่ง...' : 'ส่งคำขอเชื่อมบัญชี'}</button>
-    {message?.byForm && <p role="alert" className="gp-alert guardian-next">{message.text}</p>}
+    {refusal('form')}
     <p className="gp-muted guardian-next">{tp('next')}</p>
   </>
 
   return <div className="gp-stack">
-    {message && !message.byForm && <p ref={top} role={message.ok ? 'status' : 'alert'} className={message.ok ? 'gp-ok' : 'gp-alert'}>{message.text}</p>}
-    {requests.length > 0 && <section className="gp-stack"><h2 className="gp-title"><ShieldCheck size={18} aria-hidden="true" /> คำขอผู้ปกครองที่รอการตอบรับ</h2>{requests.map(link => card(link, true))}</section>}
+    {message?.ok && <p ref={top} tabIndex={-1} role="status" className="gp-ok">{message.text}</p>}
+    {requests.length > 0 && <section className="gp-stack"><h2 className="gp-title"><ShieldCheck size={18} aria-hidden="true" /> คำขอผู้ปกครองที่รอการตอบรับ</h2>{requests.map(link => card(link, 'h3', true))}</section>}
     {requests.some(item => item.status === 'accepted') && <Link href={joining ?? '/training'} className="ui-btn ui-btn-primary">{tp(joining ? 'joinTeam' : 'startTraining')}</Link>}
-    {isGuardian && [...accepted, ...waiting].map(link => card(link))}
+    {isGuardian && [...accepted, ...waiting].map(link => card(link, 'h2'))}
     {children}
     {isGuardian && starting && <>
       <div className="gp-card"><GuardianSteps /></div>
       <section className="gp-card"><h2 className="gp-title"><HeartHandshake size={20} aria-hidden="true" /> เชื่อมกับนักกีฬา</h2>{form}</section>
     </>}
-    {isGuardian && !starting && <details className="gp-card gp-fold"><summary><HeartHandshake size={18} aria-hidden="true" /> {tp('linkAnother')}</summary>{form}</details>}
-    {isGuardian && earlier.length > 0 && <section className="gp-stack"><h2 className="gp-title">{tp('earlier')}</h2>{earlier.map(link => card(link))}</section>}
+    {isGuardian && !starting && <details className="gp-card gp-fold"><summary><h2 className="gp-title"><HeartHandshake size={18} aria-hidden="true" /> {tp('linkAnother')}</h2></summary>{form}</details>}
+    {isGuardian && earlier.length > 0 && <section className="gp-stack"><h2 className="gp-title">{tp('earlier')}</h2>{earlier.map(link => card(link, 'h3'))}</section>}
   </div>
 }

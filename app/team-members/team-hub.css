@@ -52,6 +52,7 @@
 .tm-more > summary::-webkit-details-marker { display: none; }
 .tm-more > summary::after { border: solid var(--ui-mute); border-width: 0 2px 2px 0; content: ""; height: 7px; margin: -4px 4px 0 auto; transform: rotate(45deg); width: 7px; }
 .tm-more[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
+.tm-more > summary h2 { font: inherit; margin: 0; }
 .tm-more .tm-invite, .tm-more .tm-create { padding-top: 0; }
 .tm-mine { display: grid; gap: 0; list-style: none; margin: 0; padding: 4px 16px; }
 .tm-mine li { align-items: center; border-top: 1px solid var(--ui-line); display: flex; gap: 10px; justify-content: space-between; min-height: 52px; }

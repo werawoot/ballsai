@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { Trophy, Users, CheckCircle, Clock, Plus, MapPin, Calendar, Image as ImageIcon, ClipboardCheck, Pencil, GitBranch, Send } from 'lucide-react'
+import { Trophy, Users, CheckCircle, Clock, Plus, MapPin, Calendar, Image as ImageIcon, ClipboardCheck, ClipboardPenLine, Pencil, GitBranch, Send } from 'lucide-react'
 import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
 import Image from 'next/image'
@@ -146,15 +146,15 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ pa
 
         {stats.tournaments > 0 || tournamentsPage > 1 ? <>
           {myTournaments.map(t => {
-            const { total: tTeamCount, pending: tPending, entered } = teamCounts[t.id] ?? { total: 0, pending: 0, entered: 0 }
-            const step = tournamentStep(t, entered - tPending, today)
-            const playable = entered - tPending > 1
+            const counts = teamCounts[t.id] ?? { total: 0, pending: 0, entered: 0 }
+            const step = tournamentStep(t, counts, today)
+            const playable = counts.entered - counts.pending > 1
             const places = {
               teams: { href: `/dashboard/tournaments/${t.id}/teams`, icon: <Users size={16} aria-hidden="true" />, text: step === 'teams' ? teamsText('addTitle') : teamsText('open') },
               fixtures: { href: `/dashboard/tournaments/${t.id}/fixtures`, icon: <GitBranch size={16} aria-hidden="true" />, text: step === 'fixtures' ? fixturesText('title') : fixturesText('open') },
               results: { href: `/dashboard/results?tournament=${t.id}`, icon: <ClipboardCheck size={16} aria-hidden="true" />, text: teamsText('results') },
             }
-            const inviting = isOpenForTeams(t, today) && !(t.max_teams && entered >= t.max_teams)
+            const inviting = isOpenForTeams(t, today) && !(t.max_teams && counts.entered >= t.max_teams)
             // Nothing to draw or record before two teams are confirmed.
             const others = (playable ? ['teams', 'fixtures', 'results'] as const : ['teams'] as const).filter(key => key !== step)
             return (
@@ -170,12 +170,12 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ pa
                   <p className="gp-meta"><Calendar size={15} aria-hidden="true" /> {tournamentDateRange(locale, t.start_date, t.end_date)}</p>
                 </div>
                 <div className="gp-inset od-line">
-                  <span className="gp-meta"><Users size={15} aria-hidden="true" /> {tTeamCount} ทีม</span>
-                  {tPending > 0 && <span className="gl-status is-warn">{tPending} รอยืนยัน</span>}
+                  <span className="gp-meta"><Users size={15} aria-hidden="true" /> {counts.total} ทีม</span>
+                  {counts.pending > 0 && <span className="gl-status is-warn">{counts.pending} รอยืนยัน</span>}
                   <b className="od-fee">{tournamentFee(t.fee) ?? freeText}</b>
                 </div>
                 {step === 'open' ? <ToggleTournamentStatusButton tournamentId={t.id} status={t.status} main />
-                  : <Link href={places[step].href} className="ui-btn ui-btn-primary">{places[step].icon} {places[step].text}</Link>}
+                  : step && <Link href={places[step].href} className="ui-btn ui-btn-primary">{places[step].icon} {places[step].text}</Link>}
                 {/* Inviting teams is what an open tournament with places left waits for (owner, 31 Dec 2026). */}
                 {inviting && <a href={lineShareUrl(shareText('text', { name: t.name, url: openOutside(`${siteUrl()}/tournaments/${t.id}`) }))} target="_blank" rel="noopener noreferrer" className="ui-btn ui-btn-ghost">
                   <Send size={16} aria-hidden="true" /> {shareText('line')}
@@ -190,6 +190,7 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ pa
             )
           })}
           <Pagination basePath="/dashboard" page={tournamentsPage} hasNext={tournamentsHasNext} params={{ pending: pendingPage > 1 ? String(pendingPage) : '' }} />
+          <Link href="/match-plan" className="ui-btn ui-btn-ghost"><ClipboardPenLine size={18} aria-hidden="true" /> วางแผนก่อนแข่ง</Link>
         </> : (
           <div className="gp-card gp-empty">
             <Trophy size={36} strokeWidth={1.5} aria-hidden="true" />

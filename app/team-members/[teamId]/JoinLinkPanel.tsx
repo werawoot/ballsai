@@ -44,18 +44,20 @@ export default function JoinLinkPanel({ teamId, teamName, url, open }: { teamId:
 
   return <div className="ui-card tj-card">
     <p className="tp-note">{t('linkIntro')}</p>
-    {!open && <>
+    {/* A closed link is not sent to anybody: taking requests again comes first. */}
+    {open ? <>
+      <a className="ui-btn tj-line" href={lineShareUrl(t('shareText', { team: teamName, url: openOutside(url) }))} target="_blank" rel="noopener noreferrer"><Send size={18} aria-hidden="true" />{t('line')}</a>
+      <div className="tj-actions">
+        <button type="button" className="ui-btn ui-btn-ghost ui-btn-sm" onClick={copy}><Copy size={15} aria-hidden="true" />{t('copy')}</button>
+        <button type="button" className="ui-btn ui-btn-ghost ui-btn-sm" aria-expanded={Boolean(qr)} onClick={showQr}><QrCode size={15} aria-hidden="true" />{qr ? t('hideQr') : t('qr')}</button>
+      </div>
+      {/* A data: URL made in the browser; there is nothing for next/image to optimise. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {qr && <figure className="tj-qr"><img src={qr} alt={t('qrAlt', { team: teamName })} width={240} height={240} /><figcaption className="tp-note">{t('qrHint')}</figcaption></figure>}
+    </> : <>
       <p className="tp-alert" role="status">{t('closedNote')}</p>
       <button type="button" className="ui-btn ui-btn-primary" disabled={busy} onClick={() => update('open', { open: true })}>{t('open')}</button>
     </>}
-    <a className="ui-btn tj-line" href={lineShareUrl(t('shareText', { team: teamName, url: openOutside(url) }))} target="_blank" rel="noopener noreferrer"><Send size={18} aria-hidden="true" />{t('line')}</a>
-    <div className="tj-actions">
-      <button type="button" className="ui-btn ui-btn-ghost ui-btn-sm" onClick={copy}><Copy size={15} aria-hidden="true" />{t('copy')}</button>
-      <button type="button" className="ui-btn ui-btn-ghost ui-btn-sm" aria-expanded={Boolean(qr)} onClick={showQr}><QrCode size={15} aria-hidden="true" />{qr ? t('hideQr') : t('qr')}</button>
-    </div>
-    {/* A data: URL made in the browser; there is nothing for next/image to optimise. */}
-    {/* eslint-disable-next-line @next/next/no-img-element */}
-    {qr && <figure className="tj-qr"><img src={qr} alt={t('qrAlt', { team: teamName })} width={240} height={240} /><figcaption className="tp-note">{t('qrHint')}</figcaption></figure>}
     {message && <p className={message.tone === 'ok' ? 'tp-ok' : 'tp-alert'} role={message.tone === 'ok' ? 'status' : 'alert'}>{message.text}</p>}
     <details ref={settings} className="tp-rest tj-manage"><summary>{t('manage')}</summary>
       <input className="tj-url" readOnly value={url} aria-label={t('linkLabel')} onFocus={event => event.currentTarget.select()} />

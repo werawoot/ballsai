@@ -4,7 +4,7 @@ import { NextIntlClientProvider, createTranslator } from 'next-intl'
 import { describe, expect, it, vi } from 'vitest'
 import th from '@/messages/th.json'
 
-const db = vi.hoisted(() => ({ persona: 'guardian' as string | null, links: [] as Record<string, unknown>[], week: 0, events: null as Record<string, unknown>[] | null, news: null as Record<string, unknown>[] | null, plans: null as Record<string, unknown>[] | null, notes: null as Record<string, unknown>[] | null, minutes: null as Record<string, unknown>[] | null, staff: null as Record<string, unknown>[] | null,
+const db = vi.hoisted(() => ({ persona: 'guardian' as string | null, links: [] as Record<string, unknown>[], asking: [] as Record<string, unknown>[], sessions: [] as string[], reads: 0, events: null as Record<string, unknown>[] | null, news: null as Record<string, unknown>[] | null, plans: null as Record<string, unknown>[] | null, notes: null as Record<string, unknown>[] | null, minutes: null as Record<string, unknown>[] | null, staff: null as Record<string, unknown>[] | null,
   // my_team_hub (sql/92) as a test sets it; null: built from the lists above, as the function
   // builds it from the ten functions it wraps.
   hub: null as Record<string, unknown> | null,
@@ -13,11 +13,15 @@ const db = vi.hoisted(() => ({ persona: 'guardian' as string | null, links: [] a
 function fakeClient() {
   const from = (table: string) => {
     const builder: Record<string, unknown> = {}
-    let counted = false
-    for (const name of ['eq', 'gte', 'order', 'limit']) builder[name] = () => builder
-    builder.select = (_columns: string, options?: { head?: boolean }) => { counted = Boolean(options?.head); return builder }
+    let column = ''
+    for (const name of ['select', 'gte', 'in', 'order', 'range', 'limit']) builder[name] = () => builder
+    builder.eq = (name: string) => { if (name.endsWith('_id')) column = name; return builder }
     builder.maybeSingle = async () => ({ data: table === 'profiles' ? { onboarding_persona: db.persona } : null, error: null })
-    builder.then = (resolve: (value: unknown) => unknown) => Promise.resolve(counted ? { data: null, count: db.week, error: null } : { data: table === 'guardian_links' && db.persona === 'guardian' ? db.links : [], error: null }).then(resolve)
+    builder.then = (resolve: (value: unknown) => unknown) => {
+      if (table === 'training_checkins') db.reads += 1
+      const data = table === 'training_checkins' ? db.sessions.map(athlete_id => ({ athlete_id })) : table !== 'guardian_links' ? [] : column === 'athlete_id' ? db.asking : db.persona === 'guardian' ? db.links : []
+      return Promise.resolve({ data, error: null }).then(resolve)
+    }
     return builder
   }
   // The page reads its children's team data only through my_team_hub (sql/92); the other
@@ -66,17 +70,37 @@ describe('/guardian heading', () => {
 })
 
 describe('/guardian with a child linked (owner, 1 Jan 2027)', () => {
-  const row = (status: string) => ({ id: 'l', athlete_id: 'kid', status, requested_at: '2026-10-01', athlete_profiles: { display_name: 'ปาล์ม', is_public: false, athlete_progress: null, athlete_badges: null } })
+  const row = (status: string, kid = 'kid') => ({ id: `l-${kid}`, athlete_id: kid, status, requested_at: '2026-10-01', athlete_profiles: { display_name: 'ปาล์ม', is_public: false, athlete_progress: null, athlete_badges: null } })
   it("is the child's page: their name first, then the team's news, the form last", async () => {
-    db.links = [row('accepted')]; db.week = 2
+    db.links = [row('accepted')]; db.sessions = ['kid', 'kid']
     db.news = [{ id: 'n1', team_name: 'ขอนแก่น U13', body: 'งดซ้อมวันเสาร์ ฝนตก', created_at: '2026-10-12T09:00:00Z', read_at: null }]
     const page = text(await render(GuardianPage as never))
-    db.links = []; db.news = null; db.week = 0
+    db.links = []; db.news = null; db.sessions = []
     expect(page).toContain(th.guardianPage.titleLinked)
     expect(page).not.toContain('เชื่อมกับบัญชีของลูก')
     expect(page).toContain('7 วันนี้ซ้อม 2 ครั้ง')
     const order = ['ปาล์ม', 'งดซ้อมวันเสาร์ ฝนตก', th.guardianPage.linkAnother].map(part => page.indexOf(part))
     expect(order.every(at => at > -1) && order.join() === [...order].sort((a, b) => a - b).join()).toBe(true)
+  })
+  it('counts the week of every child in one read, and reads nothing when no child is linked', async () => {
+    db.links = [row('accepted'), row('accepted', 'kid2'), row('pending', 'kid3')]; db.sessions = ['kid2', 'kid', 'kid2', 'kid2']; db.reads = 0
+    const page = text(await render(GuardianPage as never))
+    expect(page).toContain('7 วันนี้ซ้อม 1 ครั้ง')
+    expect(page).toContain('7 วันนี้ซ้อม 3 ครั้ง')
+    expect(db.reads).toBe(1)
+    db.links = [row('pending')]; db.sessions = []; db.reads = 0
+    await render(GuardianPage as never)
+    db.links = []
+    expect(db.reads).toBe(0)
+  })
+  it('shows the level, points and badges as PostgREST sends them: one object, since the key is the athlete', async () => {
+    const athlete_progress = { xp_total: 120, current_level: 2 }
+    for (const sent of [athlete_progress, [athlete_progress]]) {
+      db.links = [{ ...row('accepted'), athlete_profiles: { display_name: 'ปาล์ม', is_public: false, athlete_progress: sent, athlete_badges: [{ badge_key: 'rookie' }] } }]
+      const page = text(await render(GuardianPage as never))
+      expect(page).toMatch(new RegExp(`${th.guardianPage.level} +2 .*${th.guardianPage.xp} +120 .*${th.guardianPage.badges} +1`))
+    }
+    db.links = []
   })
   it('keeps the first line of linking while the child has not answered', async () => {
     db.links = [row('pending')]
@@ -84,6 +108,18 @@ describe('/guardian with a child linked (owner, 1 Jan 2027)', () => {
     db.links = []
     expect(page).toContain(th.guardianPage.titleLinked)
     expect(page).toContain(th.guardianPage.sub)
+  })
+})
+
+// The link a guardian sends by LINE opens here in the child's own account.
+describe('/guardian for a child who was asked', () => {
+  it('is about the request, not about linking a child', async () => {
+    db.persona = 'athlete'; db.asking = [{ id: 'l', status: 'pending', requested_at: '2026-10-01', athlete_profiles: null }]
+    const page = text(await render(GuardianPage as never))
+    db.persona = 'guardian'; db.asking = []
+    expect(page).toContain(th.guardianPage.titleAsked)
+    expect(page).toContain(th.guardianPage.subAsked)
+    expect(page).not.toContain(th.guardianPage.title)
   })
 })
 

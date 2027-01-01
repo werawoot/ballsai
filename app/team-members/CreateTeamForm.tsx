@@ -46,6 +46,6 @@ export default function CreateTeamForm({ another = false }: { another?: boolean 
     <button type="button" className="ui-btn ui-btn-primary" disabled={!clean || busy} onClick={create}><Plus size={18} aria-hidden="true" />{busy ? t('creating') : t('create')}</button>
     {error && <p className="tp-alert" role="alert">{error}</p>}
   </>
-  if (another) return <details id="create" ref={fold} className="ui-card tm-more"><summary>{t('createAnother')}</summary><div className="tm-create">{form}</div></details>
+  if (another) return <details id="create" ref={fold} className="ui-card tm-more"><summary><h2>{t('createAnother')}</h2></summary><div className="tm-create">{form}</div></details>
   return <div id="create" className="ui-card tm-create"><b className="tm-create-title">{t('createTitle')}</b>{form}</div>
 }

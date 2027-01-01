@@ -93,6 +93,10 @@ describe('/guardian for a parent who has a child here', () => {
     expect(form).toContain(th.guardianPage.linkAnother)
     expect(html).not.toMatch(/<details[^>]*open/)
   })
+  it('names the child and the fold as headings', () => {
+    expect(html).toMatch(/<h2[^>]*>น้องตัวอย่าง<\/h2>/)
+    expect(html).toMatch(new RegExp(`<summary><h2[^>]*>.*${th.guardianPage.linkAnother}</h2></summary>`))
+  })
   it('puts a linked child before one who has not answered', () => {
     expect(html.indexOf('น้องตัวอย่าง')).toBeLessThan(html.indexOf(th.guardianPage.childFallback))
   })
@@ -102,7 +106,7 @@ describe('/guardian for a parent who has a child here', () => {
     expect(render({ isGuardian: true, links: [link('accepted', { week: 0 })], incoming: [] })).toContain(th.guardianPage.weekNone)
     expect(render({ isGuardian: true, links: [link('accepted', { week: null })], incoming: [] })).not.toContain(th.guardianPage.weekSource)
   })
-  it('shows no level or points nobody has earned yet (AGENTS.md rule 8)', () => {
+  it('shows no level or points that are not in the records (AGENTS.md rule 8)', () => {
     expect(html).not.toContain(th.guardianPage.level)
     const played = render({ isGuardian: true, links: [link('accepted', { athlete: { display_name: 'น้อง', is_public: false, progress: { xp_total: 120, current_level: 2 } } })], incoming: [] })
     expect(played).toContain(th.guardianPage.level)

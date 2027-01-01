@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { readAll } from '@/lib/read-all'
 import { pickTeamPayments } from '@/lib/team-approval'
 
 // /dashboard shows an organizer's own tournaments and the teams waiting for approval.
@@ -27,12 +28,16 @@ export type DashboardPendingTeam = Record<string, unknown> & {
 }
 export type DashboardPayment = Record<string, unknown> & { id: string; team_id: string; amount: number | null; status: string; slip_url: string | null; rejection_reason?: string | null; created_at?: string }
 
-/** The one thing a tournament waits for, in the order an organizer does the work (owner, 1 Jan 2027: one main button). */
+/** How many teams a tournament has. entered: those that hold a place, as the submit function counts them against max_teams (sql/99). */
+export type TeamCounts = { total: number; pending: number; entered: number }
+
+/** The one thing a tournament waits for, in the order an organizer does the work (owner, 1 Jan 2027: one main button).
+ *  null: nothing of its own. The teams waiting for an answer come first on the page, or it is over without two teams. */
 export type TournamentStep = 'open' | 'teams' | 'fixtures' | 'results'
-export function tournamentStep(tournament: Pick<DashboardTournament, 'status' | 'start_date' | 'fixtures_published_at'>, confirmedTeams: number, today: string): TournamentStep {
+export function tournamentStep(tournament: Pick<DashboardTournament, 'status' | 'start_date' | 'end_date' | 'fixtures_published_at'>, teams: TeamCounts, today: string): TournamentStep | null {
   if (tournament.status === 'draft') return 'open'
   // One team has nobody to play.
-  if (confirmedTeams < 2) return 'teams'
+  if (teams.entered - teams.pending < 2) return teams.pending > 0 || (tournament.end_date || tournament.start_date) < today ? null : 'teams'
   return tournament.fixtures_published_at || tournament.start_date <= today ? 'results' : 'fixtures'
 }
 
@@ -67,8 +72,9 @@ export async function fetchOrganizerDashboard(client: SupabaseClient, { organize
 
   const [teamRows, paymentRows] = await Promise.all([
     tournaments.length
-      ? client.from('teams').select('tournament_id, status').in('tournament_id', tournaments.map(item => item.id))
-      : Promise.resolve({ data: [], error: null }),
+      ? readAll<{ tournament_id: string; status: string }>((from, to) => client.from('teams').select('tournament_id, status')
+        .in('tournament_id', tournaments.map(item => item.id)).order('id').range(from, to))
+      : { rows: [], error: null },
     // Open payments: at most one per team (payments_one_open_payment_per_team_idx, sql/105).
     pendingTeams.length
       ? client.from('payments').select('*').in('team_id', pendingTeams.map(item => item.id)).neq('status', 'rejected')
@@ -85,10 +91,9 @@ export async function fetchOrganizerDashboard(client: SupabaseClient, { organize
       .order('created_at', { ascending: false }).limit(1)))
   for (const result of lastRejected) if (result.error) throw result.error
 
-  // entered: the teams that hold a place, as the submit function counts them against max_teams (sql/99).
-  const teamCounts: Record<string, { total: number; pending: number; entered: number }> = {}
+  const teamCounts: Record<string, TeamCounts> = {}
   for (const item of tournaments) teamCounts[item.id] = { total: 0, pending: 0, entered: 0 }
-  for (const row of (teamRows.data ?? []) as { tournament_id: string; status: string }[]) {
+  for (const row of teamRows.rows) {
     const counts = teamCounts[row.tournament_id]
     if (!counts) continue
     counts.total += 1

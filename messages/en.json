@@ -2688,6 +2688,9 @@
   },
   "guardianPage": {
     "title": "Link to your child’s account",
+    "titleAsked": "A request from your guardian",
+    "subAsked": "Accept it if the sender is your parent or guardian",
+    "sent": "Request sent",
     "sub": "You can see your child’s progress once they accept",
     "next": "Next: wait for your child to accept in their own account",
     "notGuardian": {
@@ -3560,6 +3563,8 @@
     "revokeConfirm": "Confirm revoke"
   },
   "tournamentDraft": {
+    "createdTitle": "Tournament created!",
+    "createdText": "Taking you to your organizer page to add teams…",
     "savedTitle": "Saved as a draft",
     "savedText": "Only you and admins can see it. You can open registration once you are approved as an organizer.",
     "badge": "Draft (not open)",

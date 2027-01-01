@@ -234,6 +234,11 @@ await step('saving after a change of tab reads the page once, stays in place and
   coach.off('request', count)
   expect(reads.length === 1, `the page was read ${reads.length} times`)
   expect(await coach.evaluate(() => window.scrollY) >= 150, 'the page jumped to its top')
+  // A closed link is not sent to anybody; taking requests again brings the buttons back.
+  const line = coach.getByRole('link', { name: 'ส่งเข้า LINE', exact: true })
+  expect(await line.count() === 0, 'a closed link can be sent')
+  await tap(coach.getByRole('button', { name: 'เปิดรับคำขอ', exact: true }))
+  await line.waitFor()
   await tap(tab('นัดหมาย'))
   expect(await draft.inputValue() === 'เอาน้ำมาเองด้วยนะครับ', 'the draft was lost')
 })

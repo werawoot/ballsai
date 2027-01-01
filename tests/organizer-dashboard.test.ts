@@ -60,7 +60,10 @@ describe('organizer dashboard, one page at a time', () => {
   it('orders every paged list with a unique tiebreak', async () => {
     const { client, calls } = fakeSupabase({ tournaments: tournaments(3) })
     await fetchOrganizerDashboard(client as never, { organizerId: ME, tournamentsPage: 1, pendingPage: 1 })
-    for (const call of calls.filter(item => item.range)) expect(call.orders).toEqual(['created_at desc', 'id asc'])
+    const paged = calls.filter(item => item.range)
+    expect(paged.length).toBeGreaterThan(2)
+    // The last one only counts teams, so their order is the key alone.
+    expect(paged.map(call => call.orders)).toEqual([...paged.slice(1).map(() => ['created_at desc', 'id asc']), ['id asc']])
   })
 
   // The old page sent every tournament id the organizer ever had in one .in(...) list and

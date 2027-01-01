@@ -225,7 +225,7 @@
 .tj-facts { list-style: none; margin: 0 0 14px; }
 .tj-facts li { align-items: center; color: var(--ui-mute); display: flex; gap: 8px; }
 .tj-facts b { color: var(--ui-text); }
-.guardian-name { color: var(--gl-navy); font: 700 17px/1.4 var(--gl-font); min-width: 0; overflow-wrap: anywhere; }
+.guardian-name { color: var(--gl-navy); font: 700 17px/1.4 var(--gl-font); margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .guardian-email { margin: 12px 0 14px; }
 .guardian-next { margin-top: 10px; text-align: center; }
 .guardian-week { margin: 0; }

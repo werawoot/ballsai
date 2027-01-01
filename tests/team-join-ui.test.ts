@@ -51,11 +51,11 @@ describe('the coach\'s join link', () => {
     expect(shown.indexOf(th.teamJoin.line)).toBeLessThan(shown.indexOf(th.teamJoin.copy))
     for (const label of [th.teamJoin.rotate, th.teamJoin.close]) { expect(shown).not.toContain(label); expect(folded).toContain(label) }
   })
-  it('says when requests are stopped, and offers to take them again before anything else', () => {
+  it('says when requests are stopped, and offers only to take them again: a closed link is not sent', () => {
     const html = intl(createElement(JoinLinkPanel, { teamId: 't', teamName: 'T', url: URL_, open: false }))
     expect(text(html)).toContain(th.teamJoin.closedNote)
     expect(html).toMatch(new RegExp(`<button[^>]*ui-btn-primary[^>]*>${th.teamJoin.open}</button>`))
-    expect(html.indexOf(th.teamJoin.open)).toBeLessThan(html.indexOf(th.teamJoin.line))
+    for (const label of [th.teamJoin.line, th.teamJoin.copy, th.teamJoin.qr]) expect(html.split('<details')[0]).not.toContain(label)
     expect(html.split('<details')[1]).not.toContain(th.teamJoin.open)
   })
   it('says the feature is not on yet before sql/83', () => {
