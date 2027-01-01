@@ -31,7 +31,7 @@ export const E2E_ADMIN = '77777777-7777-4777-8777-777777777777'
 export const bangkokToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)
 
 const READ_ONLY = new Set(['organizer_requests', 'tournaments', 'match_results', 'player_ranks', 'player_ratings', 'team_events', 'team_event_responses', 'team_event_attendance'])
-const TABLES = ['measurement_consent', 'measurement_access', 'profiles', 'organizer_requests', 'tournaments', 'payments', 'athlete_profiles', 'guardian_links', 'training_enrollments', 'training_checkins', 'athlete_training_goals', 'athlete_self_tests', 'teams', 'team_members', 'team_join_links', 'team_join_requests', 'team_staff', 'run_logs', 'run_goals', 'athlete_profile_holds', 'match_results', 'player_ranks', 'player_ratings', 'team_events', 'team_event_responses', 'team_event_attendance']
+const TABLES = ['measurement_consent', 'measurement_access', 'consent_records', 'profiles', 'organizer_requests', 'tournaments', 'payments', 'athlete_profiles', 'guardian_links', 'training_enrollments', 'training_checkins', 'athlete_training_goals', 'athlete_self_tests', 'teams', 'team_members', 'team_join_links', 'team_join_requests', 'team_staff', 'run_logs', 'run_goals', 'athlete_profile_holds', 'match_results', 'player_ranks', 'player_ratings', 'team_events', 'team_event_responses', 'team_event_attendance']
 // Read by the bottom bar (notifications), the training pages (team_members), /career and the
 // /team-members inboxes; this athlete has no rows in any of them.
 const EMPTY_BY_DESIGN = new Set(['organizer_revocations', 'athlete_skill_assessments', 'coach_attestations', 'coach_skill_assessments', 'coach_athlete_notes', 'team_training_plans', 'team_announcements', 'team_match_minutes', 'team_match_minute_entries', 'notifications', 'athlete_highlights', 'athlete_videos', 'athlete_progress', 'athlete_xp_events', 'athlete_badges', 'public_ranking_provinces', 'public_athlete_rankings', 'public_athlete_directory', 'athlete_achievements', 'rating_events'])
@@ -61,6 +61,7 @@ export function createState({ athleteBirthDate = '2012-03-04', tournaments = [] 
       guardian_links: [{ id: 'gl-1', guardian_id: E2E_GUARDIAN, athlete_id: E2E_ATHLETE, status: 'accepted', consent_at: '2026-01-01T00:00:00Z', athlete_profiles: { display_name: 'ทดสอบ อัตโนมัติ' } }],
       training_enrollments: [],
       measurement_consent: [],
+      consent_records: [],
       measurement_access: [],
       training_checkins: [],
       athlete_training_goals: [],
@@ -271,6 +272,23 @@ function reminderOf(state, me, athleteId) {
   return { role, key: state.pushKey ?? null, at: row?.send_at ?? null, since: row?.created_at ?? null, guarded: athleteId === me && (t.training_reminders ?? []).some(item => item.athlete_id === me && item.user_id !== me), paused: Boolean(row?.paused_at) }
 }
 
+// The consents of sql/138: who gave what for whom, and what goes when one is taken back.
+const isAdult = (state, id) => { const born = state.tables.athlete_profiles.find(row => row.user_id === id)?.birth_date, day = bangkokToday(); return Boolean(born) && born <= `${Number(day.slice(0, 4)) - 20}${day.slice(4)}` }
+const linkedTo = (state, guardian, id) => state.tables.guardian_links.some(row => row.guardian_id === guardian && row.athlete_id === id && row.status === 'accepted')
+const consented = (state, id, purpose) => state.tables.consent_records.some(row => row.athlete_id === id && row.purpose === purpose && !row.withdrawn_at && (row.given_by === id ? isAdult(state, id) : linkedTo(state, row.given_by, id)))
+function giveConsent(state, id, by, purpose) {
+  const open = state.tables.consent_records.some(row => row.athlete_id === id && row.given_by === by && row.purpose === purpose && !row.withdrawn_at)
+  if (!open) state.tables.consent_records.push({ id: crypto.randomUUID(), athlete_id: id, given_by: by, purpose, version: state.consentVersion.version, given_at: new Date().toISOString(), withdrawn_at: null })
+}
+function takeBack(state, which, settle) {
+  if (!state.consentVersion) return
+  for (const row of state.tables.consent_records) if (!row.withdrawn_at && which(row)) row.withdrawn_at = new Date().toISOString()
+  const profile = state.tables.athlete_profiles.find(row => row.user_id === settle)
+  if (!profile) return
+  if (!consented(state, settle, 'health')) { profile.height_cm = null; for (const row of state.tables.training_checkins) if (row.athlete_id === settle) row.effort = null }
+  if (!isAdult(state, settle) && !consented(state, settle, 'public')) profile.is_public = false
+}
+
 function rpc(state, me, name, body) {
   const today = bangkokToday()
   const t = state.tables
@@ -286,29 +304,52 @@ function rpc(state, me, name, body) {
       const before = link.status
       if (['pending', 'accepted'].includes(before)) link.status = 'revoked'
       if (before !== 'accepted') return { status: 200, body: null }
+      takeBack(state, row => row.athlete_id === link.athlete_id && row.given_by === me, link.athlete_id)
       if (!t.guardian_links.some(row => row.athlete_id === link.athlete_id && row.status === 'accepted' && row.consent_at)) Object.assign(t.athlete_profiles.find(row => row.user_id === link.athlete_id) ?? {}, { guardian_consent_at: null, is_public: false })
       return { status: 200, body: null }
     }
     // request_guardian_link (sql/136): the child must have an account and an athlete profile; asking again opens the same row,
     // unless it is accepted already.
     // The embedded name is not the guardian's to read before the child accepts (RLS on athlete_profiles).
-    case 'request_guardian_link': {
+    // With a version of the words on (sql/138) only the second works, and it keeps the boxes that were ticked.
+    case 'request_guardian_link':
+    case 'request_guardian_link_with_consents': {
+      const boxes = name === 'request_guardian_link_with_consents'
+      if (!boxes && state.consentVersion) return { status: 403, body: { code: '42501', message: 'permission denied for function request_guardian_link' } }
+      if (boxes && body.p_version !== state.consentVersion?.version) return { status: 400, body: { code: 'P0001', message: 'CONSENT_TEXT_CHANGED' } }
       const child = Object.values(state.users).find(user => user.email === String(body.p_athlete_email ?? '').trim().toLowerCase())
       const refuse = message => ({ status: 400, body: { code: 'P0001', message } })
-      if (body.p_confirm_consent !== true) return refuse('CONSENT_REQUIRED')
+      if (!boxes && body.p_confirm_consent !== true) return refuse('CONSENT_REQUIRED')
       if (!child) return refuse('ATHLETE_NOT_FOUND')
       if (!t.athlete_profiles.some(row => row.user_id === child.id)) return refuse('ATHLETE_PROFILE_REQUIRED')
       let link = t.guardian_links.find(row => row.guardian_id === me && row.athlete_id === child.id)
       if (link?.status === 'accepted') return refuse('GUARDIAN_ALREADY_LINKED')
       if (!link) t.guardian_links.push(link = { id: crypto.randomUUID(), guardian_id: me, athlete_id: child.id })
       Object.assign(link, { status: 'pending', consent_at: new Date().toISOString(), requested_at: new Date().toISOString(), athlete_profiles: null })
+      if (boxes) {
+        takeBack(state, row => row.athlete_id === child.id && row.given_by === me)
+        for (const [purpose, ticked] of [['training', true], ['health', body.p_health], ['public', body.p_public]]) if (ticked && (purpose === 'training' || !isAdult(state, child.id))) giveConsent(state, child.id, me, purpose)
+      }
       return { status: 200, body: link.id }
+    }
+    // consent_form and set_consent (sql/138), in short. Seed state.consentVersion = { version, texts } to switch them on.
+    case 'consent_form': return { status: 200, body: !state.consentVersion ? null : { ...state.consentVersion, people: Object.fromEntries((body.p_athlete_ids ?? [])
+      .filter(id => t.athlete_profiles.some(row => row.user_id === id) && (id === me || linkedTo(state, me, id)))
+      .map(id => [id, { adult: isAdult(state, id), health: consented(state, id, 'health'), public: isAdult(state, id) ? Boolean(t.athlete_profiles.find(row => row.user_id === id).is_public) : consented(state, id, 'public') }])) } }
+    case 'set_consent': {
+      const id = body.p_athlete_id, adult = isAdult(state, id), own = id === me
+      if ((!own && !linkedTo(state, me, id)) || (adult && (!own || body.p_purpose === 'public')) || (!adult && own && body.p_given)) return { status: 403, body: { code: '42501', message: 'CONSENT_NOT_ALLOWED' } }
+      if (!body.p_given) takeBack(state, row => row.athlete_id === id && row.purpose === body.p_purpose, id)
+      else if (body.p_version !== state.consentVersion?.version) return { status: 400, body: { code: 'P0001', message: 'CONSENT_TEXT_CHANGED' } }
+      else giveConsent(state, id, me, body.p_purpose)
+      return { status: 200, body: null }
     }
     // respond_guardian_link (sql/21): the athlete answers a guardian's open request.
     case 'respond_guardian_link': {
       const link = t.guardian_links.find(row => row.id === body.p_link_id && row.athlete_id === me && row.status === 'pending')
       if (!link) return { status: 403, body: { code: '42501', message: 'GUARDIAN_LINK_NOT_FOUND' } }
       link.status = body.p_status
+      if (link.status === 'declined') takeBack(state, row => row.athlete_id === me && row.given_by === link.guardian_id)
       if (link.status === 'accepted') link.athlete_profiles = { display_name: t.athlete_profiles.find(row => row.user_id === me)?.display_name }
       return { status: 200, body: null }
     }
@@ -437,11 +478,6 @@ function rpc(state, me, name, body) {
         const mine = t.run_logs.filter(row => row.user_id === me && row.run_date >= from && row.run_date < to)
         return { week_start: from, runs: mine.length, distance_m: mine.reduce((sum, row) => sum + row.distance_m, 0), duration_s: mine.reduce((sum, row) => sum + row.duration_s, 0) }
       }) }
-    }
-    // athlete_weight_kg (sql/106): the weight for the athlete themself (the flows sign in as them).
-    case 'athlete_weight_kg': {
-      const owner = t.athlete_profiles.find(row => row.user_id === body.p_athlete_id)
-      return { status: 200, body: owner && owner.user_id === me ? owner.weight_kg ?? null : null }
     }
     case 'my_athlete_private':
       return { status: 200, body: athlete ? [{ birth_date: athlete.birth_date ?? null, guardian_consent_at: athlete.guardian_consent_at ?? null }] : [] }
@@ -879,6 +915,8 @@ export function startMock(state, port = 54399) {
         // sql/63: three running programmes at most.
         if (rows.filter(row => row.athlete_id === me && row.status === 'active').length >= 3) return send(res, 400, { code: 'P0001', message: 'TRAINING_ACTIVE_LIMIT' })
       }
+      // sql/138: without the consent a session is saved without how hard it felt.
+      if (table === 'training_checkins' && state.consentVersion) for (const item of items) if (!consented(state, item.athlete_id, 'health')) item.effort = null
       const unique = UNIQUE[table]
       for (const item of items) {
         const inIndex = row => !unique.where || unique.where(row)
@@ -914,6 +952,16 @@ export function startMock(state, port = 54399) {
       }
       // training_enrollments_limit (sql/63) stamps each change of status.
       const stamp = table === 'training_enrollments' && 'status' in body ? { updated_at: new Date().toISOString() } : {}
+      // athlete_profiles_purpose_consent (sql/138): a height needs the consent, and so does a child's public profile. From 20
+      // opening and closing one's own profile is the consent, and is recorded.
+      if (table === 'athlete_profiles' && state.consentVersion) for (const row of hit) {
+        const was = row.is_public
+        if (body.height_cm && !consented(state, row.user_id, 'health')) body.height_cm = null
+        if (body.is_public && !isAdult(state, row.user_id) && !consented(state, row.user_id, 'public')) return send(res, 400, { code: 'P0001', message: 'PUBLIC_REQUIRES_CONSENT' })
+        if (!('is_public' in body) || !isAdult(state, row.user_id) || body.is_public === was) continue
+        if (body.is_public) giveConsent(state, row.user_id, me, 'public')
+        else takeBack(state, item => item.athlete_id === row.user_id && item.purpose === 'public')
+      }
       for (const row of hit) Object.assign(row, body, stamp)
       state.writes.push(`update:${table}`)
       return send(res, 200, hit)

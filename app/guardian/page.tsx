@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { createServerClient } from '@supabase/ssr'
 import GuardianLinksClient, { type GuardianLink } from './GuardianLinksClient'
 import MyEventsPanel from '../team-members/MyEventsPanel'
@@ -13,6 +13,7 @@ import { fetchMyTeamHub } from '@/lib/my-team-hub'
 import { addDays, planToday } from '@/lib/team-training'
 import { thaiDate } from '@/lib/athlete-private'
 import { needsGuardianSteps } from '@/lib/guardian-steps'
+import { fetchConsentForm } from '@/lib/consent'
 import { countCheckinsSince } from '@/lib/training/progress-data'
 import Link from 'next/link'
 import GlassPage from '@/components/GlassPage'
@@ -88,7 +89,10 @@ export default async function GuardianPage(props: { searchParams?: Promise<{ nex
   const rows = (guardianRows ?? []) as unknown as LinkRow[]
   // The children's own record of the last seven days, one read for all of them; RLS answers for an accepted child only (sql/63).
   const children = isGuardian ? rows.flatMap(row => row.status === 'accepted' && row.athlete_id ? [row.athlete_id] : []) : []
-  const week = await countCheckinsSince(supabase, children, addDays(thaiDate(new Date()), -6))
+  const [week, consents] = await Promise.all([
+    countCheckinsSince(supabase, children, addDays(thaiDate(new Date()), -6)),
+    isGuardian ? fetchConsentForm(supabase, children, await getLocale()) : null,
+  ])
   const links = rows.map(row => ({ ...mapLink(row, tp('childFallback')), week: week?.get(row.athlete_id ?? '') ?? null }))
   const following = isGuardian && !needsGuardianSteps(links)
   const linked = links.some(link => link.status === 'accepted')
@@ -100,7 +104,7 @@ export default async function GuardianPage(props: { searchParams?: Promise<{ nex
       <Link href={CHANGE_ROLE_PATH} className="ui-btn ui-btn-primary">{tp('notGuardian.changeRole')}</Link>
     </section>}
     {tr && <p role="alert" className="gp-alert">{tr('loadFailed')}</p>}
-    <GuardianLinksClient isGuardian={isGuardian} links={links} incoming={incoming} joining={joining}>
+    <GuardianLinksClient isGuardian={isGuardian} links={links} incoming={incoming} joining={joining} consents={consents}>
       <MyNewsPanel rows={news} />
       <MyCoachNotesPanel rows={coachNotes} viewerId={user.id} />
       <MyMinutesPanel rows={myMinutes} viewerId={user.id} />

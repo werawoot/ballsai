@@ -9,6 +9,7 @@ import { bangkokToday } from '@/lib/public-tournaments'
 import { drillImage, drillMotion, getProgram, say, sessionDrills } from '@/lib/training/content'
 import { fetchMyTraining, lastEffort } from '@/lib/training/data'
 import { fetchStartGate } from '@/lib/training/age-gate-data'
+import { consentOf, fetchConsentForm } from '@/lib/consent'
 import { programmeEnd } from '@/lib/training/programme-end'
 import { planOf, trainingProgress } from '@/lib/training/schedule'
 import { tournamentDateRange } from '@/lib/tournament-dates'
@@ -27,7 +28,7 @@ export default async function SessionPage(props: { params: Promise<{ programId: 
   const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect(`/login?next=${encodeURIComponent(`/training/${program.id}/session${short === '1' ? '?short=1' : ''}`)}`)
-  const [t, locale, mine, start] = await Promise.all([getTranslations('training'), getLocale(), fetchMyTraining(supabase, user.id), fetchStartGate(supabase, user.id)])
+  const [t, locale, mine, start, consents] = await Promise.all([getTranslations('training'), getLocale(), fetchMyTraining(supabase, user.id), fetchStartGate(supabase, user.id), fetchConsentForm(supabase, [user.id], 'th')])
   const enrollment = mine.enrollments.find(item => item.program_id === program.id)
   if (!enrollment) redirect(`/training/${program.id}`)
   // Under 11 with no guardian (the link was ended): said before the session, not after it (sql/127).
@@ -46,11 +47,16 @@ export default async function SessionPage(props: { params: Promise<{ programId: 
   const saved = { ...mine, checkins: { ...mine.checkins, [enrollment.id]: [...new Set([...checkins, today])] } }
   const week = todaySummary(trainingToday(saved, today)).week
 
+  // How hard it felt is asked only with the consent, once a version of the words is on (sql/138); an adult may give it themself.
+  const consent = consents && consentOf(consents, user.id)
+
   return (
     <main className="bds-page tr gl gl-scene" style={glassSceneStyle(PAGE_PHOTOS.training)}>
       <PageHeader back={{ href: `/training/${program.id}`, label: say(program.title, locale) }} />
       <div className="tr-wrap tr-session">
         <SessionRunner
+          askEffort={!consent || consent.health}
+          offerEffort={Boolean(consent?.adult && !consent.health)}
           startShort={short === '1'}
           week={week}
           after={{ done: after.done, total: after.total, next: after.next ? tournamentDateRange(locale, after.next) : null, end: programmeEnd(after) }}

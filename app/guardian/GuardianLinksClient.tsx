@@ -7,7 +7,9 @@ import { useFormatter, useTranslations } from 'next-intl'
 import { Check, ChevronRight, HeartHandshake, ShieldCheck, X } from 'lucide-react'
 import '../team-members/team-page.css'
 import ConfirmButton from '@/components/ConfirmButton'
+import ConsentChoice from '@/components/ConsentChoice'
 import GuardianSteps from '@/components/GuardianSteps'
+import { consentOf, type ConsentForm } from '@/lib/consent'
 import { needsGuardianSteps } from '@/lib/guardian-steps'
 import { openOutside } from '@/lib/in-app-browser'
 import { siteUrl } from '@/lib/seo'
@@ -26,15 +28,19 @@ export type GuardianLink = {
 
 // Once a child is linked or asked, the page is about them (owner, 1 Jan 2027): their cards, then `children` (the team's
 // news and schedule), and the form to link another one folded at the end. Before that, the form is the page.
-export default function GuardianLinksClient({ isGuardian, links, incoming, joining = null, children }: { isGuardian: boolean; links: GuardianLink[]; incoming: GuardianLink[]; joining?: string | null; children?: ReactNode }) {
+// `consents`: the words of the three boxes and how each child stands (sql/138); null while no version is on, and then one box asks.
+export default function GuardianLinksClient({ isGuardian, links, incoming, joining = null, consents = null, children }: { isGuardian: boolean; links: GuardianLink[]; incoming: GuardianLink[]; joining?: string | null; consents?: ConsentForm | null; children?: ReactNode }) {
   const [email, setEmail] = useState('')
   const tp = useTranslations('guardianPage')
   const tProgress = useTranslations('guardianProgress')
   const tErrors = useTranslations('apiErrors')
+  const tc = useTranslations('consent')
   const errorText = useApiErrorText()
   const format = useFormatter()
   const router = useRouter()
   const [consent, setConsent] = useState(false)
+  // The two boxes a guardian may leave empty.
+  const [extra, setExtra] = useState({ health: false, public: false })
   // A refusal stays where its button is, the form or a card (`at`, its link); what was done is said at the top, which the
   // focus moves to, because the button pressed is gone.
   const [message, setMessage] = useState<{ ok: boolean; text: string; at?: string } | null>(null)
@@ -61,14 +67,15 @@ export default function GuardianLinksClient({ isGuardian, links, incoming, joini
   const starting = needsGuardianSteps(mine)
   const reread = () => startReading(() => router.refresh())
 
+  const clear = () => { setConsent(false); setExtra({ health: false, public: false }) }
   const requestLink = async () => {
     setSending(true); setMessage(null)
-    const response = await fetch('/api/guardian-links', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ athleteEmail: email, consent }) }).catch(() => null)
+    const response = await fetch('/api/guardian-links', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ athleteEmail: email, consent, ...(consents && { version: consents.version, ...extra }) }) }).catch(() => null)
     const result = await response?.json().catch(() => null) as { error?: string; code?: string; linkId?: string } | null
     setSending(false)
-    if (!response?.ok) { setMessage({ ok: false, text: errorText(result, 'ส่งคำขอไม่สำเร็จ'), at: 'form' }); return }
+    if (!response?.ok) { setMessage({ ok: false, text: errorText(result, 'ส่งคำขอไม่สำเร็จ'), at: 'form' }); if (response?.status === 409) { clear(); reread() } return }
     setMessage({ ok: true, text: tp('sent') })
-    setEmail(''); setConsent(false); setSent(result?.linkId ?? null)
+    setEmail(''); clear(); setSent(result?.linkId ?? null)
     reread()
   }
 
@@ -131,9 +138,17 @@ export default function GuardianLinksClient({ isGuardian, links, incoming, joini
           <div className="gp-inset gp-figure"><small>{tp('badges')}</small><b>{athlete?.badge_count ?? 0}</b></div>
         </div>}
         {link.athleteId && <Link href={`/guardian/${link.athleteId}/progress`} className="ui-btn ui-btn-primary">{tProgress('open')}<ChevronRight size={18} aria-hidden="true" /></Link>}
+        {/* From 20 both are the athlete's own, so there is nothing to choose here. */}
+        {consents && link.athleteId && consents.people[link.athleteId] && !consentOf(consents, link.athleteId).adult && <details className="gp-inset gp-fold">
+          <summary><b>{tc('title')}</b></summary>
+          <div className="gp-stack">
+            <p className="gp-muted">{tc('sub')}</p>
+            {(['health', 'public'] as const).map(purpose => <ConsentChoice key={purpose} athleteId={link.athleteId!} purpose={purpose} text={consents.texts[purpose]} version={consents.version} given={consentOf(consents, link.athleteId!)[purpose]} />)}
+          </div>
+        </details>}
         <div className="guardian-unlink">
           {/* Two taps: it also turns the child's public profile off when no other guardian is linked (sql/136). */}
-          <ConfirmButton label={tp('revoke')} question={tp('revokeQuestion', { name: athlete?.display_name ?? tp('childFallback') })} disabled={busy} onConfirm={() => end(link)} />
+          <ConfirmButton label={tp('revoke')} question={tp(consents ? 'revokeQuestionConsents' : 'revokeQuestion', { name: athlete?.display_name ?? tp('childFallback') })} disabled={busy} onConfirm={() => end(link)} />
         </div>
       </>}
       {refusal(link.id)}
@@ -143,7 +158,11 @@ export default function GuardianLinksClient({ isGuardian, links, incoming, joini
   const form = <>
     <p className="gp-muted">ใช้เฉพาะอีเมลที่นักกีฬาใช้เข้าสู่ BallDoenSai ผู้ปกครองต้องยืนยันความยินยอมก่อนส่งคำขอ และนักกีฬาจะเป็นผู้ตอบรับ</p>
     <input value={email} onChange={event => setEmail(event.target.value)} type="email" placeholder="อีเมลบัญชีนักกีฬา" aria-label="อีเมลบัญชีนักกีฬา" className="gp-input guardian-email" />
-    <label className="gp-check"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} />ฉันเป็นผู้ปกครองหรือผู้มีอำนาจดูแล และยินยอมให้ BallDoenSai แสดงข้อมูลความก้าวหน้าของนักกีฬาบัญชีนี้แก่ฉัน</label>
+    {consents && (['training', 'health', 'public'] as const).map(purpose => <label key={purpose} className="gp-check consent-box">
+      <input type="checkbox" checked={purpose === 'training' ? consent : extra[purpose]} onChange={event => purpose === 'training' ? setConsent(event.target.checked) : setExtra(current => ({ ...current, [purpose]: event.target.checked }))} />
+      <span><b>{consents.texts[purpose].title}</b><small>{tc(purpose === 'training' ? 'required' : 'optional')}</small>{consents.texts[purpose].body}</span>
+    </label>)}
+    {!consents && <label className="gp-check"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} />ฉันเป็นผู้ปกครองหรือผู้มีอำนาจดูแล และยินยอมให้ BallDoenSai แสดงข้อมูลความก้าวหน้าของนักกีฬาบัญชีนี้แก่ฉัน</label>}
     <button type="button" disabled={busy || !email || !consent} onClick={requestLink} className="ui-btn ui-btn-primary">{sending ? 'กำลังส่ง...' : 'ส่งคำขอเชื่อมบัญชี'}</button>
     {refusal('form')}
     <p className="gp-muted guardian-next">{tp('next')}</p>

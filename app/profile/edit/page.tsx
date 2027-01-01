@@ -1,11 +1,12 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import EditProfileForm from '../EditProfileForm'
 import { signAvatarUrls } from '@/lib/athlete-avatar'
 import PageHeader from '@/components/PageHeader'
-import { PUBLIC_PROFILE_COLUMNS, fetchAthleteWeight, fetchMyAthletePrivate } from '@/lib/athlete-private'
+import { PUBLIC_PROFILE_COLUMNS, fetchMyAthletePrivate } from '@/lib/athlete-private'
+import { fetchConsentForm } from '@/lib/consent'
 import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
 import '../../glass.css'
 import '../profile.css'
@@ -26,26 +27,25 @@ export default async function EditProfilePage() {
   if (!user) redirect('/login?next=/profile/edit')
 
   const t = await getTranslations('profileEdit')
-  const [{ data: profile }, { data: athleteProfile }, { data: videos }, { data: achievements }, { data: highlights }] = await Promise.all([
+  const [{ data: profile }, { data: athleteProfile }, { data: videos }, { data: achievements }, { data: highlights }, consents] = await Promise.all([
     supabase.from('profiles').select('full_name, province, team, position').eq('id', user.id).maybeSingle(),
     supabase.from('athlete_profiles').select(PUBLIC_PROFILE_COLUMNS).eq('user_id', user.id).maybeSingle(),
     supabase.from('athlete_videos').select('id, title, video_url, video_type').eq('athlete_id', user.id).order('created_at', { ascending: false }),
     supabase.from('athlete_achievements').select('id, title, event_name, achievement_year, proof_url, verification_status').eq('athlete_id', user.id).order('created_at', { ascending: false }),
     supabase.from('athlete_highlights').select('id, title, media_path, media_type, moderation_status').eq('athlete_id', user.id).order('created_at', { ascending: false }),
+    fetchConsentForm(supabase, [user.id], await getLocale()),
   ])
   // An admin's hide of this profile, with its reason (sql/120); before sql/120 there is no table.
   const { data: hold } = await supabase.from('athlete_profile_holds').select('reason').eq('user_id', user.id).maybeSingle()
   // The birth date and consent time come only through my_athlete_private (sql/58).
   const storedAvatar = (athleteProfile as { profile_image_url?: string | null } | null)?.profile_image_url
-  // The weight is health data and comes only through athlete_weight_kg (sql/106).
-  const [athletePrivate, avatarUrls, weight] = await Promise.all([
+  const [athletePrivate, avatarUrls] = await Promise.all([
     athleteProfile ? fetchMyAthletePrivate(supabase).catch(error => {
       console.error(JSON.stringify({ level: 'error', event: 'athlete_private_read_failed', code: error?.code ?? null }))
       return { birth_date: null, guardian_consent_at: null }
     }) : null,
     // The photo is a private object (T51): the form keeps the stored path, shows this URL.
     signAvatarUrls(supabase, [storedAvatar]),
-    athleteProfile ? fetchAthleteWeight(supabase, user.id) : null,
   ])
 
   return (
@@ -55,11 +55,12 @@ export default async function EditProfilePage() {
       <div className="pf-edit">
         <EditProfileForm
           profile={profile}
-          athleteProfile={athleteProfile ? { ...(athleteProfile as object), ...athletePrivate, weight_kg: weight ?? null } as never : null}
+          athleteProfile={athleteProfile ? { ...(athleteProfile as object), ...athletePrivate } as never : null}
           videos={(videos ?? []) as never}
           achievements={(achievements ?? []) as never}
           highlights={(highlights ?? []) as never}
           userId={user.id}
+          consents={consents}
           avatarUrl={storedAvatar ? avatarUrls.get(storedAvatar) ?? null : null}
           adminHold={hold ? { reason: (hold as { reason: string }).reason } : null}
         />

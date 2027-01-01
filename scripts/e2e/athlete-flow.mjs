@@ -265,12 +265,13 @@ await step('log a run on the running tab; a retried save is one run', async () =
   const runs = () => state.tables.run_logs.filter(row => row.user_id === E2E_ATHLETE)
   expect(runs().length === 1 && runs()[0].distance_m === 5000 && runs()[0].duration_s === 1800, `runs: ${JSON.stringify(runs())}`)
   await visible('6:00 /กม.')
-  // The same request twice (a retry after a lost answer): one run.
-  const answers = await page.evaluate(async () => {
-    const body = JSON.stringify({ action: 'add', requestId: '1b2c3d4e-5f60-4a7b-8c9d-0e1f2a3b4c5d', date: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' }).format(new Date()), km: '3', minutes: '20', seconds: '0' })
+  // The same request twice (a retry after a lost answer): one run. The day is this computer's: the page's clock was run ahead
+  // for the session, and late in the evening that is tomorrow.
+  const answers = await page.evaluate(async date => {
+    const body = JSON.stringify({ action: 'add', requestId: '1b2c3d4e-5f60-4a7b-8c9d-0e1f2a3b4c5d', date, km: '3', minutes: '20', seconds: '0' })
     const send = () => fetch('/api/runs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }).then(response => response.json())
     return [await send(), await send()]
-  })
+  }, bangkokToday())
   expect(answers[0].id && answers[0].id === answers[1].id && runs().length === 2, `answers ${JSON.stringify(answers)}, runs ${runs().length}`)
   await audit('/training?tab=run', page)
 })

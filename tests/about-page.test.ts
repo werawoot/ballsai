@@ -64,11 +64,11 @@ describe('the about page', () => {
     for (const phrase of ['ไม่ใช่โปรแกรมทางการของ FIFA', 'ผู้วิจัยไม่ได้ร่วมทำหรือรับรอง', 'ไม่ใช่คำแนะนำทางการแพทย์']) expect(text).toContain(phrase)
   })
 
-  // /impact said that no health data is kept and that everything is deleted. A profile may hold a weight, and
+  // /impact said that no health data is kept and that everything is deleted. Neither is so, and the weight is no longer asked for or kept (sql/137);
   // results of matches played stay without the name (DeleteMyDataSection), so the page says exactly that.
   it('promises no more about children\'s data than the app does', () => {
     for (const locale of ['th', 'en'] as const) expect(words(render(locale))).not.toMatch(/ไม่เก็บข้อมูลสุขภาพ|ข้อมูลนักกีฬาทั้งหมด|No health data|Everything about the athlete/)
-    expect(th.about.safety.rules.health.copy).toContain('น้ำหนักในโปรไฟล์')
+    expect(`${th.about.safety.rules.health.copy} ${en.about.safety.rules.health.copy}`).not.toMatch(/น้ำหนัก|weight/)
     expect(th.about.safety.rules.delete.copy).toContain('ผลแข่งที่เคยลงเล่นยังอยู่')
   })
 

@@ -7,8 +7,10 @@ import { useLocale, useTranslations } from 'next-intl'
 import { Award, BadgeCheck, Camera, CheckCircle2, ImageIcon, Link2, Loader2, Plus, ShieldAlert, Trash2, Upload, Video as VideoIcon } from 'lucide-react'
 import { createClient } from '@/lib/supabase'
 import { ACTIVE_SPORT } from '@/lib/season'
-import { ageOn, birthDateIssue, saveAthleteProfile, thaiDate, weightChange } from '@/lib/athlete-private'
+import { ageOn, birthDateIssue, saveAthleteProfile, thaiDate } from '@/lib/athlete-private'
 import { MINOR_UNDER } from '@/lib/profile-readiness'
+import ConsentChoice from '@/components/ConsentChoice'
+import { consentOf, type ConsentForm } from '@/lib/consent'
 import { THAI_PROVINCES, canonicalProvince, provinceName } from '@/lib/thai-provinces'
 import type { Locale } from '@/i18n/config'
 import { AVATAR_BUCKET, avatarPath } from '@/lib/athlete-avatar'
@@ -21,7 +23,6 @@ type AthleteProfileForm = {
   position?: string | null
   province?: string | null
   height_cm?: number | null
-  weight_kg?: number | null
   current_team?: string | null
   bio?: string | null
   profile_image_url?: string | null
@@ -60,6 +61,7 @@ function isSupportedVideoUrl(value: string) {
 function saveErrorKey(message: string): MessageKey {
   if (message.includes('PUBLIC_REQUIRES_GUARDIAN_LINK')) return 'needsGuardianLink'
   if (message.includes('PUBLIC_REQUIRES_GUARDIAN_CONSENT')) return 'minorNeedsConsent'
+  if (message.includes('PUBLIC_REQUIRES_CONSENT')) return 'publicNeedsConsent'
   if (message.includes('PUBLIC_REQUIRES_BIRTH_DATE')) return 'needsBirthDate'
   // An admin hid the profile (sql/120); only an admin can lift it.
   if (message.includes('PROFILE_HIDDEN_BY_ADMIN')) return 'hiddenByAdmin'
@@ -88,6 +90,7 @@ export default function EditProfileForm({
   userId,
   avatarUrl,
   adminHold = null,
+  consents = null,
 }: {
   profile: ProfileForm | null
   athleteProfile: AthleteProfileForm | null
@@ -99,8 +102,11 @@ export default function EditProfileForm({
   avatarUrl?: string | null
   // An admin's hide (sql/120): the profile stays private until an admin lifts it; the owner sees why.
   adminHold?: { reason: string } | null
+  // The words of each consent and how it stands (sql/138); null while no version is on.
+  consents?: ConsentForm | null
 }) {
   const t = useTranslations('profileEdit')
+  const tc = useTranslations('consent')
   const locale = useLocale() as Locale
   const router = useRouter()
   const initial = useMemo(() => ({
@@ -111,7 +117,6 @@ export default function EditProfileForm({
     team: athleteProfile?.current_team || profile?.team || '',
     position: athleteProfile?.position || profile?.position || '',
     height: athleteProfile?.height_cm?.toString() ?? '',
-    weight: athleteProfile?.weight_kg?.toString() ?? '',
     bio: athleteProfile?.bio ?? '',
     isPublic: athleteProfile?.is_public ?? false,
   }), [athleteProfile, profile])
@@ -122,7 +127,10 @@ export default function EditProfileForm({
   const [selectedImage, setSelectedImage] = useState<File | null>(null)
   const [imagePreviewUrl, setImagePreviewUrl] = useState('')
   const [removeCurrentImage, setRemoveCurrentImage] = useState(false)
-  const hasGuardianConsent = Boolean(athleteProfile?.guardian_consent_at)
+  const consent = consents && consentOf(consents, userId)
+  // Under 20, for the public profile: the guardian's own box once there are three, before that the accepted link.
+  const hasGuardianConsent = consent ? !consent.adult && consent.public : Boolean(athleteProfile?.guardian_consent_at)
+  const mayKeepHeight = !consent || consent.health
   const [hasProfile, setHasProfile] = useState(Boolean(athleteProfile))
   const [videos, setVideos] = useState(initialVideos)
   const [achievements, setAchievements] = useState(initialAchievements)
@@ -220,9 +228,7 @@ export default function EditProfileForm({
         sport: ACTIVE_SPORT,
         position: fields.position || null,
         province: fields.province.trim() || null,
-        height_cm: fields.height ? Number(fields.height) : null,
-        // Only when changed (sql/106): a weight the page could not read is not erased.
-        ...weightChange(fields.weight, saved.weight),
+        height_cm: mayKeepHeight && fields.height ? Number(fields.height) : null,
         current_team: fields.team.trim() || null,
         bio: fields.bio.trim() || null,
         profile_image_url: nextProfileImageUrl || null,
@@ -378,16 +384,16 @@ export default function EditProfileForm({
                 </div>
               </div>
 
-              <div className="pf-grid pf-grid-2">
-                <div className="pf-field">
-                  <label className="pf-label" htmlFor="pf-height">{t('details.height')}</label>
-                  <input id="pf-height" className="pf-input" type="number" inputMode="numeric" min="80" max="250" value={fields.height} onChange={event => set('height')(event.target.value)} placeholder="165" />
-                </div>
-                <div className="pf-field">
-                  <label className="pf-label" htmlFor="pf-weight">{t('details.weight')}</label>
-                  <input id="pf-weight" className="pf-input" type="number" inputMode="decimal" min="20" max="250" value={fields.weight} onChange={event => set('weight')(event.target.value)} placeholder="55" />
-                </div>
-              </div>
+              {mayKeepHeight && <div className="pf-field">
+                <label className="pf-label" htmlFor="pf-height">{t('details.height')}</label>
+                <input id="pf-height" className="pf-input" type="number" inputMode="numeric" min="80" max="250" value={fields.height} onChange={event => set('height')(event.target.value)} placeholder="165" />
+              </div>}
+              {/* Without a saved profile there is nobody to give it for: it is offered after the first save. */}
+              {consents && consent && hasProfile && <div id="health" className="consent-anchor">
+                {consent.adult || consent.health
+                  ? <ConsentChoice athleteId={userId} purpose="health" text={consents.texts.health} version={consents.version} given={consent.health} onSaved={given => { if (!given) { set('height')(''); setSaved(current => ({ ...current, height: '' })) } }} />
+                  : <p className="pf-help" style={{ margin: 0 }}>{tc('askGuardian.health')} <Link href="/guardian">{t('privacy.goGuardian')}</Link></p>}
+              </div>}
 
               <div className="pf-field">
                 <label className="pf-label" htmlFor="pf-bio">{t('details.bio')}</label>
@@ -407,7 +413,8 @@ export default function EditProfileForm({
             {birthDateWrong && <div className="pf-callout is-warn"><ShieldAlert size={18} aria-hidden="true" style={{ flex: 'none' }} /><span>{t('privacy.fixBirthDate')}</span></div>}
             {isMinor && (hasGuardianConsent
               ? <div className="pf-callout is-ok"><CheckCircle2 size={18} aria-hidden="true" style={{ flex: 'none' }} /><span>{t('privacy.minorOk')}</span></div>
-              : <div className="pf-callout is-warn"><ShieldAlert size={18} aria-hidden="true" style={{ flex: 'none' }} /><span>{t('privacy.minorWaiting')} <Link href="/guardian">{t('privacy.goGuardian')}</Link></span></div>)}
+              : <div className="pf-callout is-warn"><ShieldAlert size={18} aria-hidden="true" style={{ flex: 'none' }} /><span>{consents ? tc('askGuardian.public') : t('privacy.minorWaiting')} <Link href="/guardian">{t('privacy.goGuardian')}</Link></span></div>)}
+            {consents && !isMinor && canPublish && <div className="consent-choice consent-open"><p className="consent-title"><b>{tc('openIsConsent')}</b></p><p className="consent-body">{consents.texts.public.body}</p></div>}
             {athleteProfile?.verification_level && athleteProfile.verification_level !== 'self' && <div className="pf-callout is-ok"><BadgeCheck size={18} aria-hidden="true" style={{ flex: 'none' }} /><span>{t(`privacy.verified.${athleteProfile.verification_level}`)}</span></div>}
           </Section>
 

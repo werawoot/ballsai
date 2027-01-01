@@ -13,6 +13,8 @@ const db = vi.hoisted(() => ({
   tables: {} as Record<string, unknown>,
   counts: {} as Record<string, number>,
   private: null as null | { birth_date: string | null; guardian_consent_at: string | null },
+  // consent_form (sql/138); null: no version of the words is on.
+  consents: null as null | Record<string, unknown>,
   // my_team_memberships rows (sql/82) for the pages that call it (e.g. /career); null: answered as
   // missing. my_profile_home uses these too, else builds them from the team_members rows.
   memberships: null as null | Record<string, unknown>[],
@@ -79,6 +81,8 @@ function fakeClient() {
       ? { data: profileHome(), error: null }
       : fn === 'my_team_memberships'
       ? (db.memberships ? { data: db.memberships, error: null } : { data: null, error: { code: 'PGRST202' } })
+      : fn === 'consent_form'
+      ? { data: db.consents, error: null }
       : { data: db.private ? [db.private] : [], error: null },
     auth: { getUser: async () => ({ data: { user: { id: 'me', email: 'athlete@example.com' } } }) },
   }
@@ -546,6 +550,52 @@ describe('/profile/edit', () => {
     const html = await render(EditProfilePage as never)
     expect(html).toMatch(/role="switch"[^>]*aria-checked="false"/)
     expect(html).not.toMatch(/role="switch"[^>]*disabled=""/)
+  })
+
+  // Three separate consents (sql/138): the words come from the database, and nothing is asked before a version is on.
+  describe('with a version of the consent words on', () => {
+    const words = (lang: string) => Object.fromEntries(['training', 'health', 'public'].map(purpose => [purpose, { title: `${lang} title ${purpose}`, body: `${lang} body ${purpose}` }]))
+    const edit = async (person: Record<string, boolean>, birth_date: string) => {
+      setMinor()
+      db.private = { birth_date, guardian_consent_at: '2026-01-01T00:00:00Z' }
+      db.consents = { version: 'v1', texts: { th: words('th'), en: words('en') }, people: { me: person } }
+      try { return await render(EditProfilePage as never) } finally { db.consents = null }
+    }
+
+    it('a child without the guardian\'s boxes: no height field, no public switch, and who can give them', async () => {
+      const html = await edit({ adult: false, health: false, public: false }, '2013-06-01')
+      expect(html).not.toContain('id="pf-height"')
+      expect(html).toMatch(/role="switch"[^>]*aria-checked="false"[^>]*disabled=""/)
+      expect(text(html)).toContain(th.consent.askGuardian.health)
+      expect(text(html)).toContain(th.consent.askGuardian.public)
+      expect(html).not.toContain('consent-choice')
+    })
+
+    it('a child with both: the height, the switch, and a way to take health back', async () => {
+      const html = await edit({ adult: false, health: true, public: true }, '2013-06-01')
+      expect(html).toContain('id="pf-height"')
+      expect(html).not.toMatch(/role="switch"[^>]*disabled=""/)
+      expect(text(html)).toContain(th.consent.withdraw)
+    })
+
+    it('an adult gives health with one button, and reads what opening the profile means', async () => {
+      const html = await edit({ adult: true, health: false, public: false }, '1990-01-01')
+      expect(html).not.toContain('id="pf-height"')
+      for (const words of ['th body health', 'th body public', th.consent.openIsConsent, th.consent.give]) expect(text(html)).toContain(words)
+    })
+
+    it('no version on: none of it', async () => {
+      setMinor()
+      const html = await render(EditProfilePage as never)
+      expect(html).toContain('id="pf-height"')
+      expect(html).not.toContain('consent-choice')
+      expect(text(html)).not.toContain(th.consent.openIsConsent)
+    })
+  })
+
+  it('asks for no weight (owner, 1 Jan 2027)', async () => {
+    setMinor()
+    expect(await render(EditProfilePage as never)).not.toMatch(/pf-weight|น้ำหนัก/)
   })
 
   it('speaks English without leaking Thai', async () => {
