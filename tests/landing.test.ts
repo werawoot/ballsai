@@ -16,6 +16,7 @@ vi.mock('@/lib/supabase-server', () => ({
 import WelcomePage from '@/app/welcome/page'
 import LoginPage from '@/app/login/page'
 import { landingFor } from '@/lib/onboarding'
+import { LANDING_PATH } from '@/lib/safe-next'
 
 const row = (onboarding_persona: string | null, role = 'player', app_mode = 'compete'): Row => ({ onboarding_persona, role, app_mode, onboarding_completed_at: '2026-12-01T00:00:00Z' })
 const went = async (page: Promise<unknown>) => page.then(() => 'stayed', (error: Error) => error.message.replace(/^to /, ''))
@@ -35,17 +36,19 @@ describe('the first page of each role', () => {
 describe('signing in', () => {
   it('opens there when no other page asked for the sign-in', async () => {
     expect(await welcome()).toBe('/today')
-    expect(await welcome({ next: '/profile' })).toBe('/today')
+    expect(await welcome({ next: LANDING_PATH })).toBe('/today')
     db.row = row('coach_organizer')
-    expect(await welcome({ next: '/profile' })).toBe('/today')
+    expect(await welcome({ next: LANDING_PATH })).toBe('/today')
     db.row = row('coach_organizer', 'organizer')
-    expect(await welcome({ next: '/profile' })).toBe('/profile')
+    expect(await welcome({ next: LANDING_PATH })).toBe('/profile')
     db.row = row('athlete', 'player', 'training')
-    expect(await welcome({ next: '/profile' })).toBe('/today')
+    expect(await welcome({ next: LANDING_PATH })).toBe('/today')
   })
   it('still goes back to the page that asked', async () => {
     expect(await welcome({ next: '/tournaments/abc' })).toBe('/tournaments/abc')
     expect(await login({ next: '/guardian' })).toBe('/guardian')
+    // "ของฉัน" opened while signed out (a bookmark, a notification's link) is a page that asked, too.
+    expect(await welcome({ next: '/profile' })).toBe('/profile')
   })
   it('is the same for someone who opens /login already signed in', async () => {
     expect(await login()).toBe('/welcome')
@@ -54,7 +57,7 @@ describe('signing in', () => {
     db.row = { ...row(null), onboarding_completed_at: null }
     expect(await welcome()).toBe('stayed')
     db.user = null
-    expect(await welcome()).toBe('/login?next=%2Fprofile')
+    expect(await welcome()).toBe('/login?next=%2Fwelcome')
   })
   // The icon opens here every day: a read that fails must not ask somebody their role again, over their answers.
   it('does not ask the role again when it could not be read, unless the person came to change it', async () => {

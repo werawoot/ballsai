@@ -264,15 +264,17 @@ await step('the icon opens each role\'s own first page, and nobody is sent away 
   expect(new URL(page.url()).pathname === '/today', `an athlete landed on ${page.url()}`)
   for (const [who, lands, shows] of [[E2E_COACH, '/today', 'เริ่มจากสร้างทีมของคุณ'], [E2E_GUARDIAN, '/today', null], [E2E_ORGANIZER, '/profile', null]]) {
     const person = await h.signedIn(who)
-    // The icon, an icon kept from before signing in again, and /login for someone signed in.
-    for (const from of [START, '/welcome?next=/profile', '/login']) {
+    // The icon, and /login for someone signed in.
+    for (const from of [START, '/login']) {
       await go(from, person)
       expect(new URL(person.url()).pathname === lands, `${who} went from ${from} to ${person.url()}`)
     }
     if (shows) await visible(shows, person)
-    // "ของฉัน" is still a page of its own.
-    await go('/profile', person)
-    expect(new URL(person.url()).pathname === '/profile', `ของฉัน opened ${person.url()}`)
+    // "ของฉัน" is still a page of its own (an icon kept from before), also when it was what asked for the sign-in.
+    for (const from of ['/profile', '/welcome?next=/profile']) {
+      await go(from, person)
+      expect(new URL(person.url()).pathname === '/profile', `${who} went from ${from} to ${person.url()}`)
+    }
     await person.context().close()
   }
 })

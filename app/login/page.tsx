@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import LoginPanel from "./LoginPanel";
 import { inAppBrowser, openOutside, OUTSIDE_PARAM } from "@/lib/in-app-browser";
-import { LANDING_PATH, safeNextPath, START_PATH } from "@/lib/safe-next";
+import { safeNextPath } from "@/lib/safe-next";
 import { startsTraining } from "@/lib/training/start-path";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
 import { getPublicPlatformCounts } from "@/lib/public-data";
@@ -28,7 +28,7 @@ export default async function LoginPage(
   // provinces alone: signing in never waits on the counts.
   const supabase = await createServerSupabaseClient()
   const [{ data: { user } }, stats] = await Promise.all([supabase.auth.getUser(), readLoginStats()])
-  if (user) redirect(nextPath === LANDING_PATH ? START_PATH : nextPath)
+  if (user) redirect(nextPath)
   // Google and Facebook do not sign anyone in inside LINE or another app's own browser.
   const app = inAppBrowser((await headers()).get("user-agent"))
   const outside = app && { app, href: openOutside(`/login?next=${encodeURIComponent(nextPath)}`), tried: searchParams[OUTSIDE_PARAM] === "1" }

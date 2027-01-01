@@ -29,6 +29,7 @@ const GOALS: Record<Persona, Goal> = {
 }
 export const goalFor = (choice: Choice): Goal => GOALS[personaOf(choice)]
 
+// The first step right after choosing a role. Every later sign-in opens on landingFor below.
 const DESTINATIONS: Record<Choice, string> = {
   // Training first (ADR-015, owner 8 Nov 2026): choose a programme before the card.
   athlete: '/training',
@@ -64,7 +65,7 @@ export function mayBecomeAthlete({ data, error }: RoleRead): boolean {
 
 /** Where /welcome goes next. A team join link (ADR-011) always brings the person back to send
  * their request; an athlete who came from a training page (the first try, owner 3 Dec 2026)
- * goes back to that programme; otherwise the role's own home. */
+ * goes back to that programme; otherwise the role's first step (DESTINATIONS). */
 export function afterWelcome(choice: Choice | null, nextPath: string, skipped: boolean): string {
   if (skipped || !choice || nextPath.startsWith('/join/')) return nextPath
   if (personaOf(choice) === 'athlete' && nextPath.startsWith('/training/')) return nextPath

@@ -56,6 +56,6 @@ describe('/login opened inside another app', () => {
     expect(await outside({ next: '/join/abc' })).toEqual({ app: 'line', href: '/login?next=%2Fjoin%2Fabc&openExternalBrowser=1', tried: false })
   })
   it('knows when LINE was asked and stayed, and never passes an outside address on', async () => {
-    expect(await outside({ next: '//evil.example', openExternalBrowser: '1' })).toEqual({ app: 'line', href: '/login?next=%2Fprofile&openExternalBrowser=1', tried: true })
+    expect(await outside({ next: '//evil.example', openExternalBrowser: '1' })).toEqual({ app: 'line', href: '/login?next=%2Fwelcome&openExternalBrowser=1', tried: true })
   })
 })

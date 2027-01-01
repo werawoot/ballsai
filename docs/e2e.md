@@ -102,8 +102,8 @@ Android phone.
    the card is gone. iPhone: the steps are named, and closing them is remembered. Nothing beside the start button,
    on a computer, or before a first session.
 7. Opened from an iPhone's icon (`navigator.standalone`), `/login` has the email code and no Google or Facebook.
-   The icon opens `/profile` for a coach and `/today` for an athlete in training mode; a coach who opens `/today`
-   from the home page stays there, on the team's day.
+   The icon opens `/today` for a coach, a guardian and an athlete in training mode, and `/profile` for an organizer;
+   "ของฉัน" still opens for each of them, also when it was asked for while signed out.
 8. Chromium's own check (`Page.getInstallabilityErrors`) has no objection but the private window it runs in.
 9. A drill names its source in Thai. Every kind of answer carries the four security headers, and a page on another
    address that frames `/login` shows nothing.

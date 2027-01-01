@@ -13,7 +13,10 @@ export default async function WelcomePage(props: { searchParams: Promise<{ next?
   const nextPath = safeNextPath(searchParams.next);
   if (!user) redirect(`/login?next=${encodeURIComponent(nextPath)}`);
 
-  const again = searchParams.again === "1", landing = nextPath === LANDING_PATH;
+  const again = searchParams.again === "1";
+  // No page asked for the sign-in: the role decides. Without a role, or when it cannot be read, "ของฉัน" does.
+  const landing = nextPath === LANDING_PATH;
+  const asked = landing ? "/profile" : nextPath;
   const [role, mode] = await Promise.all([
     supabase.from("profiles").select("onboarding_completed_at, onboarding_persona, role").eq("id", user.id).maybeSingle(),
     landing && !again ? fetchMyAppMode(supabase, user.id) : null,
@@ -22,10 +25,12 @@ export default async function WelcomePage(props: { searchParams: Promise<{ next?
   // The phone's icon opens here: a failed read never asks the role again over the answers already saved.
   if (role.error && !again) {
     console.error(JSON.stringify({ level: "error", event: "welcome_role_failed", code: role.error.code ?? null }));
-    redirect(nextPath);
+    redirect(asked);
   }
-  if (welcomeIsDone(role.data?.onboarding_completed_at, searchParams.again)) redirect(landing ? landingFor({ persona: role.data?.onboarding_persona, role: role.data?.role, mode }) : nextPath);
+  if (welcomeIsDone(role.data?.onboarding_completed_at, searchParams.again)) {
+    redirect(landing ? landingFor({ persona: role.data?.onboarding_persona, role: role.data?.role, mode }) : nextPath);
+  }
   if (!again && mayBecomeAthlete(role) && startsTraining(nextPath)) redirect(nextPath);
 
-  return <OnboardingFlow email={user.email ?? ""} nextPath={nextPath} userId={user.id} />;
+  return <OnboardingFlow email={user.email ?? ""} nextPath={asked} userId={user.id} />;
 }

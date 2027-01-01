@@ -106,7 +106,9 @@ session by itself: that rule waits for a coach (`docs/training/coach-review-pack
     - Whoever trained that day starts the next programme tomorrow (as decision 17); until then its session page does
       not open. Starting the same programme again counts from session 1.
     - *On the home screen.* `app/manifest.ts`, so Android and iPhone can keep DOENSAI like an app. It opens where
-      signing in does: `/profile` is each role's own first page and sends an athlete in training mode on to `/today`. It
+      signing in does: `/profile` is each role's own first page and sends an athlete in training mode on to `/today`
+      (since 1 Jan 2027, on the owner's word, `/welcome`, which opens `/today` for a guardian, a coach and an athlete in
+      training mode, and `/profile` for the others; `landingFor` in `lib/onboarding.ts`). It
       is offered on `/today` once the day's training is behind the person, never beside the start button, and never again once
       closed. No service worker (until decision 21, which has one that only shows reminders). Opened from an iPhone's icon, sign-in is by the email code only, until Google is proven to
       come back there (`docs/research/home-screen-install-2026-12-26.md`).
