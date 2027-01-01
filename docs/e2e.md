@@ -117,7 +117,8 @@ Not walked: a real phone. Installing, and signing in from the icon, have to be t
 2. The team page shows the team, "no requests yet" and a join link (`my_team_join_link`).
 3. Signed in as the athlete with no birth date, the link's page asks for it before anything is sent (sql/134, ADR-017
    decision 24); with a date under 11 and no guardian it shows the three guardian steps, says when no request is there
-   yet, and leads to the request once there is one. Still nothing is sent to the coach.
+   yet, and leads to the request once there is one. Still nothing is sent to the coach. Accepting the guardian leads back
+   to the team, and the request is then sent once; so it is for an adult back from signing in who types their date.
    With a birth date the page shows the team; "ขอเข้าทีม" writes one pending request. Asking again writes nothing. A coach
    accepting somebody who cannot join yet is told that, and not why.
 4. The coach sees the request and accepts it; the athlete is an accepted member and the request
