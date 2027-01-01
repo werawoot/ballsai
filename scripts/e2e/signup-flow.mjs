@@ -61,6 +61,19 @@ await step('a new account from anywhere else is still asked who they are', async
   await visible('คุณเป็นใคร?')
 })
 
+await step('a new guardian and a new coach land on their day, with their own tabs', async () => {
+  for (const [role, title, second] of [['ผู้ปกครอง', 'เริ่มจากเชื่อมกับลูก', 'ลูกของฉัน'], ['โค้ช', 'เริ่มจากสร้างทีมของคุณ', 'ทีม']]) {
+    // The second time round the tab still remembers the first role.
+    await go('/welcome?again=1')
+    await tap(page.getByRole('button', { name: new RegExp(`^${role}`) }))
+    await audit(`/welcome (${role})`)
+    await tap(page.getByRole('button', { name: 'ไปที่หน้าวันนี้' }))
+    await page.waitForURL('**/today')
+    await page.getByRole('heading', { level: 1, name: title }).waitFor()
+    await page.getByRole('navigation', { name: 'เมนูหลัก' }).getByRole('link', { name: second, exact: true }).waitFor()
+  }
+})
+
 await step('a guardian is not turned into an athlete', async () => {
   const guardian = await h.signedIn(E2E_GUARDIAN)
   await go('/training/u10-foundation-01/start', guardian)

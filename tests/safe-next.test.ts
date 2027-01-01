@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { LANDING_PATH, safeNextPath } from '@/lib/safe-next'
 
-// After signing in, a person lands on "ของฉัน" (UX report 9, D2) unless they were sent to sign
-// in from a specific page. The path must stay on this site: never another origin.
+// After signing in, a person lands on their role's first page (/profile stands for it here;
+// tests/landing.test.ts) unless they were sent to sign in from a specific page. The path must stay on this site: never another origin.
 describe('where someone lands after signing in', () => {
   it('is ของฉัน (/profile) when no page asked for them to sign in', () => {
     expect(LANDING_PATH).toBe('/profile')

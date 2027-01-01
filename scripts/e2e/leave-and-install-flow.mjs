@@ -1,7 +1,7 @@
 // What a tester meets in the first two weeks (owner, 26 Dec 2026): leaving a programme without losing anything,
 // keeping the app on the home screen, the source of a drill in the reader's language, and the headers that keep
 // other sites from framing ours. Set-up as athlete-flow.mjs; docs/e2e.md.
-import { bangkokToday, E2E_ATHLETE, E2E_COACH } from './mock-supabase.mjs'
+import { bangkokToday, E2E_ATHLETE, E2E_COACH, E2E_GUARDIAN, E2E_ORGANIZER } from './mock-supabase.mjs'
 import { createHarness } from './harness.mjs'
 
 const h = await createHarness()
@@ -11,7 +11,7 @@ const today = bangkokToday()
 const day = n => new Date(Date.parse(`${today}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10)
 const weekday = date => (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7
 const PROGRAMME = '/training/u10-foundation-01'
-const START = '/profile' // where the icon opens (app/manifest.ts)
+const START = '/welcome' // where the icon opens (app/manifest.ts)
 const enrolment = (id, program_id, more = {}) => ({ id, athlete_id: E2E_ATHLETE, program_id, weekdays: [day(-2), day(-1), today].map(weekday).sort(), start_date: day(-2), status: 'active', created_at: day(-2), ...more })
 const CORS = { 'access-control-allow-origin': '*' }
 const checkin = date => ({ id: `c${date}`, enrollment_id: 'e1', athlete_id: E2E_ATHLETE, session_date: date, drills_done: 7, seconds_trained: 600, effort: 2, created_at: date })
@@ -262,13 +262,19 @@ await step('opened from an iPhone\'s home screen, sign-in is by the email code, 
 await step('the icon opens each role\'s own first page, and nobody is sent away from training they asked for', async () => {
   await go(START)
   expect(new URL(page.url()).pathname === '/today', `an athlete landed on ${page.url()}`)
-  const coach = await h.signedIn(E2E_COACH)
-  await go(START, coach)
-  expect(new URL(coach.url()).pathname === '/profile', `a coach landed on ${coach.url()}`)
-  // "ไปฝึกวันนี้" on the home page opens the coach's own day (role-today-flow.mjs).
-  await go('/today', coach)
-  await visible('เริ่มจากสร้างทีมของคุณ', coach)
-  await coach.context().close()
+  for (const [who, lands, shows] of [[E2E_COACH, '/today', 'เริ่มจากสร้างทีมของคุณ'], [E2E_GUARDIAN, '/today', null], [E2E_ORGANIZER, '/profile', null]]) {
+    const person = await h.signedIn(who)
+    // The icon, an icon kept from before signing in again, and /login for someone signed in.
+    for (const from of [START, '/welcome?next=/profile', '/login']) {
+      await go(from, person)
+      expect(new URL(person.url()).pathname === lands, `${who} went from ${from} to ${person.url()}`)
+    }
+    if (shows) await visible(shows, person)
+    // "ของฉัน" is still a page of its own.
+    await go('/profile', person)
+    expect(new URL(person.url()).pathname === '/profile', `ของฉัน opened ${person.url()}`)
+    await person.context().close()
+  }
 })
 
 await step('the browser accepts the app\'s file as installable', async () => {

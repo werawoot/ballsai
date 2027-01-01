@@ -145,6 +145,8 @@ export function cachedAppMode(cached: string | null, userId: string | null): App
   } catch { return undefined }
 }
 
+/** Where the bar keeps the role it read, per browser tab (rolePlan). */
+export const NAV_KIND_KEY = 'bds-nav-kind'
 const NAV_KINDS: readonly NavKind[] = ['athlete', 'guardian', 'coach', 'organizer', 'venue', 'sponsor']
 // Where a role is chosen (/welcome) or its home is shown (/profile): the bar reads it again
 // there, so a change of role shows without a new tab.

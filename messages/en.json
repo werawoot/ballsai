@@ -207,8 +207,8 @@
     "starting": "Getting started...",
     "finish": {
       "athlete": "Start training",
-      "guardian": "Go to my page",
-      "coach": "Go to my page",
+      "guardian": "Go to today",
+      "coach": "Go to today",
       "organizer": "Ask to organize",
       "venue_owner": "Manage my venue",
       "sponsor_brand": "Go to the sponsor page"
