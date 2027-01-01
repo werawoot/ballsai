@@ -43,10 +43,20 @@ describe('the coach\'s join link', () => {
     expect(decodeURIComponent(html.match(/share\?text=([^"]+)/)![1].replace(/&amp;/g, '&'))).toContain(URL_)
     for (const label of [th.teamJoin.copy, th.teamJoin.qr, th.teamJoin.rotate, th.teamJoin.close]) expect(text(html)).toContain(label)
   })
-  it('says when requests are stopped, and offers to take them again', () => {
-    const page = text(intl(createElement(JoinLinkPanel, { teamId: 't', teamName: 'T', url: URL_, open: false })))
-    expect(page).toContain(th.teamJoin.closedNote)
-    expect(page).toContain(th.teamJoin.open)
+  // One main button (owner, 1 Jan 2027): sending to LINE. What a coach rarely needs is folded.
+  it('sends to LINE first, and folds renewing and closing', () => {
+    const html = intl(createElement(JoinLinkPanel, { teamId: 't', teamName: 'T', url: URL_, open: true }))
+    const [shown, folded] = html.split('<details')
+    expect(shown.match(/<(a|button)[ >]/)![1]).toBe('a')
+    expect(shown.indexOf(th.teamJoin.line)).toBeLessThan(shown.indexOf(th.teamJoin.copy))
+    for (const label of [th.teamJoin.rotate, th.teamJoin.close]) { expect(shown).not.toContain(label); expect(folded).toContain(label) }
+  })
+  it('says when requests are stopped, and offers to take them again before anything else', () => {
+    const html = intl(createElement(JoinLinkPanel, { teamId: 't', teamName: 'T', url: URL_, open: false }))
+    expect(text(html)).toContain(th.teamJoin.closedNote)
+    expect(html).toMatch(new RegExp(`<button[^>]*ui-btn-primary[^>]*>${th.teamJoin.open}</button>`))
+    expect(html.indexOf(th.teamJoin.open)).toBeLessThan(html.indexOf(th.teamJoin.line))
+    expect(html.split('<details')[1]).not.toContain(th.teamJoin.open)
   })
   it('says the feature is not on yet before sql/83', () => {
     expect(text(intl(createElement(JoinLinkPanel, { teamId: 't', teamName: 'T', url: null, open: false })))).toContain(th.teamJoin.notReady)

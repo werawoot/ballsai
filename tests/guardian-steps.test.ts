@@ -18,7 +18,7 @@ import GuardianLinksClient from '@/app/guardian/GuardianLinksClient'
 const STEPS = ['น้องสมัครบัญชีและทำโปรไฟล์ก่อน', 'ผู้ปกครองใส่อีเมลที่น้องใช้ล็อกอินเพื่อขอเชื่อม', 'น้องกดยอมรับในบัญชีของน้อง']
 const render = (props: Record<string, unknown>, messages = th as typeof th, locale = 'th') => renderToStaticMarkup(createElement(NextIntlClientProvider as ComponentType<never>,
   { locale, messages, timeZone: 'Asia/Bangkok' } as never, createElement(GuardianLinksClient as ComponentType<never>, props as never)))
-const link = (status: string) => ({ id: `l-${status}`, status, requested_at: '2026-10-01', athlete: { display_name: 'น้องตัวอย่าง', is_public: false } })
+const link = (status: string, more: Record<string, unknown> = {}) => ({ id: `l-${status}`, athleteId: 'kid', status, requested_at: '2026-10-01', athlete: { display_name: 'น้องตัวอย่าง', is_public: false }, ...more })
 
 describe('where the three steps apply', () => {
   it('only to a guardian who is choosing to follow an athlete', () => {
@@ -78,5 +78,49 @@ describe('/guardian: the request button', () => {
   })
   it('says it in English too', () => {
     expect(render({ isGuardian: true, links: [], incoming: [] }, en as typeof th, 'en')).toContain('Next: wait for your child to accept')
+  })
+})
+
+// Owner, 1 Jan 2027, the easiest-first rule: a parent who has a child here came to see the child, not to link one.
+describe('/guardian for a parent who has a child here', () => {
+  const html = render({ isGuardian: true, links: [link('pending', { id: 'p', athlete: null }), link('accepted', { week: 3 })], incoming: [] })
+  it('opens on the child, with their progress as the one main button, and folds the form', () => {
+    const form = html.slice(html.indexOf('<details'))
+    expect(html.indexOf('น้องตัวอย่าง')).toBeLessThan(html.indexOf('<details'))
+    expect(html.slice(0, html.indexOf('<details')).match(/ui-btn-primary/g)).toHaveLength(1)
+    expect(html).toMatch(/<a[^>]*class="ui-btn ui-btn-primary"[^>]*href="\/guardian\/kid\/progress"/)
+    expect(form).toContain('type="email"')
+    expect(form).toContain(th.guardianPage.linkAnother)
+    expect(html).not.toMatch(/<details[^>]*open/)
+  })
+  it('puts a linked child before one who has not answered', () => {
+    expect(html.indexOf('น้องตัวอย่าง')).toBeLessThan(html.indexOf(th.guardianPage.childFallback))
+  })
+  it('says how often the child trained in the last seven days, and that the child recorded it', () => {
+    expect(html).toContain('7 วันนี้ซ้อม 3 ครั้ง')
+    expect(html).toContain(th.guardianPage.weekSource)
+    expect(render({ isGuardian: true, links: [link('accepted', { week: 0 })], incoming: [] })).toContain(th.guardianPage.weekNone)
+    expect(render({ isGuardian: true, links: [link('accepted', { week: null })], incoming: [] })).not.toContain(th.guardianPage.weekSource)
+  })
+  it('shows no level or points nobody has earned yet (AGENTS.md rule 8)', () => {
+    expect(html).not.toContain(th.guardianPage.level)
+    const played = render({ isGuardian: true, links: [link('accepted', { athlete: { display_name: 'น้อง', is_public: false, progress: { xp_total: 120, current_level: 2 } } })], incoming: [] })
+    expect(played).toContain(th.guardianPage.level)
+  })
+  it('tells a waiting parent what the child does next, with a link to send them', () => {
+    const waiting = render({ isGuardian: true, links: [link('pending')], incoming: [] })
+    expect(waiting).toContain(th.guardianPage.pendingNext)
+    const text = decodeURIComponent(waiting.match(/line\.me\/R\/share\?text=([^"]+)/)![1])
+    expect(text).toMatch(/\/guardian\?openExternalBrowser=1$/)
+  })
+  it('keeps the form open, and an earlier answer under it, when no child is linked or waiting', () => {
+    const declined = render({ isGuardian: true, links: [link('declined')], incoming: [] })
+    expect(declined).not.toContain('<details')
+    expect(declined.indexOf('type="email"')).toBeLessThan(declined.indexOf('ปฏิเสธแล้ว'))
+  })
+  it('shows what the page puts between the children and the form', () => {
+    const between = render({ isGuardian: true, links: [link('accepted')], incoming: [], children: 'ข่าวจากทีม' })
+    expect(between.indexOf('น้องตัวอย่าง')).toBeLessThan(between.indexOf('ข่าวจากทีม'))
+    expect(between.indexOf('ข่าวจากทีม')).toBeLessThan(between.indexOf('<details'))
   })
 })

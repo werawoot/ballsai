@@ -72,7 +72,7 @@ export default async function TournamentTeamsPage(props: { params: Promise<{ id:
     {isOpenForTeams(tournament, bangkokToday()) && !full && <section className="gp-card gp-stack">
       <h2 className="gp-title">{t('inviteTitle')}</h2>
       <p className="gp-muted">{t('inviteText')}</p>
-      <a href={lineShareUrl(share('text', { name: tournament.name, url: openOutside(`${siteUrl()}/tournaments/${id}`) }))} target="_blank" rel="noopener noreferrer" className="ui-btn od-share">
+      <a href={lineShareUrl(share('text', { name: tournament.name, url: openOutside(`${siteUrl()}/tournaments/${id}`) }))} target="_blank" rel="noopener noreferrer" className="ui-btn ui-btn-ghost">
         <Send size={18} aria-hidden="true" /> {share('line')}
       </a>
     </section>}

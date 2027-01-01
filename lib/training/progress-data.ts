@@ -58,3 +58,10 @@ export async function countTrainingCheckins(client: SupabaseClient, userId: stri
   }
   return count ?? 0
 }
+
+/** Sessions an athlete recorded since a day (the card a guardian sees): a head count. Null when it could not be read. */
+export async function countCheckinsSince(client: SupabaseClient, athleteId: string, since: string): Promise<number | null> {
+  const { count, error } = await client.from('training_checkins').select('enrollment_id', { count: 'exact', head: true }).eq('athlete_id', athleteId).gte('session_date', since)
+  if (error && !isMissingTable(error)) console.error(JSON.stringify({ level: 'error', event: 'training_count_failed', code: error.code ?? null }))
+  return error ? null : count ?? 0
+}

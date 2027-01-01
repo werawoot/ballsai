@@ -11,7 +11,7 @@
 .tm-jump::-webkit-scrollbar { display: none; }
 .tm-jump a { align-items: center; background: var(--ui-sunk); border: 1px solid var(--ui-line); border-radius: 99px; color: var(--ui-text); display: inline-flex; flex: none; font: 700 13.5px var(--font-sarabun), sans-serif; min-height: 40px; padding: 0 14px; text-decoration: none; white-space: nowrap; }
 .tm-jump a:hover { border-color: var(--ui-red); }
-.tm-todo-pill:focus-visible, .tm-jump a:focus-visible, .tm-head-link:focus-visible, .tm-fold summary:focus-visible { outline: 3px solid var(--ui-gold); outline-offset: 2px; }
+.tm-todo-pill:focus-visible, .tm-jump a:focus-visible, .tm-head-link:focus-visible, .tm-fold summary:focus-visible, .tm-more > summary:focus-visible { outline: 3px solid var(--ui-gold); outline-offset: 2px; }
 
 .tm-section { display: grid; gap: 12px; margin-top: 26px; scroll-margin-top: 72px; }
 .tm-section[data-empty]:not(:has([role="status"], [role="alert"])) { display: none; }
@@ -47,6 +47,12 @@
 .tm-roster li { align-items: center; display: flex; gap: 8px; justify-content: space-between; min-height: 32px; }
 .tm-roster li > span:first-child { color: var(--ui-text); font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
 .tm-invite { padding: 16px; }
+/* What the page offers after the coach's step: one line until it is opened. */
+.tm-more > summary { align-items: center; color: var(--ui-text); cursor: pointer; display: flex; font: 700 16px/1.4 var(--font-sarabun), sans-serif; list-style: none; min-height: 52px; padding: 0 16px; }
+.tm-more > summary::-webkit-details-marker { display: none; }
+.tm-more > summary::after { border: solid var(--ui-mute); border-width: 0 2px 2px 0; content: ""; height: 7px; margin: -4px 4px 0 auto; transform: rotate(45deg); width: 7px; }
+.tm-more[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
+.tm-more .tm-invite, .tm-more .tm-create { padding-top: 0; }
 .tm-mine { display: grid; gap: 0; list-style: none; margin: 0; padding: 4px 16px; }
 .tm-mine li { align-items: center; border-top: 1px solid var(--ui-line); display: flex; gap: 10px; justify-content: space-between; min-height: 52px; }
 .tm-mine li:first-child { border-top: 0; }

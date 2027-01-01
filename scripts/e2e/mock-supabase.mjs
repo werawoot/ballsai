@@ -250,11 +250,25 @@ function rpc(state, me, name, body) {
       if (!t.guardian_links.some(row => row.athlete_id === link.athlete_id && row.status === 'accepted' && row.consent_at)) Object.assign(t.athlete_profiles.find(row => row.user_id === link.athlete_id) ?? {}, { guardian_consent_at: null, is_public: false })
       return { status: 200, body: null }
     }
+    // request_guardian_link (sql/21): the child must have an account and an athlete profile; asking again opens the same row.
+    // The embedded name is not the guardian's to read before the child accepts (RLS on athlete_profiles).
+    case 'request_guardian_link': {
+      const child = Object.values(state.users).find(user => user.email === String(body.p_athlete_email ?? '').trim().toLowerCase())
+      const refuse = message => ({ status: 400, body: { code: 'P0001', message } })
+      if (body.p_confirm_consent !== true) return refuse('CONSENT_REQUIRED')
+      if (!child) return refuse('ATHLETE_NOT_FOUND')
+      if (!t.athlete_profiles.some(row => row.user_id === child.id)) return refuse('ATHLETE_PROFILE_REQUIRED')
+      let link = t.guardian_links.find(row => row.guardian_id === me && row.athlete_id === child.id)
+      if (!link) t.guardian_links.push(link = { id: crypto.randomUUID(), guardian_id: me, athlete_id: child.id })
+      Object.assign(link, { status: 'pending', consent_at: new Date().toISOString(), requested_at: new Date().toISOString(), athlete_profiles: null })
+      return { status: 200, body: link.id }
+    }
     // respond_guardian_link (sql/21): the athlete answers a guardian's open request.
     case 'respond_guardian_link': {
       const link = t.guardian_links.find(row => row.id === body.p_link_id && row.athlete_id === me && row.status === 'pending')
       if (!link) return { status: 403, body: { code: '42501', message: 'GUARDIAN_LINK_NOT_FOUND' } }
       link.status = body.p_status
+      if (link.status === 'accepted') link.athlete_profiles = { display_name: t.athlete_profiles.find(row => row.user_id === me)?.display_name }
       return { status: 200, body: null }
     }
     // respond_team_staff (sql/75), in short: the invitation is answered and leaves the list. Seed state.staffTeams.

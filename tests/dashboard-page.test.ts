@@ -133,6 +133,26 @@ describe('/dashboard approval cards: one button per pending team', () => {
   })
 })
 
+describe('/dashboard order: what waits for the organizer first (owner, 1 Jan 2027)', () => {
+  const organizer = { profiles: [{ id: 'org-1', role: 'organizer' }], payments: [] }
+  it('puts the teams to confirm above the tournaments, and a quiet line about them below', async () => {
+    db.tables = { ...organizer, tournaments, teams: pending }
+    const waiting = await render({})
+    expect(waiting.indexOf('Team 1<')).toBeLessThan(waiting.indexOf('id="my-tournaments"'))
+    db.tables = { ...organizer, tournaments, teams: [] }
+    const none = await render({})
+    expect(none.indexOf(dashboardLabels.noPendingTitle)).toBeGreaterThan(none.indexOf('id="my-tournaments"'))
+  })
+  it('asks a new organizer one thing, with no row of zeros and no coach tool', async () => {
+    db.tables = { ...organizer, tournaments: [], teams: [] }
+    const html = await render({})
+    expect(html).not.toContain('gp-figure')
+    expect(html).not.toContain(dashboardLabels.noPendingTitle)
+    expect(html.match(/ui-btn-primary/g)).toHaveLength(1)
+    expect(hrefs(html)).not.toContain('/match-plan')
+  })
+})
+
 describe('/dashboard for an account that is not an organizer yet', () => {
   it('explains instead of sending them back to the home page, and offers the request first (ADR-013)', async () => {
     db.tables = { profiles: [{ id: 'org-1', role: 'user' }], tournaments: [], teams: [], payments: [] }
@@ -177,9 +197,32 @@ describe('/dashboard tournament cards (owner, 31 Dec 2026: round one)', () => {
     expect(line(await card({ max_teams: 2 }, [entered('a', 'confirmed'), entered('b', 'draft')]))).toBeDefined()
     expect(line(await card({ max_teams: 2 }, [entered('a', 'confirmed'), entered('b', 'pending')]))).toBeUndefined()
   })
-  it('offers to record results only once a team is confirmed', async () => {
-    expect(hrefs(await card({}))).not.toContain('/dashboard/results')
-    expect(hrefs(await card({}, [entered('a', 'confirmed')]))).toContain('/dashboard/results')
+  // One main button: what this tournament waits for (owner, 1 Jan 2027).
+  const main = (html: string) => [...html.matchAll(/<a[^>]*class="ui-btn ui-btn-primary"[^>]*href="([^"]+)"/g)].map(match => match[1].replace(/&amp;/g, '&'))
+  const two = [entered('a', 'confirmed'), entered('b', 'confirmed')]
+  it('asks for teams until two are confirmed: one has nobody to play', async () => {
+    for (const teams of [[], two.slice(0, 1)]) {
+      const html = await card({}, teams)
+      expect(main(html)).toEqual(['/dashboard/tournaments/cup-1/teams'])
+      expect(hrefs(html).some(href => href.startsWith('/dashboard/results') || href.endsWith('/fixtures'))).toBe(false)
+    }
+  })
+  it('then for the schedule, with the results one tap away', async () => {
+    const html = await card({}, two)
+    expect(main(html)).toEqual(['/dashboard/tournaments/cup-1/fixtures'])
+    expect(hrefs(html)).toEqual(expect.arrayContaining(['/dashboard/results?tournament=cup-1', '/dashboard/tournaments/cup-1/teams']))
+  })
+  it('then for the results, once the schedule is out or the day has come', async () => {
+    for (const over of [{ fixtures_published_at: '2099-01-01T00:00:00Z' }, { start_date: '2020-03-14', end_date: '2099-03-14' }]) {
+      const html = await card(over, two)
+      expect(main(html)).toEqual(['/dashboard/results?tournament=cup-1'])
+      expect(hrefs(html)).toContain('/dashboard/tournaments/cup-1/fixtures')
+    }
+  })
+  it('asks a draft to be opened first', async () => {
+    const html = await card({ status: 'draft' }, two)
+    expect(main(html)).toEqual([])
+    expect(html).toMatch(/<button[^>]*class="ui-btn ui-btn-primary"[^>]*>.*?เปิดรับสมัคร/)
   })
   it('writes the day as people read it, and a free entry as free', async () => {
     const html = await card({ fee: 0 })

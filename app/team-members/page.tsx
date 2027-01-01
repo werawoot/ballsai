@@ -183,7 +183,7 @@ export default async function TeamMembersPage(props: { searchParams?: Promise<{ 
   })
   const loadFailed = Boolean(teamsError || invitesError)
   const h = await getTranslations('teamHub')
-  const inviteForm = (list: typeof draftTeams) => list.length > 0 && <div className="ui-card tm-invite"><TeamMembersClient teams={list} firstTeam={firstOf(list)} invites={[]} counts={rosterError ? null : countsByTeam} myName={myName} /></div>
+  const inviteForm = (list: typeof draftTeams) => list.length > 0 && <div className={list === ownDrafts ? 'tm-invite' : 'ui-card tm-invite'}><TeamMembersClient teams={list} firstTeam={firstOf(list)} invites={[]} counts={rosterError ? null : countsByTeam} myName={myName} /></div>
   const head = (id: TeamHubSection, icon: ReactNode, extra?: ReactNode) => <div className="tm-section-head">
     <h2 id={`tm-${id}-title`}>{icon}{h(`sections.${id}`)}</h2>{extra}
   </div>
@@ -221,8 +221,8 @@ export default async function TeamMembersPage(props: { searchParams?: Promise<{ 
         {inviteForm(entryDrafts)}
         <CoachTeamOverview statsLabel={h('openTeam')} inviteLabel={h('inviteAthletes')} myTeamLabel={h('myTeam')} canKeep={ownTeamsReady} teams={overview} rosterError={Boolean(rosterError)} attestations={attestationState} attestationError={Boolean(coachAttestationError)} />
         {/* An own team's first way in is its link, on the card above; email and a new team come after (owner, 31 Dec 2026). */}
-        {inviteForm(ownDrafts)}
-        {canCreateTeam && <CreateTeamForm />}
+        {ownDrafts.length > 0 && <details className="ui-card tm-more"><summary>{t('inviteByEmail')}</summary>{inviteForm(ownDrafts)}</details>}
+        {canCreateTeam && <CreateTeamForm another={ownDrafts.length > 0} />}
         <StaffInvitesPanel rows={acceptedStaff} />
       </section>}
 

@@ -10,7 +10,10 @@ import MyCoachNotesPanel from '../team-members/MyCoachNotesPanel'
 import MyMinutesPanel from '../team-members/MyMinutesPanel'
 import MyTeamStaffPanel from '../team-members/MyTeamStaffPanel'
 import { fetchMyTeamHub } from '@/lib/my-team-hub'
-import { planToday } from '@/lib/team-training'
+import { addDays, planToday } from '@/lib/team-training'
+import { thaiDate } from '@/lib/athlete-private'
+import { needsGuardianSteps } from '@/lib/guardian-steps'
+import { countCheckinsSince } from '@/lib/training/progress-data'
 import Link from 'next/link'
 import GlassPage from '@/components/GlassPage'
 import PageHeader from '@/components/PageHeader'
@@ -76,23 +79,32 @@ export default async function GuardianPage(props: { searchParams?: Promise<{ nex
   const tr = teamLoadFailed ? await getTranslations('teamRoster') : null
   const planDay = planToday()
   const isGuardian = (profile as Profile | null)?.onboarding_persona === 'guardian'
-  const links = ((guardianRows ?? []) as unknown as LinkRow[]).map(row => mapLink(row, tp('athleteFallback')))
-  const incoming = ((incomingRows ?? []) as unknown as LinkRow[]).map(row => mapLink(row, tp('athleteFallback')))
+  const incoming = ((incomingRows ?? []) as unknown as LinkRow[]).map(row => mapLink(row, tp('childFallback')))
   // Nothing waits for an answer here any more: the page they came from says what is next.
   if (joining && !isGuardian && incoming.length === 0) redirect(joining)
 
-  return <GlassPage header={<PageHeader back={{ href: '/profile', label: t('back.profile') }} />} title={tp('title')} lead={tp('sub')}>
+  // The child's own record of the last seven days, one count each; RLS answers for an accepted child only (sql/63).
+  const weekStart = addDays(thaiDate(new Date()), -6)
+  const links = await Promise.all(((guardianRows ?? []) as unknown as LinkRow[]).map(async row => ({
+    ...mapLink(row, tp('childFallback')),
+    week: row.status === 'accepted' && row.athlete_id ? await countCheckinsSince(supabase, row.athlete_id, weekStart) : null,
+  })))
+  const following = isGuardian && !needsGuardianSteps(links)
+  const linked = links.some(link => link.status === 'accepted')
+
+  return <GlassPage header={<PageHeader back={{ href: '/profile', label: t('back.profile') }} />} title={tp(following ? 'titleLinked' : 'title')} lead={tp(following && linked ? 'subLinked' : 'sub')}>
     {!isGuardian && incoming.length === 0 && <section className="gp-card gp-stack">
       <p className="gp-muted">{tp('notGuardian.body')}</p>
       <Link href={CHANGE_ROLE_PATH} className="ui-btn ui-btn-primary">{tp('notGuardian.changeRole')}</Link>
     </section>}
     {tr && <p role="alert" className="gp-alert">{tr('loadFailed')}</p>}
-    <MyNewsPanel rows={news} />
-    <MyCoachNotesPanel rows={coachNotes} viewerId={user.id} />
-    <MyMinutesPanel rows={myMinutes} viewerId={user.id} />
-    <MyTrainingPanel rows={plans} thisWeek={planDay.thisWeek} today={planDay.today} />
-    <MyEventsPanel rows={events} viewerId={user.id} />
-    <MyTeamStaffPanel rows={teamStaff} />
-    <GuardianLinksClient isGuardian={isGuardian} links={links} incoming={incoming} joining={joining} />
+    <GuardianLinksClient isGuardian={isGuardian} links={links} incoming={incoming} joining={joining}>
+      <MyNewsPanel rows={news} />
+      <MyCoachNotesPanel rows={coachNotes} viewerId={user.id} />
+      <MyMinutesPanel rows={myMinutes} viewerId={user.id} />
+      <MyTrainingPanel rows={plans} thisWeek={planDay.thisWeek} today={planDay.today} />
+      <MyEventsPanel rows={events} viewerId={user.id} />
+      <MyTeamStaffPanel rows={teamStaff} />
+    </GuardianLinksClient>
   </GlassPage>
 }

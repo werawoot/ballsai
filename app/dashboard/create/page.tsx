@@ -78,7 +78,7 @@ export default function CreateTournamentPage() {
         <div role="status" className="gp-card gp-empty">
           <CheckCircle size={56} strokeWidth={1.5} aria-hidden="true" />
           <h1 className="gp-title is-centre">{success === 'draft' ? td('savedTitle') : 'สร้างรายการสำเร็จ!'}</h1>
-          <p className="gp-muted">{success === 'draft' ? td('savedText') : 'กำลังกลับไปหน้า Dashboard...'}</p>
+          <p className="gp-muted">{success === 'draft' ? td('savedText') : 'กำลังพาไปเพิ่มทีมที่หน้าผู้จัด…'}</p>
         </div>
       </GlassPage>
     )

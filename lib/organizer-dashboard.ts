@@ -16,6 +16,7 @@ export type DashboardTournament = Record<string, unknown> & {
   max_teams?: number | null
   fee: number
   status: string
+  fixtures_published_at?: string | null
 }
 export type DashboardPendingTeam = Record<string, unknown> & {
   id: string
@@ -25,6 +26,15 @@ export type DashboardPendingTeam = Record<string, unknown> & {
   tournaments: { name: string; fee?: number | null } | null
 }
 export type DashboardPayment = Record<string, unknown> & { id: string; team_id: string; amount: number | null; status: string; slip_url: string | null; rejection_reason?: string | null; created_at?: string }
+
+/** The one thing a tournament waits for, in the order an organizer does the work (owner, 1 Jan 2027: one main button). */
+export type TournamentStep = 'open' | 'teams' | 'fixtures' | 'results'
+export function tournamentStep(tournament: Pick<DashboardTournament, 'status' | 'start_date' | 'fixtures_published_at'>, confirmedTeams: number, today: string): TournamentStep {
+  if (tournament.status === 'draft') return 'open'
+  // One team has nobody to play.
+  if (confirmedTeams < 2) return 'teams'
+  return tournament.fixtures_published_at || tournament.start_date <= today ? 'results' : 'fixtures'
+}
 
 type Options = { organizerId: string; tournamentsPage: number; pendingPage: number }
 

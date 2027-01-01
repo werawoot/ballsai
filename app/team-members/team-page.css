@@ -212,7 +212,9 @@
 .tj-actions .ui-btn { min-height: 44px; }
 /* LINE's own green; dark ink on it is 8.5:1 (white was 2.26:1, found by scripts/e2e/coach-flow.mjs). */
 .gp .tj-line { background: #06c755; border-color: #06c755; color: var(--ui-ink); }
-.tj-manage { border-top: 1px solid var(--ui-line); padding-top: 10px; }
+.tj-actions > .ui-btn { flex: 1 1 130px; }
+.tj-manage { border-top: 1px solid var(--ui-line); }
+.tj-manage .tj-url { margin-bottom: 10px; }
 .tj-qr { background: #fff; border-radius: 12px; justify-self: start; margin: 0; padding: 10px; }
 .tj-qr img { display: block; height: auto; max-width: 100%; }
 .tj-qr figcaption { color: #444; }
@@ -226,7 +228,9 @@
 .guardian-name { color: var(--gl-navy); font: 700 17px/1.4 var(--gl-font); min-width: 0; overflow-wrap: anywhere; }
 .guardian-email { margin: 12px 0 14px; }
 .guardian-next { margin-top: 10px; text-align: center; }
-.gp .guardian-progress { background: var(--gl-navy); color: #fff; }
+.guardian-week { margin: 0; }
+.guardian-week b { color: var(--gl-navy); display: block; font: 700 19px/1.4 var(--gl-font); }
+.guardian-week small { color: var(--gl-text-2); font-size: 13px; }
 
 /* What is still missing before joining a team (TeamGate.tsx): one card, one question, one wide button. */
 .tg { display: grid; gap: 12px; padding: 18px; }

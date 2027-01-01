@@ -4,7 +4,7 @@ import { NextIntlClientProvider, createTranslator } from 'next-intl'
 import { describe, expect, it, vi } from 'vitest'
 import th from '@/messages/th.json'
 
-const db = vi.hoisted(() => ({ persona: 'guardian' as string | null, events: null as Record<string, unknown>[] | null, news: null as Record<string, unknown>[] | null, plans: null as Record<string, unknown>[] | null, notes: null as Record<string, unknown>[] | null, minutes: null as Record<string, unknown>[] | null, staff: null as Record<string, unknown>[] | null,
+const db = vi.hoisted(() => ({ persona: 'guardian' as string | null, links: [] as Record<string, unknown>[], week: 0, events: null as Record<string, unknown>[] | null, news: null as Record<string, unknown>[] | null, plans: null as Record<string, unknown>[] | null, notes: null as Record<string, unknown>[] | null, minutes: null as Record<string, unknown>[] | null, staff: null as Record<string, unknown>[] | null,
   // my_team_hub (sql/92) as a test sets it; null: built from the lists above, as the function
   // builds it from the ten functions it wraps.
   hub: null as Record<string, unknown> | null,
@@ -13,9 +13,11 @@ const db = vi.hoisted(() => ({ persona: 'guardian' as string | null, events: nul
 function fakeClient() {
   const from = (table: string) => {
     const builder: Record<string, unknown> = {}
-    for (const name of ['eq', 'order', 'limit', 'select']) builder[name] = () => builder
+    let counted = false
+    for (const name of ['eq', 'gte', 'order', 'limit']) builder[name] = () => builder
+    builder.select = (_columns: string, options?: { head?: boolean }) => { counted = Boolean(options?.head); return builder }
     builder.maybeSingle = async () => ({ data: table === 'profiles' ? { onboarding_persona: db.persona } : null, error: null })
-    builder.then = (resolve: (value: unknown) => unknown) => Promise.resolve({ data: [], error: null }).then(resolve)
+    builder.then = (resolve: (value: unknown) => unknown) => Promise.resolve(counted ? { data: null, count: db.week, error: null } : { data: table === 'guardian_links' && db.persona === 'guardian' ? db.links : [], error: null }).then(resolve)
     return builder
   }
   // The page reads its children's team data only through my_team_hub (sql/92); the other
@@ -60,6 +62,28 @@ describe('/guardian heading', () => {
   it('goes back to ของฉัน', async () => {
     const page = text(await render(GuardianPage as never))
     expect(page).toContain('ของฉัน')
+  })
+})
+
+describe('/guardian with a child linked (owner, 1 Jan 2027)', () => {
+  const row = (status: string) => ({ id: 'l', athlete_id: 'kid', status, requested_at: '2026-10-01', athlete_profiles: { display_name: 'ปาล์ม', is_public: false, athlete_progress: null, athlete_badges: null } })
+  it("is the child's page: their name first, then the team's news, the form last", async () => {
+    db.links = [row('accepted')]; db.week = 2
+    db.news = [{ id: 'n1', team_name: 'ขอนแก่น U13', body: 'งดซ้อมวันเสาร์ ฝนตก', created_at: '2026-10-12T09:00:00Z', read_at: null }]
+    const page = text(await render(GuardianPage as never))
+    db.links = []; db.news = null; db.week = 0
+    expect(page).toContain(th.guardianPage.titleLinked)
+    expect(page).not.toContain('เชื่อมกับบัญชีของลูก')
+    expect(page).toContain('7 วันนี้ซ้อม 2 ครั้ง')
+    const order = ['ปาล์ม', 'งดซ้อมวันเสาร์ ฝนตก', th.guardianPage.linkAnother].map(part => page.indexOf(part))
+    expect(order.every(at => at > -1) && order.join() === [...order].sort((a, b) => a - b).join()).toBe(true)
+  })
+  it('keeps the first line of linking while the child has not answered', async () => {
+    db.links = [row('pending')]
+    const page = text(await render(GuardianPage as never))
+    db.links = []
+    expect(page).toContain(th.guardianPage.titleLinked)
+    expect(page).toContain(th.guardianPage.sub)
   })
 })
 

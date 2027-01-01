@@ -22,6 +22,7 @@ GitHub runs every flow on each commit of a pull request, and on `main` after a m
 | `slow-page` | Somebody who comes back on a slow connection (26 Dec 2026; "Findings") |
 | `about` | Where the training comes from: `/about` from the home page, the drills and the old `/impact` (28 Dec 2026) |
 | `coach` | A coach's own team (15 Nov 2026, below) |
+| `guardian` | A guardian's page: the form, a refusal, a waiting child, a linked child first, unlinking (1 Jan 2027, below) |
 | `registration` | Entering a tournament, paying and being confirmed (19 Nov 2026, below) |
 | `added-teams` | An organizer adds teams by name: add, rename, take out, record a score between them (31 Dec 2026, ADR-018) |
 | `score` | Recording a match: a score alone, the question about a repeat, athletes named (31 Dec 2026, ADR-018) |
@@ -133,6 +134,9 @@ Not walked: a real phone. Installing, and signing in from the icon, have to be t
    then the team and its members, link, requests and staff rows are gone and the page moves to
    `/team-members`.
 
+With a team, `/team-members` keeps the email invitation and a second team folded (1 Jan 2027), and the home's link to
+`/team-members#create` opens the second. On the team page LINE is the main button; renewing and closing the link are folded.
+
 Asking again (step 3) waits for the app's own answer and requires `already_requested`. Not
 walked: the coach's direct invitation by email (`/api/teams/[id]/members`, `invite_team_member`),
 assistant coaches. Tournament entry, and answering an invitation with no birth date yet, is the registration flow below.
@@ -157,6 +161,20 @@ First runs (15 Nov 2026) found and fixed two accessibility errors on the team pa
   (`--ui-ink`) on the same green, at 8.5:1.
 - The roster table scrolls sideways and could not be reached by keyboard. It is now a focusable,
   named region.
+
+## The guardian flow
+
+`scripts/e2e/guardian-flow.mjs` (owner, 1 Jan 2027: the easiest-first rule) walks `/guardian`:
+
+1. With no child the form is the page. An email with no account is refused beside the button, on the screen, and the
+   email stays.
+2. A request writes one pending link; the page becomes "ลูกของฉัน" at once, says what the child does next, and offers the
+   link for LINE. The child's name is not shown before they accept, as RLS has it.
+3. The child accepts in their own account. The guardian then sees the child first, the sessions of the last seven days
+   (two of three made-up ones fall inside) and the way to their progress, all on the first screen; the form is folded.
+4. Another child can be asked for from the fold; unlinking the only child brings the form back.
+
+Not walked: two children linked at once, and the team panels between the card and the form (`tests/guardian-page.test.ts`).
 
 ## The registration flow
 
