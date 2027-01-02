@@ -30,7 +30,7 @@ create table storage.objects (id uuid primary key default gen_random_uuid(), buc
 create table public.tournaments (id uuid primary key, organizer_id uuid);
 create table public.teams (id uuid primary key, created_by uuid, tournament_id uuid, status text);
 create table public.payments (user_id uuid, tournament_id uuid, slip_url text);
-create index on public.teams (created_by); create index on public.payments (slip_url);
+create index on public.teams (created_by); create index payments_slip_url_idx on public.payments (slip_url);
 alter table storage.objects enable row level security; alter table public.teams enable row level security; alter table public.payments enable row level security;
 create policy own on public.teams for select to authenticated using (created_by = (select auth.uid()));
 create policy parties on public.payments for select to authenticated using (user_id = (select auth.uid()) or exists (select 1 from public.tournaments t where t.id = tournament_id and t.organizer_id = (select auth.uid())));
@@ -48,7 +48,9 @@ create policy "Anyone can upload slips" on storage.objects for insert with check
 check('precheck knows the rules', load(read('precheck')), 't|t|2|1')
 load(`create policy odd on storage.objects for select using (bucket_id = 'slips')`)
 check('an unknown rule stops it', attempt(read('v1')), 'SQL142 found a rule on the slips bucket it does not know')
-check('and nothing changed', load(read('precheck')), 't|f|2|1')
+load(`drop policy odd on storage.objects; create policy odd on storage.objects for select using (true)`)
+check('a rule for every bucket stops it', attempt(read('v1')), 'SQL142 found a rule that reaches every bucket')
+check('and nothing changed', load(read('precheck')), 't|t|3|1')
 load('drop policy odd on storage.objects'); load(sql141); load(read('v1')); load(read('v1'))
 const after = 'slips_insert_own_team INSERT, slips_read_owner_organizer_admin SELECT|t|t|2|t|5242880|3|1'
 check('postcheck, after SQL141 and running it twice', load(read('postcheck')), after)
@@ -80,6 +82,7 @@ load(`insert into storage.objects (bucket_id, name) select 'slips', 's_' || n fr
 insert into public.payments select gen_random_uuid(), '${cup}', 's_' || n from generate_series(1, 50000) n; analyze storage.objects; analyze public.payments`)
 const [opened, open] = timed(() => as(organizer, `select count(*) from storage.objects where bucket_id = 'slips' and name = 's_77'`))
 check(`the organizer opens one slip among 50,000 (${open} ms with starting psql)`, `${opened} ${open < 1000}`, '1 true')
+check('by the index, not by reading every payment', /payments_slip_url_idx/.test(as(organizer, `explain select 1 from public.payments p join public.tournaments tr on tr.id = p.tournament_id where p.slip_url = 's_77' and tr.organizer_id = '${organizer}'`)) ? 'yes' : 'no', 'yes')
 load(read('down'))
 check('after the rollback nobody uploads', up(payer, `${payer}_${team}_${at + 3}.jpg`), 'refused')
 check('and a stranger still sees nothing', sees(stranger), '0')

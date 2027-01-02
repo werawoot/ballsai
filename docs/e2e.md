@@ -267,7 +267,7 @@ lists are empty in these flows.
 
 For the organizer, the mock adds (scripts/e2e/mock-supabase.mjs):
 - the signed URL of a slip (`POST /storage/v1/object/sign/slips/...`) under
-  `slips_read_owner_organizer_admin` (sql/production-hardening.sql): the uploader, an admin, or the
+  `slips_read_owner_organizer_admin` (sql/142): the uploader, an admin, or the
   organizer of the tournament a payment with that slip belongs to; the URL serves the stored bytes
   until it expires (`state.signedUrls`);
 - `confirm_payment_safely` with that function's checks (organizer or admin, the payment's

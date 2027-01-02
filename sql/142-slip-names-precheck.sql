@@ -1,6 +1,6 @@
 -- Read-only precheck for SQL142, the project you are on.
--- Before: bucket true, rules_known true, rules_of_no_bucket 2 (the two of SQL139; another number means a rule that reaches every
--- bucket: look at it first). Write files down: applying changes no file.
+-- Before: bucket true, rules_known true, rules_of_no_bucket 2 (the two of SQL139; with more, a rule reaches every
+-- bucket and SQL142 stops). Write files down: applying changes no file.
 -- No backslash or asterisk, so it survives copy and paste from chat.
 
 select exists (select 1 from storage.buckets where id = 'slips') as bucket,

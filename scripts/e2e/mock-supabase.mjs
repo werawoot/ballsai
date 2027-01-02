@@ -826,7 +826,7 @@ export function startMock(state, port = 54399) {
     for await (const chunk of req) chunks.push(chunk)
     const bytes = Buffer.concat(chunks)
     // A signed URL for a slip (supabase-js createSignedUrl), under slips_read_owner_organizer_admin
-    // (sql/production-hardening.sql): the uploader (name prefix), an admin, or the organizer of the
+    // (sql/142): the uploader (name prefix), an admin, or the organizer of the
     // tournament a payment with that slip belongs to. Storage answers a refusal with HTTP 400.
     if (req.method === 'POST' && url.pathname.startsWith('/storage/v1/object/sign/')) {
       const me = caller(state, req)
