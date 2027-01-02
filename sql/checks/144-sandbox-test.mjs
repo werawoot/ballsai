@@ -61,6 +61,7 @@ ${functionOf(staging ? 'sql/130-training-days-change-v1.sql' : 'sql/107-my-profi
 ${tableOf(RUNS, 'run_logs')}
 ${tableOf(RUNS, 'run_goals')}
 ${functionOf(RUNS, 'add_my_run')}
+${functionOf(RUNS, 'set_my_run_goal')}
 grant usage on schema auth, public to anon, authenticated;
 grant insert, update on athlete_profiles to authenticated;
 grant select (user_id, display_name, sport, position, province, height_cm, current_team, bio, profile_image_url, is_public, verification_level, verified_at, created_at, updated_at) on athlete_profiles to anon, authenticated;
@@ -68,11 +69,11 @@ grant select on profiles, player_ranks, athlete_progress, athlete_highlights, at
 grant insert, update on training_checkins, training_enrollments to authenticated;
 revoke all on function request_guardian_link(text, boolean), revoke_guardian_link(uuid), respond_guardian_link(uuid, text) from public;
 grant execute on function request_guardian_link(text, boolean), revoke_guardian_link(uuid), respond_guardian_link(uuid, text) to authenticated;
-alter table run_logs enable row level security; alter table athlete_profiles enable row level security;
+alter table run_logs enable row level security; alter table run_goals enable row level security; alter table athlete_profiles enable row level security;
 create policy own_profile on athlete_profiles for all to authenticated using (user_id = auth.uid() or is_public or is_accepted_guardian_for(user_id)) with check (user_id = auth.uid());
 create policy public_profile on athlete_profiles for select to anon using (is_public);
-${read(RUNS).match(/create policy run_logs_[\s\S]*?;/g).join('\n')}
-grant select, insert, delete on run_logs to authenticated;`)
+${read(RUNS).match(/create policy run_(logs|goals)_[\s\S]*?;/g).join('\n')}
+grant select, insert, delete on run_logs to authenticated; grant select, insert, update on run_goals to authenticated;`)
   if (staging) {
     const TESTS = 'sql/96-athlete-self-tests-v1.sql'
     load(`${tableOf(TESTS, 'athlete_self_tests')}\n${functionOf(TESTS, 'record_my_self_test')}\ngrant select on athlete_self_tests to authenticated;`)
@@ -88,24 +89,25 @@ insert into athlete_profiles (user_id, display_name, birth_date, height_cm, is_p
 insert into training_enrollments (id, athlete_id, program_id, weekdays, start_date) select user_id, user_id, 'prog-1', '{1}', '2026-01-01' from athlete_profiles;
 insert into training_checkins (enrollment_id, athlete_id, session_date, drills_done, seconds_trained, effort) select user_id, user_id, '2026-01-05', 3, 600, 2 from athlete_profiles;
 insert into run_logs (user_id, request_id, run_date, distance_m, duration_s) select who, gen_random_uuid(), '2026-01-06', 3000, 1200 from unnest(array[${list([ADULT, TEEN, NODATE, COACH, EVE, LATER])}]::uuid[]) who;
+insert into run_goals (user_id, unit, target) select user_id, 'runs', 2 from run_logs;
 ${staging ? `insert into athlete_self_tests (athlete_id, test_key, value, test_date) select user_id, 'juggling', 20, '2026-01-07' from athlete_profiles;` : ''}`)
 
   const home = who => q(`select my_profile_home('football', '2026') -> 'athlete' ->> 'height_cm'`, who)
   const wasHome = await q('select prosrc from pg_proc where proname = \'my_profile_home\'')
   const before = load(`\\x\n${read('sql/144-young-health-records-precheck.sql')}`)
   console.log(before)
-  check('the precheck is ready and counts what goes', ['needs_ok|t', 'already_there|f', 'home_reads_height|1', 'other_readers|', 'efforts|2', 'heights|2', 'runs|3', `self_tests|${staging ? 2 : 0}`, 'profiles|5'].filter(line => !before.split('\n').includes(line)).join(), '')
+  check('the precheck is ready and counts what goes', ['needs_ok|t', 'already_there|f', 'home_reads_height|1', 'other_readers|', 'efforts|2', 'heights|2', 'runs|3', 'run_goals|3', `self_tests|${staging ? 2 : 0}`, 'profiles|5'].filter(line => !before.split('\n').includes(line)).join(), '')
   check('before it, a visitor reads the height of an open profile', await q(`select height_cm from athlete_profiles where user_id = '${ADULT}'`, null, 'anon'), '170')
   load(main); load(main)
   const after = load(`\\x\n${read('sql/144-young-health-records-postcheck.sql')}`)
   console.log(after)
-  check('the postcheck', [`triggers|${staging ? 5 : 4}`, 'efforts|0', 'heights|0', 'runs|0', 'self_tests|0', 'height_open|f', 'own_height|t', 'home_ok|t', 'terms_ready|t', 'signed_out_closed|t', 'profiles|5'].filter(line => !after.split('\n').includes(line)).join(), '')
+  check('the postcheck', [`triggers|${staging ? 6 : 5}`, 'efforts|0', 'heights|0', 'runs|0', 'run_goals|0', 'self_tests|0', 'height_open|f', 'own_height|t', 'home_ok|t', 'terms_ready|t', 'signed_out_closed|t', 'profiles|5'].filter(line => !after.split('\n').includes(line)).join(), '')
 
   // What was there.
-  const kept = who => q(`select coalesce(p.height_cm::text, '-') || ' ' || (select string_agg(coalesce(effort::text, '-') || '/' || drills_done || '/' || seconds_trained, ' ' order by session_date) from training_checkins c where c.athlete_id = p.user_id) || ' runs ' || (select count(1) from run_logs r where r.user_id = p.user_id)${staging ? ` || ' tests ' || (select count(1) from athlete_self_tests s where s.athlete_id = p.user_id)` : ''} from athlete_profiles p where user_id = '${who}'`)
+  const kept = who => q(`select coalesce(p.height_cm::text, '-') || ' ' || (select string_agg(coalesce(effort::text, '-') || '/' || drills_done || '/' || seconds_trained, ' ' order by session_date) from training_checkins c where c.athlete_id = p.user_id) || ' runs ' || (select count(1) from run_logs r where r.user_id = p.user_id) || '+' || (select count(1) from run_goals g where g.user_id = p.user_id)${staging ? ` || ' tests ' || (select count(1) from athlete_self_tests s where s.athlete_id = p.user_id)` : ''} from athlete_profiles p where user_id = '${who}'`)
   const some = staging ? ' tests 1' : '', none = staging ? ' tests 0' : ''
-  check('the day before 20, and no birth date: gone, and the sessions with their minutes stay', `${await kept(TEEN)} | ${await kept(NODATE)}`, `- -/3/600 runs 0${none} | - -/3/600 runs 0${none}`)
-  check('20 today, and an adult: nothing is lost', `${await kept(EVE)} | ${await kept(ADULT)}`, `171 2/3/600 runs 1${some} | 170 2/3/600 runs 1${some}`)
+  check('the day before 20, and no birth date: gone, and the sessions with their minutes stay', `${await kept(TEEN)} | ${await kept(NODATE)}`, `- -/3/600 runs 0+0${none} | - -/3/600 runs 0+0${none}`)
+  check('20 today, and an adult: nothing is lost', `${await kept(EVE)} | ${await kept(ADULT)}`, `171 2/3/600 runs 1+1${some} | 170 2/3/600 runs 1+1${some}`)
 
   // Saving.
   let day = 0
@@ -118,6 +120,8 @@ ${staging ? `insert into athlete_self_tests (athlete_id, test_key, value, test_d
   check('the height only from 20', `${await height(TEEN)}${await mine(TEEN)}-${await height(NODATE)}${await mine(NODATE)}-${await height(EVE)}${await mine(EVE)}`, '--150')
   check('a birth date and a height in one save count together', `${await q(`update athlete_profiles set birth_date = '1999-01-01', height_cm = 166 where user_id = '${NODATE}'`, NODATE)}${await mine(NODATE)} ${await q(`update athlete_profiles set birth_date = null, height_cm = 166 where user_id = '${NODATE}'`, NODATE)}${await mine(NODATE)}`, '166 ')
   check('a run: refused under 20, with no birth date and with no profile', `${await addRun(TEEN)} ${await addRun(NODATE)} ${await addRun(COACH)}`, 'HEALTH_RECORD_ADULTS_ONLY TRAINING_BIRTH_DATE_REQUIRED TRAINING_BIRTH_DATE_REQUIRED')
+  const goal = who => q(`select set_my_run_goal('km', 10)`, who)
+  check('a weekly running goal: the same', `${await goal(TEEN)} ${await goal(NODATE)} ${await goal(COACH)} ${await goal(ADULT)}`, 'HEALTH_RECORD_ADULTS_ONLY TRAINING_BIRTH_DATE_REQUIRED TRAINING_BIRTH_DATE_REQUIRED ')
   check('a run from 20', `${await addRun(EVE)} ${await addRun(ADULT)}`, '36 36')
   check('a run written for someone else is refused in the same words, whatever their age', `${await run(TEEN, ADULT) === await run(EVE, ADULT)} ${(await run(TEEN, ADULT)).includes('row-level security')}`, 'true true')
   if (staging) {
@@ -127,7 +131,7 @@ ${staging ? `insert into athlete_self_tests (athlete_id, test_key, value, test_d
 
   // A birth date put right.
   await q(`update athlete_profiles set birth_date = training_today() - interval '15 years' where user_id = '${LATER}'`, LATER)
-  check('an adult date changed to a child\'s: the records go with it, the sessions stay', await kept(LATER), `- -/3/600 runs 0${none}`)
+  check('an adult date changed to a child\'s: the records go with it, the sessions stay', await kept(LATER), `- -/3/600 runs 0+0${none}`)
 
   // Who reads a height.
   const open = who => q(`select height_cm from athlete_profiles where user_id = '${ADULT}'`, who, who ? undefined : 'anon')

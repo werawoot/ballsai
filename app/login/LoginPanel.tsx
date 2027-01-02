@@ -179,8 +179,7 @@ export default function LoginPanel({ adminEntry, nextPath, stats = [], toTrainin
       setLoading(false);
       return;
     }
-    // Not waited for longer than three seconds: signing in comes first.
-    await Promise.race([recordTerms(client), new Promise((done) => window.setTimeout(done, 3000))]);
+    await recordTerms(client);
     window.location.assign(`/welcome?next=${encodeURIComponent(nextPath)}`);
   };
 

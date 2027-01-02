@@ -13,7 +13,7 @@ import DeleteMyDataSection from './DeleteMyDataSection'
 import GuardianInviteButton from './GuardianInviteButton'
 import TrainingCard from './TrainingCard'
 import { CardOverview, HomeHero, MissionsCard, NextTraining, Opportunity, SelfTestDue, WeekProgress, type HomeTournament } from './AthleteHome'
-import { healthGate } from '@/lib/health-age'
+import { healthGateOf } from '@/lib/health-age'
 import { selfTestReminder, selfTestsEnabled } from '@/lib/training/self-tests'
 import { fetchSelfTestResults } from '@/lib/training/self-test-data'
 import SignOutForm from '@/components/SignOutForm'
@@ -24,7 +24,7 @@ import { endedProgrammes } from '@/lib/training/programme-end'
 import { progressView, weekRecord } from '@/lib/training/progress'
 import { trainingLevel } from '@/lib/training/level'
 import { PROFILE_MENU, profileMenu } from '@/lib/site-nav'
-import { ageOn, shownAge, thaiDate } from '@/lib/athlete-private'
+import { shownAge, thaiDate } from '@/lib/athlete-private'
 import { consentOf, fetchConsentForm } from '@/lib/consent'
 import { profileReadiness, type ReadinessItem } from '@/lib/profile-readiness'
 import { signAvatarUrls } from '@/lib/athlete-avatar'
@@ -134,7 +134,7 @@ export default async function ProfilePage() {
   const history = read?.available && read.complete ? read : null
   const week = history && weekRecord({ ...history, today })
   // No reminder of something that is not open to this person (lib/health-age.ts).
-  const reminder = selfTests?.ready && athletePrivate?.birth_date && healthGate(ageOn(athletePrivate.birth_date, today)) === 'open' ? selfTestReminder(selfTests.rows, athletePrivate.birth_date, today) : null
+  const reminder = selfTests?.ready && athletePrivate && healthGateOf(athletePrivate.birth_date, today) === 'open' ? selfTestReminder(selfTests.rows, athletePrivate.birth_date, today) : null
   const highlightCount = athleteHome ? home.highlights : 0
   const videoCount = athleteHome ? home.videos : 0
   const pendingGuardian = athleteHome ? home.pendingGuardian : 0

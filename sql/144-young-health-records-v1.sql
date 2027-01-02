@@ -3,12 +3,14 @@
 -- owner approval. Read the Project ID in Settings > General before each run. Run as postgres.
 -- Needs SQL58 (column grants, my_athlete_private), 63 and 123 (sessions, effort), 107 (my_profile_home), 108 and 127 or 128 (runs).
 -- Works with or without SQL96 (self-tests) and SQL138 (consents). Run it AGAIN, unchanged, after SQL96 or SQL130 is applied to the
--- same project: 96 brings a table that needs the rule, 130 brings back a my_profile_home that reads the height from the table.
+-- same project, or SQL130 is rolled back: 96 brings a table that needs the rule, 130 and its rollback (107's too) bring back a
+-- my_profile_home that reads the height from the table, and /profile fails until this file has run.
 -- Precheck: sql/144-young-health-records-precheck.sql. Postcheck: -postcheck.sql. Rollback: -down.sql.
 --
 -- Why (owner, 2 Jan 2027, phase 1): until the words a guardian agrees to are approved, the app keeps no health record of anyone
 -- under 20, or of anyone whose birth date is not known. Training days, drills done and minutes stay as they are.
---   1. Under 20 or no birth date: how hard a session felt and the height are saved as empty; a self-test and a run are refused.
+--   1. Under 20 or no birth date: how hard a session felt and the height are saved as empty; a self-test, a run and a
+--      weekly running goal are refused. Someone with no athlete profile (a coach who runs) is asked for a birth date too.
 --      Effort and height are left to SQL138 while a version of its consents is on. When a birth date changes to under 20, what may
 --      not be kept is deleted. What is already there is deleted here: the precheck counts it, and it cannot be brought back.
 --   2. terms_acceptances: who accepted which terms and privacy notice, and when, from the box ticked at sign-in.
@@ -23,7 +25,7 @@ do $$
 begin
   if to_regprocedure('public.training_today()') is null or to_regprocedure('public.my_athlete_private()') is null
      or to_regprocedure('public.my_profile_home(text,text)') is null or to_regprocedure('public.training_guardian_gate()') is null
-     or to_regclass('public.run_logs') is null
+     or to_regclass('public.run_logs') is null or to_regclass('public.run_goals') is null
      or not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'training_checkins' and column_name = 'effort') then
     raise exception 'SQL144 needs SQL58, 63, 107, 108, 123 and 127 or 128';
   end if;
@@ -89,7 +91,7 @@ begin
 end;
 $$;
 
--- A self-test or a run. Argument 1: the column holding the person. Runs after SQL127's gate (triggers run by name).
+-- A self-test, a run or a running goal. Argument 1: the column holding the person. Runs after SQL127's gate (triggers run by name).
 create or replace function public.health_record_gate()
 returns trigger
 language plpgsql
@@ -120,6 +122,7 @@ as $$
 begin
   if public.health_record_adult(new.birth_date) then return null; end if;
   delete from public.run_logs where user_id = new.user_id;
+  delete from public.run_goals where user_id = new.user_id;
   if to_regclass('public.athlete_self_tests') is not null then
     delete from public.athlete_self_tests where athlete_id = new.user_id;
   end if;
@@ -145,6 +148,9 @@ for each row when (new.birth_date is distinct from old.birth_date) execute funct
 drop trigger if exists run_logs_health_record_gate on public.run_logs;
 create trigger run_logs_health_record_gate before insert or update on public.run_logs
 for each row execute function public.health_record_gate('user_id');
+drop trigger if exists run_goals_health_record_gate on public.run_goals;
+create trigger run_goals_health_record_gate before insert or update on public.run_goals
+for each row execute function public.health_record_gate('user_id');
 
 -- What is there already. The triggers above hold the tables, so nothing slips in between.
 do $$
@@ -158,6 +164,8 @@ begin
   end if;
   delete from public.run_logs r where not exists (
     select 1 from public.athlete_profiles p where p.user_id = r.user_id and public.health_record_adult(p.birth_date));
+  delete from public.run_goals g where not exists (
+    select 1 from public.athlete_profiles p where p.user_id = g.user_id and public.health_record_adult(p.birth_date));
   if not public.health_consents_on() then
     update public.training_checkins c set effort = null where c.effort is not null and not exists (
       select 1 from public.athlete_profiles p where p.user_id = c.athlete_id and public.health_record_adult(p.birth_date));
@@ -166,7 +174,8 @@ begin
 end;
 $$;
 
--- 2. Who accepted which words, and when. The two versions are the dates printed on the two pages (lib/terms-version.ts).
+-- 2. Who accepted which words, and when. The two versions are the dates printed on the two pages (lib/terms-version.ts). The row
+-- goes with the account; an account SQL119 can only lock keeps it, as the record of what was agreed.
 
 create table if not exists public.terms_acceptances (
   user_id uuid not null references auth.users(id) on delete cascade,

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { ageOn, fetchMyAthletePrivate } from '@/lib/athlete-private'
-import { healthGate } from '@/lib/health-age'
+import { fetchMyAthletePrivate } from '@/lib/athlete-private'
+import { healthGateOf } from '@/lib/health-age'
 import { bangkokToday } from '@/lib/public-tournaments'
 import { startGate } from './age-gate'
 
@@ -22,6 +22,5 @@ export async function fetchStartGate(client: SupabaseClient, userId: string): Pr
   const has = (status: string) => (links.data ?? []).some(link => link.status === status)
   const guardianAccepted = has('accepted')
   const today = bangkokToday()
-  const adult = healthGate(mine.birth_date ? ageOn(mine.birth_date, today) : null) === 'open'
-  return { gate: startGate({ birthDate: mine.birth_date, guardianAccepted, today }), guardianAccepted, guardianRequested: has('pending'), adult }
+  return { gate: startGate({ birthDate: mine.birth_date, guardianAccepted, today }), guardianAccepted, guardianRequested: has('pending'), adult: healthGateOf(mine.birth_date, today) === 'open' }
 }

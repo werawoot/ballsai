@@ -41,7 +41,8 @@ calories or food; weight leaderboards or sharing; XP or badges from runs; medica
 ## Changed 2 Jan 2027 (owner)
 
 Runs open at 20 for now. Under 20, or with no birth date, the tab is hidden or asks for the birth date, and the database refuses a
-run (sql/144), until the words a guardian agrees to are approved by a lawyer. This replaces "open to everyone" above.
+run and a weekly goal (sql/144), until the words a guardian agrees to are approved by a lawyer. A coach or a guardian who runs is asked
+for a birth date too, in `/profile/edit`. This replaces "open to everyone" above.
 
 ## Open before building
 

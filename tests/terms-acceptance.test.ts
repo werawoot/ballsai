@@ -38,6 +38,18 @@ describe('recording it', () => {
     expect(rpc).toHaveBeenCalledTimes(1)
   })
 
+  it('waits three seconds at most for a database that does not answer', async () => {
+    vi.useFakeTimers()
+    try {
+      const done = vi.fn(), waiting = recordTerms({ rpc: () => new Promise(() => {}) } as never).then(done)
+      await vi.advanceTimersByTimeAsync(2900)
+      expect(done).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(200)
+      await waiting
+      expect(done).toHaveBeenCalled()
+    } finally { vi.useRealTimers() }
+  })
+
   it('counts on the way back from Google only for the words shown now', () => {
     expect([TERMS_PARAM, '2026-01-01_2026-01-01', '', null].map(acceptedNow)).toEqual([true, false, false, false])
   })

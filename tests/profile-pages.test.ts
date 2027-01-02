@@ -62,7 +62,7 @@ function fakeClient() {
       missingColumn = db.noKindColumn && table === 'teams' && /(^|[ ,])kind([ ,]|$)/.test(columns)
       return builder
     }
-    builder.maybeSingle = async () => ({ data: db.tables[table] ?? null, error: null })
+    builder.maybeSingle = async () => db.failing.includes(table) ? { data: null, error: { code: 'XX000' } } : { data: db.tables[table] ?? null, error: null }
     builder.single = builder.maybeSingle
     builder.then = (resolve: (value: unknown) => unknown) => Promise.resolve(missingColumn
       ? { data: null, count: null, error: { code: '42703', message: 'column teams.kind does not exist' } }
@@ -77,7 +77,9 @@ function fakeClient() {
     from,
     // my_profile_home (sql/91) is answered from the same tables and counts, in its own JSON shape
     // (tests/profile-home.test.ts covers the mapping itself).
-    rpc: async (fn: string) => fn === 'my_profile_home'
+    rpc: async (fn: string) => db.failing.includes(fn)
+      ? { data: null, error: { code: 'XX000' } }
+      : fn === 'my_profile_home'
       ? { data: profileHome(), error: null }
       : fn === 'my_team_memberships'
       ? (db.memberships ? { data: db.memberships, error: null } : { data: null, error: { code: 'PGRST202' } })
@@ -600,6 +602,15 @@ describe('/profile/edit', () => {
       db.private = { birth_date: null, guardian_consent_at: null }
       expect(await render(EditProfilePage as never)).not.toContain('id="pf-height"')
     })
+  })
+
+  // Saved over an empty form, it would wipe the profile; and an adult's birth date could turn to under 20 with no question (sql/144).
+  it('opens no form over a profile, a birth date or a height that could not be read', async () => {
+    setMinor()
+    for (const name of ['athlete_profiles', 'my_athlete_private', 'my_athlete_height']) {
+      db.failing = [name]
+      try { await expect(render(EditProfilePage as never)).rejects.toMatchObject({ code: 'XX000' }) } finally { db.failing = [] }
+    }
   })
 
   it('asks for no weight (owner, 1 Jan 2027)', async () => {

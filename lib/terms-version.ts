@@ -11,12 +11,23 @@ export const acceptedNow = (value: string | null) => value === TERMS_PARAM
 
 const NOT_YET = ['PGRST202', '42883']
 
-/** Records it for the person who just signed in. Recording twice is one row; a failure never stops the sign-in. */
+const WAIT = 3000
+const failed = (code: string | null) => console.error(JSON.stringify({ level: 'error', event: 'terms_record_failed', code }))
+
+/** Records it for the person who just signed in. Recording twice is one row. A failure never stops the sign-in, and neither does a
+ *  slow database: it is waited for three seconds at most. */
 export async function recordTerms(client: SupabaseClient): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<'late'>(done => { timer = setTimeout(() => done('late'), WAIT) })
+  if (await Promise.race([send(client), late]) === 'late') failed('slow')
+  clearTimeout(timer)
+}
+
+async function send(client: SupabaseClient): Promise<void> {
   for (let left = 2; left > 0; left--) {
     const { error } = await client.rpc('accept_terms', { p_terms: TERMS_VERSION, p_privacy: PRIVACY_VERSION })
       .then(answer => answer, () => ({ error: { code: 'network' } }))
     if (!error || NOT_YET.includes(error.code ?? '')) return
-    if (left === 1) console.error(JSON.stringify({ level: 'error', event: 'terms_record_failed', code: error.code ?? null }))
+    if (left === 1) failed(error.code ?? null)
   }
 }

@@ -483,6 +483,7 @@ function rpc(state, me, name, body) {
       if (!me) return raise(401, '42501', 'AUTH_REQUIRED')
       const ok = (body.p_unit === 'runs' && body.p_target >= 1 && body.p_target <= 14) || (body.p_unit === 'km' && body.p_target >= 1 && body.p_target <= 300)
       if (!ok) return raise(400, '22023', 'RUN_GOAL_INVALID')
+      const young = youngRefusal(state, me); if (young) return raise(400, 'P0001', young)
       t.run_goals = [...t.run_goals.filter(row => row.user_id !== me), { user_id: me, unit: body.p_unit, target: body.p_target }]
       state.writes.push('run:goal')
       return { status: 204, body: undefined }
@@ -1011,7 +1012,7 @@ export function startMock(state, port = 54399) {
       if (table === 'athlete_profiles') for (const row of hit) {
         if (!mayKeepHealth(state, row.user_id)) row.height_cm = null
         if (!('birth_date' in body) || isAdult(state, row.user_id)) continue
-        for (const [name, key] of [['run_logs', 'user_id'], ['athlete_self_tests', 'athlete_id']]) state.tables[name] = state.tables[name].filter(item => item[key] !== row.user_id)
+        for (const [name, key] of [['run_logs', 'user_id'], ['run_goals', 'user_id'], ['athlete_self_tests', 'athlete_id']]) state.tables[name] = state.tables[name].filter(item => item[key] !== row.user_id)
         if (!state.consentVersion) for (const item of state.tables.training_checkins) if (item.athlete_id === row.user_id) item.effort = null
       }
       state.writes.push(`update:${table}`)

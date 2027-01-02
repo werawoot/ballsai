@@ -9,6 +9,7 @@ drop trigger if exists training_checkins_young_health on public.training_checkin
 drop trigger if exists athlete_profiles_young_health on public.athlete_profiles;
 drop trigger if exists athlete_profiles_young_health_settle on public.athlete_profiles;
 drop trigger if exists run_logs_health_record_gate on public.run_logs;
+drop trigger if exists run_goals_health_record_gate on public.run_goals;
 do $$
 declare
   v_home text := pg_get_functiondef(to_regprocedure('public.my_profile_home(text,text)'));

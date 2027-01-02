@@ -156,10 +156,8 @@ export default function EditProfileForm({
   const today = thaiDate(new Date())
   const birthDateWrong = Boolean(fields.birthDate) && birthDateIssue(fields.birthDate, today) !== null
   const age = fields.birthDate && !birthDateWrong ? ageOn(fields.birthDate, today) : null
-  // The height is kept from 20 (sql/144); once a version of the consents is on, with the consent (sql/138). One that could not be
-  // read is neither shown nor saved over.
-  const heightKnown = !athleteProfile || athleteProfile.height_cm !== undefined
-  const mayKeepHeight = heightKnown && (consent ? consent.health : healthGate(age) === 'open')
+  // The height is kept from 20 (sql/144); once a version of the consents is on, with the consent (sql/138).
+  const mayKeepHeight = consent ? consent.health : healthGate(age) === 'open'
   const isMinor = age !== null && age < MINOR_UNDER
   // A birth date that gives no believable age cannot say whether a guardian must consent,
   // so the profile stays private until the date is fixed.
@@ -242,7 +240,7 @@ export default function EditProfileForm({
         sport: ACTIVE_SPORT,
         position: fields.position || null,
         province: fields.province.trim() || null,
-        ...(heightKnown ? { height_cm: mayKeepHeight && fields.height ? Number(fields.height) : null } : {}),
+        height_cm: mayKeepHeight && fields.height ? Number(fields.height) : null,
         current_team: fields.team.trim() || null,
         bio: fields.bio.trim() || null,
         profile_image_url: nextProfileImageUrl || null,

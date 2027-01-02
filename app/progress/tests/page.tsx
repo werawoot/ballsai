@@ -3,8 +3,8 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import PageHeader from '@/components/PageHeader'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import AdultsOnly from '@/components/AdultsOnly'
-import { ageOn, thaiDate } from '@/lib/athlete-private'
-import { healthGate } from '@/lib/health-age'
+import { thaiDate } from '@/lib/athlete-private'
+import { healthGateOf } from '@/lib/health-age'
 import { fetchMySelfTests } from '@/lib/training/self-test-data'
 import { selfTestsEnabled, selfTestSummary, testsFor, SELF_TESTS } from '@/lib/training/self-tests'
 import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
@@ -27,7 +27,7 @@ export default async function SelfTestsPage() {
   const [t, locale, mine] = await Promise.all([getTranslations('selfTests'), getLocale(), fetchMySelfTests(supabase, user.id)])
   const today = thaiDate(new Date())
   // From 20 (sql/144); the page says so to everyone else.
-  const gate = healthGate(mine.birthDate ? ageOn(mine.birthDate, today) : null)
+  const gate = healthGateOf(mine.birthDate, today)
   const cards: SelfTestCard[] = testsFor(mine.birthDate, today).map(({ key, open }) => {
     return { spec: SELF_TESTS[key], open, ...selfTestSummary(mine.rows, key, today) }
   })

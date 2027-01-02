@@ -27,7 +27,9 @@ export async function GET(request: Request) {
     )
     const { error } = await supabase.auth.exchangeCodeForSession(code)
     // The box was ticked before leaving for Google, Facebook or the email (lib/terms-version.ts).
-    if (!error && acceptedNow(searchParams.get('terms'))) await recordTerms(supabase)
+    const accepted = searchParams.get('terms')
+    if (!error && acceptedNow(accepted)) await recordTerms(supabase)
+    else if (!error && accepted) console.warn(JSON.stringify({ level: 'warn', event: 'terms_record_other_version' }))
   }
 
   // Every fresh sign-in is routed through /welcome. Completed accounts are
