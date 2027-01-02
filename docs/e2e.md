@@ -12,6 +12,7 @@ GitHub runs every flow on each commit of a pull request, and on `main` after a m
 | `trial` | An adult's first try: its timer and both share pictures |
 | `signup` | A new account to its first schedule (24 Dec 2026) |
 | `today` | Every state of `/today` on one phone screen, and the short session (24 Dec 2026) |
+| `session-notice` | A coach makes and cancels a team session; the guardian and the athlete find it under the bell, open it and answer (SQL140, 2 Jan 2027) |
 | `role-today` | `/today` of a guardian and of a coach: each state at three phone sizes with one main button, answering for a child, reminding, attendance (1 Jan 2027) |
 | `keep-going` | What would make a person stop (25 Dec 2026, below) |
 | `leave-and-install` | Leaving a programme, and the app on the home screen (26 Dec 2026, below) |

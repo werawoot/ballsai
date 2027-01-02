@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import en from '@/messages/en.json'
+import th from '@/messages/th.json'
 import { groupNotificationsByDay, notificationAge, notificationHref, notificationKind, parseNotificationFilter } from '@/lib/notification-feed'
 
 describe('notification feed (/notifications)', () => {
@@ -16,6 +18,10 @@ describe('notification feed (/notifications)', () => {
     // sql/89: organizer access news and a tournament closed on revocation.
     expect(notificationKind('organizer_decision')).toBe('organizer')
     expect(notificationKind('tournament_closed')).toBe('tournament')
+    // sql/140: a new session, and one that is off, which must not look like it.
+    expect(notificationKind('team_event_new')).toBe('event')
+    expect(notificationKind('team_event_cancelled')).toBe('cancelled')
+    for (const text of [th, en]) expect(Object.keys(text.notifications.kind)).toEqual(expect.arrayContaining([...types, 'team_event_new', 'team_event_cancelled', 'x'].map(notificationKind)))
     expect(notificationKind('something_new')).toBe('other')
     expect(notificationKind(null)).toBe('other')
   })

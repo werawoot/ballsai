@@ -33,10 +33,10 @@ export const bangkokToday = () => new Date(Date.now() + 7 * 3600e3).toISOString(
 export const fakeClockStart = () => Math.max(Date.now() - 50 * 60e3, Date.parse(`${bangkokToday()}T00:00:00+07:00`))
 
 const READ_ONLY = new Set(['organizer_requests', 'tournaments', 'match_results', 'player_ranks', 'player_ratings', 'team_events', 'team_event_responses', 'team_event_attendance'])
-const TABLES = ['measurement_consent', 'measurement_access', 'consent_records', 'profiles', 'organizer_requests', 'tournaments', 'payments', 'athlete_profiles', 'guardian_links', 'training_enrollments', 'training_checkins', 'athlete_training_goals', 'athlete_self_tests', 'teams', 'team_members', 'team_join_links', 'team_join_requests', 'team_staff', 'run_logs', 'run_goals', 'athlete_profile_holds', 'match_results', 'player_ranks', 'player_ratings', 'team_events', 'team_event_responses', 'team_event_attendance']
-// Read by the bottom bar (notifications), the training pages (team_members), /career and the
+const TABLES = ['measurement_consent', 'measurement_access', 'consent_records', 'profiles', 'organizer_requests', 'tournaments', 'payments', 'athlete_profiles', 'guardian_links', 'training_enrollments', 'training_checkins', 'athlete_training_goals', 'athlete_self_tests', 'teams', 'team_members', 'team_join_links', 'team_join_requests', 'team_staff', 'run_logs', 'run_goals', 'athlete_profile_holds', 'match_results', 'player_ranks', 'player_ratings', 'team_events', 'team_event_responses', 'team_event_attendance', 'notifications']
+// Read by the training pages (team_members), /career and the
 // /team-members inboxes; this athlete has no rows in any of them.
-const EMPTY_BY_DESIGN = new Set(['organizer_revocations', 'athlete_skill_assessments', 'coach_attestations', 'coach_skill_assessments', 'coach_athlete_notes', 'team_training_plans', 'team_announcements', 'team_match_minutes', 'team_match_minute_entries', 'notifications', 'athlete_highlights', 'athlete_videos', 'athlete_progress', 'athlete_xp_events', 'athlete_badges', 'public_ranking_provinces', 'public_athlete_rankings', 'public_athlete_directory', 'athlete_achievements', 'rating_events'])
+const EMPTY_BY_DESIGN = new Set(['organizer_revocations', 'athlete_skill_assessments', 'coach_attestations', 'coach_skill_assessments', 'coach_athlete_notes', 'team_training_plans', 'team_announcements', 'team_match_minutes', 'team_match_minute_entries', 'athlete_highlights', 'athlete_videos', 'athlete_progress', 'athlete_xp_events', 'athlete_badges', 'public_ranking_provinces', 'public_athlete_rankings', 'public_athlete_directory', 'athlete_achievements', 'rating_events'])
 
 export function createState({ athleteBirthDate = '2012-03-04', tournaments = [] } = {}) {
   const users = {
@@ -90,6 +90,7 @@ export function createState({ athleteBirthDate = '2012-03-04', tournaments = [] 
       team_events: [],
       team_event_responses: [],
       team_event_attendance: [],
+      notifications: [],
     },
     // Files uploaded to Storage: { bucket, path, contentType, size, owner, bytes }. Only the slips bucket.
     storage: [],
@@ -573,7 +574,27 @@ function rpc(state, me, name, body) {
       state.writes.push('join:request')
       return { status: 200, body: 'requested' }
     }
-    // sql/70 and sql/71, in short. The caller's rights are the functions' own; a notification is not modelled.
+    // sql/70 and sql/71, in short. The caller's rights are the functions' own; the bell of a reminder is not modelled.
+    // save_team_event and cancel_team_event (sql/75), and the bells of sql/140 in short: one per session, without the hour.
+    case 'save_team_event': case 'cancel_team_event': {
+      const old = t.team_events.find(row => row.id === body.p_event_id), teamId = old?.team_id ?? body.p_team_id, team = t.teams.find(row => row.id === teamId)
+      if (!me || team?.created_by !== me) return raise(403, '42501', 'NOT_ALLOWED')
+      const cancels = name === 'cancel_team_event', tells = cancels ? !old.cancelled_at : !old
+      const event = old ?? { id: body.p_event_id, team_id: teamId, note: null, cancelled_at: null, reminded_at: null }
+      if (cancels) event.cancelled_at ??= new Date().toISOString()
+      else Object.assign(event, { kind: body.p_kind, title: body.p_title, starts_at: new Date(body.p_starts_at).toISOString(), location: body.p_location })
+      if (!old) t.team_events.push(event)
+      state.writes.push(cancels ? 'event:cancel' : 'event:save')
+      if (tells && event.starts_at > new Date().toISOString()) {
+        const athletes = t.team_members.filter(row => row.team_id === teamId && row.status === 'accepted').map(row => row.athlete_id)
+        const guardians = t.guardian_links.filter(row => athletes.includes(row.athlete_id) && row.status === 'accepted' && row.consent_at).map(row => row.guardian_id)
+        for (const user_id of new Set([...athletes, ...guardians])) t.notifications.push({
+          id: crypto.randomUUID(), user_id, notification_type: cancels ? 'team_event_cancelled' : 'team_event_new', title: `ทีม ${team.name} ${cancels ? 'ยกเลิกนัด' : 'มีนัดใหม่'}: ${event.title}`,
+          body: `${event.location} · ${cancels ? 'ไม่ต้องไปแล้ว' : 'กดตอบว่ามาได้ไหม'}`, href: athletes.includes(user_id) ? '/team-members#me-events' : '/guardian#me-events', read_at: null, created_at: new Date().toISOString(),
+        })
+      }
+      return { status: 200, body: event.id }
+    }
     case 'respond_team_event': case 'remind_team_event': case 'set_team_attendance': {
       if (!me) return raise(401, '42501', 'AUTH_REQUIRED')
       const event = t.team_events.find(row => row.id === body.p_event_id), members = t.team_members.filter(row => row.team_id === event?.team_id && row.status === 'accepted')
