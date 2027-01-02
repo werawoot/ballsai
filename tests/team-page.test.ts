@@ -6,11 +6,11 @@ import th from '@/messages/th.json'
 
 // /team-members/[teamId]: only the coach who created the team sees it, numbers come from
 // confirmed results only, and the team sheet holds a name and a position.
-const db = vi.hoisted(() => ({ user: 'coach-1', query: '', tables: {} as Record<string, Record<string, unknown>[]>, missing: [] as string[], rpcs: {} as Record<string, unknown[]> }))
+const db = vi.hoisted(() => ({ user: 'coach-1', query: '', tables: {} as Record<string, Record<string, unknown>[]>, missing: [] as string[], failing: [] as string[], rpcs: {} as Record<string, unknown[]> }))
 vi.mock('@/lib/supabase-server', () => ({ createServerSupabaseClient: async () => ({
   auth: { getUser: async () => ({ data: { user: { id: db.user } } }) },
   // Functions by name; one that is not listed is missing, as before its SQL file is applied.
-  rpc: async (name: string) => (db.rpcs[name] ? { data: db.rpcs[name], error: null } : { data: null, error: { code: 'PGRST202', message: 'missing' } }),
+  rpc: async (name: string) => (db.failing.includes(name) ? { data: null, error: { code: '57014', message: 'timeout' } } : db.rpcs[name] ? { data: db.rpcs[name], error: null } : { data: null, error: { code: 'PGRST202', message: 'missing' } }),
   from: (table: string) => {
     let rows = db.tables[table] ?? []
     // As real PostgREST: team_members has no foreign key to athlete_profiles, so embedding
@@ -51,6 +51,7 @@ const seed = () => {
   db.user = 'coach-1'
   db.query = ''
   db.missing = []
+  db.failing = []
   db.rpcs = {}
   db.tables = {
     teams: [{ id: 'team-1', name: 'ขอนแก่น U13', tournament_id: 'cup', created_by: 'coach-1', tournaments: { name: 'BallDoenSai ทดสอบรอบแรก', start_date: '2026-10-24' } }],
@@ -88,6 +89,19 @@ describe('/team-members/[teamId]', () => {
     expect(html).not.toContain('รอตอบ')
     expect(html).not.toContain('>7<')
     expect(html).not.toContain(th.teamPage.loadFailed)
+  })
+
+  it('asks whose numbers they are by two ids only, once sql/143 is on', async () => {
+    seed()
+    db.tables.player_ratings = []
+    db.rpcs.team_match_athletes = [{ player_rank_id: 'r-ton', player_id: 'a-ton' }]
+    expect(await render()).toMatch(/ต้น<small>FW<\/small><\/th><td>1<\/td><td>2<\/td>/)
+  })
+
+  it('says the numbers did not load when that question fails, never a dash as if nobody had played', async () => {
+    seed()
+    db.failing = ['team_match_athletes']
+    expect(await render()).toContain(th.teamPage.loadFailed)
   })
 
   it('follows an account an admin corrected on the rank row, where the coach can read it', async () => {
