@@ -218,7 +218,7 @@ Supabase
 - `sql/supabase-rls-private-slips.sql` — เป็นทางเลือกแทน `sql/supabase-rls.sql` สำหรับการติดตั้งที่หยุดแค่ไฟล์ base เท่านั้น เพราะลำดับ 11 ทำให้ `slips` เป็น private ด้วย policy เวอร์ชันใหม่อยู่แล้ว ถ้า apply ไฟล์นี้ทับจะเขียน policy `profiles` ของลำดับ 3 กลับไปเป็นเวอร์ชันเก่า
 - `sql/sample-data.sql` — ข้อมูลตัวอย่างสำหรับ demo เท่านั้น Closed Beta ใช้ข้อมูลจริงล้วน
 
-หมายเหตุ: ไม่มีไฟล์ SQL ไหนสร้าง bucket `slips` ต้องสร้างเองใน Supabase Storage แบบ private แล้วรันลำดับ 11 ซ้ำ
+หมายเหตุ: ไม่มีไฟล์ SQL ไหนสร้าง bucket `slips` ต้องสร้างเองใน Supabase Storage แบบ private แล้วรัน `sql/142-slip-names-v1.sql` (ดู runbook ข้อ 142)
 
 Migrations ด้านบนถูก apply ใน project ที่ถูกต้องแล้วสำหรับระบบปัจจุบัน การแก้ schema ต่อไปควรทำเป็นไฟล์ migration ใหม่ แทนการแก้ข้อมูลจริงแบบ ad-hoc ใน dashboard
 

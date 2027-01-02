@@ -826,7 +826,7 @@ export function startMock(state, port = 54399) {
     for await (const chunk of req) chunks.push(chunk)
     const bytes = Buffer.concat(chunks)
     // A signed URL for a slip (supabase-js createSignedUrl), under slips_read_owner_organizer_admin
-    // (sql/production-hardening.sql): the uploader (name prefix), an admin, or the organizer of the
+    // (sql/142): the uploader (name prefix), an admin, or the organizer of the
     // tournament a payment with that slip belongs to. Storage answers a refusal with HTTP 400.
     if (req.method === 'POST' && url.pathname.startsWith('/storage/v1/object/sign/')) {
       const me = caller(state, req)
@@ -864,9 +864,11 @@ export function startMock(state, port = 54399) {
       const path = decodeURIComponent(rest.join('/'))
       state.trace.push([Date.now(), fromBrowser(req) ? 'mock-b' : 'mock', req.method, `storage ${bucket}/${path}`])
       if (bucket !== 'slips') { state.unknown.push(`storage ${bucket}`); return send(res, 501, { message: `the test double has no bucket ${bucket}` }) }
-      // slips_owner_insert (sql/supabase-rls.sql): signed in, and the name starts with the caller's id
-      // before the first "_". Storage answers a policy refusal with HTTP 400 and statusCode 403.
-      if (!me || path.split('_')[0] !== me) return send(res, 400, { statusCode: '403', error: 'Unauthorized', message: 'new row violates row-level security policy' })
+      // slips_insert_own_team (sql/142): signed in, under the caller's own id, for a team of theirs that is waiting
+      // to pay, and a name as the payment route writes it. Storage answers a policy refusal with HTTP 400 and statusCode 403.
+      const [payer, teamId] = path.split('_')
+      const own = state.tables.teams.some(team => team.id === teamId && team.created_by === me && team.status === 'pending')
+      if (!me || payer !== me || !own || !/^[^_]+_[^_]+_\d{13}\.(jpg|png|webp)$/.test(path)) return send(res, 400, { statusCode: '403', error: 'Unauthorized', message: 'new row violates row-level security policy' })
       if (state.storage.some(file => file.bucket === bucket && file.path === path)) return send(res, 409, { statusCode: '409', error: 'Duplicate', message: 'The resource already exists' })
       state.storage.push({ bucket, path, contentType: req.headers['content-type'] ?? null, size: bytes.length, owner: me, bytes })
       state.writes.push('storage:slips')
