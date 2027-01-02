@@ -1,6 +1,6 @@
 -- Read-only postcheck for SQL139, the project you are on.
--- Expected: functions 8, definers true, app_can_call false, storage_question true, tables_closed 5, policies 2, scheduled false (true only
--- after sql/139-data-retention-schedule.sql), fingerprint 31bbd0f3, and the preview: what the first run would find.
+-- Expected: functions 9, definers true, app_can_call false, storage_question true, tables_closed 5, policies 2, scheduled false (true only
+-- after sql/139-data-retention-schedule.sql), fingerprint fbfffee0, and the preview: what the first run would find.
 -- No backslash or asterisk, so it survives copy and paste from chat.
 
 with f as (

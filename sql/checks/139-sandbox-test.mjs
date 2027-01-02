@@ -52,10 +52,12 @@ create table account_deletion_requests (id bigserial primary key, user_id uuid u
 create table athlete_highlights (athlete_id uuid references athlete_profiles(user_id) on delete cascade, media_path text);
 create table data_provenance (id uuid, subject_type text, subject_id uuid, verification_method text);
 create table verification_events (subject_type text, subject_id uuid, provenance_id uuid);
-create table coach_verified_fields (athlete_id uuid); create table coach_attestations (athlete_id uuid);
+create table coach_verified_fields (athlete_id uuid); create table coach_attestations (athlete_id uuid, coach_id uuid); create index on coach_attestations (coach_id); create index on coach_attestations (athlete_id);
 create table run_logs (user_id uuid); create table run_goals (user_id uuid);
 create table team_staff (user_id uuid); create table venue_profiles (owner_id uuid); create table sponsor_profiles (owner_id uuid);
-create table coach_skill_assessments (coach_id uuid); create table match_result_submissions (requested_by uuid);
+create table coach_skill_assessments (coach_id uuid); create table organizations (owner_id uuid); create table venue_booking_requests (requester_id uuid); create table match_plans (created_by uuid);
+create index on organizations (owner_id); create index on venue_booking_requests (requester_id); create index on match_plans (created_by);
+create table match_result_submissions (requested_by uuid);
 -- A record that refuses to let go of its account.
 create table holds (user_id uuid references auth.users(id));
 ${read('sql/21-guardian-links-v1.sql').match(/create table if not exists public\.guardian_links[\s\S]*?\n\);/)[0]}
@@ -64,16 +66,18 @@ create index guardian_links_athlete_status_idx on guardian_links (athlete_id, st
 ${read('sql/73-coach-notes-v1.sql').match(/create table if not exists public\.coach_athlete_notes[\s\S]*?\n\);/)[0]}
 create index coach_athlete_notes_expires_idx on coach_athlete_notes (expires_at);
 ${functionOf('sql/63-training-v1.sql', 'training_today')}
+${functionOf('sql/21-guardian-links-v1.sql', 'respond_guardian_link')}
 ${functionOf('sql/108-running-log-v1.sql', 'delete_my_athlete_data')}`)
 
 const id = n => `${String(n).padStart(8, '0')}-0000-4000-8000-000000000000`
-const [MUM, COACH, KID, LINKED, ASKED, TWELVE, ORGANIZER, PARENT, STUCK, NO_DATE, FIXED] = [1, 2, 11, 12, 13, 14, 15, 16, 17, 18, 19].map(id)
+const [MUM, COACH, KID, LINKED, ASKED, TWELVE, ORGANIZER, PARENT, STUCK, NO_DATE, FIXED, OWNER, BRUSHED] = [1, 2, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].map(id)
 const age = (years, days = 0) => `training_today() - interval '${years} years' + interval '${days} days'`
-load(`insert into auth.users (id, email) select who, left(who::text, 8) || '@example.com' from unnest('{${[MUM, COACH, KID, LINKED, ASKED, TWELVE, ORGANIZER, PARENT, STUCK, NO_DATE, FIXED]}}'::uuid[]) who;
+load(`insert into auth.users (id, email) select who, left(who::text, 8) || '@example.com' from unnest('{${[MUM, COACH, KID, LINKED, ASKED, TWELVE, ORGANIZER, PARENT, STUCK, NO_DATE, FIXED, OWNER, BRUSHED]}}'::uuid[]) who;
 insert into profiles (id, role, full_name) select id, case when id = '${ORGANIZER}' then 'organizer' else 'user' end, 'a name' from auth.users;
 insert into athlete_profiles (user_id, display_name, birth_date, is_public) values ('${KID}', 'kid', ${age(9)}, false), ('${LINKED}', 'linked', ${age(9)}, false), ('${ASKED}', 'asked', ${age(11, 1)}, false),
-  ('${TWELVE}', 'eleven today', ${age(11)}, false), ('${ORGANIZER}', 'wrong date', ${age(1)}, false), ('${PARENT}', 'parent', ${age(8)}, false), ('${STUCK}', 'stuck', ${age(8)}, false), ('${NO_DATE}', 'no date', null, false), ('${FIXED}', 'fixed', ${age(5)}, false);
-insert into guardian_links (guardian_id, athlete_id, status, consent_at) values ('${MUM}', '${LINKED}', 'accepted', now()), ('${MUM}', '${ASKED}', 'pending', now()), ('${PARENT}', '${LINKED}', 'revoked', now());
+  ('${TWELVE}', 'eleven today', ${age(11)}, false), ('${ORGANIZER}', 'wrong date', ${age(1)}, false), ('${PARENT}', 'parent', ${age(8)}, false), ('${STUCK}', 'stuck', ${age(8)}, false), ('${NO_DATE}', 'no date', null, false), ('${FIXED}', 'fixed', ${age(5)}, false), ('${OWNER}', 'academy', ${age(1)}, false), ('${BRUSHED}', 'asked another', ${age(10)}, false);
+insert into organizations values ('${OWNER}');
+insert into guardian_links (guardian_id, athlete_id, status, consent_at, responded_at) values ('${MUM}', '${LINKED}', 'accepted', now(), now()), ('${MUM}', '${ASKED}', 'pending', now(), null), ('${PARENT}', '${LINKED}', 'revoked', now(), now()), ('${BRUSHED}', '${LINKED}', 'declined', now(), now());
 insert into player_ranks (player_id, player_name) values ('${KID}', 'kid');
 insert into athlete_highlights values ('${KID}', '${KID}/clip.mp4');
 insert into storage.objects (bucket_id, name) values ('athlete-avatars', '${KID}/a.webp'), ('athlete-highlights', '${KID}/clip.mp4'), ('athlete-avatars', '${LINKED}/a.webp'), ('athlete-avatars', '${TWELVE}/a.webp');
@@ -91,22 +95,25 @@ insert into coach_athlete_notes (id, team_id, athlete_id, coach_id, category, bo
 const main = read('sql/139-data-retention-v1.sql')
 const pre = load(`\\x\n${read('sql/139-data-retention-precheck.sql')}`.replace(/exists \(select 1 from pg_available_extensions where name = '\w+'\)/g, 'true'))
 console.log(pre)
-check('the precheck is ready', ['needs_ok|t', 'storage_ok|t', 'slip_index|t', 'already_there|f', 'notes_due|1', 'slip_files|6', 'full_url_slips|0', 'under_11|7'].filter(line => !pre.split('\n').includes(line)).join(), '')
+check('the precheck is ready', ['needs_ok|t', 'storage_ok|t', 'slip_index|t', 'already_there|f', 'notes_due|1', 'slip_files|6', 'full_url_slips|0', 'under_11|9'].filter(line => !pre.split('\n').includes(line)).join(), '')
 load(main); load(main)
 const post = load(`\\x\n${read('sql/139-data-retention-postcheck.sql')}`)
 console.log(post)
-check('the postcheck', ['functions|8', 'definers|t', 'app_can_call|f', 'storage_question|t', 'tables_closed|5', 'policies|2', 'scheduled|f'].filter(line => !post.split('\n').includes(line)).join(), '')
+check('the postcheck', ['functions|9', 'definers|t', 'app_can_call|f', 'storage_question|t', 'tables_closed|5', 'policies|2', 'scheduled|f'].filter(line => !post.split('\n').includes(line)).join(), '')
 check('the fingerprint is the one in the file', read('sql/139-data-retention-postcheck.sql').includes(`fingerprint ${post.match(/fingerprint\|(\w+)/)[1]}`), true)
 const preview = async () => JSON.parse(await q('select retention_preview()'))
 const run = async () => q('select run_data_retention()')
 const first = await preview()
-check('the preview tells, and touches nothing', JSON.stringify([first.notes_due, first.slips_due, first.children_waiting, first.children_kept, first.children_due]), '[1,3,4,2,0]')
+check('the preview tells, and touches nothing', JSON.stringify([first.notes_due, first.slips_due, first.children_waiting, first.children_kept, first.children_due]), '[1,3,5,3,0]')
 
 check('without knowing where the files are, a run stops before it deletes', `${(await run()).split(':')[0]} ${await q('select count(1) from coach_athlete_notes')}`, 'RETENTION_STORAGE_MISSING 2')
 const schedule = read('sql/139-data-retention-schedule.sql').replace(/^create extension.*$/gm, '')
 check('nor can the clock be started', refusal(schedule).startsWith('SQL139: say where'), true)
 check('only this kind of address', (await q(`insert into retention_storage values (true, 'http://evil.example', 'k')`)).includes('api_url_check'), true)
 load(`insert into retention_storage (api_url, public_key) values ('https://ref.supabase.co', 'pk')`)
+await q(`insert into payments (slip_url) values ('https://old.example/slip.jpg')`)
+check('a slip kept as a whole address stops the start', refusal(schedule).startsWith('SQL139: a slip kept'), true)
+await q(`delete from payments where slip_url like 'http%'`)
 load(schedule); load(schedule)
 check('the clock, once', await q(`select string_agg(jobname || ' ' || schedule, ', ' order by jobname) from cron.job`), 'data-retention */10 19-21 * * *, data-retention-log 40 20 * * *')
 
@@ -128,38 +135,55 @@ check('the next run sees them gone, and forgets their names', `${await run()} ${
 check('the files that stay', await q(`select string_agg(name, ' ' order by name) from storage.objects where bucket_id = 'slips'`), 'nobody-new.jpg sent-late.jpg short.jpg')
 check('every payment stays as it was', await q(`select count(1) || ' ' || count(slip_url) from payments where status = 'confirmed'`), '4 4')
 
+await q(`insert into storage.objects (bucket_id, name, created_at) values ('slips', 'moved.jpg', now() - interval '2 years'); insert into payments (tournament_id, slip_url, status) values ('${id(101)}', 'moved.jpg', 'confirmed')`); await run()
+await q(`update tournaments set end_date = training_today() where id = '${id(101)}'`); await run()
+check('a competition that was moved takes its slip off the list', `${await q('select count(1) from retention_files')} ${await storage('slips', ['moved.jpg'])}`, '0 none')
+await q(`truncate net.asked; delete from payments where slip_url = 'moved.jpg'; update tournaments set end_date = training_today() - interval '1 year' where id = '${id(101)}'; set storage.allow_delete_query = 'true'; delete from storage.objects where name = 'moved.jpg'`)
+
 // The children.
 const waiting = () => q(`select coalesce(string_agg(left(user_id::text, 8)::int::text, ' ' order by user_id), 'none') from retention_waits where erased_at is null`)
-check('the clock runs for under 11 without a guardian, and for nobody else', await waiting(), '11 13 17 19')
-check('the bell told them once', await q(`select count(1) || ' ' || count(distinct user_id) from notifications`), '4 4')
+check('the clock runs for under 11 without a guardian, and for nobody else', await waiting(), '11 13 17 19 21')
+check('the bell told them once, and asked the three with other work to look at the date', await q(`select count(1) || ' ' || count(distinct user_id) || ' ' || count(1) filter (where title = 'ตรวจวันเกิดในโปรไฟล์ของคุณ') from notifications`), '8 8 3')
 console.log(await q(`select title || ' | ' || body || ' | ' || href from notifications limit 1`))
-await q(`update athlete_profiles set birth_date = ${age(15)} where user_id = '${FIXED}'`); await run()
+await q(`update athlete_profiles set birth_date = ${age(15)} where user_id in ('${FIXED}', '${BRUSHED}')`); await run()
 check('a corrected birth date stops the clock', await waiting(), '11 13 17')
 const pass = days => q(`update retention_waits set since = since - ${days}, warned_on = warned_on - ${days}`)
 await pass(22); await run()
-check('22 days: nothing new', await q('select count(1) from notifications'), '4')
+check('22 days: nothing new', await q('select count(1) from notifications'), '8')
 await pass(1); await run(); await run()
-check('7 days before: told again, once, and the guardian whose request waits', await q(`select count(1) || ' ' || (select string_agg(title || ' ' || href, '') from notifications where user_id = '${MUM}') from notifications`), '8 ลูกยังไม่ได้กดยอมรับคำขอของคุณ /guardian')
+check('7 days before: told again, once, and the guardian whose request waits', await q(`select count(1) || ' ' || (select string_agg(title || ' ' || href, '') from notifications where user_id = '${MUM}') from notifications`), '12 ลูกยังไม่ได้กดยอมรับคำขอของคุณ /guardian')
 console.log(await q(`select body from notifications where user_id = '${MUM}'`))
 await pass(6); await run()
 check('a day short: everybody is still here', `${await waiting()} ${(await preview()).children_due}`, '11 13 17 0')
-await pass(1); await q(`update guardian_links set status = 'accepted', consent_at = now() where athlete_id = '${ASKED}'`)
+await pass(1)
+const accept = child => `set request.jwt.claim.sub = '${child}'; select respond_guardian_link((select id from guardian_links where athlete_id = '${child}' and guardian_id = '${MUM}'), 'accepted')`
+await q(accept(ASKED))
 await q(`insert into holds values ('${STUCK}')`)
-check('the day itself: two erased, one account holds on, a guardian in time', await run(), '{"notes": 0, "slips": 0, "failed": 1, "photos": 0, "accounts": 0, "children": 2}')
-check('the data is gone, and the ranking keeps no name', `${await q(`select string_agg(left(user_id::text, 8)::int::text, ' ' order by user_id) from athlete_profiles`)} | ${await q('select player_name || coalesce(player_id::text, \'\') from player_ranks')}`, '12 13 14 15 16 18 19 | ATHLETE REMOVED')
+check('the day itself: one erased, one that something holds on to is left whole, a guardian in time', await run(), '{"notes": 0, "slips": 0, "failed": 1, "photos": 0, "accounts": 0, "children": 1}')
+check('the data is gone, and the ranking keeps no name', `${await q(`select string_agg(left(user_id::text, 8)::int::text, ' ' order by user_id) from athlete_profiles`)} | ${await q('select player_name || coalesce(player_id::text, \'\') from player_ranks')}`, '12 13 14 15 16 17 18 19 20 21 | ATHLETE REMOVED')
 check('the account waits for its photos', `${await q(`select count(1) from auth.users where id = '${KID}'`)} ${await q(`select string_agg(url || (body ->> 'prefixes'), ' ' order by url) from net.asked`)}`, `1 https://ref.supabase.co/storage/v1/object/athlete-avatars["${KID}/a.webp"] https://ref.supabase.co/storage/v1/object/athlete-highlights["${KID}/clip.mp4"]`)
 await run()
 check('a second run in the same minutes asks nothing twice', await q('select count(1) from net.asked'), '2')
 await later(); await run()
 check('no answer: asked again', await q('select count(1) from net.asked'), '4')
-await answer(); await later()
-await run()
+// Still signed in, they add a photo after the list was made.
+await q(`insert into storage.objects (bucket_id, name) values ('athlete-avatars', '${KID}/later.webp')`)
+await answer(); await later(); await run()
+check('a photo added in between keeps the account until it is gone too', `${await q(`select count(1) from auth.users where id = '${KID}'`)} ${await q('select name from retention_files')}`, `1 ${KID}/later.webp`)
+await answer(); await later(); await run()
 check('then the account goes, and its requests and notices with it', `${await q(`select count(1) from auth.users where id = '${KID}'`)} ${await q(`select count(1) from notifications where user_id = '${KID}'`)} ${await q(`select count(1) from profiles where id = '${KID}'`)}`, '0 0 0')
-await run(); await run()
-check('an account that cannot go: three tries, then it is in the admin\'s list', `${await q(`select tries from retention_waits where user_id = '${STUCK}'`)} ${await q(`select count(1) from account_deletion_requests where user_id = '${STUCK}' and completed_at is null`)}`, '3 1')
-check('everybody else is untouched', `${await q(`select string_agg(left(id::text, 8)::int::text, ' ' order by id) from auth.users`)} | ${await q(`select string_agg(name, ' ' order by name) from storage.objects where bucket_id <> 'slips'`)}`, `1 2 12 13 14 15 16 17 18 19 | ${LINKED}/a.webp ${TWELVE}/a.webp`)
+await run()
+check('the one that is held is tried again, and counted', `${(await preview()).children_stuck} ${await q(`select count(1) from profiles where id = '${STUCK}' and full_name = 'a name'`)}`, '1 1')
+// Let go, it is erased; then something new holds on to the account before it is removed.
+await q(`delete from holds; insert into storage.objects (bucket_id, name) values ('athlete-avatars', '${STUCK}/a.webp')`); await run()
+await q(`insert into holds values ('${STUCK}')`); await answer(); await later(); await run(); await run(); await run()
+check('an account that cannot go is tried again, and is in the admin\'s list', `${await q(`select tries from retention_waits where user_id = '${STUCK}'`)} ${await q(`select count(1) from account_deletion_requests where user_id = '${STUCK}' and completed_at is null`)}`, '3 1')
+await q(`insert into athlete_profiles (user_id, display_name, birth_date, is_public) values ('${STUCK}', 'back', ${age(8)}, false)`); await run()
+check('back with a new profile: a clock of its own', await q(`select since = training_today() and erased_at is null and warned_on is null from retention_waits where user_id = '${STUCK}'`), 't')
+await q(`update athlete_profiles set birth_date = ${age(14)} where user_id = '${STUCK}'`); await run()
+check('everybody else is untouched', `${await q(`select string_agg(left(id::text, 8)::int::text, ' ' order by id) from auth.users`)} | ${await q(`select string_agg(name, ' ' order by name) from storage.objects where bucket_id <> 'slips'`)}`, `1 2 12 13 14 15 16 17 18 19 20 21 | ${LINKED}/a.webp ${TWELVE}/a.webp`)
 console.log(await q('select retention_days from retention_days'))
-check('the totals of the day name nobody', await q('select notes, slips, photos, children, accounts from retention_days'), '1|3|2|2|1')
+check('the totals of the day name nobody', await q('select notes, slips, photos, children, accounts from retention_days'), '1|3|4|2|1')
 
 // Paused for months: nobody is deleted without the seven days.
 await q(`update guardian_links set status = 'revoked' where athlete_id = '${ASKED}'`); await run()
@@ -167,9 +191,10 @@ await pass(200); await run()
 check('a clock that stood still warns first', `${await waiting()} ${await q(`select warned_on = training_today() from retention_waits where user_id = '${ASKED}'`)}`, '13 t')
 // A guardian confirms while the run has the child in hand.
 await pass(7)
-const slow = q(`begin; update guardian_links set status = 'accepted', consent_at = now() where athlete_id = '${ASKED}'; select pg_sleep(2); commit`)
+await q(`update guardian_links set status = 'pending', responded_at = null where athlete_id = '${ASKED}'`)
+const slow = q(`begin; update guardian_links set requested_at = now() where athlete_id = '${ASKED}'; select pg_sleep(2); ${accept(ASKED)}; commit`)
 await new Promise(done => setTimeout(done, 700))
-await run(); await slow
+await run(); console.log('the answer:', await slow)
 check('a guardian who confirms at that very moment wins', `${await q(`select count(1) from athlete_profiles where user_id = '${ASKED}'`)}`, '1')
 await run(); check('and the clock stops', await waiting(), 'none')
 
@@ -195,7 +220,9 @@ const many = Date.now(); const erased = JSON.parse(await run()); console.log(`${
 check('fifty children a run, and their accounts', `${erased.children} ${erased.accounts} ${erased.failed}`, '50 50 0')
 
 check('the rollback waits while files do', refusal(read('sql/139-data-retention-down.sql')), 'SQL139 down: files still wait to be deleted')
-await q('delete from retention_files')
+await q('delete from retention_files'); await q(`insert into retention_waits (user_id, since, erased_at) values ('${TWELVE}', training_today(), now())`)
+check('and while an erased child still has an account', refusal(read('sql/139-data-retention-down.sql')), 'SQL139 down: accounts still wait to be removed')
+await q('delete from retention_waits')
 load(read('sql/139-data-retention-down.sql')); load(read('sql/139-data-retention-down.sql'))
 check('the rollback leaves nothing, and stops the clock', await q(`select (select count(1) from pg_class where relname like 'retention%') || ' ' || (select count(1) from pg_proc where proname like '%retention%') || ' ' || (select count(1) from pg_policies where policyname like 'retention%') || ' ' || (select count(1) from cron.job)`), '0 0 0 0')
 load(main); check('and it can be applied again', (await preview()).files_left, 0)

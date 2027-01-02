@@ -44,6 +44,12 @@ describe('GET /api/payments/[paymentId]/slip after the year is over', () => {
     expect((await open()).status).toBe(500)
   })
 
+  it('a slip sent after the competition counts from the day it was sent', async () => {
+    Object.assign(state, { ended: '2025-12-01', sent: '2026-10-01T00:00:00' })
+    expect((await open()).status).toBe(500)
+    expect(state.logged).toBe(1)
+  })
+
   it('a file that is missing before its year is over is a fault, and is logged', async () => {
     state.ended = '2026-01-03'
     expect((await open()).status).toBe(500)

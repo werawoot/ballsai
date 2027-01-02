@@ -1,6 +1,7 @@
 -- Read-only precheck for SQL139, the project you are on.
 -- Expected: needs_ok true, storage_ok true, slip_index true, cron_available and net_available true, already_there false. The counts
--- are what is there today; full_url_slips should be 0 (an old slip kept as a whole address is not matched to its payment).
+-- are what is there today; full_url_slips should be 0 (an old slip kept as a whole address is not matched to its payment, and
+-- the schedule file refuses to start).
 -- No backslash or asterisk, so it survives copy and paste from chat.
 
 select (to_regclass('public.guardian_links') is not null and to_regclass('public.coach_athlete_notes') is not null and to_regclass('public.account_deletion_requests') is not null

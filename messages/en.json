@@ -870,7 +870,7 @@
     "deletionDataNotErased": "Cannot close yet: this account still has personal data (athlete profile, runs, a run goal, or a name or phone). Ask the owner to delete their data again from /profile.",
     "deletionFilesNotErased": "Cannot close yet: this account still has photos or videos in Storage. Remove them in Supabase › Storage, in the account id folder of athlete-highlights and athlete-avatars, first.",
     "slipReviewReasonRequired": "Give a reason of 3 to 200 characters, to confirm or to reject the slip",
-    "slipDeleted": "This slip has been deleted. We keep the slip file for 1 year after the competition ends; the amount and the status stay",
+    "slipDeleted": "This slip has been deleted. We keep the slip file for 1 year after the competition ends, and at least 1 year after it was sent; the amount and the status stay",
     "slipNotWaiting": "This slip is no longer waiting: the organizer or another admin has decided it",
     "slipUseAdminPage": "An admin decides another organizer’s slip only on the admin Tournaments & Slips page (with a reason, recorded in the Audit Trail)",
     "deletionOwnAccount": "You cannot close your own deletion request; another admin closes it",

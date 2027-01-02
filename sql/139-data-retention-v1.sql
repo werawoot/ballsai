@@ -15,8 +15,10 @@
 --   * A child under 11 whom no guardian has confirmed: everything, 30 days after the first night it was so. The bell tells them
 --     that night and again 7 days before, and by then tells a guardian whose request still waits. Confirming, or correcting the birth
 --     date, stops the clock. The data is erased by the same function as the person's own "delete my data" button, then the
---     photos, then the sign-in account. An account with other work in it (organizer, admin, a team, a tournament, a venue,
---     a payment, a child of its own) is never touched: that birth date is a mistake, and retention_preview() counts it.
+--     photos, then the sign-in account. An account with other work in it (organizer, admin, a team, a tournament, a venue, an
+--     organization, a booking, a payment, a child of its own) is never touched: that birth date is a mistake, the bell asks them
+--     once to look at it, and retention_preview() counts it. Nor is one whose account something else holds on to: it is tried
+--     before anything goes. A profile without a birth date is not known to be a child's, so the clock does not see it.
 -- How: SQL cannot remove a stored file, and this project keeps no service role key. So a run lists the files that are due in
 -- retention_files and asks the Storage API to delete them (pg_net) with the site's public key; two policies let that key
 -- delete a file on the list, and nothing else. The next run sees that the file is gone and forgets its name.
@@ -116,7 +118,12 @@ begin
     or exists (select 1 from public.sponsor_profiles x where x.owner_id = p_user)
     or exists (select 1 from public.coach_skill_assessments x where x.coach_id = p_user)
     or exists (select 1 from public.match_result_submissions x where x.requested_by = p_user)
-    or exists (select 1 from public.guardian_links x where x.guardian_id = p_user);
+    or exists (select 1 from public.organizations x where x.owner_id = p_user)
+    or exists (select 1 from public.venue_booking_requests x where x.requester_id = p_user)
+    or exists (select 1 from public.coach_attestations x where x.coach_id = p_user)
+    or exists (select 1 from public.match_plans x where x.created_by = p_user)
+    -- A child of its own, now or before. A request nobody accepted is not one.
+    or exists (select 1 from public.guardian_links x where x.guardian_id = p_user and (x.status = 'accepted' or (x.status = 'revoked' and x.responded_at is not null)));
 end;
 $$;
 
@@ -155,6 +162,7 @@ as $$
     'notes_due', (select count(1) from public.coach_athlete_notes n where n.expires_at <= now()),
     'slips_due', (select count(1) from public.retention_slips_due() s where not public.retention_file_due('slips', s.name)),
     'children_waiting', (select count(1) from public.retention_children c where not public.retention_keeps(c.user_id)),
+    'children_stuck', (select count(1) from public.retention_waits w where w.erased_at is null and w.tries >= 3),
     'children_due', (select count(1) from public.retention_waits w where w.erased_at is null and w.warned_on + 7 <= public.training_today()),
     'children_kept', (select count(1) from public.retention_children c where public.retention_keeps(c.user_id)),
     'accounts_left', (select count(1) from public.retention_waits w where w.erased_at is not null),
@@ -175,7 +183,7 @@ declare
   v_key text := 'retention:' || p_user || ':' || p_day || case when p_last then ':last' else ':first' end;
 begin
   perform public.create_notification(p_user, 'account_notice', 'ให้ผู้ปกครองยืนยันก่อนวันที่ ' || v_by,
-    'อายุต่ำกว่า 11 ปี ต้องมีผู้ปกครองยืนยัน ถ้ายังไม่มี เราจะลบบัญชีและข้อมูลนี้ในวันที่ ' || v_by || ' ถ้าวันเกิดผิด แก้ได้ที่โปรไฟล์', '/profile', v_key);
+    'อายุต่ำกว่า 11 ปี ต้องมีผู้ปกครองยืนยัน ถ้ายังไม่มี เราจะลบบัญชีและข้อมูลนี้ตั้งแต่วันที่ ' || v_by || ' ถ้าวันเกิดผิด แก้ได้ที่โปรไฟล์', '/profile', v_key);
   if p_last then
     perform public.create_notification(g.guardian_id, 'account_notice', 'ลูกยังไม่ได้กดยอมรับคำขอของคุณ',
       'ให้ลูกเปิดบัญชีของตัวเองแล้วกดยอมรับก่อนวันที่ ' || v_by || ' ไม่อย่างนั้นบัญชีและข้อมูลของลูกจะถูกลบ', '/guardian', v_key || ':' || g.guardian_id)
@@ -184,9 +192,9 @@ begin
 end;
 $$;
 
--- The clock of each child.
+-- The clock of each child. Returns how many it failed for; one that failed has not been told, so its clock has not moved.
 create or replace function public.retention_mark_children()
-returns void
+returns integer
 language plpgsql
 security definer
 set search_path = ''
@@ -194,22 +202,61 @@ as $$
 declare
   v_today date := public.training_today();
   v_user uuid;
+  v_failed integer := 0;
 begin
+  -- Confirmed, corrected or older now; or erased, and back with a new profile, which has its own 30 days.
   delete from public.retention_waits w
-  where w.erased_at is null and (w.user_id not in (select c.user_id from public.retention_children c) or public.retention_keeps(w.user_id));
+  where (w.erased_at is null and (w.user_id not in (select c.user_id from public.retention_children c) or public.retention_keeps(w.user_id)))
+     or (w.erased_at is not null and exists (select 1 from public.athlete_profiles p where p.user_id = w.user_id));
+
   for v_user in
-    insert into public.retention_waits (user_id, since)
-    select c.user_id, v_today from public.retention_children c
-    where not exists (select 1 from public.retention_waits w where w.user_id = c.user_id) and not public.retention_keeps(c.user_id)
-    on conflict (user_id) do nothing returning user_id
+    select c.user_id from public.retention_children c
+    where not exists (select 1 from public.retention_waits w where w.user_id = c.user_id)
+      and not exists (select 1 from public.notifications n where n.source_key = 'retention_check:' || c.user_id)
+    limit 5000
   loop
-    perform public.retention_tell(v_user, v_today + 30, false);
+    begin
+      if public.retention_keeps(v_user) then
+        perform public.create_notification(v_user, 'account_notice', 'ตรวจวันเกิดในโปรไฟล์ของคุณ',
+          'วันเกิดที่ใส่ไว้คืออายุต่ำกว่า 11 ปี ถ้าไม่ถูก แก้ได้ที่โปรไฟล์', '/profile', 'retention_check:' || v_user);
+      else
+        insert into public.retention_waits (user_id, since) values (v_user, v_today);
+        perform public.retention_tell(v_user, v_today + 30, false);
+      end if;
+    exception when others then
+      v_failed := v_failed + 1;
+      raise warning 'retention: a child was not told, %', sqlstate;
+    end;
   end loop;
+
   for v_user in
-    update public.retention_waits w set warned_on = v_today where w.erased_at is null and w.warned_on is null and w.since <= v_today - 23 returning w.user_id
+    select w.user_id from public.retention_waits w where w.erased_at is null and w.warned_on is null and w.since <= v_today - 23 order by w.since limit 5000
   loop
-    perform public.retention_tell(v_user, v_today + 7, true);
+    begin
+      update public.retention_waits w set warned_on = v_today where w.user_id = v_user;
+      perform public.retention_tell(v_user, v_today + 7, true);
+    exception when others then
+      v_failed := v_failed + 1;
+      raise warning 'retention: a child was not warned, %', sqlstate;
+    end;
   end loop;
+  return v_failed;
+end;
+$$;
+
+-- The photos and clips of a child that are still stored go on the list. Returns whether there are any.
+create or replace function public.retention_list_photos(p_user uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.retention_files (bucket_id, name)
+  select o.bucket_id, o.name from storage.objects o
+  where o.bucket_id in ('athlete-avatars', 'athlete-highlights') and o.name like p_user::text || '/%'
+  on conflict do nothing;
+  return exists (select 1 from storage.objects o where o.bucket_id in ('athlete-avatars', 'athlete-highlights') and o.name like p_user::text || '/%');
 end;
 $$;
 
@@ -221,17 +268,21 @@ security definer
 set search_path = ''
 as $$
 begin
-  perform 1 from public.athlete_profiles p where p.user_id = p_user for update;
+  -- The links first, as respond_guardian_link does: an answer being given now is waited for, and counts.
   perform 1 from public.guardian_links g where g.athlete_id = p_user for update;
+  perform 1 from public.athlete_profiles p where p.user_id = p_user for update;
   if public.retention_keeps(p_user) or not exists (select 1 from public.retention_children c where c.user_id = p_user) then return false; end if;
-  insert into public.retention_files (bucket_id, name)
-  select o.bucket_id, o.name from storage.objects o
-  where o.bucket_id in ('athlete-avatars', 'athlete-highlights') and o.name like p_user::text || '/%'
-  on conflict do nothing;
+  perform public.retention_list_photos(p_user);
   -- As if the child had pressed the button: one way to delete, kept right in one place.
   perform set_config('request.jwt.claim.sub', p_user::text, true);
   perform public.delete_my_athlete_data();
   perform set_config('request.jwt.claim.sub', '', true);
+  -- Would the account go too? Tried and undone here: if something holds on to it, this fails and nothing has been erased.
+  begin
+    delete from auth.users u where u.id = p_user;
+    raise exception 'RETENTION_TRIED' using errcode = 'RT139';
+  exception when sqlstate 'RT139' then null;
+  end;
   update public.retention_waits w set erased_at = now(), tries = 0 where w.user_id = p_user;
   return true;
 end;
@@ -266,11 +317,13 @@ begin
   where n.id in (select d.id from public.coach_athlete_notes d where d.expires_at <= now() order by d.expires_at limit 5000 for update skip locked);
   get diagnostics v_total.notes = row_count;
 
+  -- The list follows the dates: a competition that was moved takes its slips off it.
+  delete from public.retention_files f where f.bucket_id = 'slips' and f.name not in (select s.name from public.retention_slips_due() s);
   insert into public.retention_files (bucket_id, name)
   select 'slips', s.name from public.retention_slips_due() s where not public.retention_file_due('slips', s.name) limit 1000
   on conflict do nothing;
 
-  perform public.retention_mark_children();
+  v_total.failed := public.retention_mark_children();
   for v_child in
     select w.user_id from public.retention_waits w where w.erased_at is null and w.warned_on + 7 <= v_today order by w.tries, w.since limit 50
   loop
@@ -283,19 +336,15 @@ begin
     end;
   end loop;
 
-  -- The sign-in account, once its photos are gone. Three tries; after that it is in the admin's list (/admin/deletions), where
-  -- the erasure above has put it.
+  -- The sign-in account, once no photo of it is stored. One that cannot go is tried again every run, and is in the admin's list
+  -- (/admin/deletions), where the erasure above has put it.
   for v_child in
-    select w.user_id from public.retention_waits w
-    where w.erased_at is not null and w.tries < 3
-      and not exists (select 1 from public.retention_files f where f.bucket_id in ('athlete-avatars', 'athlete-highlights') and f.name like w.user_id::text || '/%')
-    order by w.tries, w.erased_at limit 200
+    select w.user_id from public.retention_waits w where w.erased_at is not null order by w.tries, w.erased_at limit 200
   loop
     begin
-      if exists (select 1 from public.athlete_profiles p where p.user_id = v_child) or public.retention_keeps(v_child) then
-        -- They came back in between: a new profile has its own 30 days.
+      if public.retention_keeps(v_child) then
         delete from public.retention_waits w where w.user_id = v_child;
-      else
+      elsif not public.retention_list_photos(v_child) then
         delete from auth.users u where u.id = v_child;
         v_total.accounts := v_total.accounts + 1;
       end if;
@@ -336,7 +385,7 @@ $$;
 
 -- Nobody from the app calls any of this, except the one question the Storage policies ask.
 revoke all on function public.retention_slips_due(), public.retention_keeps(uuid), public.retention_file_due(text, text),
-  public.retention_preview(), public.retention_tell(uuid, date, boolean), public.retention_mark_children(), public.retention_erase_child(uuid), public.run_data_retention() from public, anon, authenticated, service_role;
+  public.retention_preview(), public.retention_tell(uuid, date, boolean), public.retention_mark_children(), public.retention_list_photos(uuid), public.retention_erase_child(uuid), public.run_data_retention() from public, anon, authenticated, service_role;
 grant execute on function public.retention_file_due(text, text) to anon;
 
 commit;

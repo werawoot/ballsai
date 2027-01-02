@@ -14,9 +14,11 @@ type PaymentSlip = {
   tournaments: SlipTournament | SlipTournament[] | null
 }
 
-// The nightly deletion (sql/139) takes a slip one year after the competition ends, or after it was sent when it has no dates.
+// The nightly deletion (sql/139) takes a slip one year after the competition ends, and never sooner than a year after it was sent.
 function pastItsYear(payment: PaymentSlip, tournament: SlipTournament | null) {
-  const from = tournament?.end_date ?? tournament?.start_date ?? thaiDate(new Date(payment.created_at))
+  const sent = thaiDate(new Date(payment.created_at))
+  const ended = tournament?.end_date ?? tournament?.start_date ?? sent
+  const from = ended > sent ? ended : sent
   const today = bangkokToday()
   return from <= `${Number(today.slice(0, 4)) - 1}${today.slice(4)}`
 }
