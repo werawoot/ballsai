@@ -62,7 +62,7 @@ function fakeClient() {
       missingColumn = db.noKindColumn && table === 'teams' && /(^|[ ,])kind([ ,]|$)/.test(columns)
       return builder
     }
-    builder.maybeSingle = async () => ({ data: db.tables[table] ?? null, error: null })
+    builder.maybeSingle = async () => db.failing.includes(table) ? { data: null, error: { code: 'XX000' } } : { data: db.tables[table] ?? null, error: null }
     builder.single = builder.maybeSingle
     builder.then = (resolve: (value: unknown) => unknown) => Promise.resolve(missingColumn
       ? { data: null, count: null, error: { code: '42703', message: 'column teams.kind does not exist' } }
@@ -77,7 +77,9 @@ function fakeClient() {
     from,
     // my_profile_home (sql/91) is answered from the same tables and counts, in its own JSON shape
     // (tests/profile-home.test.ts covers the mapping itself).
-    rpc: async (fn: string) => fn === 'my_profile_home'
+    rpc: async (fn: string) => db.failing.includes(fn)
+      ? { data: null, error: { code: 'XX000' } }
+      : fn === 'my_profile_home'
       ? { data: profileHome(), error: null }
       : fn === 'my_team_memberships'
       ? (db.memberships ? { data: db.memberships, error: null } : { data: null, error: { code: 'PGRST202' } })
@@ -500,15 +502,17 @@ describe('/profile for an athlete: training first, then the card (owner, report 
     expect(await render(ProfilePage as never)).not.toContain('pf-test-due')
     process.env.NEXT_PUBLIC_SELF_TESTS = 'true'
     try {
-      // Never tested, 13 years old: all three, as a first time.
+      // Under 20, and without a birth date, the self-tests are not open yet (sql/144): no reminder of them.
+      for (const birth_date of ['2013-06-01', null]) {
+        db.private = { birth_date, guardian_consent_at: null }
+        expect(await render(ProfilePage as never)).not.toContain('pf-test-due')
+      }
+      // Never tested: all three, as a first time.
+      db.private = { birth_date: '1995-06-01', guardian_consent_at: null }
       let html = await render(ProfilePage as never)
       expect(anchor(html, '/progress/tests')).toContain('pf-test-due')
       expect(text(html)).toContain('ลองวัดพัฒนาการครั้งแรก')
       expect(text(html)).toContain('แบบทดสอบตัวเอง 3 อย่าง ทำหลังวอร์มอัพ ผลครั้งแรกจะเป็นจุดตั้งต้น')
-      // No birth date: the long jump stays closed, so only two tests are due.
-      db.private = { birth_date: null, guardian_consent_at: null }
-      expect(text(await render(ProfilePage as never))).toContain('แบบทดสอบตัวเอง 2 อย่าง')
-      db.private = { birth_date: '2013-06-01', guardian_consent_at: '2026-01-01T00:00:00Z' }
       expect(anchor(html, '/progress/tests')).not.toContain('primary')
       // Every test taken today: nothing due, no card.
       const todayBkk = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10)
@@ -587,13 +591,26 @@ describe('/profile/edit', () => {
       for (const words of ['th body health', 'th body public', th.consent.openIsConsent, th.consent.give]) expect(text(html)).toContain(words)
     })
 
-    it('no version on: none of it', async () => {
+    it('no version on: none of it, and the height only from 20 (sql/144)', async () => {
       setMinor()
       const html = await render(EditProfilePage as never)
-      expect(html).toContain('id="pf-height"')
+      expect(html).not.toContain('id="pf-height"')
       expect(html).not.toContain('consent-choice')
       expect(text(html)).not.toContain(th.consent.openIsConsent)
+      db.private = { birth_date: '1990-01-01', guardian_consent_at: null }
+      expect(await render(EditProfilePage as never)).toContain('id="pf-height"')
+      db.private = { birth_date: null, guardian_consent_at: null }
+      expect(await render(EditProfilePage as never)).not.toContain('id="pf-height"')
     })
+  })
+
+  // Saved over an empty form, it would wipe the profile; and an adult's birth date could turn to under 20 with no question (sql/144).
+  it('opens no form over a profile, a birth date or a height that could not be read', async () => {
+    setMinor()
+    for (const name of ['athlete_profiles', 'my_athlete_private', 'my_athlete_height']) {
+      db.failing = [name]
+      try { await expect(render(EditProfilePage as never)).rejects.toMatchObject({ code: 'XX000' }) } finally { db.failing = [] }
+    }
   })
 
   it('asks for no weight (owner, 1 Jan 2027)', async () => {

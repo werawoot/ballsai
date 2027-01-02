@@ -2,7 +2,8 @@
 // to a browser click test plus an accessibility audit). What the rendering tests cannot show: that
 // the buttons work. Against a production build of the app that talks to
 // scripts/e2e/mock-supabase.mjs, it signs in as one athlete and walks:
-//   choose a goal → open a programme → set the schedule → the guided session on a fake clock, effort, save (no pain question since 11 Dec 2026) →
+//   choose a goal → open a programme → set the schedule → the guided session on a fake clock, save (no pain question since 11 Dec 2026, and at 14 no
+//   question of how hard it was, no runs, no self-tests and no height: sql/144) → at 20 that question too →
 //   "done" (and the same session finished in a second tab) → /progress → a self-test result,
 //   corrected the same day → the history and a delete → the home reminder, first time and due
 //   again → the guardian's view of the child, and a not-found for a child who is not theirs.
@@ -21,6 +22,8 @@ const todayWeekday = (new Date(Date.parse(`${bangkokToday()}T00:00:00Z`)).getUTC
 const daysAgo = days => new Date(Date.parse(`${bangkokToday()}T00:00:00Z`) - days * 864e5).toISOString().slice(0, 10)
 let programPath = ''
 let secondTab = null
+const athlete = state.tables.athlete_profiles.find(row => row.user_id === E2E_ATHLETE)
+const born = { child: athlete.birth_date, adult: '1995-03-04' }
 
 await step('choose a goal on /training', async () => {
   await go('/training?tab=programs')
@@ -103,7 +106,7 @@ await step('a legacy check-in warns that time and effort were not confirmed', as
   h.focus(page)
 })
 
-await step('train the guided session to the end, say how hard it was, and save', async () => {
+await step('train the guided session to the end and save, with no question of how hard it was at 14', async () => {
   // Two tabs on a fake clock, opened on the same session before either finishes it; the main tab
   // keeps the real clock for the steps after these two.
   const sessionTab = h.watch(await page.context().newPage())
@@ -115,6 +118,7 @@ await step('train the guided session to the end, say how hard it was, and save',
   }
   h.focus(sessionTab)
   await audit(`${programPath}/session (plan)`, sessionTab)
+  await visible(/เด็กควรมีผู้ใหญ่อยู่ด้วยตอนฝึก/, sessionTab)
   await tap(sessionTab.getByRole('button', { name: 'เริ่มฝึก', exact: true }))
   await audit(`${programPath}/session (timer)`, sessionTab)
   await tap(sessionTab.getByRole('button', { name: 'เริ่ม', exact: true }))
@@ -122,7 +126,7 @@ await step('train the guided session to the end, say how hard it was, and save',
   await visible('ท่าที่ทำครบ', sessionTab)
   const [minutes, seconds] = (await sessionTab.locator('.ty-mega').innerText()).split(':').map(Number)
   await audit(`${programPath}/session (finish)`, sessionTab)
-  await tap(sessionTab.getByRole('button', { name: 'เหนื่อย', exact: true }))
+  expect(await sessionTab.getByRole('button', { name: 'เหนื่อย', exact: true }).count() === 0, 'a 14-year-old is asked how hard it was')
   await tap(sessionTab.getByRole('button', { name: 'บันทึกการฝึก', exact: true }))
   await visible('ซ้อมเสร็จแล้ว!', sessionTab)
   const doneTime = sessionTab.locator('.tr-result b')
@@ -131,7 +135,7 @@ await step('train the guided session to the end, say how hard it was, and save',
   expect(doneMinutes === minutes && doneSeconds === seconds, 'done screen time differs from the finish screen')
   const rows = state.tables.training_checkins
   expect(rows.length === 1, 'check-in not saved')
-  expect(rows[0].effort === 3, `effort not saved: ${rows[0].effort}`)
+  expect(rows[0].effort == null, `effort saved: ${rows[0].effort}`)
   expect(rows[0].seconds_trained === minutes * 60 + seconds, 'saved seconds differ from the finish screen')
   expect(rows[0].seconds_trained > 0 && rows[0].drills_done > 0, `minutes or drills not saved: ${JSON.stringify(rows[0])}`)
   await audit(`${programPath}/session (done)`, sessionTab)
@@ -161,6 +165,41 @@ await step('/progress shows the session and the goal', async () => {
   await audit('/progress')
 })
 
+await step('at 14 the self-tests, the runs and the height are closed, each with one way on', async () => {
+  expect(await page.locator('a[href="/progress/tests"]').count() === 0, '/progress links to the self-tests')
+  for (const path of ['/progress/tests', '/training?tab=run']) {
+    await go(path)
+    await visible('เปิดให้อายุ 20 ปีขึ้นไปก่อน')
+    expect(await page.locator('#st-juggling-value, .tg-run form').count() === 0, `${path}: a form is there`)
+    expect(await page.getByRole('link', { name: 'ไปฝึกวันนี้' }).count() === 1, `${path}: no way on`)
+    await audit(`${path} (at 14)`)
+    await page.screenshot({ path: `${process.env.E2E_OUT || '.e2e-out/'}closed-${path.includes('run') ? 'run' : 'tests'}.png`, fullPage: true })
+  }
+  expect(await page.locator('a[href="/training?tab=run"]').count() === 0, 'the running tab is there')
+  // The server refuses it as well, for a request that does not come from the page.
+  const answer = await page.evaluate(async date => { const response = await fetch('/api/runs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'add', requestId: crypto.randomUUID(), date, km: '5', minutes: '30', seconds: '0' }) }); return [response.status, (await response.json()).code] }, bangkokToday())
+  expect(answer.join() === '403,adultsFirst' && state.tables.run_logs.length === 0, `answered ${answer}`)
+  await go('/profile')
+  expect(await page.locator('.pf-test-due').count() === 0, 'the home asks for a self-test')
+  await go('/profile/edit')
+  expect(await page.locator('#pf-height').count() === 0, 'a height is asked for')
+})
+
+await step('at 20 the same session asks how hard it was, and keeps the answer', async () => {
+  athlete.birth_date = born.adult
+  state.tables.training_checkins = []
+  const tab = h.watch(await page.context().newPage())
+  await tab.clock.install({ time: fakeClockStart() })
+  h.expectLoad()
+  await tab.goto(BASE + `${programPath}/session`, { waitUntil: 'networkidle' })
+  h.focus(tab)
+  await trainThrough(tab, 'เหนื่อย')
+  const rows = state.tables.training_checkins
+  expect(rows.length === 1 && rows[0].effort === 3, JSON.stringify(rows))
+  await tab.close()
+  h.focus(page)
+})
+
 await step('enter a self-test result, then correct it the same day', async () => {
   await go('/progress/tests')
   await audit('/progress/tests (cards)')
@@ -185,7 +224,7 @@ await step('the history lists the result and deletes it', async () => {
   await page.waitForFunction(() => !document.querySelector('.st-history li'), null, { timeout: 10000 }).catch(() => { throw new Error('deleted, but the list still shows the row') })
 })
 
-await step('the home asks for a first self-test: all three at 14', async () => {
+await step('the home asks for a first self-test: all three', async () => {
   await go('/profile')
   await audit('/profile (athlete home)')
   const card = page.locator('.pf-test-due')
@@ -203,6 +242,32 @@ await step('the home asks again only for the test four weeks old', async () => {
   await go('/profile')
   const text = (await page.locator('.pf-test-due').innerText()).replace(/\s+/g, ' ')
   expect(text.includes('ถึงเวลาทดสอบแล้ว') && text.includes('แบบทดสอบตัวเอง 1 อย่าง'), `reminder says: ${text}`)
+})
+
+await step('a height is saved at 20; a birth date changed to under 20 asks first, and takes the health records with it', async () => {
+  state.tables.run_logs.push({ id: 'old-run', user_id: E2E_ATHLETE, request_id: 'old-run', run_date: daysAgo(3), distance_m: 3000, duration_s: 1200, created_at: daysAgo(3) })
+  await go('/profile/edit')
+  await page.locator('#pf-height').fill('171')
+  await tap(page.getByRole('button', { name: 'บันทึก', exact: true }))
+  await visible('บันทึกข้อมูลแล้ว')
+  expect(athlete.height_cm === 171, `the height is ${athlete.height_cm}`)
+  await go('/profile/edit')
+  expect(await page.locator('#pf-height').inputValue() === '171', 'the saved height is not shown back')
+  // The harness says yes to every question of the browser; here the answer is the point.
+  page.removeAllListeners('dialog')
+  const save = async answer => {
+    await page.locator('#pf-birth-date').fill(born.child)
+    const asked = new Promise(resolve => page.once('dialog', async dialog => { const words = dialog.message(); await (answer ? dialog.accept() : dialog.dismiss()); resolve(words) }))
+    await tap(page.getByRole('button', { name: 'บันทึก', exact: true }))
+    expect((await asked).includes('จะถูกลบ'), 'the question does not say what goes')
+  }
+  await save(false)
+  expect(athlete.birth_date === born.adult && athlete.height_cm === 171, 'saved after "cancel"')
+  await save(true)
+  await visible('บันทึกข้อมูลแล้ว')
+  page.on('dialog', dialog => dialog.accept())
+  const left = [athlete.birth_date, athlete.height_cm ?? null, state.tables.run_logs.length, state.tables.athlete_self_tests.length, state.tables.training_checkins[0].effort]
+  expect(JSON.stringify(left) === JSON.stringify([born.child, null, 0, 0, null]), `left: ${JSON.stringify(left)}`)
 })
 
 const guardian = await h.signedIn(E2E_GUARDIAN)
@@ -256,6 +321,7 @@ await step('on a slow connection the goal change waits for the page, with no ear
 // Running mode V1 (ADR-016, sql/108): the athlete logs a run alone, a retried save is one run,
 // the week is measured against a goal, and a run can be removed.
 await step('log a run on the running tab; a retried save is one run', async () => {
+  athlete.birth_date = born.adult
   await go('/training?tab=run')
   await visible('บันทึกการวิ่ง')
   await page.getByLabel('ระยะทาง (กม.)').fill('5')

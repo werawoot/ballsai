@@ -117,6 +117,9 @@ describe('/guardian/[athleteId]/progress', () => {
     expect(page).toContain('ครั้งล่าสุด 20 ครั้ง')
     expect(page).toContain('ดีขึ้น 8 ครั้ง')
     expect(page).toContain('ร่าง · รอโค้ชตรวจ')
+    // Under 20 they are not open yet (sql/144): with no result there is no card about them.
+    db.tests = []
+    expect(text(await render())).not.toContain('แบบทดสอบตัวเอง')
   })
 
   it('tells a parent in plain words when goals or training are not switched on yet', async () => {

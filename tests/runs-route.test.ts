@@ -113,4 +113,13 @@ describe('POST /api/runs', () => {
     expect(th.apiErrors[code as keyof typeof th.apiErrors]).toBeTruthy()
     expect(en.apiErrors[code as keyof typeof en.apiErrors]).toBeTruthy()
   })
+
+  it('says kindly that under 20 is not open yet (sql/144)', async () => {
+    boundary.rpc.mockResolvedValue({ data: null, error: { code: 'P0001', message: 'HEALTH_RECORD_ADULTS_ONLY' } })
+    const response = await post({ action: 'add', requestId: REQUEST, date: today(), km: '5', minutes: '30', seconds: '0' })
+    expect(response.status).toBe(403)
+    expect((await response.json()).code).toBe('adultsFirst')
+    expect(th.apiErrors.adultsFirst).toContain('20 ปี')
+    expect(en.apiErrors.adultsFirst).toContain('20')
+  })
 })

@@ -8,6 +8,7 @@ import { Award, BadgeCheck, Camera, CheckCircle2, ImageIcon, Link2, Loader2, Plu
 import { createClient } from '@/lib/supabase'
 import { ACTIVE_SPORT } from '@/lib/season'
 import { ageOn, birthDateIssue, saveAthleteProfile, thaiDate } from '@/lib/athlete-private'
+import { healthGate } from '@/lib/health-age'
 import { MINOR_UNDER } from '@/lib/profile-readiness'
 import ConsentChoice from '@/components/ConsentChoice'
 import GuardianInviteButton from './GuardianInviteButton'
@@ -132,7 +133,6 @@ export default function EditProfileForm({
   const consent = consents && consentOf(consents, userId)
   // Under 20, for the public profile: the guardian's own box once there are three, before that the accepted link.
   const hasGuardianConsent = consent ? !consent.adult && consent.public : Boolean(athleteProfile?.guardian_consent_at)
-  const mayKeepHeight = !consent || consent.health
   const [hasProfile, setHasProfile] = useState(Boolean(athleteProfile))
   const [videos, setVideos] = useState(initialVideos)
   const [achievements, setAchievements] = useState(initialAchievements)
@@ -156,6 +156,8 @@ export default function EditProfileForm({
   const today = thaiDate(new Date())
   const birthDateWrong = Boolean(fields.birthDate) && birthDateIssue(fields.birthDate, today) !== null
   const age = fields.birthDate && !birthDateWrong ? ageOn(fields.birthDate, today) : null
+  // The height is kept from 20 (sql/144); once a version of the consents is on, with the consent (sql/138).
+  const mayKeepHeight = consent ? consent.health : healthGate(age) === 'open'
   const isMinor = age !== null && age < MINOR_UNDER
   // A birth date that gives no believable age cannot say whether a guardian must consent,
   // so the profile stays private until the date is fixed.
@@ -192,6 +194,10 @@ export default function EditProfileForm({
     if (!fields.displayName.trim() || !fields.birthDate) return setDetailsStatus({ kind: 'error', key: 'nameAndBirth' })
     if (birthDateWrong) return setDetailsStatus({ kind: 'error', key: 'birthDateRange' })
     if (fields.isPublic && !canPublish) return setDetailsStatus({ kind: 'error', key: adminHold ? 'hiddenByAdmin' : 'minorNeedsConsent' })
+
+    // An adult's birth date changed to under 20 takes their health records with it (sql/144): asked first, most often a slip.
+    const wasAdult = birthDateIssue(saved.birthDate, today) === null && healthGate(ageOn(saved.birthDate, today)) === 'open'
+    if (wasAdult && healthGate(age) !== 'open' && !window.confirm(t('details.youngConfirm'))) return
 
     const isPublic = fields.isPublic && canPublish
     const supabase = createClient()

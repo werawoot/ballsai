@@ -9,7 +9,7 @@ import en from '@/messages/en.json'
 
 // /progress/tests, the three self-tests (owner, 10 and 11 Nov 2026; sql/96).
 
-const db = vi.hoisted(() => ({ user: 'me' as string | null, birth: '2012-01-01' as string | null, rows: [] as { test_key: string; value: number; test_date: string }[], missing: false, athlete: true, reads: [] as string[] }))
+const db = vi.hoisted(() => ({ user: 'me' as string | null, birth: '1995-01-01' as string | null, rows: [] as { test_key: string; value: number; test_date: string }[], missing: false, athlete: true, reads: [] as string[] }))
 function fakeClient() {
   const from = (table: string) => {
     const filters: Record<string, unknown> = {}
@@ -55,7 +55,7 @@ const render = async (to: Locale = 'th') => {
 const text = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')
 
 describe('/progress/tests', () => {
-  afterEach(() => { delete process.env.NEXT_PUBLIC_SELF_TESTS; db.user = 'me'; db.missing = false; db.athlete = true; db.rows = []; db.birth = '2012-01-01'; db.reads = [] })
+  afterEach(() => { delete process.env.NEXT_PUBLIC_SELF_TESTS; db.user = 'me'; db.missing = false; db.athlete = true; db.rows = []; db.birth = '1995-01-01'; db.reads = [] })
 
   it('does not exist while the coach review is pending (flag off), and is never indexed', async () => {
     await expect(render()).rejects.toThrow('not found')
@@ -76,6 +76,17 @@ describe('/progress/tests', () => {
     expect(page).toContain('ร่าง · รอโค้ชตรวจ')
     expect(page).toContain('ไม่แสดงบนการ์ด')
     expect(page).toContain('ไม่นับเป็นคะแนนฝีมือ')
+  })
+
+  it('is open from 20 (sql/144): under it, or without a birth date, one sentence and one way on', async () => {
+    process.env.NEXT_PUBLIC_SELF_TESTS = 'true'
+    for (const [birth, way] of [['2012-01-01', '/today'], [null, '/profile/edit']] as const) {
+      db.birth = birth
+      const html = await render()
+      expect(html).toContain(`href="${way}"`)
+      expect(text(html)).toContain(th.adultsOnly.title)
+      expect(html).not.toContain('st-juggling-value')
+    }
   })
 
   it('reads two rows per test, never the whole history', async () => {

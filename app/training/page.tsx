@@ -5,9 +5,11 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import { ArrowRightLeft, BookOpen, BookOpenCheck, CalendarDays, ChartColumn, Check, ChevronRight, CircleDot, Dumbbell, Footprints, Goal, Lock, MapPinned, Plus, Repeat, Route, Shapes, ShieldPlus, TriangleAlert, type LucideIcon } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
-import { fetchAthleteAge, thaiDate } from '@/lib/athlete-private'
+import { fetchAthleteAge, fetchMyAthletePrivate, thaiDate } from '@/lib/athlete-private'
 import GoalPicker from './GoalPicker'
 import RunPanel from './RunPanel'
+import AdultsOnly from '@/components/AdultsOnly'
+import { healthGate, healthGateOf } from '@/lib/health-age'
 import { fetchMyRunning } from '@/lib/running-data'
 import { fetchMyGoal } from '@/lib/training/goal-data'
 import { goalFits, orderForGoal } from '@/lib/training/goals'
@@ -61,10 +63,14 @@ export default async function TrainingPage(props: { searchParams: Promise<{ band
   const allEnded = Boolean(view && view.programs.length > 0 && view.programs.length === ended.size)
   const enrolled = new Set(view?.programs.filter(item => !ended.has(item.enrollment.id)).map(item => item.program.id))
   const tab = trainingTab(searchParams.tab, Boolean(view && view.programs.length > 0))
-  // Running (ADR-016) is open to everyone, with or without a programme.
-  const tabs: TrainingTab[] = view && view.programs.length > 0 ? ['mine', 'programs', 'skills', 'run'] : ['programs', 'skills', 'run']
+  // Running (ADR-016) is open from 20, with or without a programme (lib/health-age.ts): under 20 the tab is not there, and its
+  // address says why. Without a birth date it asks for one; an age that could not be read (null too) is not that, so the tab asks again.
+  const runGate = tab === 'run' && user && age === null
+    ? await fetchMyAthletePrivate(supabase).then(mine => healthGateOf(mine.birth_date, today), () => 'failed' as const)
+    : healthGate(age)
+  const tabs: TrainingTab[] = [...(view && view.programs.length > 0 ? ['mine' as const] : []), 'programs', 'skills', ...(runGate === 'young' ? [] : ['run' as const])]
   const runPage = Math.max(1, Math.min(10_000, Number.parseInt(searchParams.runPage ?? '1', 10) || 1))
-  const running = tab === 'run' && user
+  const running = tab === 'run' && user && runGate === 'open'
     ? await fetchMyRunning(supabase, user.id, runPage).catch(error => {
       console.error(JSON.stringify({ level: 'error', event: 'running_read_failed', code: error?.code ?? null }))
       return null
@@ -167,6 +173,7 @@ export default async function TrainingPage(props: { searchParams: Promise<{ band
 
           {tab === 'run' && (!user
             ? <p className="tg-note" role="status"><Link href="/login?next=/training%3Ftab%3Drun">{t('run.signIn')}</Link></p>
+            : runGate === 'young' || runGate === 'birthDate' ? <AdultsOnly gate={runGate} className="tg-run" buttonClass="ui-btn ui-btn-primary" />
             : !running ? <p className="tg-note is-error" role="alert">{t('run.loadFailed')}</p>
             : !running.available ? <p className="tg-note" role="status">{t('run.notReady')}</p>
             : <RunPanel today={today} runs={running.runs} weeks={running.weeks} goal={running.goal} page={runPage} hasNext={running.hasNext} pagePath={href({ tab: 'run' })} />)}

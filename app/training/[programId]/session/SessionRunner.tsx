@@ -14,7 +14,7 @@ import ShareSession from '@/app/training/ShareSession'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { Check, CheckCircle2, Pause, Play, SkipForward, Sun, Volume2, VolumeX } from 'lucide-react'
+import { Check, CheckCircle2, Pause, Play, ShieldCheck, SkipForward, Sun, Volume2, VolumeX } from 'lucide-react'
 import { createClient } from '@/lib/supabase'
 import { EFFORT_LEVELS, finishStep, guidedSummary, sessionPlans, skipDrill, startGuided, stepMinutes, tickGuided, wholeDrills, writtenSets, type Effort, type GuidedRun } from '@/lib/training/guided-run'
 import { gateRefusal } from '@/lib/training/age-gate'
@@ -41,7 +41,7 @@ type Stage = 'ready' | 'run' | 'finish' | 'done'
 export default function SessionRunner({ askEffort = true, offerEffort = false, week, startShort = false, programId, enrollmentId, userId, today, drills: programDrills, heading, plannedToday, alreadyDone, lastEffort, after }: {
   programId: string; enrollmentId: string; userId: string; today: string; drills: Drill[]
   heading: { code: string; title: string; week: string }; plannedToday: boolean; alreadyDone: boolean; lastEffort?: number | null
-  /** Without the consent the question is not asked (sql/138); `offerEffort`: an adult who may give it. */
+  /** Under 20, or without the consent, the question is not asked (sql/144, sql/138); `offerEffort`: an adult who may give it. */
   askEffort?: boolean; offerEffort?: boolean
   week?: { done: number; planned: number } | null; startShort?: boolean
   after: { done: number; total: number; next: string | null; end: ProgrammeEnd | null }
@@ -140,7 +140,7 @@ export default function SessionRunner({ askEffort = true, offerEffort = false, w
     if (saving || summary.drillsDone === 0) return
     setSaving(true)
     setError('')
-    const saved = await saveSession(createClient(), { ...mine, seconds: summary.seconds, drills: recorded }, effort)
+    const saved = await saveSession(createClient(), { ...mine, seconds: summary.seconds, drills: recorded }, askEffort ? effort : null)
     if (!saved.ok) { const refused = gateRefusal(saved.error); setError(refused ? t(`gate.${refused}`) : t('session.failed')); setSaving(false); return }
     dropRun(deviceStore, mine)
     setUnverified(!saved.already && !saved.verified)
@@ -178,6 +178,7 @@ export default function SessionRunner({ askEffort = true, offerEffort = false, w
     </div>}
     {!plannedToday && <p className="ty-note">{t('session.notToday')}</p>}
     <div className="ty-heat"><Sun size={18} aria-hidden="true" /><span><b>{t('session.heatTitle')}</b> {t('session.heatText')}</span></div>
+    <p className="ty-care"><ShieldCheck size={18} aria-hidden="true" /><span>{t('session.careText')}</span></p>
     {canEase && !short && <div className="gd-easier">
       <p role="status">{easier ? t('guided.easierNote') : t('guided.fullNote')}</p>
       <button className="ty-link" onClick={() => setEasier(on => !on)} type="button">{easier ? t('guided.useFull') : t('guided.useEasier')}</button>

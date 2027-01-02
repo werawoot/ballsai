@@ -15,7 +15,7 @@ import { parseSelfTestValue, removedSelfTestSummary, savedSelfTestSummary, selfT
 // per test per day, so entering again the same day corrects it.
 
 export type SelfTestCard = { spec: SelfTestSpec; open: boolean } & SelfTestSummary
-type SaveState = 'idle' | 'saving' | 'saved' | 'failed' | 'invalid' | 'guardian' | 'birthDate'
+type SaveState = 'idle' | 'saving' | 'saved' | 'failed' | 'invalid' | 'guardian' | 'birthDate' | 'adults'
 
 export default function SelfTestRunner({ cards, locale }: { cards: SelfTestCard[]; locale: string }) {
   const t = useTranslations('selfTests')
@@ -71,7 +71,7 @@ export function TestCard({ card: serverCard, day }: { card: SelfTestCard; day: (
   }
 
   const message: Record<SaveState, string> = {
-    idle: '', saving: t('saving'), saved: t('saved'), failed: t('failed'), guardian: gate('guardian'), birthDate: gate('birthDate'), invalid: t('invalid', { min: spec.min, max: spec.max }),
+    idle: '', saving: t('saving'), saved: t('saved'), failed: t('failed'), guardian: gate('guardian'), birthDate: gate('birthDate'), adults: gate('adults'), invalid: t('invalid', { min: spec.min, max: spec.max }),
   }
   const change = card.change
   const changeText = change === null ? null

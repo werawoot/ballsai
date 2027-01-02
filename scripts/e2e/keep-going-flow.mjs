@@ -132,7 +132,7 @@ await step('a completed programme is celebrated, and the next one is one tap awa
   await page.waitForURL('**/today')
   await visible('ครบโปรแกรมแล้ว!')
   await visible('ฝึกครบ 16 ครั้ง')
-  expect(await page.locator('.td-go').first().innerText() === 'ไปต่อ: บอลติดเท้า + คล่องตัว', `first: ${await page.locator('.td-go').first().innerText()}`)
+  expect(await page.locator('.td-go').first().innerText() === 'ไปต่อ: วอร์มอัพป้องกันบาดเจ็บ (เยาวชน)', `first: ${await page.locator('.td-go').first().innerText()}`)
   expect(await page.getByText('วันนี้วันพัก').count() === 0, 'still a rest day')
   await audit('/today (programme complete)')
   await fits('completed')

@@ -3,8 +3,9 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 // A child's birth date and the time a guardian consented are not the public's (T50).
 // Since sql/58 (Staging and Production) no one but the athlete can read them; everyone else gets an age worked out
 // in the database. Read athlete_profiles with these columns, never with '*': SQL58 grants
-// SELECT column by column, and '*' would ask for the two it withholds. The weight is not kept (sql/137).
-export const PUBLIC_PROFILE_COLUMNS = 'user_id, display_name, sport, position, province, height_cm, current_team, bio, profile_image_url, is_public, verification_level, verified_at, created_at, updated_at'
+// SELECT column by column, and '*' would ask for the ones it withholds. The weight is not kept (sql/137), and the height is the
+// athlete's own (sql/144, fetchMyHeight).
+export const PUBLIC_PROFILE_COLUMNS = 'user_id, display_name, sport, position, province, current_team, bio, profile_image_url, is_public, verification_level, verified_at, created_at, updated_at'
 
 type Failure = { code?: string; message: string } | null
 export type AthletePrivate = { birth_date: string | null; guardian_consent_at: string | null }
@@ -56,6 +57,17 @@ export async function fetchMyAthletePrivate(client: SupabaseClient): Promise<Ath
     return row ? { birth_date: row.birth_date ?? null, guardian_consent_at: row.guardian_consent_at ?? null } : empty
   }
   throw error
+}
+
+// The signed-in athlete's own height, for /profile/edit and their download. A failed read throws: it is not "no height".
+export async function fetchMyHeight(client: SupabaseClient, userId: string): Promise<number | null> {
+  const { data, error } = await client.rpc('my_athlete_height')
+  if (!error) return typeof data === 'number' ? data : null
+  if (error.code !== 'PGRST202' && error.code !== '42883') throw error
+  // Before SQL144 the column itself is readable.
+  const row = await client.from('athlete_profiles').select('height_cm').eq('user_id', userId).maybeSingle()
+  if (row.error) throw row.error
+  return (row.data as { height_cm?: number | null } | null)?.height_cm ?? null
 }
 
 // Saves the athlete's own profile with a plain insert or update. An upsert would make

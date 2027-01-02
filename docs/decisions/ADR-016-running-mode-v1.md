@@ -38,6 +38,12 @@ check-ins, self-tests), `/progress`, and `athlete_profiles.weight_kg`, which tod
 GPS tracking during a run (a child's location, battery, screen on); Strava, Garmin or Apple Health;
 calories or food; weight leaderboards or sharing; XP or badges from runs; medical advice.
 
+## Changed 2 Jan 2027 (owner)
+
+Runs open at 20 for now. Under 20, or with no birth date, the tab is hidden or asks for the birth date, and the database refuses a
+run and a weekly goal (sql/144), until the words a guardian agrees to are approved by a lawyer. A coach or a guardian who runs is asked
+for a birth date too, in `/profile/edit`. This replaces "open to everyone" above.
+
 ## Open before building
 
 - Order: the public-weight fix first (its own PR), then running mode, after PR #202 is merged so the

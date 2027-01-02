@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { safeNextPath } from '@/lib/safe-next'
+import { acceptedNow, recordTerms } from '@/lib/terms-version'
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
@@ -24,7 +25,11 @@ export async function GET(request: Request) {
         },
       }
     )
-    await supabase.auth.exchangeCodeForSession(code)
+    const { error } = await supabase.auth.exchangeCodeForSession(code)
+    // The box was ticked before leaving for Google, Facebook or the email (lib/terms-version.ts).
+    const accepted = searchParams.get('terms')
+    if (!error && acceptedNow(accepted)) await recordTerms(supabase)
+    else if (!error && accepted) console.warn(JSON.stringify({ level: 'warn', event: 'terms_record_other_version' }))
   }
 
   // Every fresh sign-in is routed through /welcome. Completed accounts are

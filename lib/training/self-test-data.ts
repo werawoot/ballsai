@@ -47,8 +47,9 @@ export async function fetchMySelfTests(client: SupabaseClient, userId: string): 
   try {
     birthDate = (await fetchMyAthletePrivate(client)).birth_date
   } catch (error) {
-    // Without a birth date the long jump stays closed; the other two tests still work.
+    // The tests open at 20 (sql/144), so without an answer there is nothing to show: not "no birth date".
     console.error(JSON.stringify({ level: 'error', event: 'self_tests_birth_date_failed', code: (error as { code?: string }).code ?? null }))
+    return { status: 'notReady', birthDate: null, rows: [] }
   }
   return { status: 'ready', birthDate, rows: results.rows }
 }

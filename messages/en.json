@@ -886,7 +886,8 @@
     "teamAthleteNotReady": "This athlete cannot join yet. Ask them to open the join link again and follow what it says.",
     "consentTextChanged": "The consent text has just changed. Read the new text and choose again.",
     "consentNotAllowed": "This account can no longer change this consent.",
-    "consentFailed": "The consent was not saved. Please try again."
+    "consentFailed": "The consent was not saved. Please try again.",
+    "adultsFirst": "This part is open to people aged 20 and over for now"
   },
   "about": {
     "metaTitle": "About us · DOENSAI",
@@ -1000,7 +1001,7 @@
     "faq": {
       "who": {
         "q": "Who can see my child's data?",
-        "a": "A profile stays private until you choose to open it. For athletes under 20, a parent must consent first. Once open, the public sees name, photo, age, province, team, position, height, highlights and results, but not the birth date."
+        "a": "A profile stays private until you choose to open it. For athletes under 20, a parent must consent first. Once open, the public sees name, photo, age, province, team, position, highlights and results, but not the birth date."
       },
       "rating": {
         "q": "Where do the numbers on a card come from?",
@@ -1625,7 +1626,8 @@
         "GK": "Goalkeeper"
       },
       "bio": "About me",
-      "bioPlaceholder": "Your goals, strengths and experience"
+      "bioPlaceholder": "Your goals, strengths and experience",
+      "youngConfirm": "This birth date is under 20. The height, test results, runs and effort answers saved before will be deleted and cannot be brought back. Is the birth date right?"
     },
     "privacy": {
       "title": "Visibility",
@@ -1913,12 +1915,10 @@
     "about": "About",
     "facts": {
       "age": "Age",
-      "height": "Height",
       "province": "Province",
       "position": "Position",
       "team": "Team"
     },
-    "cm": "{value} cm",
     "notSet": "—",
     "highlights": "Highlights",
     "uploadedVideo": "Video",
@@ -2108,6 +2108,7 @@
       "weekOf": "Week {week} · session {done} of {total}",
       "heatTitle": "It's hot. Look after yourself",
       "heatText": "Drink water before and during training, and train in the morning or evening. If you feel dizzy, sick or get a headache, stop at once.",
+      "careText": "Children should train with an adult nearby. If anything hurts or feels wrong, stop at once. This programme is general guidance, not medical advice.",
       "source": "Source",
       "saving": "Saving…",
       "failed": "Could not save. Press again.",
@@ -2415,7 +2416,8 @@
     "gate": {
       "guardian": "Under 11, a guardian must confirm first. Go to Training, choose a programme and press start to see how.",
       "birthDate": "Add your birth date to your profile first, then save again.",
-      "failed": "Could not load your details. Reload this page."
+      "failed": "Could not load your details. Reload this page.",
+      "adults": "This part is open to people aged 20 and over for now"
     },
     "wait": {
       "title": "A guardian confirms first",
@@ -4564,5 +4566,12 @@
     "offerEffort": "Also record how hard sessions feel",
     "count": "{count} of 2 given",
     "withdrawn": "Consent taken back"
+  },
+  "adultsOnly": {
+    "title": "Open to people aged 20 and over for now",
+    "young": "This part is not open for you yet. Meanwhile you can follow your programme and see your training days as usual.",
+    "birthDate": "Add your birth date to your profile first, then come back to this page.",
+    "toToday": "Go to today's training",
+    "toProfile": "Add birth date"
   }
 }
