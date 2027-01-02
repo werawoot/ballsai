@@ -90,6 +90,13 @@ describe('/team-members/[teamId]', () => {
     expect(html).not.toContain(th.teamPage.loadFailed)
   })
 
+  it('asks whose numbers they are by two ids only, once sql/143 is on', async () => {
+    seed()
+    db.tables.player_ratings = []
+    db.rpcs.team_match_athletes = [{ player_rank_id: 'r-ton', player_id: 'a-ton' }]
+    expect(await render()).toMatch(/ต้น<small>FW<\/small><\/th><td>1<\/td><td>2<\/td>/)
+  })
+
   it('follows an account an admin corrected on the rank row, where the coach can read it', async () => {
     seed()
     db.tables.player_ratings = [{ id: 'pr-ton', player_rank_id: 'r-ton', player_id: 'wrong-account' }]

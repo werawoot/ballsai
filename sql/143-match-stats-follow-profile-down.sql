@@ -1,10 +1,12 @@
--- Rollback of SQL143, as postgres, on the project it was applied to. Everyone reads every athlete's match numbers again, those
--- of closed profiles too: use it only when a page is broken, and go forward again soon.
+-- Rollback of SQL143, as postgres, on the project it was applied to. It brings back the rules from before on four tables; use it
+-- only when a page is broken, and go forward again soon. The old player_rank_history, which no page reads, keeps the new rule.
+-- The team page reads player_ratings again once team_match_athletes is gone.
 
 begin;
 set local lock_timeout = '5s';
 
-drop policy if exists "player_ratings_select_signed_in" on public.player_ratings;
+drop function if exists public.team_match_athletes(uuid);
+
 drop policy if exists "player_ratings_select_public" on public.player_ratings;
 create policy "player_ratings_select_public" on public.player_ratings for select to anon, authenticated using (true);
 

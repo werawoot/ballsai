@@ -342,6 +342,14 @@ export async function POST(request: Request) {
     ratingRows.push({ id: '', power_rating: powerRating, matches_played: 0, wins: 0, draws: 0, losses: 0, goals: 0, assists: 0, clean_sheets: 0, mvps: 0 })
   }
 
+  // No rating may also mean that the profile closed after the rank was read above (sql/143): ask once more, so nobody with
+  // earlier matches is rated as if this were the first.
+  const unrated = typedPlayerRanks.filter((_, index) => !ratingRows[index].id).map(playerRank => playerRank.id)
+  if (unrated.length > 0) {
+    const { data: stillShown } = await supabase.from('player_ranks').select('id').in('id', unrated)
+    if (stillShown?.length !== unrated.length) return apiError('athleteNotPublic', 400)
+  }
+
   typedPlayerRanks.forEach((playerRank, index) => ratingByPlayerRank.set(playerRank.id, ratingRows[index]))
 
   const teamARatings = performances

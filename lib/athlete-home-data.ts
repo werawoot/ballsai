@@ -4,7 +4,7 @@ import { COACH_SKILL_KEYS } from './coach-skills'
 import { weekXp, type SkillRow } from './athlete-home'
 
 // The reads the athlete home (/profile) and profile tab (/me) add, each indexed and small:
-// the season's rating behind the rank row (player_ratings, public read, written only by
+// the season's rating behind the rank row (player_ratings, read as the rank row is, written only by
 // verified results), this week's XP
 // (athlete_xp_events, owner read, index athlete_id + created_at, written only by verified
 // results), and the latest coach-verified skill assessment for /me (athlete_skill_assessments,

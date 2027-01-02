@@ -5,16 +5,18 @@
 -- Precheck: sql/143-match-stats-follow-profile-precheck.sql. Postcheck: -postcheck.sql. Rollback: -down.sql.
 --
 -- Why: SQL135 made a rank row follow the athlete's profile. What stands behind that row follows it now too, so there is one
--- rule for an athlete's numbers: everyone while the profile is public; otherwise the athlete, an accepted guardian and admins.
+-- rule for an athlete's numbers: everyone while the rank row is shown; otherwise the athlete, an accepted guardian and admins.
 --   * player_ratings, rating_events and match_player_performances: whoever may read the rank row. The rule asks
---     player_ranks as the reader, so SQL135 stays the one place that decides;
---   * the staff of a team also read their team's match numbers, and which athlete of theirs a rating belongs to;
---   * data_provenance: an accepted record about an athlete, for whoever may read that profile; about anything else, for
+--     player_ranks as the reader, so SQL135 stays the one place that decides, an admin's hide included. The account on the
+--     rank row counts: when an admin takes a row off an account, its numbers leave that account with it;
+--   * the staff of a team also read what was recorded in their own team's matches, and nothing else of a closed profile.
+--     team_match_athletes tells them which of their present members those records belong to: two ids, no number;
+--   * data_provenance: an accepted record about a profile, for whoever may read that profile; about anything else, for
 --     admins and the athlete it is about;
 --   * player_rank_history, an old table on Production only, follows the rank row as well.
 -- The score of a match (match_results) names no athlete and stays public. Recording and voiding a result go through functions
--- that do not ask these rules. It stops, changing nothing, when another policy decides who reads one of these tables.
--- Running it twice changes nothing.
+-- that do not ask these rules. It stops, changing nothing, when another policy decides who reads one of these tables or when
+-- one of them has row security switched off. Running it twice changes nothing.
 
 begin;
 set local lock_timeout = '5s';
@@ -30,27 +32,26 @@ begin
     select 1 from pg_policies
     where schemaname = 'public' and permissive = 'PERMISSIVE' and cmd in ('SELECT', 'ALL')
       and tablename in ('player_ratings', 'rating_events', 'match_player_performances', 'data_provenance', 'player_rank_history')
-      and policyname not in ('player_ratings_select_public', 'player_ratings_select_signed_in', 'rating_events_select_public',
+      and policyname not in ('player_ratings_select_public', 'rating_events_select_public',
         'match_player_performances_select_public', 'match_player_performances_select_signed_in', 'data_provenance_public_accepted',
         'data_provenance_subject_or_admin', 'Anyone can read player_rank_history', 'player_rank_history_select_public')
   ) then
     raise exception 'SQL143: another policy decides who reads an athlete''s numbers';
   end if;
+  if exists (
+    select 1 from pg_class where relnamespace = 'public'::regnamespace and not relrowsecurity
+      and relname in ('player_ranks', 'athlete_profiles', 'player_ratings', 'rating_events', 'match_player_performances', 'data_provenance', 'player_rank_history')
+  ) then
+    raise exception 'SQL143: row security is switched off on one of these tables';
+  end if;
 end;
 $$;
 
--- A visitor may not read team_members, so a signed-in reader has a policy of their own.
 drop policy if exists "player_ratings_select_public" on public.player_ratings;
-create policy "player_ratings_select_public" on public.player_ratings for select to anon
+create policy "player_ratings_select_public" on public.player_ratings for select to anon, authenticated
 using (exists (select 1 from public.player_ranks r where r.id = player_ratings.player_rank_id));
 
-drop policy if exists "player_ratings_select_signed_in" on public.player_ratings;
-create policy "player_ratings_select_signed_in" on public.player_ratings for select to authenticated
-using (
-  exists (select 1 from public.player_ranks r where r.id = player_ratings.player_rank_id)
-  or exists (select 1 from public.team_members m where m.athlete_id = player_ratings.player_id and m.status = 'accepted' and public.is_team_staff(m.team_id))
-);
-
+-- A visitor may not call is_team_staff, so a signed-in reader has a policy of their own.
 drop policy if exists "match_player_performances_select_public" on public.match_player_performances;
 create policy "match_player_performances_select_public" on public.match_player_performances for select to anon
 using (exists (select 1 from public.player_ranks r where r.id = match_player_performances.player_rank_id));
@@ -61,6 +62,23 @@ using (
   exists (select 1 from public.player_ranks r where r.id = match_player_performances.player_rank_id)
   or public.is_team_staff(team_id)
 );
+
+-- The coach's team page: whose records they are, when the rank row of a closed profile is not theirs to read.
+create or replace function public.team_match_athletes(p_team_id uuid)
+returns table (player_rank_id uuid, player_id uuid)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select distinct r.id, r.player_id
+  from public.match_player_performances p
+  join public.player_ranks r on r.id = p.player_rank_id
+  join public.team_members m on m.team_id = p.team_id and m.athlete_id = r.player_id and m.status = 'accepted'
+  where p.team_id = p_team_id and public.is_team_staff(p_team_id);
+$$;
+revoke all on function public.team_match_athletes(uuid) from public, anon;
+grant execute on function public.team_match_athletes(uuid) to authenticated;
 
 -- Match by match is read on the athlete's own pages and the public profile only.
 drop policy if exists "rating_events_select_public" on public.rating_events;

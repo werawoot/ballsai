@@ -11,7 +11,7 @@ const read = name => readFileSync(new URL(name, root), 'utf8')
 const load = (sql, db = 'd143') => execFileSync('psql', ['-qAt', '-v', 'ON_ERROR_STOP=1', '-d', db], { input: `set client_min_messages = error;\n${sql}`, stdio: ['pipe', 'pipe', 'pipe'] }).toString().trim()
 const attempt = sql => { try { return load(sql) } catch (error) { return String(error.stderr).split('ERROR:')[1]?.split('\n')[0].trim() } }
 const as = (user, sql) => attempt(`${user ? `set request.jwt.claim.sub = '${user}';` : ''} set role ${user ? 'authenticated' : 'anon'}; ${sql}`)
-const functionOf = (file, name) => { const sql = read(file), at = sql.indexOf(`create or replace function public.${name}(`); if (at < 0) throw new Error(name); return sql.slice(at, sql.indexOf('$$;', at) + 3) }
+const functionOf = (file, name) => { const sql = read(file), at = sql.search(new RegExp(`create (or replace )?function public\\.${name}\\(`)); if (at < 0) throw new Error(name); return sql.slice(at, sql.indexOf('$$;', at) + 3) }
 const policyOf = (file, name) => { const found = read(file).match(new RegExp(`create policy "?${name}"?[\\s\\S]*?;`)); if (!found) throw new Error(name); return found[0] }
 let passed = 0, failed = 0
 const check = (name, got, want) => { const ok = got === want; if (ok) passed += 1; else failed += 1; console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : ` -> ${got}`}`) }
@@ -46,7 +46,8 @@ create policy links on guardian_links for select to authenticated using (guardia
 create policy members on team_members for select to authenticated using (athlete_id = (select auth.uid()) or invited_by = (select auth.uid()) or (select is_admin()));
 create policy profiles_read on athlete_profiles for select to anon, authenticated using (is_public or user_id = (select auth.uid()) or (select is_admin()) or (select is_accepted_guardian_for(user_id)));
 create policy "Anyone can read player_rank_history" on player_rank_history for select using (true);
-${read('sql/52-public-athlete-rankings-view-v1.sql').match(/create or replace view[\s\S]*?;/)[0]}
+${functionOf('sql/58-athlete-private-columns-v1.sql', 'public_athlete_age')}
+${read('sql/58-athlete-private-columns-v1.sql').match(/create or replace view public\.public_athlete_rankings[\s\S]*?;/)[0]}
 grant usage on schema auth, public to anon, authenticated; grant select on all tables in schema public to anon, authenticated;
 revoke select on guardian_links, team_members, team_staff from anon;
 revoke execute on function can_view_verification_event_subject(text, uuid), is_team_staff(uuid), is_accepted_guardian_for(uuid) from public;
@@ -82,9 +83,11 @@ check("before: open to everyone", sees(CLOSED, null), '1 1 1 1 1 1')
 load('create policy odd on player_ratings for select using (true)')
 check('another rule stops it', attempt(main), "SQL143: another policy decides who reads an athlete's numbers")
 check('and nothing changed', sees(CLOSED, null), '1 1 1 1 1 1')
-load('drop policy odd on player_ratings'); load(main); load(main)
+load('drop policy odd on player_ratings; alter table player_rank_history disable row level security')
+check('a table without row security stops it', attempt(main), 'SQL143: row security is switched off on one of these tables')
+load('alter table player_rank_history enable row level security'); load(main); load(main)
 console.log(post())
-check('postcheck: no open rule, 8 rules, the same rows', post().replace(/\|[0-9a-f]{8}\|/, '|fp|'), '0|8|fp|3|3|3|6')
+check('postcheck: no open rule, 7 rules, staff only, the same rows', post().replace(/\|[0-9a-f]{8}\|/, '|fp|'), '0|0|7|fp|t|f|3|3|3|6')
 
 check('a public athlete, a visitor', sees(OPEN, null), '1 1 1 1 1 0')
 check('a public athlete, a signed-in stranger', sees(OPEN, OTHER), '1 1 1 1 1 0')
@@ -92,8 +95,12 @@ for (const [name, user] of [['a visitor', null], ['a signed-in stranger', OTHER]
 check('a closed profile, the athlete', sees(CLOSED, CLOSED), '1 1 1 1 1 1')
 check('a closed profile, the accepted guardian', sees(CLOSED, GUARD), '1 1 1 1 1 0')
 check('a closed profile, an admin', sees(CLOSED, ADMIN), '1 1 1 1 1 1')
-check('the coach: the match and whose numbers they are', sees(CLOSED, COACH), '1 0 1 0 0 0')
-check('an assistant coach: the same', sees(CLOSED, HELPER), '1 0 1 0 0 0')
+check('the coach: what was recorded in the match only', sees(CLOSED, COACH), '0 0 1 0 0 0')
+check('an assistant coach: the same', sees(CLOSED, HELPER), '0 0 1 0 0 0')
+const whose = (user, team = TEAM) => as(user, `select string_agg(right(split_part(player_id::text, '-', 1), 2), ',' order by player_id) from team_match_athletes('${team}')`)
+check('the coach and the assistant know whose they are, present members only', `${whose(COACH)} ${whose(HELPER)}`, '11,12 11,12')
+check('nobody else does', [OTHER, MATE, COACH2, CLOSED, GUARD].map(user => whose(user)).join(''), '')
+check('a visitor cannot ask', whose(null), 'permission denied for function team_match_athletes')
 check('somebody who left the team: the match only', sees(LEFT, COACH), '0 0 1 0 0 0')
 load(`update player_ranks set profile_private = false where player_id = '${CLOSED}'; update athlete_profiles set is_public = true where user_id = '${CLOSED}'`)
 check('the profile opens: shown', sees(CLOSED, null), '1 1 1 1 1 0')
@@ -117,7 +124,8 @@ analyze;`)
 const ms = (user, sql) => { const plan = as(user, `select 1 from pg_sleep(0); explain (analyze, timing off) ${sql}`); const found = plan?.match(/Execution Time: ([\d.]+)/); if (!found) throw new Error(plan); return Number(found[1]) }
 const mvp = `select * from public_athlete_rankings where sport = 'football' and season = '2027' order by mvps desc, goals desc, pts desc, id limit 50`
 const squad = Array.from({ length: 20 }, (_, n) => `'00000000-0000-4000-a000-${String(1 + n * 2500).padStart(12, '0')}'`).join(', ')
-const squadRatings = `select player_rank_id, player_id from player_ratings where player_rank_id in (${squad})`
+const squadRatings = `select * from team_match_athletes('00000000-0000-4000-b000-000000000001')`
+load(`insert into match_player_performances (match_result_id, player_rank_id, team_id, result, rating_before, rating_after, rating_change) select '${MATCH}', r, '00000000-0000-4000-b000-000000000001', 'win', 1, 1, 0 from unnest(array[${squad}]::uuid[]) r, generate_series(1, 30)`)
 check('a coach finds every one of a squad of 20, closed or not', as(COACH2, `select count(1) from (${squadRatings}) x`), '20')
 const pages = {
   'the MVP list of /ranking, a visitor': [null, mvp, 1500],
@@ -131,6 +139,8 @@ const timed = () => Object.fromEntries(Object.entries(pages).map(([name, [user, 
 const withRule = timed()
 load(read('sql/143-match-stats-follow-profile-down.sql'))
 check('after the rollback: as before', sees(CLOSED, null), '1 1 1 0 1 1')
+// The staff function is new, so only the old read of the same squad is there to compare with.
+pages['the coach\'s squad of 20'][1] = `select player_rank_id, player_id from player_ratings where player_rank_id in (${squad})`
 const before = timed()
 for (const [name, [, , limit]] of Object.entries(pages)) check(`${name}: ${before[name]} ms before, ${withRule[name]} ms now`, withRule[name] < limit ? 'ok' : 'slow', 'ok')
 load(main)

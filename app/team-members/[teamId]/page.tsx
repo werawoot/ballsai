@@ -123,15 +123,16 @@ export default async function TeamPage(props: { params: Promise<{ teamId: string
         ? await supabase.from('match_player_performances').select('player_rank_id, goals, assists, mvp').in('match_result_id', matchIds).eq('team_id', teamId)
         : { data: [], error: null }
       const rankIds = [...new Set(((data ?? []) as PerformanceRow[]).map(row => row.player_rank_id))]
-      // Whose numbers they are: the season's rating row, which every recorded athlete has, and then the rank row,
-      // where an admin corrects the account. The rank row follows the member's profile (sql/135).
-      const [{ data: ratings }, { data: ranks }] = rankIds.length
-        ? await Promise.all([
-          supabase.from('player_ratings').select('player_rank_id, player_id').in('player_rank_id', rankIds),
-          supabase.from('player_ranks').select('id, player_id').in('id', rankIds),
-        ])
-        : [{ data: [] }, { data: [] }]
-      return { performanceRows: data, performanceError: error, rankRows: [...(ratings ?? []), ...(ranks ?? []).map(rank => ({ player_rank_id: rank.id, player_id: rank.player_id }))] }
+      // Whose numbers they are: two ids for a present member, open profile or not (sql/143; before it, the rating row), and
+      // then the rank row, where an admin corrects the account. The rank row follows the member's profile (sql/135).
+      const memberOfRank = async () => {
+        const { data: pairs, error: missing } = await supabase.rpc('team_match_athletes', { p_team_id: teamId })
+        return missing ? (await supabase.from('player_ratings').select('player_rank_id, player_id').in('player_rank_id', rankIds)).data : pairs
+      }
+      const [members, { data: ranks }] = rankIds.length
+        ? await Promise.all([memberOfRank(), supabase.from('player_ranks').select('id, player_id').in('id', rankIds)])
+        : [[], { data: [] }]
+      return { performanceRows: data, performanceError: error, rankRows: [...(members ?? []), ...(ranks ?? []).map(rank => ({ player_rank_id: rank.id, player_id: rank.player_id }))] }
     })(),
     // Read counts for those announcements: one row per recipient (a team and its guardians).
     news.length ? supabase.from('team_announcement_recipients').select('announcement_id, read_at').in('announcement_id', news.map(item => item.id)) : none,

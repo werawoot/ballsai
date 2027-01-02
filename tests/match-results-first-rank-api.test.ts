@@ -242,6 +242,17 @@ describe('an athlete whose rank has no rating row yet', () => {
     expect(db.inserts).toEqual([])
   })
 
+  it('is not guessed when the profile closes between the two reads (sql/143)', async () => {
+    const ranks = db.tables.player_ranks
+    db.tables.player_ratings = []
+    let reads = 0
+    Object.defineProperty(db.tables, 'player_ranks', { get: () => (reads++ === 0 ? ranks : []) })
+    const response = await send('confirm', [{ playerRankId: 'rank-1', teamId: TEAM_A }])
+    expect(response.status).toBe(400)
+    expect(await response.json()).toMatchObject({ code: 'athleteNotPublic' })
+    expect(db.rpc).not.toHaveBeenCalled()
+  })
+
   it('starts at the top of the scale when the rank is above it, as sql/132 does', async () => {
     db.tables.player_ratings = []
     db.tables.player_ranks[0].pts = 9000
