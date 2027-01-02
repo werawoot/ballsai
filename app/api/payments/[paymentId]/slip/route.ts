@@ -1,11 +1,26 @@
 import { NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
+import { apiError } from '@/lib/api-error'
+import { thaiDate } from '@/lib/athlete-private'
+import { logServerError } from '@/lib/monitoring'
+import { bangkokToday } from '@/lib/public-tournaments'
 
+type SlipTournament = { organizer_id: string; start_date: string | null; end_date: string | null }
 type PaymentSlip = {
   id: string
   user_id: string
   slip_url: string | null
-  tournaments: { organizer_id: string } | { organizer_id: string }[] | null
+  created_at: string
+  tournaments: SlipTournament | SlipTournament[] | null
+}
+
+// The nightly deletion (sql/139) takes a slip one year after the competition ends, and never sooner than a year after it was sent.
+function pastItsYear(payment: PaymentSlip, tournament: SlipTournament | null) {
+  const sent = thaiDate(new Date(payment.created_at))
+  const ended = tournament?.end_date ?? tournament?.start_date ?? sent
+  const from = ended > sent ? ended : sent
+  const today = bangkokToday()
+  return from <= `${Number(today.slice(0, 4)) - 1}${today.slice(4)}`
 }
 
 function firstRelation<T>(relation: T | T[] | null): T | null {
@@ -22,7 +37,7 @@ export async function GET(_request: Request, props: { params: Promise<{ paymentI
     supabase.from('profiles').select('role').eq('id', user.id).single(),
     supabase
       .from('payments')
-      .select('id, user_id, slip_url, tournaments(organizer_id)')
+      .select('id, user_id, slip_url, created_at, tournaments(organizer_id, start_date, end_date)')
       .eq('id', params.paymentId)
       .single(),
   ])
@@ -49,6 +64,9 @@ export async function GET(_request: Request, props: { params: Promise<{ paymentI
     .createSignedUrl(typedPayment.slip_url, 60)
 
   if (signedUrlError || !signedUrl?.signedUrl) {
+    const missing = (signedUrlError as { statusCode?: string } | null)?.statusCode === '404' || signedUrlError?.message === 'Object not found'
+    if (missing && pastItsYear(typedPayment, tournament)) return apiError('slipDeleted', 410)
+    logServerError({ event: 'payment_slip_open_failed', userId: user.id, route: '/api/payments/[paymentId]/slip', metadata: { paymentId: typedPayment.id, missing }, error: signedUrlError })
     return NextResponse.json({ error: 'ไม่สามารถเปิดสลิปได้ในขณะนี้' }, { status: 500 })
   }
 
