@@ -8,7 +8,8 @@ import { apiError } from '@/lib/api-error'
 const RATE_LIMIT = { scope: 'payment-slip-upload', limit: 8, windowSeconds: 10 * 60 }
 
 const MAX_SLIP_SIZE_BYTES = 5 * 1024 * 1024
-const ALLOWED_SLIP_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+// The kinds a slip may be, and how its name ends. The database takes these names only (sql/142).
+const SLIP_ENDINGS: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
 
 type TeamPaymentQuery = {
   id: string
@@ -100,7 +101,8 @@ export async function POST(request: Request, props: { params: Promise<{ teamId: 
     return NextResponse.json({ error: 'กรุณาแนบสลิปการชำระเงิน' }, { status: 400 })
   }
 
-  if (!ALLOWED_SLIP_TYPES.includes(slip.type)) {
+  const ending = Object.hasOwn(SLIP_ENDINGS, slip.type) ? SLIP_ENDINGS[slip.type] : null
+  if (!ending) {
     return NextResponse.json({ error: 'สลิปต้องเป็นไฟล์ JPG, PNG หรือ WEBP' }, { status: 400 })
   }
 
@@ -108,8 +110,7 @@ export async function POST(request: Request, props: { params: Promise<{ teamId: 
     return NextResponse.json({ error: 'ไฟล์สลิปต้องมีขนาดไม่เกิน 5 MB' }, { status: 400 })
   }
 
-  const fileExt = slip.name.split('.').pop()?.toLowerCase() ?? 'jpg'
-  const fileName = `${user.id}_${params.teamId}_${Date.now()}.${fileExt}`
+  const fileName = `${user.id}_${typedTeam.id}_${Date.now()}.${ending}`
   const fileBuffer = await slip.arrayBuffer()
 
   const { error: uploadError } = await supabase.storage

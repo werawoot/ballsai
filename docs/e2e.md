@@ -255,8 +255,8 @@ The mock's four entry functions check what sql/20 and sql/99 check that the flow
 draft roster, account and athlete profile of the invitee, one roster per tournament, accepted
 member, capacity) and raise the same codes. A slip goes to an in-memory `slips` bucket
 (`state.storage`: path, type, size, owner; only that bucket, no overwrite, and the
-`slips_owner_insert` rule: signed in, with the caller's id before the first `_` of the name,
-refused as Storage does with HTTP 400 and statusCode 403). The bucket being private
+`slips_insert_own_team` rule of sql/142: signed in, for the caller's own team that is waiting to pay, named as
+the payment route names it, refused as Storage does with HTTP 400 and statusCode 403). The bucket being private
 (`public = false`) is not modelled. A payment needs a submitted team (`payment_team_pending_guard`,
 sql/20) and is one per team (sql/80); the flow does not reach either rule, because the route
 checks the team's status and an existing payment first, and those are what step 12 meets. The athlete's invitation comes through
