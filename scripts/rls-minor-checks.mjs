@@ -17,6 +17,8 @@
 export const SIGNED_OUT_CLOSED_TABLES = [
   'profiles',
   'guardian_links',
+  'consent_versions',
+  'consent_records',
   'team_members',
   'teams',
   'payments',

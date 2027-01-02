@@ -38,13 +38,16 @@ type Stage = 'ready' | 'run' | 'finish' | 'done'
 // session of the week like any other, saved with its real time.
 // A session under way is kept on this phone (lib/training/saved-run.ts) until it is saved, so a reload or
 // the back button offers it again, paused where it stopped.
-export default function SessionRunner({ week, startShort = false, programId, enrollmentId, userId, today, drills: programDrills, heading, plannedToday, alreadyDone, lastEffort, after }: {
+export default function SessionRunner({ askEffort = true, offerEffort = false, week, startShort = false, programId, enrollmentId, userId, today, drills: programDrills, heading, plannedToday, alreadyDone, lastEffort, after }: {
   programId: string; enrollmentId: string; userId: string; today: string; drills: Drill[]
   heading: { code: string; title: string; week: string }; plannedToday: boolean; alreadyDone: boolean; lastEffort?: number | null
+  /** Without the consent the question is not asked (sql/138); `offerEffort`: an adult who may give it. */
+  askEffort?: boolean; offerEffort?: boolean
   week?: { done: number; planned: number } | null; startShort?: boolean
   after: { done: number; total: number; next: string | null; end: ProgrammeEnd | null }
 }) {
   const labels = useTranslations('todayPage')
+  const tc = useTranslations('consent')
   const t = useTranslations('training')
   const router = useRouter()
   const plans = useMemo(() => sessionPlans(programDrills.map(drill => ({ seconds: drill.seconds, doseEn: drill.doseEn })), lastEffort), [programDrills, lastEffort])
@@ -156,6 +159,7 @@ export default function SessionRunner({ week, startShort = false, programId, enr
     {finishedNow && <ShareSession seconds={summary.seconds} done={summary.drillsDone} total={drills.length} oneSet={short} />}
     <span className="ui-chip is-self" style={{ marginTop: 10 }}>{t('done.self')}</span>
     <p className="tr-self">{t('done.selfNote')}</p>
+    {offerEffort && finishedNow && <Link className="ty-link" href="/profile/edit#health">{tc('offerEffort')}</Link>}
     {/* Back to the day (/today), where the next session of the day, or what follows a finished programme, is one tap away. */}
     <Link className="ui-btn ui-btn-primary" href="/today" style={{ marginTop: 12, maxWidth: 320 }}>{after.end ? t('done.whatNext') : t('done.backToToday')}</Link>
     <Link className="ui-btn ui-btn-ghost" href={`/training/${programId}`} style={{ marginTop: 10, maxWidth: 320 }}>{t('done.backToProgram')}</Link>
@@ -204,11 +208,11 @@ export default function SessionRunner({ week, startShort = false, programId, enr
             <button className="gl-btn gl-btn-primary ty-wide" onClick={begin} type="button">{t('guided.again')}</button>
           </>
         : <>
-            <fieldset className="gd-effort">
+            {askEffort && <fieldset className="gd-effort">
               <legend>{t('guided.effortQ')}</legend>
               <div>{EFFORT_LEVELS.map(level => <button aria-pressed={effort === level} className={effort === level ? 'is-on' : undefined} key={level} onClick={() => setEffort(current => current === level ? null : level)} type="button">{t(`guided.effort.${level}`)}</button>)}</div>
               <small>{t('guided.effortHint')}</small>
-            </fieldset>
+            </fieldset>}
             {error && <p className="tr-error" role="alert">{error}</p>}
             <button className="gl-btn gl-btn-primary ty-wide" disabled={saving} onClick={save} type="button">{saving ? t('session.saving') : t('guided.save')}</button>
           </>}

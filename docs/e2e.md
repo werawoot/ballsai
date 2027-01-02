@@ -24,6 +24,7 @@ GitHub runs every flow on each commit of a pull request, and on `main` after a m
 | `about` | Where the training comes from: `/about` from the home page, the drills and the old `/impact` (28 Dec 2026) |
 | `coach` | A coach's own team (15 Nov 2026, below) |
 | `guardian` | A guardian's page: the form, a refusal, a waiting child, a linked child first, unlinking (1 Jan 2027, below) |
+| `consent` | Three separate consents with a made-up version of the words on: boxes, words that change meanwhile, giving and taking back, a session without the effort question, an adult alone (1 Jan 2027, sql/138) |
 | `ranking` | The ranking follows the profile: opened, closed, opened again, and the guardian's consent taken back, each seen by a visitor at once (1 Jan 2027, sql/135) |
 | `registration` | Entering a tournament, paying and being confirmed (19 Nov 2026, below) |
 | `added-teams` | An organizer adds teams by name: add, rename, take out, record a score between them; their own tournament page leads there, not to entering a team (31 Dec 2026, ADR-018) |
@@ -359,6 +360,11 @@ A failed step prints a screenshot path and every request during the step, in ord
 time from the step's start: `mock` lines are reads and writes the app made, `browser` lines are
 the page-data requests (`rsc`, `prefetch`) and what became of them (`headers`, `done`,
 `aborted`).
+
+## Around midnight in Bangkok (2 Jan 2027)
+
+Three steps failed on runs at 23:45 to 00:01: the day changed half-way, or a page's fake clock ran into tomorrow. A flow that would
+start in the last two minutes of the day now waits them out (`run.mjs`), and a fake clock starts 50 minutes back (`fakeClockStart`).
 
 ## Findings (26 Dec 2026)
 

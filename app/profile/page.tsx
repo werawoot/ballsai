@@ -4,7 +4,7 @@ import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import {
   Building2, Camera, Check, ChevronRight, Compass, Handshake, LayoutDashboard, Lock, LogOut,
   IdCard, Route, ShieldCheck, Trophy, UsersRound, type LucideIcon,
@@ -24,6 +24,7 @@ import { progressView, weekRecord } from '@/lib/training/progress'
 import { trainingLevel } from '@/lib/training/level'
 import { PROFILE_MENU, profileMenu } from '@/lib/site-nav'
 import { shownAge, thaiDate } from '@/lib/athlete-private'
+import { consentOf, fetchConsentForm } from '@/lib/consent'
 import { profileReadiness, type ReadinessItem } from '@/lib/profile-readiness'
 import { signAvatarUrls } from '@/lib/athlete-avatar'
 import { fetchProfileHome } from '@/lib/profile-home'
@@ -140,6 +141,8 @@ export default async function ProfilePage() {
   // The home shows the training level from effort points (ADR-015, owner 8 Nov 2026); the match
   // level from XP stays on the card. Nothing before the first recorded session.
   const level = sessionsEver && sessionsEver > 0 ? trainingLevel(sessionsEver * EFFORT_PER_SESSION) : null
+  // While each consent is asked on its own (sql/138), a linked guardian may not have given the public one yet.
+  const consents = athlete && !athlete.is_public && athletePrivate?.guardian_consent_at ? await fetchConsentForm(supabase, [user.id], await getLocale()) : null
   const readiness = athlete ? profileReadiness({
     displayName: athlete.display_name,
     birthDate: athletePrivate?.birth_date,
@@ -147,6 +150,7 @@ export default async function ProfilePage() {
     position: athlete.position,
     team: athlete.current_team,
     guardianConsentAt: athletePrivate?.guardian_consent_at,
+    publicConsent: consents ? consentOf(consents, user.id).public : undefined,
     mediaCount: highlightCount + videoCount,
     isPublic: athlete.is_public,
     pendingGuardianRequests: pendingGuardian,
@@ -270,7 +274,7 @@ export default async function ProfilePage() {
               <p className="pf-next-hint">{t(`readiness.items.${readiness.next.key}.hint`)}</p>
               {readiness.next.pending ? <p className="pf-step-pending">{t('readiness.pending', { count: readiness.next.pending })}</p> : null}
               {readiness.next.key === 'guardian' && !readiness.next.pending
-                ? <GuardianInviteButton email={user.email ?? ''} />
+                ? <GuardianInviteButton email={athletePrivate?.guardian_consent_at ? undefined : user.email ?? ''} />
                 : <Link href={readiness.next.href} className={`pf-btn pf-btn-block ${trainingPrimary ? 'pf-btn-line' : 'pf-btn-primary'}`}>{t('readiness.cta')}<ChevronRight size={17} aria-hidden="true" /></Link>}
             </div>}
             <details className="pf-all-steps" open={!readiness.next}>

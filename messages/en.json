@@ -881,7 +881,10 @@
     "scoreOnlyNotReady": "A score alone cannot be recorded yet, and nothing was saved. If a team has athletes, name at least one who played and it can be recorded.",
     "teamBirthDateRequired": "Add your birth date first, then join the team.",
     "teamGuardianRequired": "Under 11, a guardian must confirm before you join a team.",
-    "teamAthleteNotReady": "This athlete cannot join yet. Ask them to open the join link again and follow what it says."
+    "teamAthleteNotReady": "This athlete cannot join yet. Ask them to open the join link again and follow what it says.",
+    "consentTextChanged": "The consent text has just changed. Read the new text and choose again.",
+    "consentNotAllowed": "This account can no longer change this consent.",
+    "consentFailed": "The consent was not saved. Please try again."
   },
   "about": {
     "metaTitle": "About us · DOENSAI",
@@ -974,7 +977,7 @@
         },
         "health": {
           "title": "No questions about pain or injuries",
-          "copy": "The app does not ask about or record injuries. If something hurts during training, stop and tell a parent or coach. The weight on a profile is optional."
+          "copy": "The app does not ask about or record injuries. If something hurts during training, stop and tell a parent or coach."
         },
         "delete": {
           "title": "Delete it yourself",
@@ -1488,7 +1491,9 @@
       "text": "Please join DOENSAI as my guardian and enter my account email: {email}",
       "copied": "Link copied — send it to your guardian by LINE or message",
       "failed": "Could not share the link. Copy it from the guardian page instead",
-      "how": "Your guardian signs up → chooses \"Guardian\" → enters your email, then you accept on the guardian page"
+      "how": "Your guardian signs up → chooses \"Guardian\" → enters your email, then you accept on the guardian page",
+      "textLinked": "Please open the guardian page on DOENSAI and choose what you consent to for me",
+      "howLinked": "Your guardian opens the link → your card → \"Consent\""
     },
     "levelLabel": "LEVEL",
     "teamAsk": {
@@ -1605,7 +1610,6 @@
       "birthDateHint": "Your public page shows your age, never the date",
       "ageNow": "Age {age}",
       "height": "Height (cm)",
-      "weight": "Weight (kg)",
       "province": "Province",
       "provincePlaceholder": "e.g. Chiang Mai",
       "provinceChoose": "Choose a province",
@@ -1705,7 +1709,9 @@
       "highlightType": "JPG, PNG, WEBP, MP4 or WEBM up to 25 MB",
       "highlightFailed": "Could not upload the highlight. Save your athlete details first, then try again.",
       "deleteFailed": "Could not remove it. Please try again.",
-      "hiddenByAdmin": "An admin has hidden this profile. You can make it public again once an admin unhides it."
+      "hiddenByAdmin": "An admin has hidden this profile. You can make it public again once an admin unhides it.",
+      "publicNeedsConsent": "Under 20? You can go public once a linked guardian agrees.",
+      "birthDateGuardian": "You cannot change to an age of 20 or over while a guardian is linked. If the old birth date was wrong, ask your guardian to unlink first, then save again."
     }
   },
   "loginOtp": {
@@ -2726,7 +2732,9 @@
     "cancelled": "Request cancelled. You can send a new one any time",
     "requestedAt": "Sent {when}",
     "linkAnother": "Link another child",
-    "earlier": "Earlier requests"
+    "earlier": "Earlier requests",
+    "revokeQuestionAdult": "Unlink {name}? You will no longer see their progress or get new team news.",
+    "revokeQuestionConsents": "Unlink {name}? You will no longer see their progress or get new team news. Every consent you gave is taken back. Unless another guardian has agreed, the public profile is closed and the height and effort answers are deleted at once. A child under 11 can no longer record training."
   },
   "careerPage": {
     "trending": "Trending",
@@ -4532,5 +4540,27 @@
     "requested": "Your guardian has sent a request. Accept it, then go on to join the team.",
     "accept": "See the guardian request",
     "wrongDate": "Wrong birth date? Change it in the profile"
+  },
+  "consent": {
+    "title": "Consent",
+    "sub": "Give or take back each one at any time",
+    "required": "Needed to link the accounts",
+    "optional": "Optional",
+    "given": "Given",
+    "give": "I agree",
+    "saving": "Saving...",
+    "withdraw": "Take back consent",
+    "withdrawQuestion": {
+      "health": "Take this consent back? The height and the answers about how hard sessions felt are deleted at once and cannot be restored.",
+      "public": "Take this consent back? The public profile is closed at once."
+    },
+    "askGuardian": {
+      "health": "You can add a height once a linked guardian agrees.",
+      "public": "Under 20? You can go public once a linked guardian agrees."
+    },
+    "openIsConsent": "Making your profile public means you agree to this. You can turn it off at any time.",
+    "offerEffort": "Also record how hard sessions feel",
+    "count": "{count} of 2 given",
+    "withdrawn": "Consent taken back"
   }
 }

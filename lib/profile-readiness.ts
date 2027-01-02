@@ -16,6 +16,8 @@ export type ReadinessInput = {
   position?: string | null
   team?: string | null
   guardianConsentAt?: string | null
+  /** Whether a guardian consents to a public profile (sql/138); left out while that is not asked on its own. */
+  publicConsent?: boolean
   mediaCount: number
   isPublic: boolean
   pendingGuardianRequests: number
@@ -25,7 +27,7 @@ export function profileReadiness(input: ReadinessInput, today: string) {
   const age = input.birthDate ? ageOn(input.birthDate, today) : null
   const isMinor = age !== null && age < MINOR_UNDER
   const basics = Boolean(input.displayName?.trim() && input.birthDate)
-  const guardian = !isMinor || Boolean(input.guardianConsentAt)
+  const guardian = !isMinor || (Boolean(input.guardianConsentAt) && input.publicConsent !== false)
   const canPublish = basics && guardian
 
   const items: ReadinessItem[] = [

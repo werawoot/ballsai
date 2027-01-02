@@ -40,6 +40,13 @@ describe('profile readiness', () => {
     expect(readiness.canPublish).toBe(true)
   })
 
+  it('sends a minor back to the guardian while a linked one has not given the public consent (sql/138)', () => {
+    const minor = { ...complete, isPublic: false, birthDate: '2012-03-04', guardianConsentAt: '2026-01-01T00:00:00Z' }
+    expect(profileReadiness({ ...minor, publicConsent: false }, today)).toMatchObject({ canPublish: false, next: { key: 'guardian' } })
+    expect(profileReadiness({ ...minor, publicConsent: true }, today)).toMatchObject({ canPublish: true, next: { key: 'public' } })
+    expect(profileReadiness({ ...minor, birthDate: '1990-01-01', publicConsent: false }, today).canPublish).toBe(true)
+  })
+
   it('tells a minor when a guardian request is waiting for them', () => {
     const readiness = profileReadiness({ ...complete, birthDate: '2012-03-04', pendingGuardianRequests: 2 }, today)
     expect(readiness.items.find(item => item.key === 'guardian')).toMatchObject({ pending: 2 })
