@@ -7,7 +7,7 @@ GitHub runs every flow on each commit of a pull request, and on `main` after a m
 
 | Flow | What it walks |
 | --- | --- |
-| `athlete` | The athlete's main path (owner, 13 Nov 2026; the list below) |
+| `athlete` | The athlete's main path (owner, 13 Nov 2026; the list below). At 14: no question of how hard it was, no runs, self-tests or height; at 20 all of them, and a birth date changed back to under 20 asks first and deletes them (2 Jan 2027, sql/144) |
 | `first-try` | A guest's first try saved as the first session after sign-up, then an easier session after "very hard" (23 Dec 2026) |
 | `trial` | An adult's first try: its timer and both share pictures |
 | `signup` | A new account to its first schedule (24 Dec 2026) |

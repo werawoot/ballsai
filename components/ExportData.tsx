@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase'
-import { PUBLIC_PROFILE_COLUMNS } from '@/lib/athlete-private'
+import { PUBLIC_PROFILE_COLUMNS, fetchMyHeight } from '@/lib/athlete-private'
 
 export default function ExportData({ userId, journal = false }: { userId: string; journal?: boolean }) {
   const t = useTranslations('dataRights')
@@ -29,8 +29,9 @@ export default function ExportData({ userId, journal = false }: { userId: string
           .eq('user_id', userId).order('measured_on').throwOnError()).data,
       } : {
         id: userId, email: user.email,
-        athlete: (await db.from('athlete_profiles').select(PUBLIC_PROFILE_COLUMNS)
-          .eq('user_id', userId).maybeSingle().throwOnError()).data,
+        athlete: await Promise.all([
+          db.from('athlete_profiles').select(PUBLIC_PROFILE_COLUMNS).eq('user_id', userId).maybeSingle().throwOnError(), fetchMyHeight(db, userId),
+        ]).then(([row, height]) => row.data && { ...(row.data as object), height_cm: height }),
       }
       await verify()
       if (document.hidden) return

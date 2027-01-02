@@ -104,7 +104,8 @@ export default async function GuardianChildProgressPage({ params }: { params: Pr
           </section>
         </>}
 
-        {showTests && <section className="pf-card" aria-labelledby="gp-tests">
+        {/* Under 20 there are no self-tests yet (sql/144): nothing is shown of a thing the child cannot do. */}
+        {showTests && (!tests.ready || tests.rows.length > 0) && <section className="pf-card" aria-labelledby="gp-tests">
           <h2 id="gp-tests" className="pf-card-title">{ts('card.title')}</h2>
           <p><span className="pf-chip">{ts('draft')}</span></p>
           {!tests.ready

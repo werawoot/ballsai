@@ -5,7 +5,7 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import EditProfileForm from '../EditProfileForm'
 import { signAvatarUrls } from '@/lib/athlete-avatar'
 import PageHeader from '@/components/PageHeader'
-import { PUBLIC_PROFILE_COLUMNS, fetchMyAthletePrivate } from '@/lib/athlete-private'
+import { PUBLIC_PROFILE_COLUMNS, fetchMyAthletePrivate, fetchMyHeight } from '@/lib/athlete-private'
 import { fetchConsentForm } from '@/lib/consent'
 import { glassSceneStyle, PAGE_PHOTOS } from '@/lib/stock-photos'
 import '../../glass.css'
@@ -37,12 +37,17 @@ export default async function EditProfilePage() {
   ])
   // An admin's hide of this profile, with its reason (sql/120); before sql/120 there is no table.
   const { data: hold } = await supabase.from('athlete_profile_holds').select('reason').eq('user_id', user.id).maybeSingle()
-  // The birth date and consent time come only through my_athlete_private (sql/58).
+  // The birth date and consent time come only through my_athlete_private (sql/58), the height through my_athlete_height (sql/144).
   const storedAvatar = (athleteProfile as { profile_image_url?: string | null } | null)?.profile_image_url
-  const [athletePrivate, avatarUrls] = await Promise.all([
+  const [athletePrivate, height, avatarUrls] = await Promise.all([
     athleteProfile ? fetchMyAthletePrivate(supabase).catch(error => {
       console.error(JSON.stringify({ level: 'error', event: 'athlete_private_read_failed', code: error?.code ?? null }))
       return { birth_date: null, guardian_consent_at: null }
+    }) : null,
+    // Undefined when it cannot be read: the form then leaves it as it is.
+    athleteProfile ? fetchMyHeight(supabase, user.id).catch((error: { code?: string }) => {
+      console.error(JSON.stringify({ level: 'error', event: 'athlete_height_read_failed', code: error?.code ?? null }))
+      return undefined
     }) : null,
     // The photo is a private object (T51): the form keeps the stored path, shows this URL.
     signAvatarUrls(supabase, [storedAvatar]),
@@ -55,7 +60,7 @@ export default async function EditProfilePage() {
       <div className="pf-edit">
         <EditProfileForm
           profile={profile}
-          athleteProfile={athleteProfile ? { ...(athleteProfile as object), ...athletePrivate } as never : null}
+          athleteProfile={athleteProfile ? { ...(athleteProfile as object), ...athletePrivate, height_cm: height } as never : null}
           videos={(videos ?? []) as never}
           achievements={(achievements ?? []) as never}
           highlights={(highlights ?? []) as never}

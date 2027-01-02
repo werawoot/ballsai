@@ -14,6 +14,7 @@ import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { thaiDate } from '@/lib/athlete-private'
 import { fetchTrainingHistory } from '@/lib/training/progress-data'
 import { fetchMyGoal } from '@/lib/training/goal-data'
+import { healthGate } from '@/lib/health-age'
 import { selfTestsEnabled } from '@/lib/training/self-tests'
 import SelfTestSummaryList from '@/components/SelfTestSummaryList'
 import { fetchSelfTestResults } from '@/lib/training/self-test-data'
@@ -44,7 +45,8 @@ export default async function ProgressPage() {
   // ADR-016: no weight features for children. The age comes first, so a child or an account with
   // no birth date never reads the journal tables and sees no word about the journal.
   const enabled = journalSwitchedOn()
-  const adult = isJournalAge(await fetchAthleteAge(supabase, user.id))
+  const age = await fetchAthleteAge(supabase, user.id)
+  const adult = isJournalAge(age)
   const [consent, admission] = adult ? await Promise.all([
     supabase.from('measurement_consent').select('version').eq('user_id', user.id).maybeSingle(),
     enabled ? supabase.from('measurement_access').select('user_id').eq('user_id', user.id).maybeSingle() : null,
@@ -55,7 +57,8 @@ export default async function ProgressPage() {
   // The note on who the journal is for: only to an adult, and only while it is switched on.
   const showJournalNote = adult && enabled && !showJournal
   const rights = await getTranslations('dataRights')
-  const showTests = selfTestsEnabled()
+  // The self-tests open at 20 (lib/health-age.ts); without a birth date their page asks for it.
+  const showTests = selfTestsEnabled() && healthGate(age) !== 'young'
   const [calendarLabels, t, tr, ts, tw, locale, history, myGoal, tests] = await Promise.all([getTranslations('challenge'), getTranslations('progressPage'), getTranslations('training'), getTranslations('selfTests'), getTranslations('wrappedPage'), getLocale(), fetchTrainingHistory(supabase, user.id), fetchMyGoal(supabase, user.id),
     showTests ? fetchSelfTestResults(supabase, user.id) : Promise.resolve({ ready: false, rows: [] })])
   const today = thaiDate(new Date())

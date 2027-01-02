@@ -47,7 +47,7 @@ export default async function SessionPage(props: { params: Promise<{ programId: 
   const saved = { ...mine, checkins: { ...mine.checkins, [enrollment.id]: [...new Set([...checkins, today])] } }
   const week = todaySummary(trainingToday(saved, today)).week
 
-  // How hard it felt is asked only with the consent, once a version of the words is on (sql/138); an adult may give it themself.
+  // How hard it felt is asked from 20 (sql/144); once a version of the consents is on, with the consent (sql/138), which an adult gives themself.
   const consent = consents && consentOf(consents, user.id)
 
   return (
@@ -55,7 +55,7 @@ export default async function SessionPage(props: { params: Promise<{ programId: 
       <PageHeader back={{ href: `/training/${program.id}`, label: say(program.title, locale) }} />
       <div className="tr-wrap tr-session">
         <SessionRunner
-          askEffort={!consent || consent.health}
+          askEffort={consent ? consent.health : start.adult}
           offerEffort={Boolean(consent?.adult && !consent.health)}
           startShort={short === '1'}
           week={week}

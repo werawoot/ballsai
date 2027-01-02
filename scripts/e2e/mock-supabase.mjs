@@ -67,7 +67,7 @@ export function createState({ athleteBirthDate = '2012-03-04', tournaments = [] 
       measurement_access: [],
       training_checkins: [],
       athlete_training_goals: [],
-      athlete_self_tests: [],
+      athlete_self_tests: [], terms_acceptances: [],
       // An admin's hide of an athlete profile (sql/120); none by default.
       athlete_profile_holds: [],
       // Requests to be an organizer (sql/89): a flow seeds one.
@@ -279,6 +279,10 @@ function reminderOf(state, me, athleteId) {
 const isAdult = (state, id) => { const born = state.tables.athlete_profiles.find(row => row.user_id === id)?.birth_date, day = bangkokToday(); return Boolean(born) && born <= `${Number(day.slice(0, 4)) - 20}${day.slice(4)}` }
 const linkedTo = (state, guardian, id) => state.tables.guardian_links.some(row => row.guardian_id === guardian && row.athlete_id === id && row.status === 'accepted')
 const consented = (state, id, purpose) => state.tables.consent_records.some(row => row.athlete_id === id && row.purpose === purpose && !row.withdrawn_at && (row.given_by === id ? isAdult(state, id) : linkedTo(state, row.given_by, id)))
+// sql/144: a height and how hard a session felt are kept from 20; once a version of the consents is on, with the consent.
+const mayKeepHealth = (state, id) => state.consentVersion ? consented(state, id, 'health') : isAdult(state, id)
+// The same file: runs and self-tests only for someone known to be 20 or over.
+const youngRefusal = (state, id) => isAdult(state, id) ? null : state.tables.athlete_profiles.find(row => row.user_id === id)?.birth_date ? 'HEALTH_RECORD_ADULTS_ONLY' : 'TRAINING_BIRTH_DATE_REQUIRED'
 function giveConsent(state, id, by, purpose) {
   const open = state.tables.consent_records.some(row => row.athlete_id === id && row.given_by === by && row.purpose === purpose && !row.withdrawn_at)
   if (!open) state.tables.consent_records.push({ id: crypto.randomUUID(), athlete_id: id, given_by: by, purpose, version: state.consentVersion.version, given_at: new Date().toISOString(), withdrawn_at: null })
@@ -445,11 +449,24 @@ function rpc(state, me, name, body) {
       else t.teams.push({ id: body.p_team_id, name: body.p_name, tournament_id: tournament.id, status: 'confirmed', kind: 'entry', created_by: null, created_at: new Date().toISOString() })
       return { status: 200, body: body.p_team_id }
     }
-    // The age shown on a public profile; this athlete's profile is not public.
-    case 'public_athlete_age': return { status: 200, body: null }
+    // sql/58: an age for a public profile, and for oneself.
+    case 'public_athlete_age': {
+      const asked = t.athlete_profiles.find(row => row.user_id === body.p_user_id), day = bangkokToday()
+      if (!asked?.birth_date || !(asked.is_public || asked.user_id === me || isAdmin(state, me))) return { status: 200, body: null }
+      return { status: 200, body: Number(day.slice(0, 4)) - Number(asked.birth_date.slice(0, 4)) - (day.slice(5) < asked.birth_date.slice(5) ? 1 : 0) }
+    }
+    // sql/144: one's own height, and which words were accepted (kept once per version). state.beforeSql144: not applied yet.
+    case 'my_athlete_height': case 'accept_terms': {
+      if (state.beforeSql144) return raise(404, 'PGRST202', `Could not find the function public.${name}`)
+      if (!me) return raise(401, '42501', 'AUTH_REQUIRED')
+      if (name === 'my_athlete_height') return { status: 200, body: athlete?.height_cm ?? null }
+      if (!t.terms_acceptances.some(row => row.user_id === me && row.terms_version === body.p_terms && row.privacy_version === body.p_privacy)) t.terms_acceptances.push({ user_id: me, terms_version: body.p_terms, privacy_version: body.p_privacy, accepted_at: new Date().toISOString() })
+      return { status: 204, body: undefined }
+    }
     // Running mode V1 (sql/108): add_my_run is one run per request id, with the same limits.
     case 'add_my_run': {
       if (!me) return raise(401, '42501', 'AUTH_REQUIRED')
+      const young = youngRefusal(state, me); if (young) return raise(400, 'P0001', young)
       const again = t.run_logs.find(row => row.user_id === me && row.request_id === body.p_request_id)
       if (again) return { status: 200, body: again.id }
       const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' }).format(new Date())
@@ -503,6 +520,7 @@ function rpc(state, me, name, body) {
       if (!range) return raise(400, '22023', 'SELF_TEST_UNKNOWN')
       if (!Number.isInteger(body.p_value) || body.p_value < range[0] || body.p_value > range[1]) return raise(400, '22023', 'SELF_TEST_VALUE')
       if (!athlete) return raise(403, '42501', 'SELF_TEST_NO_ATHLETE')
+      const young = youngRefusal(state, me); if (young) return raise(400, 'P0001', young)
       if (body.p_test === 'long_jump' && (!athlete.birth_date || athlete.birth_date > yearsBefore(today, 12))) return raise(403, '42501', 'SELF_TEST_AGE')
       const row = t.athlete_self_tests.find(item => item.athlete_id === me && item.test_key === body.p_test && item.test_date === today)
       if (row) row.value = body.p_value
@@ -942,8 +960,8 @@ export function startMock(state, port = 54399) {
         // sql/63: three running programmes at most.
         if (rows.filter(row => row.athlete_id === me && row.status === 'active').length >= 3) return send(res, 400, { code: 'P0001', message: 'TRAINING_ACTIVE_LIMIT' })
       }
-      // sql/138: without the consent a session is saved without how hard it felt.
-      if (table === 'training_checkins' && state.consentVersion) for (const item of items) if (!consented(state, item.athlete_id, 'health')) item.effort = null
+      // sql/144 and sql/138: how hard it felt is kept from 20, and once a version of the consents is on, with the consent.
+      if (table === 'training_checkins') for (const item of items) if (!mayKeepHealth(state, item.athlete_id)) item.effort = null
       const unique = UNIQUE[table]
       for (const item of items) {
         const inIndex = row => !unique.where || unique.where(row)
@@ -983,13 +1001,19 @@ export function startMock(state, port = 54399) {
       // opening and closing one's own profile is the consent, and is recorded.
       if (table === 'athlete_profiles' && state.consentVersion) for (const row of hit) {
         const was = row.is_public
-        if (body.height_cm && !consented(state, row.user_id, 'health')) body.height_cm = null
         if (body.is_public && !isAdult(state, row.user_id) && !consented(state, row.user_id, 'public')) return send(res, 400, { code: 'P0001', message: 'PUBLIC_REQUIRES_CONSENT' })
         if (!('is_public' in body) || !isAdult(state, row.user_id) || body.is_public === was) continue
         if (body.is_public) giveConsent(state, row.user_id, me, 'public')
         else takeBack(state, item => item.athlete_id === row.user_id && item.purpose === 'public')
       }
       for (const row of hit) Object.assign(row, body, stamp)
+      // athlete_profiles_young_health and _settle (sql/144): no height without it, and a birth date changed to under 20 takes the rest.
+      if (table === 'athlete_profiles') for (const row of hit) {
+        if (!mayKeepHealth(state, row.user_id)) row.height_cm = null
+        if (!('birth_date' in body) || isAdult(state, row.user_id)) continue
+        for (const [name, key] of [['run_logs', 'user_id'], ['athlete_self_tests', 'athlete_id']]) state.tables[name] = state.tables[name].filter(item => item[key] !== row.user_id)
+        if (!state.consentVersion) for (const item of state.tables.training_checkins) if (item.athlete_id === row.user_id) item.effort = null
+      }
       state.writes.push(`update:${table}`)
       return send(res, 200, hit)
     }

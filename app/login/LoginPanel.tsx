@@ -7,6 +7,7 @@ import { ArrowLeft, ChevronRight, Eye, EyeOff, Facebook, Mail, MailCheck, Shield
 import { createClient } from "@/lib/supabase";
 import { OTP_MAX_LENGTH, canSubmitOtp, otpSlotCount, normalizeEmail, normalizeOtp, otpErrorKey, resendWaitSeconds } from "@/lib/otp";
 import { captchaSiteKey, withCaptcha } from "@/lib/captcha";
+import { TERMS_PARAM, recordTerms } from "@/lib/terms-version";
 import { OtpHelp } from "./OtpHelp";
 import { CaptchaCheck } from "./CaptchaCheck";
 import { LoginConsent } from "./LoginConsent";
@@ -86,7 +87,8 @@ export default function LoginPanel({ adminEntry, nextPath, stats = [], toTrainin
   const waitFor = (address: string, at: number) => (normalizeEmail(address) === sentFor ? resendWaitSeconds(sentAt, at) : 0);
   const resendWait = waitFor(email, now);
 
-  const callbackUrl = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
+  // Every way in that uses it asks for the box first, so the words accepted travel with it (sql/144).
+  const callbackUrl = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}&terms=${TERMS_PARAM}`;
 
   const signInWithGoogle = async () => {
     if (!acceptedTerms) {
@@ -169,13 +171,16 @@ export default function LoginPanel({ adminEntry, nextPath, stats = [], toTrainin
   const verifyOtp = async () => {
     setLoading(true);
     setMessage("");
-    const { error } = await createClient().auth.verifyOtp({ email: normalizeEmail(email), token: otp, type: "email" });
+    const client = createClient();
+    const { error } = await client.auth.verifyOtp({ email: normalizeEmail(email), token: otp, type: "email" });
     if (error) {
       const key = otpErrorKey(error);
       setMessage(key === "rateLimited" ? rateLimited : t(`errors.${key}`));
       setLoading(false);
       return;
     }
+    // Not waited for longer than three seconds: signing in comes first.
+    await Promise.race([recordTerms(client), new Promise((done) => window.setTimeout(done, 3000))]);
     window.location.assign(`/welcome?next=${encodeURIComponent(nextPath)}`);
   };
 

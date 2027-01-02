@@ -13,8 +13,9 @@ export function startGate({ birthDate, guardianAccepted, today }: { birthDate: s
   return needsGuardian(birthDate, today) && !guardianAccepted ? 'waitGuardian' : 'open'
 }
 
-/** Which of sql/127's two refusals a failed save carries, if either. */
-export function gateRefusal(error: { message?: string } | null | undefined): 'guardian' | 'birthDate' | null {
+/** Which refusal a failed save carries, if any: sql/127's two, or sql/144's for under 20. */
+export function gateRefusal(error: { message?: string } | null | undefined): 'guardian' | 'birthDate' | 'adults' | null {
+  if (error?.message?.includes('HEALTH_RECORD_ADULTS_ONLY')) return 'adults'
   if (error?.message?.includes('TRAINING_GUARDIAN_REQUIRED')) return 'guardian'
   return error?.message?.includes('TRAINING_BIRTH_DATE_REQUIRED') ? 'birthDate' : null
 }

@@ -8,7 +8,7 @@ import { MISSING_CODES } from '@/lib/running-data'
 import { gateRefusal } from '@/lib/training/age-gate'
 
 // Running mode V1 (ADR-016, sql/108): the signed-in account adds a run, removes one of its own,
-// or sets its weekly goal. Anyone signed in, any role, alone. The database decides (RLS and the
+// or sets its weekly goal. Anyone signed in and known to be 20 or over, any role, alone (sql/144). The database decides (RLS and the
 // add_my_run / set_my_run_goal checks); the form is checked here the same way first.
 // Per account, behind a ceiling per address of ADDRESS_CEILING_MULTIPLIER times this (lib/rate-limit.ts, T65).
 const RATE_LIMIT = { scope: 'runs', limit: 30, windowSeconds: 5 * 60 }
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
   if (error) {
     if (MISSING_CODES.includes(error.code ?? '')) return apiError('featureNotReady', 503)
     const refused = gateRefusal(error)
-    if (refused) return apiError(refused === 'guardian' ? 'guardianFirst' : 'birthDateFirst', 403)
+    if (refused) return apiError(({ guardian: 'guardianFirst', birthDate: 'birthDateFirst', adults: 'adultsFirst' } as const)[refused], 403)
     if (error.message.includes('RUN_DAY_LIMIT')) return apiError('runDayLimit', 409)
     if (error.message.includes('RUN_DATE_INVALID')) return apiError('runDate', 400)
     if (error.message.includes('RUN_GOAL_INVALID')) return apiError('runGoalInvalid', 400)

@@ -34,10 +34,12 @@ const missingFunction = { data: null, error: { code: 'PGRST202', message: 'Could
 describe('athlete birth date and consent', () => {
   it('never lists the birth date or the consent time among the public profile columns', () => {
     const columns = PUBLIC_PROFILE_COLUMNS.split(',').map(column => column.trim())
-    expect(columns).toEqual(expect.arrayContaining(['user_id', 'display_name', 'bio', 'height_cm', 'profile_image_url', 'is_public', 'verification_level']))
+    expect(columns).toEqual(expect.arrayContaining(['user_id', 'display_name', 'bio', 'profile_image_url', 'is_public', 'verification_level']))
     expect(columns).not.toContain('birth_date')
     // sql/137 (owner, 1 Jan 2027): a weight is not kept at all.
     expect(columns).not.toContain('weight_kg')
+    // sql/144 (owner, 2 Jan 2027): a height is read by its owner only.
+    expect(columns).not.toContain('height_cm')
     expect(columns).not.toContain('guardian_consent_at')
     expect(columns).not.toContain('*')
   })

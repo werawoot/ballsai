@@ -11,7 +11,7 @@ import ShareSession from '@/app/training/ShareSession'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { Pause, Play, SkipForward, Sun, Volume2, VolumeX } from 'lucide-react'
+import { Pause, Play, ShieldCheck, SkipForward, Sun, Volume2, VolumeX } from 'lucide-react'
 import type { Band } from '@/lib/training/content'
 import { useBeep } from '../use-beep'
 import { thaiDate } from '@/lib/athlete-private'
@@ -131,6 +131,7 @@ export default function TryFlow({ bands, goals, choice, programs, notice }: {
       </button>}
     </div>}
     <div className="ty-heat"><Sun size={18} aria-hidden="true" /><span><b>{t('session.heatTitle')}</b> {t('session.heatText')}</span></div>
+    <p className="ty-care"><ShieldCheck size={18} aria-hidden="true" /><span>{t('session.careText')}</span></p>
     <button className="gl-btn gl-btn-primary ty-wide" onClick={begin} type="button">{t('try.readyGo')}</button>
     <h2 className="gd-list-title">{t('guided.listTitle')}</h2>
     <ol className="gd-list">{drills.map(d => <li key={d.id}>
