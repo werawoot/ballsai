@@ -9,7 +9,8 @@
 --   * player_ratings, rating_events and match_player_performances: whoever may read the rank row. The rule asks
 --     player_ranks as the reader, so SQL135 stays the one place that decides, an admin's hide included. The account on the
 --     rank row counts: when an admin takes a row off an account, its numbers leave that account with it;
---   * the staff of a team also read what was recorded in their own team's matches, and nothing else of a closed profile.
+--   * the staff of a team also read what was recorded in their own team's matches, the rating before and after each one
+--     included, and nothing else of a closed profile.
 --     team_match_athletes tells them which of their present members those records belong to: two ids, no number;
 --   * data_provenance: an accepted record about a profile, for whoever may read that profile; about anything else, for
 --     admins and the athlete it is about;
