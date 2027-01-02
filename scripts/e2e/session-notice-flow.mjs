@@ -52,6 +52,7 @@ await step('the coach cancels it, and the guardian and the athlete are told', as
     await go('/notifications', page)
     await visible('ทีม ขอนแก่น U13 ยกเลิกนัด: ซ้อมทีม', page)
     await visible(/ไม่ต้องไปแล้ว/, page)
+    expect(await page.getByText('มีนัดใหม่').count() === 0, 'a bell still asks for an answer to a cancelled session')
     expect(await page.locator('.nt-item').first().locator('.nt-icon.is-cancelled').count() === 1, 'a cancelled session is drawn like another one')
   }
   await audit('/notifications (a cancelled session)', parent)

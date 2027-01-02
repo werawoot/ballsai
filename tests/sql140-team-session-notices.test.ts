@@ -15,7 +15,7 @@ describe('sql/140', () => {
   })
 
   it('opens where the session is answered, for the athlete and for the guardian', () => {
-    expect([...new Set(code.match(/'\/[a-z-]+#[a-z-]+'/g))].sort()).toEqual(["'/guardian#me-events'", "'/team-members#me-events'"])
+    expect(code).toContain("then '/guardian' else '/team-members' end || case when v_cancelled then '' else '#me-events' end")
     expect(readFileSync('app/team-members/MyEventsPanel.tsx', 'utf8')).toContain('id="me-events"')
     for (const page of ['team-members', 'guardian']) expect(readFileSync(`app/${page}/page.tsx`, 'utf8')).toContain('<MyEventsPanel')
   })

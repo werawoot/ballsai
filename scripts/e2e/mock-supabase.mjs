@@ -575,7 +575,7 @@ function rpc(state, me, name, body) {
       return { status: 200, body: 'requested' }
     }
     // sql/70 and sql/71, in short. The caller's rights are the functions' own; the bell of a reminder is not modelled.
-    // save_team_event and cancel_team_event (sql/75), and the bells of sql/140 in short: one per session, without the hour.
+    // save_team_event and cancel_team_event (sql/75), and the bells of sql/140 in short: one per session and person.
     case 'save_team_event': case 'cancel_team_event': {
       const old = t.team_events.find(row => row.id === body.p_event_id), teamId = old?.team_id ?? body.p_team_id, team = t.teams.find(row => row.id === teamId)
       if (!me || team?.created_by !== me) return raise(403, '42501', 'NOT_ALLOWED')
@@ -588,10 +588,11 @@ function rpc(state, me, name, body) {
       if (tells && event.starts_at > new Date().toISOString()) {
         const athletes = t.team_members.filter(row => row.team_id === teamId && row.status === 'accepted').map(row => row.athlete_id)
         const guardians = t.guardian_links.filter(row => athletes.includes(row.athlete_id) && row.status === 'accepted' && row.consent_at).map(row => row.guardian_id)
-        for (const user_id of new Set([...athletes, ...guardians])) t.notifications.push({
-          id: crypto.randomUUID(), user_id, notification_type: cancels ? 'team_event_cancelled' : 'team_event_new', title: `ทีม ${team.name} ${cancels ? 'ยกเลิกนัด' : 'มีนัดใหม่'}: ${event.title}`,
-          body: `${event.location} · ${cancels ? 'ไม่ต้องไปแล้ว' : 'กดตอบว่ามาได้ไหม'}`, href: athletes.includes(user_id) ? '/team-members#me-events' : '/guardian#me-events', read_at: null, created_at: new Date().toISOString(),
-        })
+        const source = user => `team_event:${event.id}:${user}`, people = [...new Set([...athletes, ...guardians])]
+        t.notifications = [...t.notifications.filter(row => !people.some(user => row.source_key === source(user))), ...people.map(user_id => ({
+          id: crypto.randomUUID(), user_id, source_key: source(user_id), notification_type: cancels ? 'team_event_cancelled' : 'team_event_new', title: `ทีม ${team.name} ${cancels ? 'ยกเลิกนัด' : 'มีนัดใหม่'}: ${event.title}`,
+          body: [cancels && 'ไม่ต้องไปแล้ว', event.location, !cancels && 'กดตอบว่ามาได้ไหม'].filter(Boolean).join(' · '), href: (athletes.includes(user_id) ? '/team-members' : '/guardian') + (cancels ? '' : '#me-events'), read_at: null, created_at: new Date().toISOString(),
+        }))]
       }
       return { status: 200, body: event.id }
     }
