@@ -15,7 +15,7 @@ export function parseNotificationFilter(value: string | string[] | undefined): N
 
 // Which picture a notification gets. A type this build does not know yet (a newer SQL
 // file can add one) falls back to the plain bell rather than guessing.
-export type NotificationKind = 'result' | 'badge' | 'hall' | 'team' | 'family' | 'venue' | 'news' | 'event' | 'training' | 'organizer' | 'tournament' | 'other'
+export type NotificationKind = 'result' | 'badge' | 'hall' | 'team' | 'family' | 'venue' | 'news' | 'event' | 'cancelled' | 'training' | 'organizer' | 'tournament' | 'other'
 
 const KINDS: Record<string, NotificationKind> = {
   match_result: 'result',
@@ -26,6 +26,9 @@ const KINDS: Record<string, NotificationKind> = {
   venue_booking: 'venue',
   team_announcement: 'news',
   team_event_reminder: 'event',
+  // sql/140: a session the coach made, and one that is off.
+  team_event_new: 'event',
+  team_event_cancelled: 'cancelled',
   team_training_plan: 'training',
   hall_of_fame: 'hall',
   // sql/89 (ADR-013): organizer requests and decisions, and a tournament closed on revocation.

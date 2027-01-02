@@ -513,6 +513,7 @@
       "venue": "Venue",
       "news": "Team news",
       "event": "Event",
+      "cancelled": "Event cancelled",
       "training": "Training plan",
       "other": "Notification",
       "organizer": "Organizer",
